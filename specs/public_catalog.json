@@ -1,0 +1,124 @@
+{
+  "spec_version": 1,
+  "name": "public_catalog_analysis",
+  "seed": 20261129,
+  "nodes": 8,
+  "partitioning": {
+    "fonds": {
+      "key": "fonds_no",
+      "function": "ordinal",
+      "namespace": "fonds",
+      "offset": 1
+    },
+    "cases": {
+      "key": "fonds_no",
+      "function": "ordinal",
+      "namespace": "cases",
+      "offset": 1
+    },
+    "files": {
+      "key": "file_id",
+      "function": "sha256_mod",
+      "namespace": "files",
+      "digest_bytes": 8
+    }
+  },
+  "queries": [
+    {
+      "id": "q_case_count_by_fonds",
+      "description": "按全宗统计案卷数量",
+      "from": {
+        "table": "fonds",
+        "alias": "f"
+      },
+      "joins": [
+        {
+          "id": "j_fonds_cases",
+          "type": "inner",
+          "table": "cases",
+          "alias": "c",
+          "on": [
+            {
+              "left": "f.fonds_no",
+              "right": "c.fonds_no"
+            }
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "expr": "f.fonds_no",
+          "as": "fonds_no"
+        },
+        {
+          "expr": "f.fonds_name",
+          "as": "fonds_name"
+        }
+      ],
+      "aggregates": [
+        {
+          "function": "count",
+          "expr": "*",
+          "as": "case_count"
+        }
+      ],
+      "order_by": [
+        "fonds_no"
+      ]
+    },
+    {
+      "id": "q_file_pages_by_year_retention",
+      "description": "按年度与保管期限汇总文件页数",
+      "from": {
+        "table": "cases",
+        "alias": "c"
+      },
+      "joins": [
+        {
+          "id": "j_cases_files",
+          "type": "inner",
+          "table": "files",
+          "alias": "d",
+          "on": [
+            {
+              "left": "c.case_id",
+              "right": "d.case_id"
+            }
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "expr": "c.year",
+          "as": "year",
+          "normalize": "year"
+        },
+        {
+          "expr": "c.retention_period",
+          "as": "retention_period",
+          "normalize": "retention"
+        }
+      ],
+      "aggregates": [
+        {
+          "function": "sum",
+          "expr": "d.pages",
+          "as": "file_pages"
+        },
+        {
+          "function": "count",
+          "expr": "*",
+          "as": "file_count"
+        }
+      ],
+      "order_by": [
+        "year",
+        "retention_period"
+      ]
+    }
+  ],
+  "normalization_rules": {
+    "year": "null/blank -> UNKNOWN_YEAR; integer or integer-like string -> canonical decimal without leading zeros; other values -> INVALID_YEAR",
+    "retention": "null/blank -> UNKNOWN_RETENTION; 30 and '30' and '30年' -> '30年'; '永久' is preserved; other values -> 'OTHER:<trimmed text>'"
+  }
+}
