@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "generator": "gsb.generator",
+  "generator_version": "1.0.0",
+  "seed": 20261129,
+  "time_unit_us": 1,
+  "start_platform_time_us": 1800000000000000,
+  "platform_node_id": "PLATFORM",
+  "files": {
+    "terminals": "terminals.json",
+    "topology": "topology.json",
+    "measurements": "measurements.jsonl",
+    "events": "events.json",
+    "ground_truth": "ground_truth.json"
+  },
+  "counts": {
+    "terminals": 8,
+    "links": 26,
+    "events": 7,
+    "measurement_lines": 1170,
+    "ground_truth_samples": 1168,
+    "injected_outliers": 3
+  },
+  "clock_definition": "bias_us = terminal_clock_us - platform_clock_us",
+  "measurement_equation": {
+    "rtt_us": "(t4 - t1) - (t3 - t2)",
+    "one_way_delay_us": "rtt_us / 2",
+    "bias_us": "((t4 - t3) - (t2 - t1)) / 2"
+  },
+  "rejection_rule": "rtt_us <= 0 or rtt_us / 2 > 2 * route_baseline_us",
+  "structural_fixtures": [
+    "one duplicate terminal receive clock",
+    "one unregistered access point",
+    "two same-terminal records swapped in file order"
+  ]
+}

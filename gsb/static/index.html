@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地面保障网络链路估计</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #17212b;
+      --muted: #66717d;
+      --line: #d8dee5;
+      --accent: #0b6bcb;
+      --warn: #c74618;
+      --ok: #18794e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11161c;
+        --panel: #182029;
+        --ink: #e7edf3;
+        --muted: #9aa7b4;
+        --line: #2c3844;
+        --accent: #65a9f3;
+        --warn: #ff8b65;
+        --ok: #56d49a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 ui-sans-serif, system-ui, "Microsoft YaHei", sans-serif;
+    }
+    header {
+      padding: 20px 28px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0 0 5px; font-size: 20px; letter-spacing: .01em; }
+    h2 { margin: 0 0 12px; font-size: 15px; }
+    .sub { color: var(--muted); }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(330px, .65fr);
+      gap: 16px;
+      padding: 16px 28px 32px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 15px;
+      min-width: 0;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+    select, input, button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 7px 9px;
+      font: inherit;
+    }
+    button {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--accent); }
+    canvas { width: 100%; height: 230px; display: block; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 9px;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 12px; }
+    .metric strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 5px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .warn { color: var(--warn); }
+    .ok { color: var(--ok); }
+    .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .swatch { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
+    .full { grid-column: 1 / -1; }
+    form.event { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+    form.event .wide { grid-column: 1 / -1; }
+    .statusline { margin-top: 8px; color: var(--muted); }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; padding: 12px; }
+      header { padding: 16px 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>机场地面保障网络 · 时钟偏差与单向时延估计</h1>
+    <div class="sub">固定种子工程回放 · 95% 不确定度带 · 切换突变与链路异常可追溯</div>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="toolbar">
+        <label>终端<select id="terminal"></select></label>
+        <label>起点 us（空=全部）<input id="start" type="number" placeholder="platform us"></label>
+        <label>终点 us（空=全部）<input id="end" type="number" placeholder="platform us"></label>
+        <button id="refresh">回放</button>
+        <button id="fit" class="secondary">显示全部</button>
+      </div>
+      <h2>时钟偏差估计 / 真值</h2>
+      <canvas id="bias-chart"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--accent)"></i>估计</span>
+        <span><i class="swatch" style="background:var(--ok)"></i>真值</span>
+        <span><i class="swatch" style="background:var(--warn)"></i>突变触发</span>
+      </div>
+      <h2 style="margin-top:20px">单向时延估计 / 95% 区间 / 真值</h2>
+      <canvas id="delay-chart"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:var(--accent)"></i>估计</span>
+        <span><i class="swatch" style="background:color-mix(in srgb, var(--accent) 20%, transparent)"></i>95% 区间</span>
+        <span><i class="swatch" style="background:var(--ok)"></i>真值</span>
+      </div>
+      <div id="chart-status" class="statusline"></div>
+    </section>
+    <aside class="panel">
+      <h2>终端状态</h2>
+      <div class="metric-grid">
+        <div class="metric"><span>估计样本</span><strong id="m-count">-</strong></div>
+        <div class="metric"><span>突变次数</span><strong id="m-jumps">-</strong></div>
+        <div class="metric"><span>未收敛样本</span><strong id="m-unconv">-</strong></div>
+        <div class="metric"><span>末次偏差 us</span><strong id="m-bias">-</strong></div>
+      </div>
+      <h2>最新测量</h2>
+      <table>
+        <thead><tr><th>序号</th><th>估计偏差</th><th>单向时延</th><th>95% 区间</th></tr></thead>
+        <tbody id="latest"></tbody>
+      </table>
+    </aside>
+    <section class="panel full">
+      <h2>异常链路与归因</h2>
+      <table>
+        <thead>
+          <tr><th>链路</th><th>起止 us</th><th>均值/峰值超额</th><th>判定</th><th>归因顺序</th><th>影响终端</th></tr>
+        </thead>
+        <tbody id="anomalies"></tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2>提交移动 / 切换事件</h2>
+      <form class="event" id="event-form">
+        <label class="wide">事件编号（可空）<input name="event_id" placeholder="EVT-API-0008"></label>
+        <label>终端<select name="terminal_id" id="event-terminal"></select></label>
+        <label>逻辑时刻 us<input name="time_us" type="number" required></label>
+        <label>原接入点<input name="from_access_point_id" required></label>
+        <label>新接入点<input name="to_access_point_id" required></label>
+        <label class="wide">原因<input name="reason" value="local_handover_review"></label>
+        <button class="wide" type="submit">提交并增量重算</button>
+      </form>
+      <div id="event-result" class="statusline"></div>
+    </section>
+    <section class="panel">
+      <h2>工程状态</h2>
+      <table id="status-table"></table>
+    </section>
+  </main>
+  <script>
+    const state = { terminals: [], replay: null, anomalies: [], status: null };
+    const $ = (id) => document.getElementById(id);
+    const fmt = (v, n = 1) => Number.isFinite(v) ? Number(v).toFixed(n) : "-";
+    const fmtTime = (v) => Number(v).toLocaleString("zh-CN");
+    const esc = (v) => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+    async function getJson(url, options) {
+      const response = await fetch(url, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || response.statusText);
+      return data;
+    }
+
+    function drawChart(canvas, points, valueKey, truthKey, band, jumps) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(600, rect.width * dpr);
+      canvas.height = 230 * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+      ctx.clearRect(0, 0, width, height);
+      const pad = {left: 62, right: 14, top: 12, bottom: 28};
+      const xs = points.map(p => p.platform_time_us);
+      const values = [];
+      for (const p of points) {
+        if (Number.isFinite(p[valueKey])) values.push(p[valueKey]);
+        if (p.truth && Number.isFinite(p.truth[truthKey])) values.push(p.truth[truthKey]);
+        if (band) {
+          if (Number.isFinite(p.one_way_ci95_low_us)) values.push(p.one_way_ci95_low_us);
+          if (Number.isFinite(p.one_way_ci95_high_us)) values.push(p.one_way_ci95_high_us);
+        }
+      }
+      if (!xs.length || !values.length) return;
+      let minX = Math.min(...xs), maxX = Math.max(...xs);
+      let minY = Math.min(...values), maxY = Math.max(...values);
+      if (minX === maxX) { minX -= 1; maxX += 1; }
+      if (minY === maxY) { minY -= 1; maxY += 1; }
+      const yPad = (maxY - minY) * .08;
+      minY -= yPad; maxY += yPad;
+      const x = (v) => pad.left + (v - minX) / (maxX - minX) * (width - pad.left - pad.right);
+      const y = (v) => height - pad.bottom - (v - minY) / (maxY - minY) * (height - pad.top - pad.bottom);
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line");
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+      ctx.font = "11px ui-sans-serif, system-ui";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const value = minY + (maxY - minY) * i / 4;
+        const py = y(value);
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(width - pad.right, py); ctx.stroke();
+        ctx.fillText(fmt(value, 0), 6, py + 4);
+      }
+      if (band) {
+        ctx.beginPath();
+        points.forEach((p, i) => i ? ctx.lineTo(x(p.platform_time_us), y(p.one_way_ci95_high_us)) : ctx.moveTo(x(p.platform_time_us), y(p.one_way_ci95_high_us)));
+        [...points].reverse().forEach(p => ctx.lineTo(x(p.platform_time_us), y(p.one_way_ci95_low_us)));
+        ctx.closePath();
+        ctx.fillStyle = "color-mix(in srgb, var(--accent) 19%, transparent)";
+        ctx.fill();
+      }
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--ok");
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      let started = false;
+      for (const p of points) {
+        if (!p.truth || !Number.isFinite(p.truth[truthKey])) continue;
+        const py = y(p.truth[truthKey]);
+        if (!started) { ctx.moveTo(x(p.platform_time_us), py); started = true; }
+        else ctx.lineTo(x(p.platform_time_us), py);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      started = false;
+      for (const p of points) {
+        if (!Number.isFinite(p[valueKey])) continue;
+        const py = y(p[valueKey]);
+        if (!started) { ctx.moveTo(x(p.platform_time_us), py); started = true; }
+        else ctx.lineTo(x(p.platform_time_us), py);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--warn");
+      for (const p of points.filter(p => jumps && p.jump_detected)) {
+        const px = x(p.platform_time_us);
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, height - pad.bottom); ctx.stroke();
+      }
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted");
+      ctx.fillText(fmtTime(minX), pad.left, height - 8);
+      const endText = fmtTime(maxX);
+      ctx.fillText(endText, width - pad.right - ctx.measureText(endText).width, height - 8);
+    }
+
+    function render() {
+      const points = state.replay?.points || [];
+      drawChart($("bias-chart"), points, "bias_est_us", "bias_us", false, true);
+      drawChart($("delay-chart"), points, "one_way_est_us", "one_way_us", true, false);
+      const accepted = points.filter(p => p.status === "accepted");
+      $("m-count").textContent = accepted.length;
+      $("m-jumps").textContent = accepted.filter(p => p.jump_detected).length;
+      $("m-unconv").textContent = accepted.filter(p => p.unconverged).length;
+      $("m-bias").textContent = accepted.length ? fmt(accepted[accepted.length - 1].bias_est_us, 1) : "-";
+      $("latest").innerHTML = accepted.slice(-7).reverse().map(p => `
+        <tr>
+          <td>${p.sequence_no}</td>
+          <td class="num">${fmt(p.bias_est_us)}</td>
+          <td class="num">${fmt(p.one_way_est_us)}</td>
+          <td class="num">${fmt(p.one_way_ci95_low_us, 0)}..${fmt(p.one_way_ci95_high_us, 0)}</td>
+        </tr>`).join("");
+      $("chart-status").textContent = points.length
+        ? `回放 ${points.length} 条测量；展示 ${fmtTime(points[0].platform_time_us)} 至 ${fmtTime(points[points.length - 1].platform_time_us)} us`
+        : "当前窗口没有测量";
+    }
+
+    async function loadTerminal() {
+      const terminal = $("terminal").value;
+      if (!terminal) return;
+      const params = new URLSearchParams({include_truth: "true"});
+      if ($("start").value) params.set("start_us", $("start").value);
+      if ($("end").value) params.set("end_us", $("end").value);
+      state.replay = await getJson(`/api/terminals/${encodeURIComponent(terminal)}/replay?${params}`);
+      render();
+    }
+
+    async function loadAnomalies() {
+      const data = await getJson("/api/anomalies");
+      state.anomalies = data.anomalies;
+      $("anomalies").innerHTML = data.anomalies.map(item => `
+        <tr>
+          <td>${esc(item.link_id)}</td>
+          <td>${fmtTime(item.start_us)} .. ${fmtTime(item.end_us)}</td>
+          <td class="num">${fmt(item.mean_extra_us)} / ${fmt(item.peak_extra_us)}</td>
+          <td class="${item.cause === "clock_bias_unconverged" ? "warn" : ""}">${esc(item.cause)}</td>
+          <td>${item.attribution_order.map(o => `${esc(o.link_id)}(${fmt(o.extra_us, 0)})`).join(" &gt; ")}</td>
+          <td>${item.affected_terminals.map(esc).join(", ")}</td>
+        </tr>`).join("");
+    }
+
+    async function loadStatus() {
+      state.status = await getJson("/api/status");
+      const s = state.status;
+      $("status-table").innerHTML = `
+        <tr><th>种子</th><td>${s.seed}</td></tr>
+        <tr><th>估计行</th><td>${s.estimates}</td></tr>
+        <tr><th>接受 / 拒绝</th><td>${s.measurement_status.accepted || 0} / ${s.measurement_status.rejected || 0}</td></tr>
+        <tr><th>结构错误</th><td>${s.structural_errors}</td></tr>
+        <tr><th>异常区间</th><td>${s.anomalies}</td></tr>
+        <tr><th>工程指纹</th><td><code>${s.dataset_fingerprint.slice(0, 16)}…</code></td></tr>`;
+    }
+
+    async function boot() {
+      const data = await getJson("/api/terminals");
+      state.terminals = data.terminals;
+      $("terminal").innerHTML = data.terminals.map(t => `<option value="${esc(t.terminal_id)}">${esc(t.terminal_id)} · ${esc(t.vehicle_type)}</option>`).join("");
+      $("event-terminal").innerHTML = $("terminal").innerHTML;
+      await Promise.all([loadTerminal(), loadAnomalies(), loadStatus()]);
+    }
+
+    $("refresh").onclick = () => loadTerminal().catch(err => $("chart-status").textContent = err.message);
+    $("terminal").onchange = () => loadTerminal().catch(err => $("chart-status").textContent = err.message);
+    $("fit").onclick = () => { $("start").value = ""; $("end").value = ""; loadTerminal(); };
+    $("event-form").onsubmit = async (event) => {
+      event.preventDefault();
+      const form = new FormData(event.target);
+      const payload = {
+        event_id: form.get("event_id") || null,
+        event_type: "handover",
+        terminal_id: form.get("terminal_id"),
+        time_us: Number(form.get("time_us")),
+        from_access_point_id: form.get("from_access_point_id"),
+        to_access_point_id: form.get("to_access_point_id"),
+        reason: form.get("reason") || ""
+      };
+      try {
+        const result = await getJson("/api/events", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(payload)
+        });
+        $("event-result").textContent = `已重算：${result.recomputed_terminals.join(", ")}；差异摘要 ${JSON.stringify(result.differences)}`;
+        await Promise.all([loadTerminal(), loadAnomalies(), loadStatus()]);
+      } catch (err) {
+        $("event-result").textContent = `提交失败：${err.message}`;
+      }
+    };
+    boot().catch(err => document.body.insertAdjacentHTML("beforeend", `<p style="padding:20px">${esc(err.message)}</p>`));
+  </script>
+</body>
+</html>
