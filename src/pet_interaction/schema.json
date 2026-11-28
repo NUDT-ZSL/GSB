@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/pet-interaction/project.schema.json",
+  "title": "Pet Interaction Teaching Project",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "seed",
+    "video",
+    "camera",
+    "skeletons",
+    "props",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "project_id": {"type": "string", "minLength": 1},
+    "seed": {"type": "integer"},
+    "video": {
+      "type": "object",
+      "required": ["fps", "frame_count", "timecodes_ms"],
+      "properties": {
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "frame_count": {"type": "integer", "minimum": 1},
+        "timecodes_ms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["focal_length_px", "principal_point"],
+      "properties": {
+        "focal_length_px": {"type": "number", "exclusiveMinimum": 0},
+        "principal_point": {
+          "type": "array",
+          "prefixItems": [{"type": "number"}, {"type": "number"}],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "skeletons": {
+      "type": "object",
+      "required": ["pet", "owner"],
+      "additionalProperties": {
+        "$ref": "#/$defs/skeleton"
+      }
+    },
+    "props": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["min", "max"],
+        "properties": {
+          "min": {"$ref": "#/$defs/vec3"},
+          "max": {"$ref": "#/$defs/vec3"}
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "start_frame", "end_frame", "intensity"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "minLength": 1},
+          "start_frame": {"type": "integer", "minimum": 0},
+          "end_frame": {"type": "integer", "minimum": 0},
+          "intensity": {"type": "number", "minimum": 0, "maximum": 1},
+          "prop_id": {"type": "string"},
+          "direction": {"$ref": "#/$defs/vec3"}
+        }
+      }
+    },
+    "config": {"type": "object"}
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "prefixItems": [
+        {"type": "number"},
+        {"type": "number"},
+        {"type": "number"}
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "skeleton": {
+      "type": "object",
+      "required": ["joint_names", "frames"],
+      "properties": {
+        "joint_names": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["frame", "timecode_ms", "keypoints"],
+            "properties": {
+              "frame": {"type": "integer", "minimum": 0},
+              "timecode_ms": {"type": "number", "minimum": 0},
+              "keypoints": {"type": "object"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
