@@ -1,0 +1,267 @@
+{
+  "edges": [
+    {
+      "capacity": 1200,
+      "current_load": 720,
+      "edge_id": "edge-gateway-catalog",
+      "from": "svc-gateway",
+      "record_id": "REG-EDGE-001",
+      "to": "svc-catalog"
+    },
+    {
+      "capacity": 1100,
+      "current_load": 680,
+      "edge_id": "edge-gateway-inventory",
+      "from": "svc-gateway",
+      "record_id": "REG-EDGE-002",
+      "to": "svc-inventory"
+    },
+    {
+      "capacity": 800,
+      "current_load": 320,
+      "edge_id": "edge-catalog-inventory",
+      "from": "svc-catalog",
+      "record_id": "REG-EDGE-003",
+      "to": "svc-inventory"
+    },
+    {
+      "capacity": 700,
+      "current_load": 350,
+      "edge_id": "edge-catalog-order",
+      "from": "svc-catalog",
+      "record_id": "REG-EDGE-004",
+      "to": "svc-order-api"
+    },
+    {
+      "capacity": 450,
+      "current_load": 560,
+      "edge_id": "edge-inventory-order",
+      "from": "svc-inventory",
+      "record_id": "REG-EDGE-005",
+      "to": "svc-order-api"
+    },
+    {
+      "capacity": 550,
+      "current_load": 410,
+      "edge_id": "edge-inventory-dispatch",
+      "from": "svc-inventory",
+      "record_id": "REG-EDGE-006",
+      "to": "svc-dispatch"
+    },
+    {
+      "capacity": 650,
+      "current_load": 390,
+      "edge_id": "edge-order-dispatch",
+      "from": "svc-order-api",
+      "record_id": "REG-EDGE-007",
+      "to": "svc-dispatch"
+    },
+    {
+      "capacity": 500,
+      "current_load": 310,
+      "edge_id": "edge-dispatch-warehouse",
+      "from": "svc-dispatch",
+      "record_id": "REG-EDGE-008",
+      "to": "svc-warehouse"
+    },
+    {
+      "capacity": 100,
+      "current_load": 20,
+      "edge_id": "edge-legacy-catalog",
+      "from": "svc-legacy-probe",
+      "record_id": "REG-EDGE-009",
+      "to": "svc-catalog"
+    }
+  ],
+  "name": "After-sales spare parts service chain",
+  "scenario_id": "spares-supply-20261129",
+  "services": [
+    {
+      "business_level": 5,
+      "dc": "dc-east",
+      "name": "Service portal gateway",
+      "record_id": "REG-SVC-001",
+      "service_id": "svc-gateway",
+      "stages": {
+        "order_acceptance": {
+          "required": false,
+          "weight": 0.25
+        },
+        "query": {
+          "required": false,
+          "weight": 0.25
+        },
+        "transfer_dispatch": {
+          "required": false,
+          "weight": 0.25
+        }
+      },
+      "stations": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-004",
+        "ST-005",
+        "ST-006"
+      ],
+      "team": "gateway-oncall"
+    },
+    {
+      "business_level": 5,
+      "dc": "dc-east",
+      "name": "Spare-part catalog",
+      "record_id": "REG-SVC-002",
+      "service_id": "svc-catalog",
+      "stages": {
+        "order_acceptance": {
+          "required": false,
+          "weight": 0.15
+        },
+        "query": {
+          "required": true,
+          "weight": 1.0
+        }
+      },
+      "stations": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-004"
+      ],
+      "team": "catalog-oncall"
+    },
+    {
+      "business_level": 4,
+      "dc": "dc-north",
+      "name": "Inventory availability",
+      "record_id": "REG-SVC-003",
+      "service_id": "svc-inventory",
+      "stages": {
+        "order_acceptance": {
+          "required": true,
+          "weight": 0.75
+        },
+        "query": {
+          "required": false,
+          "weight": 0.55
+        },
+        "transfer_dispatch": {
+          "required": false,
+          "weight": 0.2
+        }
+      },
+      "stations": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-004",
+        "ST-005",
+        "ST-006"
+      ],
+      "team": "inventory-oncall"
+    },
+    {
+      "business_level": 5,
+      "dc": "dc-east",
+      "name": "Order acceptance API",
+      "record_id": "REG-SVC-004",
+      "service_id": "svc-order-api",
+      "stages": {
+        "order_acceptance": {
+          "required": true,
+          "weight": 1.0
+        },
+        "transfer_dispatch": {
+          "required": false,
+          "weight": 0.35
+        }
+      },
+      "stations": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-004",
+        "ST-005"
+      ],
+      "team": "order-oncall"
+    },
+    {
+      "business_level": 4,
+      "dc": "dc-north",
+      "name": "Transfer dispatch",
+      "record_id": "REG-SVC-005",
+      "service_id": "svc-dispatch",
+      "stages": {
+        "transfer_dispatch": {
+          "required": true,
+          "weight": 1.0
+        }
+      },
+      "stations": [
+        "ST-002",
+        "ST-003",
+        "ST-004",
+        "ST-005",
+        "ST-006"
+      ],
+      "team": "dispatch-oncall"
+    },
+    {
+      "business_level": 3,
+      "dc": "dc-west",
+      "name": "Warehouse receipt worker",
+      "record_id": "REG-SVC-006",
+      "service_id": "svc-warehouse",
+      "stages": {
+        "transfer_dispatch": {
+          "required": false,
+          "weight": 0.35
+        }
+      },
+      "stations": [
+        "ST-003",
+        "ST-004",
+        "ST-005",
+        "ST-006"
+      ],
+      "team": "warehouse-oncall"
+    },
+    {
+      "business_level": 2,
+      "dc": "",
+      "name": "Legacy station probe relay",
+      "record_id": "REG-SVC-007",
+      "service_id": "svc-legacy-probe",
+      "stages": {
+        "query": {
+          "required": false,
+          "weight": 0.2
+        }
+      },
+      "stations": [
+        "ST-006"
+      ],
+      "team": "legacy-oncall"
+    },
+    {
+      "business_level": 4,
+      "dc": "dc-east",
+      "name": "Duplicate catalog declaration",
+      "record_id": "REG-SVC-008",
+      "service_id": "svc-catalog",
+      "stages": {
+        "query": {
+          "required": true,
+          "weight": 1.0
+        }
+      },
+      "stations": [
+        "ST-001",
+        "ST-002",
+        "ST-003",
+        "ST-004"
+      ],
+      "team": "catalog-backup"
+    }
+  ]
+}
