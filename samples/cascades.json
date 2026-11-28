@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "description": "Close open refunds first, void every ticket of the order, then release the linked seats. This follows the declared child-before-parent dependency order and never releases a seat before its ticket is VOID.",
+      "event": "order_close",
+      "id": "order.close",
+      "root_table": "order",
+      "steps": [
+        {
+          "id": "close_refunds",
+          "match": {
+            "order_id": "$order.id",
+            "status": "OPEN"
+          },
+          "operation": "update",
+          "set": {
+            "closed_at": "$event.occurred_at",
+            "status": "CLOSED"
+          },
+          "target": "refund_application"
+        },
+        {
+          "depends_on": [
+            "close_refunds"
+          ],
+          "id": "void_tickets",
+          "match": {
+            "order_id": "$order.id"
+          },
+          "operation": "update",
+          "set": {
+            "status": "VOID",
+            "updated_at": "$event.occurred_at"
+          },
+          "target": "ticket"
+        },
+        {
+          "depends_on": [
+            "void_tickets"
+          ],
+          "id": "release_seats",
+          "match": {},
+          "operation": "update",
+          "set": {
+            "released_at": "$event.occurred_at",
+            "status": "RELEASED"
+          },
+          "target": "seat",
+          "via": {
+            "match": {
+              "order_id": "$order.id",
+              "status": "VOID"
+            },
+            "table": "ticket",
+            "target_match": {
+              "id": "$via.seat_id"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "version": 1
+}
