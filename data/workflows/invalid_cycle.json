@@ -1,0 +1,88 @@
+{
+  "workflow_id": "invalid_cycle",
+  "name": "依赖成环的坏流程",
+  "version": 1,
+  "steps": [
+    {
+      "order": 0,
+      "step_id": "step_a",
+      "name": "步骤 A",
+      "service": "demo",
+      "depends_on": [
+        "step_c"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "timeout_seconds": 10,
+      "compensation": {
+        "action": "undo_a",
+        "service": "demo",
+        "timeout_seconds": 5,
+        "releases": [
+          "BENCH"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "BENCH",
+          "resource_id": "{bench_id}",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "step_id": "step_b",
+      "name": "步骤 B",
+      "service": "demo",
+      "depends_on": [
+        "step_a"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "timeout_seconds": 10,
+      "compensation": {
+        "action": "undo_b",
+        "service": "demo",
+        "timeout_seconds": 5,
+        "releases": [
+          "DEVICE"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "DEVICE",
+          "resource_id": "{device_id}",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "step_id": "step_c",
+      "name": "步骤 C",
+      "service": "demo",
+      "depends_on": [
+        "step_b"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "timeout_seconds": 10,
+      "compensation": {
+        "action": "undo_c",
+        "service": "demo",
+        "timeout_seconds": 5,
+        "releases": [
+          "DOOR"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "DOOR",
+          "resource_id": "{door_id}",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

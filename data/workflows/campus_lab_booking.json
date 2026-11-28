@@ -1,0 +1,138 @@
+{
+  "workflow_id": "campus_lab_booking",
+  "name": "校园实验台预约三步流程",
+  "version": 1,
+  "steps": [
+    {
+      "order": 0,
+      "step_id": "accept_reservation",
+      "name": "预约受理与计费预占",
+      "service": "booking-service",
+      "depends_on": [],
+      "inputs": [
+        {
+          "name": "transaction_id",
+          "from": "request.transaction_id"
+        },
+        {
+          "name": "department",
+          "from": "request.department"
+        },
+        {
+          "name": "bench_id",
+          "from": "request.bench_id"
+        },
+        {
+          "name": "fee_cents",
+          "from": "request.fee_cents"
+        }
+      ],
+      "outputs": [
+        "booking_id",
+        "bench_id",
+        "fee_cents",
+        "billing_account"
+      ],
+      "timeout_seconds": 30,
+      "compensation": {
+        "action": "cancel_booking",
+        "service": "booking-service",
+        "timeout_seconds": 10,
+        "releases": [
+          "BENCH",
+          "BILLING"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "BENCH",
+          "resource_id": "{bench_id}",
+          "quantity": 1
+        },
+        {
+          "resource_type": "BILLING",
+          "resource_id": "{billing_account}",
+          "quantity": "{fee_cents}"
+        }
+      ]
+    },
+    {
+      "order": 1,
+      "step_id": "allocate_device",
+      "name": "实验设备分配",
+      "service": "equipment-service",
+      "depends_on": [
+        "accept_reservation"
+      ],
+      "inputs": [
+        {
+          "name": "booking_id",
+          "from": "output.accept_reservation.booking_id"
+        },
+        {
+          "name": "device_id",
+          "from": "request.device_id"
+        }
+      ],
+      "outputs": [
+        "lease_id",
+        "device_id"
+      ],
+      "timeout_seconds": 20,
+      "compensation": {
+        "action": "release_device",
+        "service": "equipment-service",
+        "timeout_seconds": 15,
+        "releases": [
+          "DEVICE"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "DEVICE",
+          "resource_id": "{device_id}",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "step_id": "authorize_access",
+      "name": "实验室门禁授权",
+      "service": "access-service",
+      "depends_on": [
+        "allocate_device"
+      ],
+      "inputs": [
+        {
+          "name": "booking_id",
+          "from": "output.accept_reservation.booking_id"
+        },
+        {
+          "name": "door_id",
+          "from": "request.door_id"
+        }
+      ],
+      "outputs": [
+        "access_grant_id",
+        "door_id"
+      ],
+      "timeout_seconds": 20,
+      "compensation": {
+        "action": "revoke_access",
+        "service": "access-service",
+        "timeout_seconds": 10,
+        "releases": [
+          "DOOR"
+        ]
+      },
+      "resource_effects": [
+        {
+          "resource_type": "DOOR",
+          "resource_id": "{door_id}",
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

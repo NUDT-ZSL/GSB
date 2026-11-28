@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "edits": [
+    {
+      "edit_id": "EDIT-0001",
+      "logical_time": 2500,
+      "op": "update_timeout",
+      "step_id": "allocate_device",
+      "timeout_seconds": 45,
+      "reason": "设备服务高峰期限流，放宽分配步骤超时阈值"
+    },
+    {
+      "edit_id": "EDIT-0002",
+      "logical_time": 3300,
+      "op": "reorder",
+      "new_order": [
+        "accept_reservation",
+        "authorize_access",
+        "allocate_device"
+      ],
+      "new_depends_on": {
+        "authorize_access": [
+          "accept_reservation"
+        ],
+        "allocate_device": [
+          "accept_reservation"
+        ]
+      },
+      "reason": "先校验门禁资格，再分配实体设备；仅续算区间内事务"
+    }
+  ]
+}

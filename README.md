@@ -1,19 +1,258 @@
-校园计算与实验设施中心把实验台预约、设备借用与实验室门禁打通后，一笔预约要横跨预约受理、设备分配、门禁授权和计费扣费多个异构服务。请求受理成功而后续某一步失败时，简单地把整笔预约撤掉会误伤已被其他预约占用的设备；补偿动作重复执行或逆序执行，又会造成设备台账与门禁授权状态相互矛盾。流程编辑人员还经常调整步骤顺序或放宽超时阈值，重启全部在途事务会让实验台资源剧烈抖动。协调平台需要先在本地把长事务的步骤推进、检查点留存、逆序补偿和编辑后的增量续算做成可复核的内核，再接入真实服务。
+# 校园实验台长事务协调内核
 
-任务环境与准备：
-在 Linux（WSL Ubuntu）上准备 Python 3 运行环境，仅使用标准库实现，不安装第三方包。
-在空工作区创建项目，按题面约定放置确定性生成的预约请求流、流程定义、步骤执行结果事件与流程编辑操作样本，并保留生成脚本以便复现。
-准备独立的全量顺序执行基准与幂等补偿参考脚本，用于结果比对；运行入口、样本路径与本地存储位置在项目内固定说明。
+本项目在本地实现一个可复核的长事务协调内核，覆盖实验台预约受理、设备分配、
+门禁授权与计费预占。项目只使用 Python 标准库，不依赖数据库、消息队列或第三方包。
 
-业务要求：
-1. 读取确定性预约请求流与三步服务流程定义，把每个步骤的输入输出、补偿动作、超时阈值归一为统一事务模型，校验步骤依赖无环、补偿动作声明完整，对缺失补偿或成环的流程给出具体错误码并拒绝装载。
-2. 按逻辑时刻推进事务状态机，每步执行结果事件到达时更新步骤状态并留存检查点快照，快照记录步骤位次、资源占用明细与位点标识；输出逐事务的步骤状态序列与当前资源占用量，对乱序或重复到达的事件按事务位次判定处理或拒绝。
-3. 当步骤失败、超时或人工中止时，从当前检查点起按已完成步骤的逆序触发补偿动作，补偿前校验该动作是否已执行过以避免重复回退；输出补偿动作顺序清单以及每步回退前后设备台账与门禁授权占用的对比。
-4. 流程步骤顺序或超时阈值发生局部编辑后，沿步骤依赖边推导受影响的事务与步骤区间，仅对区间内事务从最近检查点做增量续算或补偿，区间外事务状态保持不变；输出受影响事务清单与增量结果。
-5. 对进入补偿终态的事务逐项核对设备台账与门禁授权是否回到一致状态，识别补偿后仍被占用或未释放的资源，输出已补偿事务清单与逐事务一致性结论，不一致项须能追溯到具体检查点与补偿动作。
-6. 检查点与补偿账目需持久化到本地存储，进程中断后重新加载时依据位点标识识别版本变化并从最近检查点继续补偿，已补偿步骤不得再次执行，续算后的事务状态需与未中断执行的结果一致。
-7. 对超时判定区分可处理的取消信号与强制终止：取消到达时须在当前步骤边界记录中止点并进入补偿链路，而对已被强制终止且无退出记录的事务，只能依据持久化的检查点与补偿账目重建，并如实标注为待核对而非假定已完成。
-8. 按资源类型与院系汇总预约成功率、补偿率与悬挂事务数，并以全量顺序执行作为基准核对成功事务资源占用终态、以独立幂等补偿参考结果核对失败事务的回退结果，输出检查点续算前后逐事务状态一致性核对报告。
+核心能力：
 
-验收：
-用确定性预约流与流程编辑操作运行内核，核对逐事务状态序列、补偿顺序与资源占用对比，并验证编辑增量续算与全量基准一致。
+- 三步流程归一化、依赖无环校验、补偿声明完整性校验；
+- 按逻辑时刻推进的步骤状态机、事件位次裁决、超时取消；
+- 持久化检查点、共享资源引用计数、逆序且幂等的补偿账目；
+- 流程超时阈值/步骤顺序局部编辑后的增量续算；
+- 崩溃重载、检查点版本识别、补偿断点续跑；
+- 可处理取消与无退出记录强制终止的差异处理；
+- 按院系/资源类型汇总、全量基准比对、独立幂等补偿参考比对。
+
+## 环境
+
+```bash
+python3 --version   # Python 3.10+，WSL Ubuntu 自带环境即可
+```
+
+不需要 `pip install`。所有实现均使用标准库。
+
+## 快速开始
+
+在项目根目录执行：
+
+```bash
+# 1. 重新生成确定性样本（可选，样本已提交）
+python3 scripts/generate_samples.py
+
+# 2. 一键完成正常执行、模拟崩溃、恢复续算、独立基准与报告
+python3 -m lab_saga demo
+
+# 3. 单元测试
+python3 -m unittest discover -s tests -v
+```
+
+`demo` 成功时退出码为 `0`，控制台输出 `"verdict": "PASS"`，并生成：
+
+| 产物 | 说明 |
+| --- | --- |
+| `artifacts/verification_report.md` | 中文验收报告 |
+| `artifacts/verification.json` | 机器可读核对结果 |
+| `artifacts/run_result.json` | 正常全流程逐事务结果 |
+| `artifacts/resumed_result.json` | 崩溃恢复后的逐事务结果 |
+| `artifacts/pre_resume_state.json` | 恢复前的持久化状态快照 |
+| `artifacts/full_benchmark.json` | 独立全量顺序执行基准 |
+| `artifacts/idempotent_reference.json` | 独立幂等补偿参考结果 |
+| `artifacts/summary.json` | 一键验收摘要 |
+
+## 固定路径
+
+| 路径 | 用途 |
+| --- | --- |
+| `data/requests.json` | 12 笔确定性预约请求 |
+| `data/workflows/campus_lab_booking.json` | 正式三步流程定义 |
+| `data/workflows/invalid_missing_compensation.json` | 缺失补偿的拒绝样本 |
+| `data/workflows/invalid_cycle.json` | 依赖成环的拒绝样本 |
+| `data/events.json` | 36 个步骤结果/取消/强制终止/重复/乱序事件 |
+| `data/edits.json` | 2 次局部流程编辑 |
+| `data/scenario.json` | 场景元数据与预期终态数量 |
+| `var/main/state.json` | 正常执行的事务、资源、事件与恢复状态 |
+| `var/main/checkpoints/` | 按事务保存的不可变检查点 |
+| `var/main/journal.jsonl` | fsync 的状态机/补偿审计日志 |
+| `var/crash/` | 模拟中断后恢复使用的同一布局 |
+| `scripts/generate_samples.py` | 确定性样本生成器 |
+| `scripts/run_full_baseline.py` | 独立全量顺序执行基准 |
+| `scripts/run_idempotent_reference.py` | 独立幂等补偿参考实现 |
+
+## 样本场景
+
+流程有三个步骤：
+
+1. `accept_reservation`：预约受理，占用 `BENCH` 与 `BILLING`；
+2. `allocate_device`：设备分配，占用 `DEVICE`；
+3. `authorize_access`：门禁授权，占用 `DOOR`。
+
+样本中的 `GPU-POOL-01`、`OPTICS-POOL-01`、共享门禁与计费账户会被多个事务同时持有。
+补偿只删除当前事务自己的持有量，不会把其他事务正在使用的资源一并释放。
+
+12 笔事务的预期终态：
+
+| 终态 | 数量 | 典型样本 |
+| --- | --- | --- |
+| `SUCCEEDED` | 6 | 全步骤成功 |
+| `COMPENSATED` | 5 | 步骤失败、超时取消、人工取消 |
+| `NEEDS_REVIEW` | 1 | 无退出记录的强制终止，保留资源待人工核对 |
+
+事件中额外包含：
+
+- 重复事件位次；
+- 重复 `event_id`；
+- 跨位次乱序事件；
+- 可补偿的人工取消与超时取消；
+- `exit_record=false` 的强制终止；
+- 一次超时阈值放宽编辑；
+- 一次步骤顺序/依赖局部重排编辑。
+
+## 工作流模型与错误码
+
+加载时会把步骤的 `inputs`、`outputs`、`timeout_seconds/timeout_ms`、
+`resource_effects` 与 `compensation` 归一为统一模型。校验失败时不会创建存储目录。
+
+关键错误码：
+
+| 错误码 | 含义 |
+| --- | --- |
+| `WF_MISSING_COMPENSATION` | 步骤未声明补偿动作 |
+| `WF_INCOMPLETE_COMPENSATION` | 补偿未覆盖步骤的全部资源类型 |
+| `WF_CYCLE` | 步骤依赖成环 |
+| `WF_UNKNOWN_DEPENDENCY` | 依赖不存在的步骤 |
+| `WF_DUPLICATE_STEP_ID` | 步骤 ID 重复 |
+| `WF_DUPLICATE_ORDER` | 步骤位次重复 |
+| `WF_INVALID_TIMEOUT` | 步骤超时阈值非法 |
+| `WF_INVALID_RESOURCE_EFFECT` | 资源占用效果声明非法 |
+
+单独校验流程：
+
+```bash
+python3 -m lab_saga validate \
+  --workflow data/workflows/campus_lab_booking.json
+
+python3 -m lab_saga validate \
+  --workflow data/workflows/invalid_cycle.json
+```
+
+后一条命令退出码为 `1`，并输出 `WF_CYCLE`。
+
+## 事务状态机
+
+事务终态：
+
+- `SUCCEEDED`：全部步骤成功，保留成功步骤占用的资源；
+- `COMPENSATED`：已完成步骤已按逆序补偿，账目一致且自身资源占用为零；
+- `NEEDS_REVIEW`：强制终止且无退出记录，不允许假定补偿已完成。
+
+步骤状态：
+
+- `PENDING`、`RUNNING`、`SUCCEEDED`、`FAILED`、`CANCELLED`、
+  `COMPENSATED`、`FORCED_TERMINATED`。
+
+事件按 `(logical_time, 事件优先级, 稳定序号)` 推进。每个事务还有独立的
+`position` 位次：
+
+- 位次等于期望下一值：受理；
+- 位次重复：`EVENT_POSITION_DUPLICATE`；
+- `event_id` 已处理：`DUPLICATE_EVENT_ID`；
+- 位次跳跃：`EVENT_OUT_OF_ORDER`；
+- 事务已不在运行态：`TX_NOT_RUNNING`；
+- 事件步骤与当前步骤不一致：`EVENT_STEP_MISMATCH`。
+
+步骤成功事件会写入不可变检查点，包含事务位次、步骤位次、事务持有资源、
+全局资源占用、设备/门禁快照、流程版本与稳定 `position_id`。
+
+## 补偿语义
+
+失败、超时或人工取消后：
+
+1. 在当前步骤边界记录中止点；
+2. 仅对 `completed_steps` 做逆序补偿；
+3. 补偿前检查 `idempotency_key = tx:step:action` 是否已存在；
+4. 已存在则跳过并记录，不再次释放资源；
+5. 每个实际补偿写入独立账目与检查点；
+6. 账目保存释放资源、回退前后资源范围，以及回退前后设备/门禁总占用。
+
+因此重复补偿是幂等的，共享资源也不会被误释放。
+
+## 局部编辑与增量续算
+
+编辑操作支持：
+
+- `update_timeout`：更新单步超时；
+- `reorder`：调整步骤顺序并可同时调整依赖；
+- `update_dependencies`：仅调整依赖。
+
+内核沿依赖边计算受影响步骤及区间，只对区间内仍在运行的 transaction 从最近
+检查点建立 `EDIT_RESUME` 检查点。已完成步骤不会重跑；区间外终态事务保持原状态。
+样本中两次编辑都产生受影响区间 `[1, 2]`，同时核对区间外事务状态快照不变。
+
+## 持久化与崩溃恢复
+
+存储布局：
+
+```text
+var/<store>/
+  state.json
+  journal.jsonl
+  checkpoints/
+    TX-0001/
+      CP-TX-0001-00001.json
+      ...
+```
+
+`state.json` 使用临时文件 + `fsync` + 原子替换。检查点文件不可变，检查点文件名和
+`position_id` 包含流程版本、事务位次与步骤标识。补偿账目既可从事务状态读取，
+也可从检查点中的 `compensation_entry` 重建。
+
+手工演示中断与续算：
+
+```bash
+python3 -m lab_saga run \
+  --store var/manual \
+  --reset \
+  --crash-at-tx TX-0004 \
+  --crash-after-compensations 1
+# 退出码 75，表示在 TX-0004 首个补偿动作后模拟中断
+
+python3 -m lab_saga resume \
+  --store var/manual \
+  --output artifacts/manual_resumed.json
+```
+
+恢复时：
+
+- 读取最近检查点的 `position_id` 与流程版本；
+- 若检查点版本落后于当前流程版本，在恢复报告中标记版本变化；
+- 从 `COMPENSATING` 状态继续补偿；
+- 已出现在账目中的步骤被跳过，不重复释放；
+- 最终逐事务状态、步骤状态、补偿顺序和资源持有与未中断执行一致。
+
+强制终止与进程中断不同：样本 `TX-0007` 没有退出记录，内核不会自动把它当作
+已完成补偿，而是进入 `NEEDS_REVIEW`，保留可追溯的获取检查点与残留资源。
+
+## 独立基准与参考
+
+两个脚本都不导入协调内核，也不读取内核的中间状态：
+
+```bash
+python3 scripts/run_full_baseline.py \
+  --output artifacts/full_benchmark.json
+
+python3 scripts/run_idempotent_reference.py \
+  --output artifacts/idempotent_reference.json
+```
+
+- 全量顺序基准从请求/事件/编辑原始输入从头执行，用于核对成功事务资源终态、
+  终态数量和全局资源占用；
+- 幂等补偿参考独立推导失败路径，将补偿完整执行两遍，第二遍必须全部跳过，
+  用于核对每个失败事务的回退结果与补偿顺序。
+
+`python3 -m lab_saga demo` 会自动运行这两个脚本并生成比对结论。
+
+## 验收输出
+
+验收报告包含：
+
+- 逐事务步骤状态序列与当前资源占用；
+- 每个补偿动作的顺序、检查点、回退前后设备/门禁占用；
+- 编辑影响事务、步骤区间、区间外不变核对；
+- 崩溃前后逐事务状态与未中断执行的一致性；
+- 已补偿事务清单与设备/门禁一致性结论；
+- 强制终止事务的残留资源及其获取检查点追踪；
+- 按院系与资源类型的成功率、补偿率、悬挂事务数；
+- 全量顺序基准和独立幂等参考的逐项核对。
+
+预期核心结果：`6 SUCCEEDED / 5 COMPENSATED / 1 NEEDS_REVIEW`，
+成功、补偿、恢复、编辑及两套独立参考核对全部通过。
