@@ -17,3 +17,51 @@
 
 验收：
 用固定种子动作序列验证：配准参数与真值误差在容限内，重建PSNR/SSIM达标，增量重建结果与全量重建逐像素完全一致。
+
+---
+
+# 求解器使用说明
+
+## 安装
+
+Python 3 + NumPy / SciPy / Pillow：
+
+```bash
+pip install -r requirements.txt
+```
+
+## 快速开始
+
+```bash
+# 全量重建 + 指标报告（样本由固定种子本地生成，无需网络/GPU）
+python -m sr_solver --mode full --seed 7 --out out/run1
+
+# 验收：全量重建 + 替换第 6 帧后的增量重建 + 逐像素一致性比对
+python -m sr_solver --mode verify --seed 7 --out out/run1 --replace-frame 6
+
+# 在已有全量结果上执行增量更新（复用 out/run1/state_full.npz）
+python -m sr_solver --mode incremental --seed 7 --out out/run1 --replace-frame 6
+python -m sr_solver --mode incremental --seed 7 --out out/run1 --new-search-range 3.0
+```
+
+## 模块结构
+
+- `sr_solver/generator.py`：确定性动作序列生成器（合成运动员场景、亚像素平移+微小旋转、散粒噪声、轻微运动模糊/对焦偏差），输出变换真值、无噪声无模糊 HR 参考图与搜索范围参数
+- `sr_solver/registration.py`：互相关 + 相位相关亚像素配准（旋转扫描 + NCC 坐标下降精化），输出变换矩阵、NCC 置信度、逐像素残差图
+- `sr_solver/stacking.py`：对齐采样堆叠（越界/离群/空隙标记）
+- `sr_solver/fusion.py`：非均匀插值（归一化卷积）+ 迭代反投影融合，密度/残差加权抑制振铃，输出置信度图
+- `sr_solver/metrics.py`：分区 PSNR/SSIM（含独立参考实现一致性核对）、边缘锐度比对、退化区域定位
+- `sr_solver/incremental.py`：帧级依赖闭包 + 像素级闭包圈定，增量重建并与全量重建逐像素比对
+- `sr_solver/pipeline.py` / `sr_solver/cli.py` / `sr_solver/report.py`：流程编排、命令行入口、诊断报告
+
+## 输出
+
+输出目录包含：`lr_frames/`（低分辨率帧）、`hr_reference.png`（真值参考图）、
+`recon_full.png` / `recon_incremental.png`（重建结果）、`confidence.png`（置信度图）、
+`residuals/`（逐帧配准残差图）、`hr_frames/`（每帧位置对应的 HR 重建）、
+`gap_mask.png` / `closure_mask.png`、`ground_truth.json`、`metrics.json`、
+`report.txt`（诊断报告）、`incremental_report.json`、`state_full.npz`（增量状态）。
+
+## 退出码
+
+- `0` 成功；`1` 运行错误；`2` 参数非法；`3` 缺少全量重建状态；`4` 验收未通过
