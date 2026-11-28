@@ -1,0 +1,208 @@
+{
+  "chain_id": "pdc-chain-000042",
+  "nodes": [
+    {
+      "id": "master",
+      "name": "采集主站",
+      "depends_on": [],
+      "rate_limit": {
+        "rate": 12,
+        "capacity": 24,
+        "reserved": 3
+      },
+      "breaker": {
+        "window": 5,
+        "failure_threshold": 0.5,
+        "timeout_threshold": 0.6,
+        "half_open_probes": 3,
+        "half_open_success": 2,
+        "recover_threshold": 0.2,
+        "stable_ticks": 3
+      },
+      "degrade": {
+        "gear_escalate_ticks": 4,
+        "gears": [
+          {
+            "level": 1,
+            "sample_ratio": 0.5,
+            "limit_factor": 0.7
+          },
+          {
+            "level": 2,
+            "sample_ratio": 0.25,
+            "limit_factor": 0.4
+          },
+          {
+            "level": 3,
+            "sample_ratio": 0.05,
+            "limit_factor": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "front",
+      "name": "前置通信",
+      "depends_on": [
+        "master"
+      ],
+      "rate_limit": {
+        "rate": 10,
+        "capacity": 20,
+        "reserved": 2
+      },
+      "breaker": {
+        "window": 5,
+        "failure_threshold": 0.5,
+        "timeout_threshold": 0.6,
+        "half_open_probes": 3,
+        "half_open_success": 2,
+        "recover_threshold": 0.2,
+        "stable_ticks": 3
+      },
+      "degrade": {
+        "gear_escalate_ticks": 4,
+        "gears": [
+          {
+            "level": 1,
+            "sample_ratio": 0.5,
+            "limit_factor": 0.7
+          },
+          {
+            "level": 2,
+            "sample_ratio": 0.25,
+            "limit_factor": 0.4
+          },
+          {
+            "level": 3,
+            "sample_ratio": 0.05,
+            "limit_factor": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "parse",
+      "name": "规约解析",
+      "depends_on": [
+        "front"
+      ],
+      "rate_limit": {
+        "rate": 12,
+        "capacity": 24,
+        "reserved": 3
+      },
+      "breaker": {
+        "window": 5,
+        "failure_threshold": 0.5,
+        "timeout_threshold": 0.6,
+        "half_open_probes": 3,
+        "half_open_success": 2,
+        "recover_threshold": 0.2,
+        "stable_ticks": 3
+      },
+      "degrade": {
+        "gear_escalate_ticks": 4,
+        "gears": [
+          {
+            "level": 1,
+            "sample_ratio": 0.5,
+            "limit_factor": 0.7
+          },
+          {
+            "level": 2,
+            "sample_ratio": 0.25,
+            "limit_factor": 0.4
+          },
+          {
+            "level": 3,
+            "sample_ratio": 0.05,
+            "limit_factor": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "store",
+      "name": "计量数据入库",
+      "depends_on": [
+        "parse"
+      ],
+      "rate_limit": {
+        "rate": 10,
+        "capacity": 20,
+        "reserved": 2
+      },
+      "breaker": {
+        "window": 4,
+        "failure_threshold": 0.5,
+        "timeout_threshold": 0.6,
+        "half_open_probes": 3,
+        "half_open_success": 2,
+        "recover_threshold": 0.2,
+        "stable_ticks": 3
+      },
+      "degrade": {
+        "gear_escalate_ticks": 4,
+        "gears": [
+          {
+            "level": 1,
+            "sample_ratio": 0.5,
+            "limit_factor": 0.7
+          },
+          {
+            "level": 2,
+            "sample_ratio": 0.25,
+            "limit_factor": 0.4
+          },
+          {
+            "level": 3,
+            "sample_ratio": 0.05,
+            "limit_factor": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "marketing",
+      "name": "营销接口",
+      "depends_on": [
+        "store"
+      ],
+      "rate_limit": {
+        "rate": 8,
+        "capacity": 16,
+        "reserved": 3
+      },
+      "breaker": {
+        "window": 4,
+        "failure_threshold": 0.5,
+        "timeout_threshold": 0.6,
+        "half_open_probes": 3,
+        "half_open_success": 2,
+        "recover_threshold": 0.2,
+        "stable_ticks": 3
+      },
+      "degrade": {
+        "gear_escalate_ticks": 4,
+        "gears": [
+          {
+            "level": 1,
+            "sample_ratio": 0.5,
+            "limit_factor": 0.7
+          },
+          {
+            "level": 2,
+            "sample_ratio": 0.25,
+            "limit_factor": 0.4
+          },
+          {
+            "level": 3,
+            "sample_ratio": 0.05,
+            "limit_factor": 0.2
+          }
+        ]
+      }
+    }
+  ]
+}

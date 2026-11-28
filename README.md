@@ -16,3 +16,39 @@
 
 验收：
 以独立参考逐时刻直通模拟器与人工标注期望熔断时刻核对准入拒绝清单、状态迁移与解除顺序，续算轨迹须与全量逐时刻一致。
+
+## 使用说明
+
+仅依赖 Python 3 标准库，入口为 `python3 -m pdcguard`：
+
+```bash
+# 生成固定种子的链路声明与场景样本（samples/chain.json、samples/scenario.json）
+python3 -m pdcguard gen --seed 42 --ticks 60 --out samples
+
+# 校验链路声明：输出拓扑序；非法声明按环节标识排序输出错误清单（含错误码），退出码 2
+python3 -m pdcguard validate --chain samples/chain.json
+
+# 全量推进：输出逐时刻轨迹 trace.jsonl、快照 snapshots/、基线对照与对比报告 report.md
+python3 -m pdcguard run --chain samples/chain.json --scenario samples/scenario.json \
+    --out out --snapshot-every 10
+
+# 按快照续算：校验声明与参数指纹，不一致时以 [E3001] 拒绝（退出码 3）
+python3 -m pdcguard resume --chain samples/chain.json --scenario samples/scenario.json \
+    --snapshot out/snapshots/snapshot_0030.json --out out_resumed
+
+# 验收测试（参考直通模拟器核对 + 人工标注熔断时刻 + 续算一致性）
+python3 -m unittest discover -s tests
+```
+
+目录结构：
+
+- `pdcguard/model.py`：链路声明解析、无环/阈值/半开探测/降级档位单调性校验与拓扑排序
+- `pdcguard/generator.py`：固定种子确定性生成请求到达流、成败与毫秒时延序列，支持边界事件注入
+- `pdcguard/simulator.py`：令牌桶限流（预留令牌优先保关口/费控）、滑动窗口熔断、降级档位与有序恢复
+- `pdcguard/baseline.py`：朴素直通基线（对照组）
+- `pdcguard/snapshot.py`：快照保存/加载与声明参数指纹校验
+- `pdcguard/report.py`：保通率、拒绝率与降级削减量的治理 vs 基线对比报告
+- `tests/test_acceptance.py`：验收测试
+
+错误码口径：`E1001`–`E1009` 链路声明类，`E2001`/`E2002` 场景与事件类，`E3001`/`E3002` 快照类；
+所有非法输入均以 `[错误码] 消息` 输出到 stderr 并以非零退出码终止，绝不静默继续。
