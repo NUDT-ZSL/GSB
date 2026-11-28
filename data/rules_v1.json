@@ -1,0 +1,48 @@
+{
+  "version": "2026.11-v1",
+  "effective_order": 1,
+  "rules": [
+    {
+      "rule_id": "R_MED_HIGH",
+      "priority": 100,
+      "target_queue": "medical_review",
+      "condition": "insurance_type == \"MEDICAL\" AND claim_amount >= 1000000"
+    },
+    {
+      "rule_id": "R_AUTO_MAJOR",
+      "priority": 90,
+      "target_queue": "auto_major_review",
+      "condition": "insurance_type == \"AUTO\" AND accident_type IN [\"INJURY\", \"TOTAL_LOSS\"] AND claim_amount >= 500000"
+    },
+    {
+      "rule_id": "R_MED_STD",
+      "priority": 80,
+      "target_queue": "medical_adjustment",
+      "condition": "insurance_type == \"MEDICAL\" AND claim_amount BETWEEN 100000 AND 999999"
+    },
+    {
+      "rule_id": "R_FAST",
+      "priority": 70,
+      "target_queue": "fast_track",
+      "condition": "claim_amount < 100000 AND channel IN [\"ONLINE\", \"MOBILE\"]"
+    },
+    {
+      "rule_id": "R_APPROVAL",
+      "priority": 60,
+      "target_queue": "approval",
+      "condition": "claim_amount >= 500000"
+    },
+    {
+      "rule_id": "R_PROPERTY",
+      "priority": 50,
+      "target_queue": "property_review",
+      "condition": "insurance_type == \"PROPERTY\" OR accident_type == \"FIRE\""
+    },
+    {
+      "rule_id": "R_HOSPITAL",
+      "priority": 40,
+      "target_queue": "hospital_service",
+      "condition": "channel == \"HOSPITAL\" AND NOT (insurance_type == \"AUTO\")"
+    }
+  ]
+}
