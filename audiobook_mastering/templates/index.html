@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>有声书母带诊断</title>
+  <style>
+    :root {
+      --ink: #17202a;
+      --muted: #64748b;
+      --paper: #f6f3ec;
+      --panel: #fffdf8;
+      --line: #ddd5c7;
+      --good: #167a5b;
+      --bad: #b33a3a;
+      --amber: #b86b15;
+      --blue: #2f5597;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #efe4ce 0, transparent 34rem),
+        linear-gradient(135deg, #fbf8f1, var(--paper));
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    main { max-width: 1220px; margin: 0 auto; padding: 34px 22px 70px; }
+    h1, h2, h3 { margin: 0; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.6rem); }
+    h2 { font-size: 1.28rem; }
+    h3 { font-size: 1rem; }
+    .eyebrow {
+      color: var(--amber);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .sub { color: var(--muted); margin-top: 7px; overflow-wrap: anywhere; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin: 25px 0 18px;
+    }
+    .stat {
+      background: rgba(255,253,248,0.82);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat strong { display: block; font-size: 1.4rem; margin-top: 2px; }
+    .stat span { color: var(--muted); font-size: 0.82rem; }
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 1px solid color-mix(in srgb, var(--good) 35%, var(--line));
+      background: color-mix(in srgb, var(--good) 7%, var(--panel));
+      border-radius: 15px;
+      padding: 15px 18px;
+      margin-bottom: 24px;
+    }
+    .banner.bad {
+      border-color: color-mix(in srgb, var(--bad) 35%, var(--line));
+      background: color-mix(in srgb, var(--bad) 7%, var(--panel));
+    }
+    .banner p { margin: 3px 0 0; color: var(--muted); }
+    .chapter-grid { display: grid; gap: 16px; }
+    .chapter {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      padding: 18px;
+      box-shadow: 0 10px 35px rgba(67, 52, 28, 0.05);
+    }
+    .chapter-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.74rem;
+      font-weight: 750;
+      margin-left: 7px;
+      vertical-align: middle;
+    }
+    .pill.dense { background: #fde7d2; color: #8b4513; }
+    .pill.light { background: #dfeae0; color: #285b3c; }
+    .pill.pass { background: #d9eee4; color: var(--good); }
+    .pill.fail { background: #f6dddd; color: var(--bad); }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+      min-width: 0;
+      background: #fff;
+    }
+    .panel h3 { margin-bottom: 10px; }
+    .metric { margin: 9px 0; }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      margin-bottom: 4px;
+    }
+    .metric-row span:last-child { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #eee9df;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #2f7b66, #56a789);
+    }
+    .bar.music i { background: linear-gradient(90deg, #a96a21, #d59a48); }
+    .kv {
+      display: grid;
+      grid-template-columns: minmax(110px, auto) 1fr;
+      gap: 5px 12px;
+      font-size: 0.84rem;
+    }
+    .kv dt { color: var(--muted); }
+    .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-size: 0.84rem; font-weight: 700; color: var(--blue); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82em;
+      background: #f1ede5;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.77rem; margin-top: 9px; }
+    th, td { padding: 5px 6px; border-bottom: 1px solid #eee9df; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 650; }
+    .intervals { margin: 7px 0 0; padding-left: 18px; font-size: 0.8rem; }
+    .intervals li { margin: 2px 0; }
+    .footer { color: var(--muted); font-size: 0.8rem; margin-top: 24px; }
+    @media (max-width: 800px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .chapter-head, .banner { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Local mastering diagnostics</div>
+  <h1>有声书母带 · 逐章诊断</h1>
+  <p class="sub">工程 <code>{{ project }}</code> · seed <code>{{ manifest.seed }}</code> · {{ analysis.sample_rate }} Hz · {{ manifest.chapters|length }} 章</p>
+
+  <section class="summary" aria-label="项目摘要">
+    <div class="stat"><span>章节达标</span><strong>{{ analysis.chapters|selectattr("stats.passed")|list|length }}/{{ analysis.chapters|length }}</strong></div>
+    <div class="stat"><span>母带长度</span><strong>{{ "%.2f"|format(analysis.master.length_s) }} s</strong></div>
+    <div class="stat"><span>母带峰值</span><strong>{{ "%.1f"|format(analysis.master.peak_dbfs) }} dBFS</strong></div>
+    <div class="stat"><span>局部 / 全量</span><strong>{% if remix and remix.comparison.identical %}逐采样一致{% else %}待验证{% endif %}</strong></div>
+    <div class="stat"><span>不达标章节</span><strong>{{ analysis.failed_chapters|join(", ") or "无" }}</strong></div>
+  </section>
+
+  {% if remix %}
+  <div class="banner {{ '' if remix.verified else 'bad' }}">
+    <div>
+      <strong>{{ remix.conclusion }}</strong>
+      <p>
+        {{ remix.edit.chapter_id }} / {{ remix.edit.pause_id }} 停顿 {{ "%.3f"|format(remix.edit.old_duration_s) }} s → {{ "%.3f"|format(remix.edit.new_duration_s) }} s；
+        重混 {{ remix.dependency.affected_chapters|join(", ") }}；
+        保留 {{ remix.dependency.preserved_chapters|map(attribute="id")|join(", ") or "无" }}。
+      </p>
+    </div>
+    <div>
+      <span class="pill {{ 'pass' if remix.verified else 'fail' }}">
+        mismatch {{ remix.comparison.mismatch_samples }} samples · max |Δ| {{ remix.comparison.max_abs_diff }}
+      </span>
+    </div>
+  </div>
+  {% else %}
+  <div class="banner bad">
+    <div><strong>尚无局部 / 全量比对记录</strong><p>运行 <code>verify-remix</code> 后此处显示逐采样结论。</p></div>
+  </div>
+  {% endif %}
+
+  <section class="chapter-grid">
+  {% for chapter in analysis.chapters %}
+    {% set stats = chapter.stats %}
+    {% set dialogue_pct = [[((stats.dialogue_loudness_dbfs + 60) * (100 / 60)), 4]|max, 100]|min %}
+    {% set music_pct = [[((stats.accompaniment_level_dbfs + 60) * (100 / 60)), 2]|max, 100]|min %}
+    <article class="chapter">
+      <div class="chapter-head">
+        <div>
+          <h2>{{ chapter.id }} · {{ chapter.title }}</h2>
+          <p class="sub">start {{ "%.3f"|format(chapter.timeline.start_s) }} s · duration {{ "%.3f"|format(chapter.duration_s) }} s · {{ chapter.masking.analytic.component_count }} 个解析分量</p>
+        </div>
+        <div>
+          <span class="pill {{ chapter.branch }}">{{ "密集配乐" if chapter.branch == "dense" else "轻配乐" }}</span>
+          <span class="pill {{ 'pass' if stats.passed else 'fail' }}">{{ "达标" if stats.passed else "不达标" }}</span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <section class="panel">
+          <h3>对白 / 伴奏电平</h3>
+          <div class="metric">
+            <div class="metric-row"><span>对白活动 RMS（目标 {{ "%.1f"|format(stats.dialogue_target_dbfs) }}）</span><span>{{ "%.2f"|format(stats.dialogue_loudness_dbfs) }} dBFS</span></div>
+            <div class="bar"><i style="width: {{ dialogue_pct }}%"></i></div>
+          </div>
+          <div class="metric">
+            <div class="metric-row"><span>伴奏 RMS（上限 {{ "%.1f"|format(stats.accompaniment_max_dbfs) }}）</span><span>{{ "%.2f"|format(stats.accompaniment_level_dbfs) }} dBFS</span></div>
+            <div class="bar music"><i style="width: {{ music_pct }}%"></i></div>
+          </div>
+          <dl class="kv">
+            <dt>对白误差</dt><dd>{{ "%+.3f"|format(stats.dialogue_loudness_error_db) }} dB</dd>
+            <dt>伴奏余量</dt><dd>{{ "%+.2f"|format(stats.accompaniment_cap_margin_db) }} dB</dd>
+            <dt>母带峰值</dt><dd>{{ "%.2f"|format(stats.master_peak_dbfs) }} dBFS</dd>
+            <dt>清晰度 SNR</dt><dd>{{ "%.2f"|format(stats.clarity_snr_before_db) }} → {{ "%.2f"|format(stats.clarity_snr_after_db) }} dB</dd>
+            <dt>避让提升</dt><dd>{{ "%+.2f"|format(stats.clarity_improvement_db) }} dB</dd>
+          </dl>
+        </section>
+
+        <section class="panel">
+          <h3>门控 / 掩蔽 / 接缝</h3>
+          <dl class="kv">
+            <dt>暂停保护</dt><dd>{{ "是" if chapter.gate.pause_preserved else "否" }}</dd>
+            <dt>浊音 / 清音帧</dt><dd>{{ chapter.gate.voiced_frames }} / {{ chapter.gate.unvoiced_frames }}</dd>
+            <dt>掩蔽帧比例</dt><dd>{{ "%.1f"|format(chapter.masking.masked_ratio * 100) }}% → {{ "%.1f"|format(chapter.masking_after.masked_ratio * 100) }}%</dd>
+            <dt>解析频谱核验</dt><dd>{{ "通过" if chapter.masking.analytic.passed else "失败" }} (Δ {{ "%.2e"|format(chapter.masking.analytic.max_masking_abs_error_db) }} dB)</dd>
+            <dt>接缝斜率</dt><dd>{{ "%.1f"|format(chapter.gains.seam_report.max_slope_db_per_s) }} dB/s（上限 {{ "%.0f"|format(chapter.gains.seam_report.slope_limit_db_per_s) }}）</dd>
+            <dt>增益平滑差</dt><dd>max {{ "%.3f"|format(chapter.gains.smoothing_difference.accompaniment_max_abs_db) }} dB</dd>
+          </dl>
+          <details>
+            <summary>掩蔽时段（{{ chapter.masking.masked_intervals|length }} 段）</summary>
+            {% if chapter.masking.masked_intervals %}
+            <ul class="intervals">
+              {% for interval in chapter.masking.masked_intervals[:12] %}
+              <li>{{ "%.3f"|format(interval.start_s) }}–{{ "%.3f"|format(interval.end_s) }} s · frames {{ interval.start_frame }}–{{ interval.end_frame }}</li>
+              {% endfor %}
+            </ul>
+            {% if chapter.masking.masked_intervals|length > 12 %}<p class="sub">仅显示前 12 段。</p>{% endif %}
+            {% else %}
+            <p class="sub">该章无超过阈值的掩蔽时段。</p>
+            {% endif %}
+          </details>
+        </section>
+      </div>
+
+      <details>
+        <summary>逐段增益与约束明细（{{ chapter.gains.segments|length }} 段）</summary>
+        <table>
+          <thead><tr><th>区间 / s</th><th>对白增益 dB</th><th>伴奏增益 dB</th><th>掩蔽量 dB</th><th>频带避让 dB</th><th>CAP 余量 dB</th></tr></thead>
+          <tbody>
+          {% for segment in chapter.gains.segments %}
+            <tr>
+              <td>{{ "%.2f"|format(segment.start_s) }}–{{ "%.2f"|format(segment.end_s) }}</td>
+              <td>{{ "%+.2f"|format(segment.dialogue_gain_db) }}</td>
+              <td>{{ "%+.2f"|format(segment.accompaniment_gain_db) }}</td>
+              <td>{{ "%.2f"|format(segment.masked_excess_db) }}</td>
+              <td>{{ "%.1f"|format(segment.frequency_avoidance_depth_db) }}</td>
+              <td>{{ "%+.2f"|format(segment.cap_gain_db - segment.accompaniment_gain_db) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    </article>
+  {% endfor %}
+  </section>
+
+  <p class="footer">
+    数据仅读取本地：<code>manifest.json</code>、<code>results/analysis.json</code>、<code>results/remix_verification.json</code>。
+    API: <code>/api/project</code> · <code>/api/chapters/&lt;id&gt;</code> · <code>/api/remix-verification</code>
+  </p>
+</main>
+</body>
+</html>
