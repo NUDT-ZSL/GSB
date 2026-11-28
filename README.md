@@ -17,3 +17,71 @@
 
 验收：
 以确定性样本与其解析真值为依据，核对调用树还原、阶段资源累计、热点与争用排序及增量与全量重算结果逐项一致。
+
+---
+
+# 实现说明（profiler 包，仅依赖 Python 标准库）
+
+## 目录结构
+
+- `profiler/common.py`：业务码、`Stage`/`Sample`/`AlignParams` 数据结构、整型千分比、确定性 LCG 随机源、字节序工具。
+- `profiler/tree.py`：按作业还原调用路径树，计算阶段自身耗时，检出孤儿阶段、跨作业父引用、结束早于开始三类异常。
+- `profiler/alignment.py`：采样下采样、窗口对齐、阶段-资源整型账目、缺失窗与空闲窗、逐资源守恒校验。
+- `profiler/hotspots.py`：热点阶段与热点节点排序（两个千分比分量 + 可配置整数权重）。
+- `profiler/contention.py`：同节点同阶段标识跨作业的正长度重叠识别、区间资源均值与按资源字节序归因。
+- `profiler/bottleneck.py`：瓶颈节点字典序排序与课题组配额下调建议、可解决性判定。
+- `profiler/incremental.py`：增量重算（未受影响节点沿用上次结果）与全量/增量逐节点逐阶段逐资源一致性比对。
+- `profiler/generator.py`：固定整数种子的确定性样本、工程声明与解析真值。
+- `profiler/engine.py`：工程声明校验与全流程编排。
+- `profiler/cli.py`：本地运行入口。
+- `profiler/selftest.py`：基于真值的 8 项验收自检。
+- `examples/sample_project.json`、`examples/sample_report.json`：示例工程声明与剖析结果。
+
+## 本地运行
+
+```bash
+# 1. 生成确定性样本（含 declaration 工程声明与 ground_truth 解析真值）
+python3 -m profiler.cli sample --out examples/sample_project.json
+
+# 2. 运行剖析，结构化结果写 stdout（或 --out 文件），业务码写 stderr
+python3 -m profiler.cli run --project examples/sample_project.json --out examples/sample_report.json
+
+# 3. 运行全部验收自检
+python3 -m profiler.selftest
+```
+
+同一种子重复生成的样本、同一声明重复剖析的结果逐字节一致，可反复核对增量与全量。
+
+## 关键语义
+
+- 阶段键为 `作业标识/阶段标识`；阶段区间采用半开区间 `[start, end)`，正长度交集才判定争用。
+- 父阶段自身耗时 = 父区间耗时 − 同节点有效直接子阶段区间耗时之和，子阶段不重复计入；异常阶段不挂载、不参与扣减，其自身耗时输出为 `null`。
+- 同一节点同一时刻存在多个重叠阶段时，按阶段标识字节序（再按作业标识字节序）归属唯一阶段，保证一个采样最多计入一个阶段。
+- 对齐网格取节点有效阶段时间跨度；期望槽位无采样记为缺口并单列为缺失窗，有采样但不落在任何阶段内记为空闲窗（`idle`）。
+- 守恒恒等式（逐资源）：阶段归属量 + 空闲量 = 节点采样总量；缺口无度量值，单列槽位计数。计数恒等式：采样数 + 缺口数 = 期望槽位数。
+- 热点分量 A = 阶段自身耗时 / 作业总耗时（千分比）；分量 B = 阶段在节点上各资源占比的平均（千分比）；总分 = `weight_a*A + weight_b*B`，同分按阶段键字节序稳定定序。
+- 争用区间资源均值同时给出整型千分位值与精确分数字符串；多资源同时存在时按资源类型字节序报告。
+- 增量模式下，窗口宽度或下采样步长发生变化的节点会被强制重算；其余未受影响节点沿用上次结果。`time_ranges` 用于把重算裁剪到节点内的部分时间区间，此时该节点账目只覆盖裁剪区间，一致性报告会把与全量结果的差异结构化列出；不提供 `time_ranges` 时重算整个受影响节点并应与全量完全一致。
+- 配额建议为非负整数下调幅度；下调后各课题组份额总和低于节点可分配份额时，节点标注 `QUOTA_INSUFFICIENT`，表示无法仅靠配额调整解决。
+
+## 工程声明主要字段
+
+- `nodes`：`node_id`、`allocatable_share_permille`、`group_shares_permille`。
+- `groups` / `jobs`：课题组清单与作业归属。
+- `resource_series`：`node_id`、逻辑时刻 `t`、四类整型资源 `values`（`cpu/io/mem/net`）。
+- `stage_events`：`job_id`、`stage_id`、`parent_stage_id`、`node_id`、`start`、`end`。
+- `align_window_width`、`downsample_step`、`weight_a`、`weight_b`、`contention_threshold`、`quota_step_permille`。
+- 可选 `incremental`：`previous_report`、`affected_nodes`、`time_ranges`，用于增量重算。
+
+## 业务码与退出码
+
+- 退出码 `0`：剖析成功；若检出阶段级异常，结果状态为 `OK_WITH_ANOMALIES`，stderr 与 `anomaly_codes` 标注 `E_ORPHAN_STAGE`、`E_CROSS_JOB_PARENT`、`E_NEGATIVE_DURATION`。
+- 退出码 `2`：工程声明业务失败，stderr 与结构化 `errors` 标注 `E_WINDOW_INVALID`、`E_DOWNSAMPLE_INVALID`、`E_METRIC_NON_INTEGER`、`E_EVENT_INVALID`、`E_MISSING_FIELD`、`E_RESOURCE_UNKNOWN`。
+- 退出码 `1`：其他内部错误（`E_INTERNAL`）。
+
+## 确定性样本覆盖情形
+
+- 采样缺口：三个节点均有固定缺口时刻。
+- 异常事件：`j4/orphan_stage` 孤儿、`j4/cross_ref` 跨作业父引用、`j4/bad_time` 负时长。
+- 同阶段多作业重叠：`n0` 上 `j1/j2` 的 `root`、`n1` 上 `j3/j4` 的 `root`。
+- 单作业长尾阶段：`j3/longtail` 在 `n2` 上持续 80 个逻辑时刻。
