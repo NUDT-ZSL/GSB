@@ -17,3 +17,20 @@
 
 验收：
 以标注簇真值逐簇比对成员集合与根因排序，构造跨域无依赖样本核对不被误抑制，并验证续算与全量结果一致。
+
+## 实现与运行
+
+纯 Python 3 标准库实现，无需第三方包。
+
+```bash
+python3 run_demo.py                      # 生成 -> 全量 -> 中断续算 -> 全部验收
+python3 -m unittest discover -s tests -v # 标准库单元/验收测试
+python3 -m sre_relay.main generate       # 固定种子生成事件流、策略与真值
+python3 -m sre_relay.main full --clean   # 全量一次运行
+python3 -m sre_relay.main resume --interrupt-after 3  # 截断到第3轮合并后续算
+python3 -m sre_relay.main verify         # 逐条验收并写 run/verification.json
+```
+
+- 源码：`sre_relay/`（生成、归一化、三因子评分、凝聚聚类、根因、抑制、快照续算、验收）
+- 样本与真值：`data/`；样本编排说明见 `SAMPLES.md`
+- 运行产物：`run/full/`、`run/resume/`（快照含生成端版本、种子、输入指纹与完整合并链）
