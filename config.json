@@ -1,0 +1,112 @@
+{
+  "generator": {
+    "seed": 20241129,
+    "total_records": 6037,
+    "time_start": "2024-11-01T00:00:00+08:00",
+    "time_end": "2024-11-15T00:00:00+08:00",
+    "schema": {
+      "txn_id": {
+        "kind": "identifier",
+        "nullable": false,
+        "min": 100000000,
+        "max": 199999999
+      },
+      "merchant_id": {
+        "kind": "enum",
+        "nullable": false,
+        "values": [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
+        "duplicate_weight": [28, 22, 15, 10, 8, 7, 5, 5]
+      },
+      "accept_time_ms": {
+        "kind": "timestamp",
+        "nullable": false
+      },
+      "amount_cent": {
+        "kind": "amount",
+        "nullable": false,
+        "min": 1,
+        "max": 5000000,
+        "concentrated": [
+          {"low": 5000, "high": 9999, "weight": 55},
+          {"low": 50000, "high": 59999, "weight": 25},
+          {"low": 100000, "high": 4999999, "weight": 20}
+        ]
+      },
+      "txn_type": {
+        "kind": "enum",
+        "nullable": false,
+        "values": [1, 2, 3, 4]
+      },
+      "status_code": {
+        "kind": "enum",
+        "nullable": false,
+        "values": [0, 1, 2, 3, 9]
+      },
+      "terminal_id": {
+        "kind": "integer",
+        "nullable": true,
+        "null_fraction": 0.05,
+        "min": 80000,
+        "max": 80999
+      },
+      "clearing_batch": {
+        "kind": "batch",
+        "nullable": false,
+        "base": 2024110100
+      }
+    },
+    "null_injection": {
+      "terminal_id": 0.05
+    }
+  },
+  "partitioning": {
+    "partition_by": "accept_time_ms",
+    "partition_unit": "day",
+    "block_row_count": 250
+  },
+  "encoding": {
+    "active_profile": "balanced",
+    "profiles": {
+      "plain": {
+        "dict_max_cardinality": 0,
+        "rle_max_cardinality": 0,
+        "rle_min_run_ratio": 1.01,
+        "bitpack_max_width": 0
+      },
+      "balanced": {
+        "dict_max_cardinality": 32,
+        "rle_max_cardinality": 16,
+        "rle_min_run_ratio": 0.40,
+        "bitpack_max_width": 32
+      },
+      "compact": {
+        "dict_max_cardinality": 256,
+        "rle_max_cardinality": 32,
+        "rle_min_run_ratio": 0.30,
+        "bitpack_max_width": 62
+      }
+    }
+  },
+  "skip_index": {
+    "granularity": 2,
+    "timestamp_columns": ["accept_time_ms"],
+    "range_columns": ["amount_cent"],
+    "set_columns": ["merchant_id", "txn_type", "status_code", "terminal_id", "clearing_batch", "txn_id"]
+  },
+  "query": {
+    "valid_query_count": 12,
+    "invalid_query_count": 5,
+    "max_rows_in_output": 50,
+    "amount_boundary": [1, 5000000],
+    "time_boundary": ["2024-11-01T00:00:00+08:00", "2024-11-15T00:00:00+08:00"]
+  },
+  "benchmark": {
+    "profiles": ["plain", "balanced", "compact"],
+    "granularities": [1, 2, 4],
+    "report_dir": "reports"
+  },
+  "storage": {
+    "dir": "store",
+    "checksum_algorithm": "sha256"
+  }
+}
