@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "seed": 20261129,
+  "scan_chunk_size": 8,
+  "indexes": [
+    {
+      "id": "orders_store_date",
+      "table": "order_headers",
+      "row_id_column": "order_id",
+      "key_columns": [
+        {"name": "store_id", "collation": "BINARY", "order": "ASC"},
+        {"name": "business_date", "collation": "BINARY", "order": "ASC"}
+      ],
+      "unique": false,
+      "partition_count": 8,
+      "description": "订单头按门店标识与营业日期的近实时索引"
+    },
+    {
+      "id": "items_dish_code",
+      "table": "order_items",
+      "row_id_column": "item_id",
+      "key_columns": [
+        {"name": "dish_code", "collation": "NOCASE", "order": "ASC"}
+      ],
+      "unique": false,
+      "partition_count": 8,
+      "description": "菜品明细按菜品编码的菜单查询索引"
+    },
+    {
+      "id": "items_order_dish_unique",
+      "table": "order_items",
+      "row_id_column": "item_id",
+      "key_columns": [
+        {"name": "order_id", "collation": "BINARY", "order": "ASC"},
+        {"name": "dish_code", "collation": "NOCASE", "order": "ASC"}
+      ],
+      "unique": true,
+      "partition_count": 8,
+      "description": "同一订单内菜品编码唯一，用于重复点单裁决"
+    }
+  ],
+  "queries": [
+    {
+      "id": "orders_by_store_date",
+      "index_id": "orders_store_date",
+      "table": "order_headers",
+      "row_id_column": "order_id",
+      "predicates": [
+        {"column": "store_id", "value": "S01"},
+        {"column": "business_date", "value": "2026-11-29"}
+      ]
+    },
+    {
+      "id": "items_by_dish_code",
+      "index_id": "items_dish_code",
+      "table": "order_items",
+      "row_id_column": "item_id",
+      "predicates": [
+        {"column": "dish_code", "value": "D005"}
+      ]
+    },
+    {
+      "id": "items_by_order_and_dish",
+      "index_id": "items_order_dish_unique",
+      "table": "order_items",
+      "row_id_column": "item_id",
+      "predicates": [
+        {"column": "order_id", "value": 1},
+        {"column": "dish_code", "value": "D001"}
+      ]
+    }
+  ]
+}
