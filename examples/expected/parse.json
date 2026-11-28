@@ -1,0 +1,800 @@
+{
+  "command": "parse",
+  "data": {
+    "edges": [
+      {
+        "dtype_bytes": 4,
+        "edge_id": "ocr-preprocess->ocr-detector",
+        "request_id": "req-license-ocr-001",
+        "service_id": "license-ocr",
+        "source_shard": "ocr-preprocess",
+        "target_shard": "ocr-detector",
+        "tensor_bytes": 12582912,
+        "tensor_shape": [
+          1,
+          3,
+          1024,
+          1024
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "ocr-detector->ocr-recognizer-a",
+        "request_id": "req-license-ocr-001",
+        "service_id": "license-ocr",
+        "source_shard": "ocr-detector",
+        "target_shard": "ocr-recognizer-a",
+        "tensor_bytes": 4194304,
+        "tensor_shape": [
+          1,
+          1024,
+          1024
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "ocr-recognizer-a->ocr-recognizer-b",
+        "request_id": "req-license-ocr-001",
+        "service_id": "license-ocr",
+        "source_shard": "ocr-recognizer-a",
+        "target_shard": "ocr-recognizer-b",
+        "tensor_bytes": 1572864,
+        "tensor_shape": [
+          1,
+          512,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "ocr-recognizer-b->ocr-postprocess",
+        "request_id": "req-license-ocr-001",
+        "service_id": "license-ocr",
+        "source_shard": "ocr-recognizer-b",
+        "target_shard": "ocr-postprocess",
+        "tensor_bytes": 1572864,
+        "tensor_shape": [
+          1,
+          512,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "material-normalize->material-embed",
+        "request_id": "req-material-classify-001",
+        "service_id": "material-classify",
+        "source_shard": "material-normalize",
+        "target_shard": "material-embed",
+        "tensor_bytes": 7077888,
+        "tensor_shape": [
+          1,
+          3,
+          768,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "material-embed->material-classifier",
+        "request_id": "req-material-classify-001",
+        "service_id": "material-classify",
+        "source_shard": "material-embed",
+        "target_shard": "material-classifier",
+        "tensor_bytes": 3072,
+        "tensor_shape": [
+          1,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "material-classifier->material-audit",
+        "request_id": "req-material-classify-001",
+        "service_id": "material-classify",
+        "source_shard": "material-classifier",
+        "target_shard": "material-audit",
+        "tensor_bytes": 96,
+        "tensor_shape": [
+          1,
+          24
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "review-preprocess->review-encoder-a",
+        "request_id": "req-smart-review-001",
+        "service_id": "smart-review",
+        "source_shard": "review-preprocess",
+        "target_shard": "review-encoder-a",
+        "tensor_bytes": 393216,
+        "tensor_shape": [
+          1,
+          128,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "review-encoder-a->review-encoder-b",
+        "request_id": "req-smart-review-001",
+        "service_id": "smart-review",
+        "source_shard": "review-encoder-a",
+        "target_shard": "review-encoder-b",
+        "tensor_bytes": 393216,
+        "tensor_shape": [
+          1,
+          128,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "review-encoder-b->review-rule-check",
+        "request_id": "req-smart-review-001",
+        "service_id": "smart-review",
+        "source_shard": "review-encoder-b",
+        "target_shard": "review-rule-check",
+        "tensor_bytes": 393216,
+        "tensor_shape": [
+          1,
+          128,
+          768
+        ]
+      },
+      {
+        "dtype_bytes": 4,
+        "edge_id": "review-rule-check->review-decision",
+        "request_id": "req-smart-review-001",
+        "service_id": "smart-review",
+        "source_shard": "review-rule-check",
+        "target_shard": "review-decision",
+        "tensor_bytes": 256,
+        "tensor_shape": [
+          1,
+          64
+        ]
+      }
+    ],
+    "project_id": "gov-inference-uid42a8691e",
+    "rationale_summary": [
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "ocr-preprocess"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "ocr-detector"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "ocr-recognizer-a"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "ocr-recognizer-b"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "ocr-postprocess"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "material-normalize"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "material-embed"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "material-classifier"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "material-audit"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "review-preprocess"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "review-encoder-a"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "review-encoder-b"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "review-rule-check"
+      },
+      {
+        "basis": "all predecessors precede this shard; deterministic Kahn order uses (service_id, shard_id) as tie-break",
+        "decision": "topological_order",
+        "shard_id": "review-decision"
+      }
+    ],
+    "requests": [
+      {
+        "arrival_ms": 0.0,
+        "deadline_ms": 12.0,
+        "request_id": "req-license-ocr-001",
+        "service_ids": [
+          "license-ocr"
+        ]
+      },
+      {
+        "arrival_ms": 5.0,
+        "deadline_ms": 10.0,
+        "request_id": "req-material-classify-001",
+        "service_ids": [
+          "material-classify"
+        ]
+      },
+      {
+        "arrival_ms": 10.0,
+        "deadline_ms": 15.0,
+        "request_id": "req-smart-review-001",
+        "service_ids": [
+          "smart-review"
+        ]
+      }
+    ],
+    "services": [
+      {
+        "display_name": "证照识别",
+        "rack_affinity": "rack-b",
+        "request_id": "req-license-ocr-001",
+        "service_id": "license-ocr",
+        "topological_order": [
+          "ocr-preprocess",
+          "ocr-detector",
+          "ocr-recognizer-a",
+          "ocr-recognizer-b",
+          "ocr-postprocess"
+        ]
+      },
+      {
+        "display_name": "材料分类",
+        "rack_affinity": "rack-c",
+        "request_id": "req-material-classify-001",
+        "service_id": "material-classify",
+        "topological_order": [
+          "material-normalize",
+          "material-embed",
+          "material-classifier",
+          "material-audit"
+        ]
+      },
+      {
+        "display_name": "办件智能审核",
+        "rack_affinity": "rack-a",
+        "request_id": "req-smart-review-001",
+        "service_id": "smart-review",
+        "topological_order": [
+          "review-preprocess",
+          "review-encoder-a",
+          "review-encoder-b",
+          "review-rule-check",
+          "review-decision"
+        ]
+      }
+    ],
+    "shards": [
+      {
+        "graph_basis": "validated 0 predecessor(s); stable topological position 1",
+        "predecessors": [],
+        "request_id": "req-license-ocr-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu",
+            "gpu"
+          ],
+          "compute": 18.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            3,
+            1024,
+            1024
+          ],
+          "input_tensor_bytes": 12582912,
+          "memory_bytes": 402653184,
+          "output_shape": [
+            1,
+            3,
+            1024,
+            1024
+          ],
+          "output_tensor_bytes": 12582912,
+          "param_bytes": 402653184
+        },
+        "service_id": "license-ocr",
+        "shard_id": "ocr-preprocess",
+        "successors": [
+          "ocr-detector"
+        ],
+        "topological_position": 1
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 2",
+        "predecessors": [
+          "ocr-preprocess"
+        ],
+        "request_id": "req-license-ocr-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 210.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            3,
+            1024,
+            1024
+          ],
+          "input_tensor_bytes": 12582912,
+          "memory_bytes": 2147483648,
+          "output_shape": [
+            1,
+            1024,
+            1024
+          ],
+          "output_tensor_bytes": 4194304,
+          "param_bytes": 2147483648
+        },
+        "service_id": "license-ocr",
+        "shard_id": "ocr-detector",
+        "successors": [
+          "ocr-recognizer-a"
+        ],
+        "topological_position": 2
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 3",
+        "predecessors": [
+          "ocr-detector"
+        ],
+        "request_id": "req-license-ocr-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 280.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            1024,
+            1024
+          ],
+          "input_tensor_bytes": 4194304,
+          "memory_bytes": 2684354560,
+          "output_shape": [
+            1,
+            512,
+            768
+          ],
+          "output_tensor_bytes": 1572864,
+          "param_bytes": 2684354560
+        },
+        "service_id": "license-ocr",
+        "shard_id": "ocr-recognizer-a",
+        "successors": [
+          "ocr-recognizer-b"
+        ],
+        "topological_position": 3
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 4",
+        "predecessors": [
+          "ocr-recognizer-a"
+        ],
+        "request_id": "req-license-ocr-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 260.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            512,
+            768
+          ],
+          "input_tensor_bytes": 1572864,
+          "memory_bytes": 2684354560,
+          "output_shape": [
+            1,
+            512,
+            768
+          ],
+          "output_tensor_bytes": 1572864,
+          "param_bytes": 2684354560
+        },
+        "service_id": "license-ocr",
+        "shard_id": "ocr-recognizer-b",
+        "successors": [
+          "ocr-postprocess"
+        ],
+        "topological_position": 4
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 5",
+        "predecessors": [
+          "ocr-recognizer-b"
+        ],
+        "request_id": "req-license-ocr-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu"
+          ],
+          "compute": 25.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            512,
+            768
+          ],
+          "input_tensor_bytes": 1572864,
+          "memory_bytes": 268435456,
+          "output_shape": [
+            1,
+            16
+          ],
+          "output_tensor_bytes": 64,
+          "param_bytes": 268435456
+        },
+        "service_id": "license-ocr",
+        "shard_id": "ocr-postprocess",
+        "successors": [],
+        "topological_position": 5
+      },
+      {
+        "graph_basis": "validated 0 predecessor(s); stable topological position 6",
+        "predecessors": [],
+        "request_id": "req-material-classify-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu",
+            "gpu"
+          ],
+          "compute": 12.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            3,
+            768,
+            768
+          ],
+          "input_tensor_bytes": 7077888,
+          "memory_bytes": 268435456,
+          "output_shape": [
+            1,
+            3,
+            768,
+            768
+          ],
+          "output_tensor_bytes": 7077888,
+          "param_bytes": 268435456
+        },
+        "service_id": "material-classify",
+        "shard_id": "material-normalize",
+        "successors": [
+          "material-embed"
+        ],
+        "topological_position": 6
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 7",
+        "predecessors": [
+          "material-normalize"
+        ],
+        "request_id": "req-material-classify-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 90.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            3,
+            768,
+            768
+          ],
+          "input_tensor_bytes": 7077888,
+          "memory_bytes": 1610612736,
+          "output_shape": [
+            1,
+            768
+          ],
+          "output_tensor_bytes": 3072,
+          "param_bytes": 1610612736
+        },
+        "service_id": "material-classify",
+        "shard_id": "material-embed",
+        "successors": [
+          "material-classifier"
+        ],
+        "topological_position": 7
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 8",
+        "predecessors": [
+          "material-embed"
+        ],
+        "request_id": "req-material-classify-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "cpu"
+          ],
+          "compute": 46.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            768
+          ],
+          "input_tensor_bytes": 3072,
+          "memory_bytes": 1073741824,
+          "output_shape": [
+            1,
+            24
+          ],
+          "output_tensor_bytes": 96,
+          "param_bytes": 1073741824
+        },
+        "service_id": "material-classify",
+        "shard_id": "material-classifier",
+        "successors": [
+          "material-audit"
+        ],
+        "topological_position": 8
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 9",
+        "predecessors": [
+          "material-classifier"
+        ],
+        "request_id": "req-material-classify-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu"
+          ],
+          "compute": 10.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            24
+          ],
+          "input_tensor_bytes": 96,
+          "memory_bytes": 268435456,
+          "output_shape": [
+            1,
+            8
+          ],
+          "output_tensor_bytes": 32,
+          "param_bytes": 268435456
+        },
+        "service_id": "material-classify",
+        "shard_id": "material-audit",
+        "successors": [],
+        "topological_position": 9
+      },
+      {
+        "graph_basis": "validated 0 predecessor(s); stable topological position 10",
+        "predecessors": [],
+        "request_id": "req-smart-review-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu",
+            "gpu"
+          ],
+          "compute": 20.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            128
+          ],
+          "input_tensor_bytes": 512,
+          "memory_bytes": 268435456,
+          "output_shape": [
+            1,
+            128,
+            768
+          ],
+          "output_tensor_bytes": 393216,
+          "param_bytes": 268435456
+        },
+        "service_id": "smart-review",
+        "shard_id": "review-preprocess",
+        "successors": [
+          "review-encoder-a"
+        ],
+        "topological_position": 10
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 11",
+        "predecessors": [
+          "review-preprocess"
+        ],
+        "request_id": "req-smart-review-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 140.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            128,
+            768
+          ],
+          "input_tensor_bytes": 393216,
+          "memory_bytes": 2147483648,
+          "output_shape": [
+            1,
+            128,
+            768
+          ],
+          "output_tensor_bytes": 393216,
+          "param_bytes": 2147483648
+        },
+        "service_id": "smart-review",
+        "shard_id": "review-encoder-a",
+        "successors": [
+          "review-encoder-b"
+        ],
+        "topological_position": 11
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 12",
+        "predecessors": [
+          "review-encoder-a"
+        ],
+        "request_id": "req-smart-review-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "gpu",
+            "npu"
+          ],
+          "compute": 140.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            128,
+            768
+          ],
+          "input_tensor_bytes": 393216,
+          "memory_bytes": 2147483648,
+          "output_shape": [
+            1,
+            128,
+            768
+          ],
+          "output_tensor_bytes": 393216,
+          "param_bytes": 2147483648
+        },
+        "service_id": "smart-review",
+        "shard_id": "review-encoder-b",
+        "successors": [
+          "review-rule-check"
+        ],
+        "topological_position": 12
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 13",
+        "predecessors": [
+          "review-encoder-b"
+        ],
+        "request_id": "req-smart-review-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu"
+          ],
+          "compute": 22.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            128,
+            768
+          ],
+          "input_tensor_bytes": 393216,
+          "memory_bytes": 536870912,
+          "output_shape": [
+            1,
+            64
+          ],
+          "output_tensor_bytes": 256,
+          "param_bytes": 536870912
+        },
+        "service_id": "smart-review",
+        "shard_id": "review-rule-check",
+        "successors": [
+          "review-decision"
+        ],
+        "topological_position": 13
+      },
+      {
+        "graph_basis": "validated 1 predecessor(s); stable topological position 14",
+        "predecessors": [
+          "review-rule-check"
+        ],
+        "request_id": "req-smart-review-001",
+        "resource_requirements": {
+          "compatible_device_types": [
+            "cpu"
+          ],
+          "compute": 8.0,
+          "dtype_bytes": 4,
+          "input_shape": [
+            1,
+            64
+          ],
+          "input_tensor_bytes": 256,
+          "memory_bytes": 134217728,
+          "output_shape": [
+            1,
+            1
+          ],
+          "output_tensor_bytes": 4,
+          "param_bytes": 134217728
+        },
+        "service_id": "smart-review",
+        "shard_id": "review-decision",
+        "successors": [],
+        "topological_position": 14
+      }
+    ],
+    "topological_order": [
+      "ocr-preprocess",
+      "ocr-detector",
+      "ocr-recognizer-a",
+      "ocr-recognizer-b",
+      "ocr-postprocess",
+      "material-normalize",
+      "material-embed",
+      "material-classifier",
+      "material-audit",
+      "review-preprocess",
+      "review-encoder-a",
+      "review-encoder-b",
+      "review-rule-check",
+      "review-decision"
+    ],
+    "validation_summary": {
+      "all_predecessors_present": true,
+      "cycle_free": true,
+      "edge_count": 11,
+      "request_count": 3,
+      "service_count": 3,
+      "shard_count": 14,
+      "types_validated": true,
+      "valid": true
+    }
+  },
+  "exit_code": 0,
+  "ok": true,
+  "schema_version": "1.0"
+}
