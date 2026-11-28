@@ -1,0 +1,748 @@
+{
+  "field_mappings": [
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "order_id",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "order_id",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "order_key",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        },
+        {
+          "column": "order_key",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "order_id",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "该版本没有等价列，目标值保留 NULL，不臆造默认值。",
+          "versions": [
+            "v1_opening"
+          ]
+        }
+      ],
+      "nullable": true,
+      "sources": [
+        {
+          "column": "order_sn",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "external_no",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "order_no",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": true,
+      "sources": [
+        {
+          "column": "dining_type",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "source_channel",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "channel_code",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "channel",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "该版本没有等价列，目标值保留 NULL，不臆造默认值。",
+          "versions": [
+            "v2_delivery"
+          ]
+        }
+      ],
+      "nullable": true,
+      "sources": [
+        {
+          "column": "table_code",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "table_label",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "table_no",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "该版本没有等价列，目标值保留 NULL，不臆造默认值。",
+          "versions": [
+            "v1_opening"
+          ]
+        }
+      ],
+      "nullable": true,
+      "sources": [
+        {
+          "column": "status",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "state",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "status",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "order_time",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "placed_at",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "ordered_at",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "created_at",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "该版本没有等价列，目标值保留 NULL，不臆造默认值。",
+          "versions": [
+            "v2_delivery",
+            "v3_redesign"
+          ]
+        }
+      ],
+      "nullable": true,
+      "sources": [
+        {
+          "column": "order_note",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        }
+      ],
+      "target_field": "note",
+      "target_table": "orders",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "order_total_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "payable_amount_yuan",
+          "conversion": "YUAN_TO_CENTS_SCALE_100_ROUND_HALF_UP",
+          "note": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "grand_total_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "total_amount_cents",
+      "target_table": "orders",
+      "target_type": "INTEGER",
+      "target_unit": "分"
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "v1/v2 无明细主键；按 order_id + line_no 生成 ITM-*，POS 事件行按事件序号生成 POS-*。",
+          "versions": [
+            "v1_opening",
+            "v2_delivery"
+          ]
+        }
+      ],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "line_key",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "item_id",
+      "target_table": "order_items",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "order_id",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "order_id",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "order_key",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_header",
+          "version": "v3_redesign"
+        },
+        {
+          "column": "order_key",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "order_id",
+      "target_table": "order_items",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [
+        {
+          "reason": "MISSING_SOURCE",
+          "rule": "v1 无行号；按订单内源 row_id 顺序生成 1..n。",
+          "versions": [
+            "v1_opening"
+          ]
+        }
+      ],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "line_no",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "seq_no",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "line_no",
+      "target_table": "order_items",
+      "target_type": "INTEGER",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "dish_id",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "dish_code",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "sku_code",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "dish_code",
+      "target_table": "order_items",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "dish_name",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "dish_name",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "sku_name",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "dish_name",
+      "target_table": "order_items",
+      "target_type": "TEXT",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "qty",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "quantity",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "qty",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "quantity",
+      "target_table": "order_items",
+      "target_type": "INTEGER",
+      "target_unit": null
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "unit_price_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "unit_price_yuan",
+          "conversion": "YUAN_TO_CENTS_SCALE_100_ROUND_HALF_UP",
+          "note": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "unit_price_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "unit_price_cents",
+      "target_table": "order_items",
+      "target_type": "INTEGER",
+      "target_unit": "分"
+    },
+    {
+      "derived": [],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "line_total_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "orders",
+          "version": "v1_opening"
+        },
+        {
+          "column": "amount_yuan",
+          "conversion": "YUAN_TO_CENTS_SCALE_100_ROUND_HALF_UP",
+          "note": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+          "table": "orders_flat",
+          "version": "v2_delivery"
+        },
+        {
+          "column": "line_total_cents",
+          "conversion": "IDENTITY_CENTS",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "line_amount_cents",
+      "target_table": "order_items",
+      "target_type": "INTEGER",
+      "target_unit": "分"
+    },
+    {
+      "derived": [
+        {
+          "reason": "DEFAULT_FILL",
+          "rule": "旧版无出餐批次；写入默认值 KITCHEN-PENDING，后续由厨房应用直接更新。",
+          "versions": [
+            "v1_opening",
+            "v2_delivery"
+          ]
+        }
+      ],
+      "nullable": false,
+      "sources": [
+        {
+          "column": "kitchen_batch",
+          "conversion": "IDENTITY",
+          "note": null,
+          "table": "order_lines",
+          "version": "v3_redesign"
+        }
+      ],
+      "target_field": "kitchen_batch",
+      "target_table": "order_items",
+      "target_type": "TEXT",
+      "target_unit": null
+    }
+  ],
+  "relationship_mapping": [
+    {
+      "from": "一行同时包含订单头与菜品字段",
+      "key": "order_id",
+      "rule": "按 order_id 去重订单头；源物理行逐行转换为明细，不丢行。",
+      "source": "v1_opening.orders / v2_delivery.orders_flat",
+      "to": "orders 1 : N order_items"
+    },
+    {
+      "from": "已拆分的描述",
+      "key": "order_key -> order_id",
+      "rule": "字段语义映射，明细通过 order_id 保持归属。",
+      "source": "v3_redesign.order_header / order_lines",
+      "to": "orders / order_items"
+    }
+  ],
+  "seed": 20261129,
+  "source_versions": [
+    "v1_opening",
+    "v2_delivery",
+    "v3_redesign"
+  ],
+  "target_tables": {
+    "order_items": {
+      "description": "订单菜品明细；出餐批次为必填。",
+      "fields": [
+        {
+          "name": "item_id",
+          "nullable": false,
+          "semantic": "item_id",
+          "type": "TEXT"
+        },
+        {
+          "name": "order_id",
+          "nullable": false,
+          "semantic": "order_id",
+          "type": "TEXT"
+        },
+        {
+          "name": "line_no",
+          "nullable": false,
+          "semantic": "line_no",
+          "type": "INTEGER"
+        },
+        {
+          "name": "dish_code",
+          "nullable": false,
+          "semantic": "dish_code",
+          "type": "TEXT"
+        },
+        {
+          "name": "dish_name",
+          "nullable": false,
+          "semantic": "dish_name",
+          "type": "TEXT"
+        },
+        {
+          "name": "quantity",
+          "nullable": false,
+          "semantic": "quantity",
+          "type": "INTEGER"
+        },
+        {
+          "name": "unit_price_cents",
+          "nullable": false,
+          "semantic": "unit_price",
+          "type": "INTEGER",
+          "unit": "分"
+        },
+        {
+          "name": "line_amount_cents",
+          "nullable": false,
+          "semantic": "line_amount",
+          "type": "INTEGER",
+          "unit": "分"
+        },
+        {
+          "default": "KITCHEN-PENDING",
+          "name": "kitchen_batch",
+          "nullable": false,
+          "semantic": "kitchen_batch",
+          "type": "TEXT"
+        }
+      ]
+    },
+    "orders": {
+      "description": "订单头；只保留订单级属性。",
+      "fields": [
+        {
+          "name": "order_id",
+          "nullable": false,
+          "semantic": "order_id",
+          "type": "TEXT"
+        },
+        {
+          "name": "order_no",
+          "nullable": true,
+          "semantic": "order_no",
+          "type": "TEXT"
+        },
+        {
+          "name": "channel",
+          "nullable": true,
+          "semantic": "channel",
+          "type": "TEXT"
+        },
+        {
+          "name": "table_no",
+          "nullable": true,
+          "semantic": "table_no",
+          "type": "TEXT"
+        },
+        {
+          "name": "status",
+          "nullable": true,
+          "semantic": "status",
+          "type": "TEXT"
+        },
+        {
+          "name": "created_at",
+          "nullable": false,
+          "semantic": "created_at",
+          "type": "TEXT"
+        },
+        {
+          "name": "note",
+          "nullable": true,
+          "semantic": "note",
+          "type": "TEXT"
+        },
+        {
+          "name": "total_amount_cents",
+          "nullable": false,
+          "semantic": "order_total",
+          "type": "INTEGER",
+          "unit": "分"
+        }
+      ]
+    }
+  },
+  "unmigratable_columns": [
+    {
+      "column": "table_note",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "旧版桌台备注在目标模式中被订单备注取代，且语义不等价；旁置于源快照与处置清单。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "orders",
+      "version": "v1_opening"
+    },
+    {
+      "column": "unit_price_yuan",
+      "disposition": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "reason_code": "UNIT_CONVERSION_REQUIRED",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "amount_yuan",
+      "disposition": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "reason_code": "UNIT_CONVERSION_REQUIRED",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "payable_amount_yuan",
+      "disposition": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "reason_code": "UNIT_CONVERSION_REQUIRED",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "delivery_fee_yuan",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "配送费无目标列；目标订单总额按菜品行重建，配送费保留在源表并单列旁置。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "rider_note",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "骑手备注只对配送履约可见，与订单备注语义/权限不同；不并入 note，保留源值并旁置。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "promo_code",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "优惠码无目标列；保留源值并旁置，禁止静默拼接到备注。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "column": "settlement_note",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "结算备注属于结算域，目标订单头未定义该列；保留在设计描述并旁置。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "order_header",
+      "version": "v3_redesign"
+    },
+    {
+      "column": "kitchen_station",
+      "disposition": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "reason": "厨房工位未被本次目标模式纳入，出餐批次不能替代工位；旁置。",
+      "reason_code": "NO_TARGET_LANDING",
+      "table": "order_lines",
+      "version": "v3_redesign"
+    }
+  ]
+}

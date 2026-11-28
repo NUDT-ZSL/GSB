@@ -1,19 +1,188 @@
-午市高峰时段，连锁餐饮门店的点单终端仍在向扁平结构的订单表写入，厨房出餐屏则已经按新版结构读取菜品明细，数据库管理员必须在不中断这两路写入的情况下完成订单库改造：把订单头与菜品明细的关系拆分，给明细加上出餐批次字段。门店留存的 schema 描述分为三份，分别来自开业初期、外卖接入期与本次改造，字段命名、字段取舍与金额单位互不一致，有的列在目标模式里已无落点，有的明细在关系拆分后可能失去订单归属。管理员需要先在本地把三份描述统一成目标模式，再让迁移在并发写入中进行，最后逐订单逐明细核对结果并对失败批次回滚续算。
+# 餐饮订单库在线拆分迁移实验
 
-任务环境与准备：
-在 WSL Ubuntu 上准备 Python 3 运行环境，全部实现仅使用标准库，包括 sqlite3、json、hashlib 与 argparse，不安装第三方包。
-在全新工作目录中建立入口脚本，从固定种子生成既有订单库快照、并发写入事件流与三份 schema 版本描述；运行前不依赖任何现成数据文件。
-使用标准库 sqlite3 建立本地订单库与迁移位点存储，并准备本地运行说明，使迁移、回滚与续算可在同一目录重复执行并得到相同结果。
+本项目在本地用 Python 3 标准库模拟午市高峰的订单库改造：
 
-业务要求：
-1. 解析三份订单库 schema 版本描述，依据字段语义、类型与单位线索归一为统一目标模式，输出字段与关系映射清单，每个目标字段标注来源版本与来源列，并单独列出无法直接迁移的列及其原因（如单位冲突、语义被拆分或缺失来源）。
-2. 按表与行范围把迁移划分为若干批次，为每批输出兼容视图切换计划：明确该批迁移生效时点、切换前旧版可见结构、切换后新版可见结构，以及切换点必须落在哪个事务边界，避免点单写入落在两个视图之间无归属的窗口。
-3. 在点单与厨房出餐写入按逻辑时刻持续到达的前提下逐批执行迁移，每批先迁移数据再启用对应兼容视图；旧版点单写入经视图落入目标模式、新版厨房应用直接读目标模式，两者均不得出现字段错位、列缺失或单位折算偏差。
-4. 对批次进行期间到达的并发写入，按映射规则判定其在目标模式中的归属表、归属列与折算方式，逐条输出归属判定与语义保留结论；若写入触及已拆分关系或不可迁移列，需给出明确的拒绝或旁置依据而非静默丢弃。
-5. 维护迁移位点与兼容视图状态并持久化到本地存储，使进程中断后可恢复：续算从已提交批次之后继续，视图切换状态与位点一致，不重复迁移已提交批次也不跳过未提交批次。
-6. 以逐订单逐明细的全量重建作为独立基准，比对迁移后数据与基准，输出不一致订单号、明细行与首个差异字段；比对需覆盖拆分后孤儿明细、金额单位换算与出餐批次默认值填充三类情形。
-7. 为批次注入失败与中途中断后执行逆序回滚，回滚需同时撤销该批数据变更与对应视图切换，恢复到位点记录的一致状态；续算完成后再次与全量迁移结果逐订单逐明细比对，应完全一致，并输出回滚与续算记录。
-8. 输出不可迁移列与冲突行的处置清单，逐项说明冲突类型、涉及订单或明细范围、所采用的旁置或人工裁决方式，并保证处置后目标模式不残留半迁移行。
+- 点单终端继续向旧版扁平结构写入；
+- 厨房出餐屏直接读取并更新新版订单明细；
+- 迁移器把扁平订单拆成 `orders` 订单头与 `order_items` 菜品明细，并补齐 `kitchen_batch`；
+- 数据迁移、逻辑时刻事件、兼容视图切换与迁移位点在同一 SQLite 事务中提交；
+- 支持批次失败、提交前中断、提交后中断、逆序回滚和从位点续算；
+- 用独立全量重建库逐订单、逐明细比对最终结果。
 
-验收：
-以独立全量重建基准逐订单逐明细比对迁移结果，并在批次失败与中断注入下核对回滚续算后与全量迁移一致。
+实现只使用 `sqlite3`、`json`、`hashlib`、`argparse`、`decimal` 等标准库，不安装第三方包，也不依赖运行前已有的数据文件。
+
+## 快速开始
+
+在 WSL Ubuntu 的当前目录执行：
+
+```bash
+python3 --version
+python3 migration.py demo
+```
+
+`demo` 会自动完成：
+
+1. 用固定种子 `20261129` 重建三份 schema、扁平订单快照和 8 条并发事件；
+2. 运行一次无故障全量迁移，并生成独立全量基准；
+3. 重置迁移库，向批次 3 注入失败；
+4. 从位点续算，并向批次 4 注入提交前中断；
+5. 逆序回滚批次 3、2、1 到 `committed_batch=0`，同时恢复旧版兼容视图；
+6. 从批次 1 续算到批次 5；
+7. 将迁移结果分别与独立基准、干净全量迁移结果逐订单逐明细比对。
+
+结束时会打印六个检查项。全部为 `true` 表示验收通过。当前固定数据的结果哈希为：
+
+```text
+6e176525880461c131ef40adbcab894672ef15e5b967975e02f66a6c008a50b5
+```
+
+## 分步运行
+
+```bash
+# 生成确定性的三份 schema、快照、事件流和初始迁移库
+python3 migration.py init
+
+# 输出字段映射、关系拆分和每批视图切换计划
+python3 migration.py plan
+
+# 全量迁移
+python3 migration.py migrate
+
+# 与独立全量基准比对
+python3 migration.py verify
+
+# 查看位点、视图代际、哈希、未来批次残留和孤儿明细
+python3 migration.py status
+```
+
+故障与恢复命令：
+
+```bash
+# 重新开始后，让批次 3 在数据/事件写入后、视图切换前失败
+python3 migration.py init
+python3 migration.py migrate --fail-batch 3
+# 退出码 2；位点仍为 2
+
+# 从批次 3 续算，让批次 4 在提交前中断
+python3 migration.py resume --interrupt-batch 4
+# 退出码 3；位点仍为 3，批次 4 无半迁移数据
+
+# 逆序撤销批次 3、2、1，并恢复旧版视图
+python3 migration.py rollback --to 0
+
+# 从位点 0 续算至全部完成
+python3 migration.py resume
+python3 migration.py verify
+```
+
+也可以模拟已提交批次后的进程中断：
+
+```bash
+python3 migration.py init
+python3 migration.py migrate --interrupt-after-commit 2
+python3 migration.py resume
+python3 migration.py verify
+```
+
+`rollback --to N` 只允许按已提交批次逆序撤销；每次撤销都会同时删除该批目标数据、恢复事件副作用、删除旁置/拒绝/归属审计记录、恢复旧源行的 `migrated_batch`、恢复位点和对应的兼容视图。
+
+## 目标模式
+
+`orders`：
+
+- `order_id`, `order_no`, `channel`, `table_no`, `status`, `created_at`, `note`
+- `total_amount_cents`
+
+`order_items`：
+
+- `item_id`, `order_id`, `line_no`, `dish_code`, `dish_name`, `quantity`
+- `unit_price_cents`, `line_amount_cents`
+- `kitchen_batch`，旧版缺省填充 `KITCHEN-PENDING`
+
+三份版本描述在 `schemas/` 下：
+
+- `v1_opening.json`：早期 POS 扁平表，金额单位为分；
+- `v2_delivery.json`：外卖接入期，金额为元，并带配送费、骑手备注、优惠码；
+- `v3_redesign.json`：订单头/明细拆表设计，带 `kitchen_batch` 和无落点扩展列。
+
+归一逻辑依据字段语义、类型和名称/描述中的单位线索。元转分使用十进制定点 `ROUND_HALF_UP`，避免浮点误差。目标结构没有落点的 `table_note`、`delivery_fee_yuan`、`rider_note`、`promo_code`、`settlement_note`、`kitchen_station` 会保留在源快照并写入处置清单；事件写入携带这些列时记录到 `sidelined_writes`。
+
+## 批次与视图
+
+批次计划在 `reports/batch_plan.json`：
+
+- 按 `legacy_orders.row_id` 连续区间分批，区间边界对齐订单，避免同一历史订单拆到多个批次；
+- 最后一批覆盖未来追加的旧版暂存行；
+- 每批明确 `switch_at`、源行范围、切换前后 POS/厨房可见结构；
+- 完整批次事务顺序为：
+
+```text
+BEGIN IMMEDIATE
+  -> 迁移本批源行
+  -> 切换 pos_orders 兼容视图
+  -> 通过新视图消费逻辑时刻 <= switch_at 的事件
+  -> 中断注入点（可选）
+  -> 写入迁移位点/批次审计
+COMMIT
+```
+
+SQLite 单写者临界区使视图 DDL、数据和位点一起提交。批次进行期间到达的写入在事务边界排队，视图切换后通过新视图消费；因此不存在点单同时落在旧、新两个视图之间的无归属窗口。批次失败注入发生在视图切换前，事件保持未消费；提交前中断注入发生在事件消费后，事务会把数据、事件副作用和视图 DDL 一并撤销。
+
+旧 POS 始终写入固定的 `pos_orders` v1 兼容视图。首批提交前该视图投影 `legacy_orders`；提交后切换为 `orders + order_items` 的 v1 投影，并通过 `INSTEAD OF INSERT` 触发器完成拆分写入。厨房应用直接访问目标表。
+
+## 冲突与旁置
+
+典型处置：
+
+- 无 `order_id` 的明细：整行进入 `quarantine_items`，原因 `ORPHAN_DETAIL`，不写非空外键；
+- 元金额损坏但单价和数量可信：按单价 × 数量重算行金额并记录冲突；
+- 单价不可解析：整行旁置，不猜测；
+- 同一订单头字段多值：取最小源 `row_id` 的非空值，冲突详情入报告；
+- 订单含旁置明细：订单总额按已迁移有效明细重建；
+- 事件缺 `order_id`：整条拒绝，原事件进入 `rejected_writes`；
+- 事件带无落点列：可迁移字段继续写入，原列值进入 `sidelined_writes`。
+
+`reports/dispositions.json` 和 `reports/dispositions.md` 会列出列级、行级、事件级处置，并检查是否存在“已标记迁移但既无目标行也无旁置记录”的半迁移源行。
+
+## 输出文件
+
+| 文件 | 内容 |
+|---|---|
+| `schemas/*.json` | 三份原始版本描述 |
+| `seed/legacy_orders.jsonl` | 固定种子扁平快照 |
+| `seed/events.jsonl` | 按逻辑时刻到达的 POS/KDS 事件 |
+| `seed/manifest.json` | 种子、计数和输入文件 SHA-256 |
+| `state/orders.db` | 迁移库、位点、批次审计、兼容视图 |
+| `state/baseline.db` | 独立全量重建基准 |
+| `state/clean_full.db` | 无故障全量迁移结果，用于恢复后对照 |
+| `reports/schema_mapping.json/.md` | 字段来源、单位换算、关系映射、无落点列 |
+| `reports/batch_plan.json` | 批次范围、时间、视图前后结构与事务边界 |
+| `reports/write_attribution.jsonl` | 每条并发写入的目标归属、换算和语义保留结论 |
+| `reports/dispositions.json/.md` | 不可迁移列、冲突行、拒绝/旁置及半迁移检查 |
+| `reports/verification_clean.json` | 干净全量迁移 vs 独立基准 |
+| `reports/verification_resumed.json` | 回滚续算 vs 独立基准 |
+| `reports/clean_vs_resumed.json` | 回滚续算 vs 干净全量迁移 |
+| `reports/rollback_resume.json` | 控制事件、批次尝试、逆序回滚记录、最终位点一致性 |
+| `reports/run_summary.json/.md` | 最终验收摘要 |
+
+比对结果会列出不一致订单号、明细 `(order_id, line_no)`、首个差异字段、期望值和实际值，并单独检查目标中的孤儿明细、金额乘除关系和厨房批次默认值填充。
+
+## 自动化测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖完整 `demo`、固定种子重复运行、局部逆序回滚后续算，以及再次与独立基准比对。
+
+## 代码结构
+
+- `migration.py`：命令行入口；
+- `kitchen_migration/schema.py`：三份 schema 与归一映射；
+- `kitchen_migration/generator.py`：快照、事件、批次计划；
+- `kitchen_migration/normalize.py`：拆分、金额换算、冲突裁决；
+- `kitchen_migration/database.py`：目标库、兼容视图、事务迁移、回滚；
+- `kitchen_migration/baseline.py`：独立全量重建；
+- `kitchen_migration/verify.py`：逐订单逐明细比对；
+- `kitchen_migration/reports.py`：审计与处置报告；
+- `kitchen_migration/workspace.py`：完整验收编排。

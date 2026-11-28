@@ -1,0 +1,229 @@
+{
+  "column_dispositions": [
+    {
+      "affected_rows_or_range": "2 行非空",
+      "column": "table_note",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "旧版桌台备注在目标模式中被订单备注取代，且语义不等价；旁置于源快照与处置清单。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "orders",
+      "version": "v1_opening"
+    },
+    {
+      "affected_rows_or_range": "13 行非空",
+      "column": "unit_price_yuan",
+      "conflict_type": "UNIT_CONVERSION_REQUIRED",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "resolution": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "13 行非空",
+      "column": "amount_yuan",
+      "conflict_type": "UNIT_CONVERSION_REQUIRED",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "resolution": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "13 行非空",
+      "column": "payable_amount_yuan",
+      "conflict_type": "UNIT_CONVERSION_REQUIRED",
+      "reason": "单位冲突：源为元、目标为分，自动乘 100 并四舍五入。",
+      "resolution": "AUTO_CONVERT_YUAN_TO_CENTS",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "7 行非空",
+      "column": "delivery_fee_yuan",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "配送费无目标列；目标订单总额按菜品行重建，配送费保留在源表并单列旁置。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "3 行非空",
+      "column": "rider_note",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "骑手备注只对配送履约可见，与订单备注语义/权限不同；不并入 note，保留源值并旁置。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "1 行非空",
+      "column": "promo_code",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "优惠码无目标列；保留源值并旁置，禁止静默拼接到备注。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "orders_flat",
+      "version": "v2_delivery"
+    },
+    {
+      "affected_rows_or_range": "0 行非空",
+      "column": "settlement_note",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "结算备注属于结算域，目标订单头未定义该列；保留在设计描述并旁置。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "order_header",
+      "version": "v3_redesign"
+    },
+    {
+      "affected_rows_or_range": "0 行非空",
+      "column": "kitchen_station",
+      "conflict_type": "NO_TARGET_LANDING",
+      "reason": "厨房工位未被本次目标模式纳入，出餐批次不能替代工位；旁置。",
+      "resolution": "SIDELINE_IN_SOURCE_AND_DISPOSITION_REPORT",
+      "scope_type": "column",
+      "table": "order_lines",
+      "version": "v3_redesign"
+    }
+  ],
+  "event_side_lines": [
+    {
+      "column": "delivery_fee_yuan",
+      "conflict_type": "UNMIGRATABLE_COLUMN_TOUCHED",
+      "event_seq": 5,
+      "raw_value": "3.00",
+      "reason": "旧版写入携带无目标落点的列；迁移可迁移字段，原值显式旁置。",
+      "resolution": "SIDELINED",
+      "scope_type": "event"
+    },
+    {
+      "column": "promo_code",
+      "conflict_type": "UNMIGRATABLE_COLUMN_TOUCHED",
+      "event_seq": 5,
+      "raw_value": "EVT5",
+      "reason": "旧版写入携带无目标落点的列；迁移可迁移字段，原值显式旁置。",
+      "resolution": "SIDELINED",
+      "scope_type": "event"
+    }
+  ],
+  "half_migrated_source_rows": [],
+  "rejected_events": [
+    {
+      "conflict_type": "MISSING_ORDER_OWNERSHIP",
+      "event_seq": 7,
+      "order_id": null,
+      "reason": "写入没有 order_id，无法确定订单头/明细归属；整条拒绝并进入 rejected_writes。",
+      "resolution": "REJECTED",
+      "scope_type": "event"
+    }
+  ],
+  "row_conflicts": [
+    {
+      "conflict_type": "HEADER_FIELD_CONFLICT",
+      "field": "table_no",
+      "item_id": null,
+      "line_no": null,
+      "order_id": "ORD-20261129-0003",
+      "reason": "同一订单头字段出现多值；取 source row_id=5 的值，冲突详情旁置。",
+      "resolution": "LOWEST_SOURCE_ROW_ID_WINS",
+      "scope_type": "order",
+      "source_row_id": 5,
+      "source_values": [
+        "TAKEAWAY",
+        "T99"
+      ],
+      "source_version": "v1_opening"
+    },
+    {
+      "conflict_type": "RECOVERED_LINE_AMOUNT",
+      "field": "line_amount_cents",
+      "item_id": null,
+      "line_no": 1,
+      "order_id": "ORD-20261129-0014",
+      "reason": "源行金额损坏但单价与数量可用，按单价×数量重建并按分取整。",
+      "resolution": "RECOMPUTE_UNIT_PRICE_TIMES_QUANTITY",
+      "scope_type": "item",
+      "source_row_id": 24,
+      "source_values": [
+        "待定"
+      ],
+      "source_version": "v2_delivery"
+    },
+    {
+      "conflict_type": "INVALID_UNIT_PRICE",
+      "field": null,
+      "item_id": null,
+      "line_no": 2,
+      "order_id": "ORD-20261129-0015",
+      "reason": "单价不可解析，整行不得半迁移。",
+      "resolution": "QUARANTINE",
+      "scope_type": "item",
+      "source_row_id": 28,
+      "source_values": [],
+      "source_version": "v2_delivery"
+    },
+    {
+      "conflict_type": "ORDER_TOTAL_REDUCED_BY_QUARANTINE",
+      "field": "total_amount_cents",
+      "item_id": null,
+      "line_no": null,
+      "order_id": "ORD-20261129-0015",
+      "reason": "订单含旁置明细，订单总额按已迁移有效明细重建，避免把旁置行算入目标金额。",
+      "resolution": "REBUILD_FROM_VALID_ITEMS",
+      "scope_type": "order",
+      "source_row_id": 27,
+      "source_values": [
+        4600
+      ],
+      "source_version": "v2_delivery"
+    },
+    {
+      "conflict_type": "ORPHAN_DETAIL",
+      "field": null,
+      "item_id": null,
+      "line_no": null,
+      "order_id": null,
+      "reason": "缺少订单归属，不允许写入非空 order_items.order_id。",
+      "resolution": "QUARANTINE",
+      "scope_type": "item",
+      "source_row_id": 34,
+      "source_values": [],
+      "source_version": "v1_opening"
+    }
+  ],
+  "summary": {
+    "half_migrated_rows": 0,
+    "quarantine_rows": 2,
+    "rejected_events": 1,
+    "sidelined_event_values": 2,
+    "source_conflicts": 5,
+    "unmigratable_or_converted_columns": 9
+  },
+  "target_quarantine_rows": [
+    {
+      "item_id": null,
+      "line_no": null,
+      "order_id": null,
+      "quarantine_key": "v1_opening:34",
+      "reason": "扁平行没有可归属的 order_id；拆分后无法建立 orders 外键，整行旁置。",
+      "reason_code": "ORPHAN_DETAIL",
+      "source_row_id": 34,
+      "source_version": "v1_opening"
+    },
+    {
+      "item_id": null,
+      "line_no": 2,
+      "order_id": "ORD-20261129-0015",
+      "quarantine_key": "v2_delivery:28",
+      "reason": "单价缺失或不可换算为分；不猜测价格。",
+      "reason_code": "INVALID_UNIT_PRICE",
+      "source_row_id": 28,
+      "source_version": "v2_delivery"
+    }
+  ]
+}
