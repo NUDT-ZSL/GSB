@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "logical_time_unit": "logical_second",
+  "policies": [
+    {
+      "policy_id": "A-MINUTES-2",
+      "department": "LAB-A",
+      "revision": 1,
+      "timeout": {
+        "value": 2,
+        "unit": "logical_minute"
+      },
+      "capacity": {
+        "limit": 4,
+        "count_mode": "active_only",
+        "eviction_priority": "oldest_first"
+      },
+      "defaults": {
+        "timeout": {
+          "value": 90,
+          "unit": "logical_second"
+        },
+        "capacity": {
+          "limit": 3,
+          "count_mode": "exclude_evicted",
+          "eviction_priority": "oldest_first"
+        }
+      }
+    },
+    {
+      "policy_id": "A-SECONDS-45",
+      "department": "LAB-A",
+      "revision": 2,
+      "timeout": {
+        "value": 45,
+        "unit": "logical_second"
+      },
+      "capacity": {
+        "limit": 3,
+        "count_mode": "active_only",
+        "eviction_priority": "oldest_first"
+      },
+      "defaults": {
+        "timeout": {
+          "value": null,
+          "unit": null
+        },
+        "capacity": {
+          "limit": null,
+          "count_mode": null,
+          "eviction_priority": null
+        }
+      }
+    },
+    {
+      "policy_id": "B-SECONDS-INCLUDE",
+      "department": "LAB-B",
+      "revision": 1,
+      "timeout": {
+        "value": 45,
+        "unit": "logical_second"
+      },
+      "capacity": {
+        "limit": 2,
+        "count_mode": "include_evicted",
+        "eviction_priority": "latest_first"
+      },
+      "defaults": {
+        "timeout": {
+          "value": 30,
+          "unit": "logical_second"
+        },
+        "capacity": {
+          "limit": 2,
+          "count_mode": "include_evicted",
+          "eviction_priority": "latest_first"
+        }
+      }
+    },
+    {
+      "policy_id": "B-SECONDS-INCLUDE-60",
+      "department": "LAB-B",
+      "revision": 2,
+      "timeout": {
+        "value": 60,
+        "unit": "logical_second"
+      },
+      "capacity": {
+        "limit": 3,
+        "count_mode": "include_evicted",
+        "eviction_priority": "latest_first"
+      },
+      "defaults": {
+        "timeout": {
+          "value": 45,
+          "unit": "logical_second"
+        },
+        "capacity": {
+          "limit": 2,
+          "count_mode": "include_evicted",
+          "eviction_priority": "latest_first"
+        }
+      }
+    },
+    {
+      "policy_id": "C-DEFAULTS",
+      "department": "LAB-C",
+      "revision": 1,
+      "timeout": {
+        "value": null,
+        "unit": null
+      },
+      "capacity": {
+        "limit": null,
+        "count_mode": null,
+        "eviction_priority": null
+      },
+      "defaults": {
+        "timeout": {
+          "value": 1,
+          "unit": "logical_minute"
+        },
+        "capacity": {
+          "limit": 1,
+          "count_mode": "active_only",
+          "eviction_priority": "oldest_first"
+        }
+      }
+    }
+  ],
+  "initial_policies": {
+    "LAB-A": "A-MINUTES-2",
+    "LAB-B": "B-SECONDS-INCLUDE",
+    "LAB-C": "C-DEFAULTS"
+  },
+  "switches": [
+    {
+      "switch_id": "SW-A-130",
+      "logical_time": 130,
+      "sequence": 0,
+      "department": "LAB-A",
+      "policy_id": "A-SECONDS-45",
+      "reason": "department changed from two logical minutes to 45 seconds"
+    },
+    {
+      "switch_id": "SW-B-61",
+      "logical_time": 61,
+      "sequence": 0,
+      "department": "LAB-B",
+      "policy_id": "B-SECONDS-INCLUDE-60",
+      "reason": "extend B timeout before the next expiration scan"
+    }
+  ]
+}
