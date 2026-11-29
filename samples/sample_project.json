@@ -1,0 +1,4849 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic hotel inference-demand and replica-ledger sample. Request arrivals are base demand; promotion multipliers affect the forward capacity forecast used at scaling decision points.",
+  "config": {
+    "seed": 20261130,
+    "window_seconds": 30,
+    "horizon_seconds": 360,
+    "warmup_seconds": 60,
+    "scale_out_cooldown_seconds": 90,
+    "scale_in_protection_seconds": 90,
+    "target_utilization": 0.7,
+    "min_replicas": 1,
+    "max_replicas": 6,
+    "lookahead_windows": 2
+  },
+  "stores": [
+    {
+      "store_id": "hotel-sh-01",
+      "name": "上海外滩店",
+      "city": "上海"
+    },
+    {
+      "store_id": "hotel-bj-02",
+      "name": "北京国贸店",
+      "city": "北京"
+    },
+    {
+      "store_id": "hotel-gz-03",
+      "name": "广州珠江店",
+      "city": "广州"
+    },
+    {
+      "store_id": "hotel-sz-04",
+      "name": "深圳湾店",
+      "city": "深圳"
+    }
+  ],
+  "services": [
+    {
+      "service_id": "demand-forecast",
+      "name": "住客需求预测",
+      "spec": "gpu.small",
+      "concurrency_limit": 4,
+      "recent_completion_ms": 8000,
+      "min_replicas": 1,
+      "max_replicas": 6
+    },
+    {
+      "service_id": "room-pricing",
+      "name": "客房定价推理",
+      "spec": "gpu.small",
+      "concurrency_limit": 3,
+      "recent_completion_ms": 5000,
+      "min_replicas": 1,
+      "max_replicas": 6
+    }
+  ],
+  "replicas": [
+    {
+      "replica_id": "demand-forecast-r001",
+      "service_id": "demand-forecast",
+      "spec": "gpu.small",
+      "status": "ready",
+      "created_at_ms": 0,
+      "ready_at_ms": 0,
+      "recent_completion_ms": 8400
+    },
+    {
+      "replica_id": "demand-forecast-r002",
+      "service_id": "demand-forecast",
+      "spec": "gpu.small",
+      "status": "ready",
+      "created_at_ms": 0,
+      "ready_at_ms": 0,
+      "recent_completion_ms": 7800
+    },
+    {
+      "replica_id": "room-pricing-r001",
+      "service_id": "room-pricing",
+      "spec": "gpu.small",
+      "status": "ready",
+      "created_at_ms": 0,
+      "ready_at_ms": 0,
+      "recent_completion_ms": 4600
+    },
+    {
+      "replica_id": "room-pricing-r002",
+      "service_id": "room-pricing",
+      "spec": "gpu.small",
+      "status": "ready",
+      "created_at_ms": 0,
+      "ready_at_ms": 0,
+      "recent_completion_ms": 5200
+    },
+    {
+      "replica_id": "room-pricing-r003",
+      "service_id": "room-pricing",
+      "spec": "gpu.small",
+      "status": "starting",
+      "created_at_ms": 0,
+      "ready_at_ms": 30000,
+      "recent_completion_ms": 5800
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "req-00001",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 0,
+      "sample_count": 8,
+      "deadline_latency_ms": 11501
+    },
+    {
+      "request_id": "req-00002",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 1000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11240
+    },
+    {
+      "request_id": "req-00003",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 1000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10387
+    },
+    {
+      "request_id": "req-00004",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 1000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10416
+    },
+    {
+      "request_id": "req-00005",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 1000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8647
+    },
+    {
+      "request_id": "req-00006",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 2000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13784
+    },
+    {
+      "request_id": "req-00007",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 2000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11163
+    },
+    {
+      "request_id": "req-00008",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 2000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7435
+    },
+    {
+      "request_id": "req-00009",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 2000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9999
+    },
+    {
+      "request_id": "req-00010",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 3000,
+      "sample_count": 7,
+      "deadline_latency_ms": 13025
+    },
+    {
+      "request_id": "req-00011",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 3000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9804
+    },
+    {
+      "request_id": "req-00012",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 4000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11251
+    },
+    {
+      "request_id": "req-00013",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 4000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10733
+    },
+    {
+      "request_id": "req-00014",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 4000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7606
+    },
+    {
+      "request_id": "req-00015",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 4000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11042
+    },
+    {
+      "request_id": "req-00016",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 5000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9759
+    },
+    {
+      "request_id": "req-00017",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 5000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10603
+    },
+    {
+      "request_id": "req-00018",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 5000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11860
+    },
+    {
+      "request_id": "req-00019",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 5000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7168
+    },
+    {
+      "request_id": "req-00020",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 5000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8655
+    },
+    {
+      "request_id": "req-00021",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 5000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10509
+    },
+    {
+      "request_id": "req-00022",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 6000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12908
+    },
+    {
+      "request_id": "req-00023",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 6000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9668
+    },
+    {
+      "request_id": "req-00024",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 6000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11545
+    },
+    {
+      "request_id": "req-00025",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 7000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12540
+    },
+    {
+      "request_id": "req-00026",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 7000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11993
+    },
+    {
+      "request_id": "req-00027",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 7000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11694
+    },
+    {
+      "request_id": "req-00028",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 8000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11650
+    },
+    {
+      "request_id": "req-00029",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 8000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8660
+    },
+    {
+      "request_id": "req-00030",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 29000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9344
+    },
+    {
+      "request_id": "req-00031",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 29000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11353
+    },
+    {
+      "request_id": "req-00032",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 29000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10688
+    },
+    {
+      "request_id": "req-00033",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 29000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11514
+    },
+    {
+      "request_id": "req-00034",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 29000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7032
+    },
+    {
+      "request_id": "req-00035",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 29000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7210
+    },
+    {
+      "request_id": "req-00036",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 29000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8760
+    },
+    {
+      "request_id": "req-00037",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 29000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10915
+    },
+    {
+      "request_id": "req-00038",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 30000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10992
+    },
+    {
+      "request_id": "req-00039",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 30000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9412
+    },
+    {
+      "request_id": "req-00040",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 30000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11087
+    },
+    {
+      "request_id": "req-00041",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 30000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8963
+    },
+    {
+      "request_id": "req-00042",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 31000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9385
+    },
+    {
+      "request_id": "req-00043",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 31000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9472
+    },
+    {
+      "request_id": "req-00044",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 32000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11828
+    },
+    {
+      "request_id": "req-00045",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 32000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10093
+    },
+    {
+      "request_id": "req-00046",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 32000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11645
+    },
+    {
+      "request_id": "req-00047",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 33000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12791
+    },
+    {
+      "request_id": "req-00048",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 33000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9271
+    },
+    {
+      "request_id": "req-00049",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11291
+    },
+    {
+      "request_id": "req-00050",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9456
+    },
+    {
+      "request_id": "req-00051",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9199
+    },
+    {
+      "request_id": "req-00052",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8765
+    },
+    {
+      "request_id": "req-00053",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7184
+    },
+    {
+      "request_id": "req-00054",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 33000,
+      "sample_count": 8,
+      "deadline_latency_ms": 7333
+    },
+    {
+      "request_id": "req-00055",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 34000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13700
+    },
+    {
+      "request_id": "req-00056",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 34000,
+      "sample_count": 7,
+      "deadline_latency_ms": 13298
+    },
+    {
+      "request_id": "req-00057",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 34000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8470
+    },
+    {
+      "request_id": "req-00058",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 34000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8299
+    },
+    {
+      "request_id": "req-00059",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 34000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8267
+    },
+    {
+      "request_id": "req-00060",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 35000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13385
+    },
+    {
+      "request_id": "req-00061",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 35000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13351
+    },
+    {
+      "request_id": "req-00062",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 35000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10479
+    },
+    {
+      "request_id": "req-00063",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 35000,
+      "sample_count": 8,
+      "deadline_latency_ms": 7532
+    },
+    {
+      "request_id": "req-00064",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 35000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7234
+    },
+    {
+      "request_id": "req-00065",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 36000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11067
+    },
+    {
+      "request_id": "req-00066",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 36000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10907
+    },
+    {
+      "request_id": "req-00067",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 36000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9946
+    },
+    {
+      "request_id": "req-00068",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 36000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11327
+    },
+    {
+      "request_id": "req-00069",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 37000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9725
+    },
+    {
+      "request_id": "req-00070",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 37000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12837
+    },
+    {
+      "request_id": "req-00071",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 37000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7508
+    },
+    {
+      "request_id": "req-00072",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 38000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13087
+    },
+    {
+      "request_id": "req-00073",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 38000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10267
+    },
+    {
+      "request_id": "req-00074",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 38000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9734
+    },
+    {
+      "request_id": "req-00075",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 38000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8351
+    },
+    {
+      "request_id": "req-00076",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 59000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10494
+    },
+    {
+      "request_id": "req-00077",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 59000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11180
+    },
+    {
+      "request_id": "req-00078",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 59000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11215
+    },
+    {
+      "request_id": "req-00079",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 59000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9457
+    },
+    {
+      "request_id": "req-00080",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 59000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11960
+    },
+    {
+      "request_id": "req-00081",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 59000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10863
+    },
+    {
+      "request_id": "req-00082",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 59000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10530
+    },
+    {
+      "request_id": "req-00083",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 59000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10460
+    },
+    {
+      "request_id": "req-00084",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 60000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9542
+    },
+    {
+      "request_id": "req-00085",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 60000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13170
+    },
+    {
+      "request_id": "req-00086",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 60000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11555
+    },
+    {
+      "request_id": "req-00087",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 60000,
+      "sample_count": 1,
+      "deadline_latency_ms": 12073
+    },
+    {
+      "request_id": "req-00088",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 60000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12908
+    },
+    {
+      "request_id": "req-00089",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 60000,
+      "sample_count": 8,
+      "deadline_latency_ms": 8034
+    },
+    {
+      "request_id": "req-00090",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 61000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13311
+    },
+    {
+      "request_id": "req-00091",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 61000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10028
+    },
+    {
+      "request_id": "req-00092",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 61000,
+      "sample_count": 4,
+      "deadline_latency_ms": 12050
+    },
+    {
+      "request_id": "req-00093",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 61000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8734
+    },
+    {
+      "request_id": "req-00094",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 61000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10482
+    },
+    {
+      "request_id": "req-00095",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 61000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8129
+    },
+    {
+      "request_id": "req-00096",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 61000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9607
+    },
+    {
+      "request_id": "req-00097",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 63000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11727
+    },
+    {
+      "request_id": "req-00098",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 63000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11358
+    },
+    {
+      "request_id": "req-00099",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 63000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13800
+    },
+    {
+      "request_id": "req-00100",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11632
+    },
+    {
+      "request_id": "req-00101",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10149
+    },
+    {
+      "request_id": "req-00102",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9056
+    },
+    {
+      "request_id": "req-00103",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8465
+    },
+    {
+      "request_id": "req-00104",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10103
+    },
+    {
+      "request_id": "req-00105",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 63000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9324
+    },
+    {
+      "request_id": "req-00106",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 64000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11637
+    },
+    {
+      "request_id": "req-00107",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 64000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9216
+    },
+    {
+      "request_id": "req-00108",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 64000,
+      "sample_count": 2,
+      "deadline_latency_ms": 13872
+    },
+    {
+      "request_id": "req-00109",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 64000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11009
+    },
+    {
+      "request_id": "req-00110",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 64000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10690
+    },
+    {
+      "request_id": "req-00111",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 64000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11658
+    },
+    {
+      "request_id": "req-00112",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 64000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7051
+    },
+    {
+      "request_id": "req-00113",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 64000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9036
+    },
+    {
+      "request_id": "req-00114",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 65000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11789
+    },
+    {
+      "request_id": "req-00115",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 65000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11562
+    },
+    {
+      "request_id": "req-00116",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 65000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7829
+    },
+    {
+      "request_id": "req-00117",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 65000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11435
+    },
+    {
+      "request_id": "req-00118",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 65000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10145
+    },
+    {
+      "request_id": "req-00119",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 66000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13677
+    },
+    {
+      "request_id": "req-00120",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 66000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13939
+    },
+    {
+      "request_id": "req-00121",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 66000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9061
+    },
+    {
+      "request_id": "req-00122",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 67000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11937
+    },
+    {
+      "request_id": "req-00123",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 67000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10967
+    },
+    {
+      "request_id": "req-00124",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 67000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8652
+    },
+    {
+      "request_id": "req-00125",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 67000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10286
+    },
+    {
+      "request_id": "req-00126",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 67000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7351
+    },
+    {
+      "request_id": "req-00127",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 67000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10387
+    },
+    {
+      "request_id": "req-00128",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 68000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9449
+    },
+    {
+      "request_id": "req-00129",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 68000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11539
+    },
+    {
+      "request_id": "req-00130",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 68000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11564
+    },
+    {
+      "request_id": "req-00131",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 68000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9108
+    },
+    {
+      "request_id": "req-00132",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 68000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8200
+    },
+    {
+      "request_id": "req-00133",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 89000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11981
+    },
+    {
+      "request_id": "req-00134",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 89000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10748
+    },
+    {
+      "request_id": "req-00135",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 89000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11472
+    },
+    {
+      "request_id": "req-00136",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 89000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10839
+    },
+    {
+      "request_id": "req-00137",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 89000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10543
+    },
+    {
+      "request_id": "req-00138",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 89000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9416
+    },
+    {
+      "request_id": "req-00139",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 89000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11577
+    },
+    {
+      "request_id": "req-00140",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 89000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8511
+    },
+    {
+      "request_id": "req-00141",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 90000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12023
+    },
+    {
+      "request_id": "req-00142",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 90000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10489
+    },
+    {
+      "request_id": "req-00143",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 90000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11611
+    },
+    {
+      "request_id": "req-00144",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 90000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11223
+    },
+    {
+      "request_id": "req-00145",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 90000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8101
+    },
+    {
+      "request_id": "req-00146",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 90000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10014
+    },
+    {
+      "request_id": "req-00147",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 90000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7464
+    },
+    {
+      "request_id": "req-00148",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 91000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11990
+    },
+    {
+      "request_id": "req-00149",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 91000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10319
+    },
+    {
+      "request_id": "req-00150",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 91000,
+      "sample_count": 6,
+      "deadline_latency_ms": 13952
+    },
+    {
+      "request_id": "req-00151",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 91000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10218
+    },
+    {
+      "request_id": "req-00152",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 91000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9582
+    },
+    {
+      "request_id": "req-00153",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 91000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7371
+    },
+    {
+      "request_id": "req-00154",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 91000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7722
+    },
+    {
+      "request_id": "req-00155",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 91000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11632
+    },
+    {
+      "request_id": "req-00156",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 92000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12148
+    },
+    {
+      "request_id": "req-00157",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 92000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10042
+    },
+    {
+      "request_id": "req-00158",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 92000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9335
+    },
+    {
+      "request_id": "req-00159",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 93000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9657
+    },
+    {
+      "request_id": "req-00160",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 93000,
+      "sample_count": 8,
+      "deadline_latency_ms": 7177
+    },
+    {
+      "request_id": "req-00161",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 93000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8135
+    },
+    {
+      "request_id": "req-00162",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 94000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10250
+    },
+    {
+      "request_id": "req-00163",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 94000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9809
+    },
+    {
+      "request_id": "req-00164",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 94000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9791
+    },
+    {
+      "request_id": "req-00165",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 94000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10155
+    },
+    {
+      "request_id": "req-00166",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7919
+    },
+    {
+      "request_id": "req-00167",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7306
+    },
+    {
+      "request_id": "req-00168",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8920
+    },
+    {
+      "request_id": "req-00169",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10272
+    },
+    {
+      "request_id": "req-00170",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7901
+    },
+    {
+      "request_id": "req-00171",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 94000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10448
+    },
+    {
+      "request_id": "req-00172",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13005
+    },
+    {
+      "request_id": "req-00173",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 2,
+      "deadline_latency_ms": 13540
+    },
+    {
+      "request_id": "req-00174",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13175
+    },
+    {
+      "request_id": "req-00175",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12645
+    },
+    {
+      "request_id": "req-00176",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10997
+    },
+    {
+      "request_id": "req-00177",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 95000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9245
+    },
+    {
+      "request_id": "req-00178",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 96000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12053
+    },
+    {
+      "request_id": "req-00179",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 96000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10618
+    },
+    {
+      "request_id": "req-00180",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 96000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12002
+    },
+    {
+      "request_id": "req-00181",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 96000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10798
+    },
+    {
+      "request_id": "req-00182",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 96000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9406
+    },
+    {
+      "request_id": "req-00183",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 97000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12356
+    },
+    {
+      "request_id": "req-00184",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 97000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10643
+    },
+    {
+      "request_id": "req-00185",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 97000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9403
+    },
+    {
+      "request_id": "req-00186",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 97000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9001
+    },
+    {
+      "request_id": "req-00187",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 97000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7533
+    },
+    {
+      "request_id": "req-00188",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 98000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11354
+    },
+    {
+      "request_id": "req-00189",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 98000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9223
+    },
+    {
+      "request_id": "req-00190",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 98000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9094
+    },
+    {
+      "request_id": "req-00191",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 98000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8489
+    },
+    {
+      "request_id": "req-00192",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 98000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8672
+    },
+    {
+      "request_id": "req-00193",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 119000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9704
+    },
+    {
+      "request_id": "req-00194",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 119000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11193
+    },
+    {
+      "request_id": "req-00195",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 119000,
+      "sample_count": 7,
+      "deadline_latency_ms": 12438
+    },
+    {
+      "request_id": "req-00196",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 119000,
+      "sample_count": 2,
+      "deadline_latency_ms": 13259
+    },
+    {
+      "request_id": "req-00197",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 119000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7933
+    },
+    {
+      "request_id": "req-00198",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 119000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11597
+    },
+    {
+      "request_id": "req-00199",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 119000,
+      "sample_count": 8,
+      "deadline_latency_ms": 7916
+    },
+    {
+      "request_id": "req-00200",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 119000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7731
+    },
+    {
+      "request_id": "req-00201",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 120000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11054
+    },
+    {
+      "request_id": "req-00202",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 120000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10081
+    },
+    {
+      "request_id": "req-00203",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 120000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10699
+    },
+    {
+      "request_id": "req-00204",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 120000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12387
+    },
+    {
+      "request_id": "req-00205",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 120000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9056
+    },
+    {
+      "request_id": "req-00206",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 121000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11031
+    },
+    {
+      "request_id": "req-00207",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 121000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13438
+    },
+    {
+      "request_id": "req-00208",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 121000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10128
+    },
+    {
+      "request_id": "req-00209",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 121000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11669
+    },
+    {
+      "request_id": "req-00210",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10262
+    },
+    {
+      "request_id": "req-00211",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7034
+    },
+    {
+      "request_id": "req-00212",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8164
+    },
+    {
+      "request_id": "req-00213",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7993
+    },
+    {
+      "request_id": "req-00214",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9978
+    },
+    {
+      "request_id": "req-00215",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11357
+    },
+    {
+      "request_id": "req-00216",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 121000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7077
+    },
+    {
+      "request_id": "req-00217",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 122000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9256
+    },
+    {
+      "request_id": "req-00218",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 122000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10902
+    },
+    {
+      "request_id": "req-00219",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 122000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9946
+    },
+    {
+      "request_id": "req-00220",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 122000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12285
+    },
+    {
+      "request_id": "req-00221",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 122000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11448
+    },
+    {
+      "request_id": "req-00222",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 122000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10891
+    },
+    {
+      "request_id": "req-00223",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 122000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7426
+    },
+    {
+      "request_id": "req-00224",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 122000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8425
+    },
+    {
+      "request_id": "req-00225",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 123000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12084
+    },
+    {
+      "request_id": "req-00226",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 123000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12959
+    },
+    {
+      "request_id": "req-00227",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 123000,
+      "sample_count": 2,
+      "deadline_latency_ms": 12184
+    },
+    {
+      "request_id": "req-00228",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 123000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12098
+    },
+    {
+      "request_id": "req-00229",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 123000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11859
+    },
+    {
+      "request_id": "req-00230",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 123000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9991
+    },
+    {
+      "request_id": "req-00231",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 124000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9840
+    },
+    {
+      "request_id": "req-00232",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 124000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11974
+    },
+    {
+      "request_id": "req-00233",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 124000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10937
+    },
+    {
+      "request_id": "req-00234",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 124000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8979
+    },
+    {
+      "request_id": "req-00235",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 124000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7994
+    },
+    {
+      "request_id": "req-00236",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 125000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13295
+    },
+    {
+      "request_id": "req-00237",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 125000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13795
+    },
+    {
+      "request_id": "req-00238",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 125000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8421
+    },
+    {
+      "request_id": "req-00239",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 125000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11091
+    },
+    {
+      "request_id": "req-00240",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 126000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12877
+    },
+    {
+      "request_id": "req-00241",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 126000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13901
+    },
+    {
+      "request_id": "req-00242",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 126000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11684
+    },
+    {
+      "request_id": "req-00243",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 126000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11183
+    },
+    {
+      "request_id": "req-00244",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 126000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11082
+    },
+    {
+      "request_id": "req-00245",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 126000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7455
+    },
+    {
+      "request_id": "req-00246",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 126000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8722
+    },
+    {
+      "request_id": "req-00247",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 127000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9659
+    },
+    {
+      "request_id": "req-00248",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 127000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11420
+    },
+    {
+      "request_id": "req-00249",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 127000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11664
+    },
+    {
+      "request_id": "req-00250",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 127000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11193
+    },
+    {
+      "request_id": "req-00251",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 127000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10495
+    },
+    {
+      "request_id": "req-00252",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 127000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7260
+    },
+    {
+      "request_id": "req-00253",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 127000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9507
+    },
+    {
+      "request_id": "req-00254",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 128000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12060
+    },
+    {
+      "request_id": "req-00255",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 128000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10114
+    },
+    {
+      "request_id": "req-00256",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 128000,
+      "sample_count": 8,
+      "deadline_latency_ms": 8416
+    },
+    {
+      "request_id": "req-00257",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 128000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8061
+    },
+    {
+      "request_id": "req-00258",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 149000,
+      "sample_count": 2,
+      "deadline_latency_ms": 12971
+    },
+    {
+      "request_id": "req-00259",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 149000,
+      "sample_count": 6,
+      "deadline_latency_ms": 13350
+    },
+    {
+      "request_id": "req-00260",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 149000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10711
+    },
+    {
+      "request_id": "req-00261",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 149000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10106
+    },
+    {
+      "request_id": "req-00262",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 149000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11859
+    },
+    {
+      "request_id": "req-00263",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 149000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10180
+    },
+    {
+      "request_id": "req-00264",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 149000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10002
+    },
+    {
+      "request_id": "req-00265",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 149000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10538
+    },
+    {
+      "request_id": "req-00266",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 150000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11358
+    },
+    {
+      "request_id": "req-00267",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 150000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11744
+    },
+    {
+      "request_id": "req-00268",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 150000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10035
+    },
+    {
+      "request_id": "req-00269",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 150000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7423
+    },
+    {
+      "request_id": "req-00270",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 150000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10914
+    },
+    {
+      "request_id": "req-00271",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 150000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11218
+    },
+    {
+      "request_id": "req-00272",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 150000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10971
+    },
+    {
+      "request_id": "req-00273",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 151000,
+      "sample_count": 7,
+      "deadline_latency_ms": 12860
+    },
+    {
+      "request_id": "req-00274",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 151000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9117
+    },
+    {
+      "request_id": "req-00275",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 151000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11106
+    },
+    {
+      "request_id": "req-00276",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 151000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8497
+    },
+    {
+      "request_id": "req-00277",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 151000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9665
+    },
+    {
+      "request_id": "req-00278",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 151000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11704
+    },
+    {
+      "request_id": "req-00279",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 151000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8534
+    },
+    {
+      "request_id": "req-00280",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 152000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12047
+    },
+    {
+      "request_id": "req-00281",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 152000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7515
+    },
+    {
+      "request_id": "req-00282",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 152000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10269
+    },
+    {
+      "request_id": "req-00283",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 153000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12935
+    },
+    {
+      "request_id": "req-00284",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 153000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12952
+    },
+    {
+      "request_id": "req-00285",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 153000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9865
+    },
+    {
+      "request_id": "req-00286",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 153000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10498
+    },
+    {
+      "request_id": "req-00287",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 153000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9483
+    },
+    {
+      "request_id": "req-00288",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 153000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9289
+    },
+    {
+      "request_id": "req-00289",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 154000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13390
+    },
+    {
+      "request_id": "req-00290",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 154000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12726
+    },
+    {
+      "request_id": "req-00291",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 154000,
+      "sample_count": 4,
+      "deadline_latency_ms": 12538
+    },
+    {
+      "request_id": "req-00292",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 154000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13550
+    },
+    {
+      "request_id": "req-00293",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 154000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11788
+    },
+    {
+      "request_id": "req-00294",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 154000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8133
+    },
+    {
+      "request_id": "req-00295",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 154000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11529
+    },
+    {
+      "request_id": "req-00296",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 155000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10258
+    },
+    {
+      "request_id": "req-00297",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 155000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10545
+    },
+    {
+      "request_id": "req-00298",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 155000,
+      "sample_count": 2,
+      "deadline_latency_ms": 12208
+    },
+    {
+      "request_id": "req-00299",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 155000,
+      "sample_count": 2,
+      "deadline_latency_ms": 13997
+    },
+    {
+      "request_id": "req-00300",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 155000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11467
+    },
+    {
+      "request_id": "req-00301",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 155000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10105
+    },
+    {
+      "request_id": "req-00302",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 155000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10658
+    },
+    {
+      "request_id": "req-00303",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 155000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9870
+    },
+    {
+      "request_id": "req-00304",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 155000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11379
+    },
+    {
+      "request_id": "req-00305",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 155000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9120
+    },
+    {
+      "request_id": "req-00306",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 156000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10946
+    },
+    {
+      "request_id": "req-00307",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 156000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10864
+    },
+    {
+      "request_id": "req-00308",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 156000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9156
+    },
+    {
+      "request_id": "req-00309",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 156000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10469
+    },
+    {
+      "request_id": "req-00310",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 156000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10654
+    },
+    {
+      "request_id": "req-00311",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 157000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13625
+    },
+    {
+      "request_id": "req-00312",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 157000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11116
+    },
+    {
+      "request_id": "req-00313",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 157000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9022
+    },
+    {
+      "request_id": "req-00314",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 157000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11564
+    },
+    {
+      "request_id": "req-00315",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 157000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10211
+    },
+    {
+      "request_id": "req-00316",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 157000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7723
+    },
+    {
+      "request_id": "req-00317",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 157000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8442
+    },
+    {
+      "request_id": "req-00318",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 157000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11448
+    },
+    {
+      "request_id": "req-00319",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 158000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13976
+    },
+    {
+      "request_id": "req-00320",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 158000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10652
+    },
+    {
+      "request_id": "req-00321",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 158000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10446
+    },
+    {
+      "request_id": "req-00322",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 158000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9322
+    },
+    {
+      "request_id": "req-00323",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 179000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9188
+    },
+    {
+      "request_id": "req-00324",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 179000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10956
+    },
+    {
+      "request_id": "req-00325",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 179000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13272
+    },
+    {
+      "request_id": "req-00326",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 179000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12437
+    },
+    {
+      "request_id": "req-00327",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 179000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11064
+    },
+    {
+      "request_id": "req-00328",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 179000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7508
+    },
+    {
+      "request_id": "req-00329",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 179000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7168
+    },
+    {
+      "request_id": "req-00330",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 179000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7964
+    },
+    {
+      "request_id": "req-00331",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 180000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9850
+    },
+    {
+      "request_id": "req-00332",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 180000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11622
+    },
+    {
+      "request_id": "req-00333",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 180000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11596
+    },
+    {
+      "request_id": "req-00334",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 180000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8547
+    },
+    {
+      "request_id": "req-00335",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 181000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9468
+    },
+    {
+      "request_id": "req-00336",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 181000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10066
+    },
+    {
+      "request_id": "req-00337",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 181000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7046
+    },
+    {
+      "request_id": "req-00338",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 182000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10084
+    },
+    {
+      "request_id": "req-00339",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 182000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8153
+    },
+    {
+      "request_id": "req-00340",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 182000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11278
+    },
+    {
+      "request_id": "req-00341",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 182000,
+      "sample_count": 6,
+      "deadline_latency_ms": 8237
+    },
+    {
+      "request_id": "req-00342",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 183000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10552
+    },
+    {
+      "request_id": "req-00343",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 183000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10312
+    },
+    {
+      "request_id": "req-00344",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 183000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9357
+    },
+    {
+      "request_id": "req-00345",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 183000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10693
+    },
+    {
+      "request_id": "req-00346",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 183000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7739
+    },
+    {
+      "request_id": "req-00347",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 184000,
+      "sample_count": 1,
+      "deadline_latency_ms": 12922
+    },
+    {
+      "request_id": "req-00348",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 184000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9577
+    },
+    {
+      "request_id": "req-00349",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 184000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10784
+    },
+    {
+      "request_id": "req-00350",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 184000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7793
+    },
+    {
+      "request_id": "req-00351",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 184000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11841
+    },
+    {
+      "request_id": "req-00352",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 184000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8496
+    },
+    {
+      "request_id": "req-00353",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 185000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10212
+    },
+    {
+      "request_id": "req-00354",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 185000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11030
+    },
+    {
+      "request_id": "req-00355",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 185000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11641
+    },
+    {
+      "request_id": "req-00356",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 185000,
+      "sample_count": 4,
+      "deadline_latency_ms": 12858
+    },
+    {
+      "request_id": "req-00357",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 185000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9982
+    },
+    {
+      "request_id": "req-00358",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 185000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9644
+    },
+    {
+      "request_id": "req-00359",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 185000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9039
+    },
+    {
+      "request_id": "req-00360",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 186000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9664
+    },
+    {
+      "request_id": "req-00361",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 186000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12426
+    },
+    {
+      "request_id": "req-00362",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 186000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13917
+    },
+    {
+      "request_id": "req-00363",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7450
+    },
+    {
+      "request_id": "req-00364",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7725
+    },
+    {
+      "request_id": "req-00365",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7374
+    },
+    {
+      "request_id": "req-00366",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8211
+    },
+    {
+      "request_id": "req-00367",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7937
+    },
+    {
+      "request_id": "req-00368",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 186000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10502
+    },
+    {
+      "request_id": "req-00369",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 187000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10362
+    },
+    {
+      "request_id": "req-00370",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 187000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10443
+    },
+    {
+      "request_id": "req-00371",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 187000,
+      "sample_count": 2,
+      "deadline_latency_ms": 13588
+    },
+    {
+      "request_id": "req-00372",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 187000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12064
+    },
+    {
+      "request_id": "req-00373",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 187000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13040
+    },
+    {
+      "request_id": "req-00374",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 187000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9330
+    },
+    {
+      "request_id": "req-00375",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 188000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13075
+    },
+    {
+      "request_id": "req-00376",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 188000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9670
+    },
+    {
+      "request_id": "req-00377",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 188000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9890
+    },
+    {
+      "request_id": "req-00378",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 188000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11634
+    },
+    {
+      "request_id": "req-00379",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 188000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11372
+    },
+    {
+      "request_id": "req-00380",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 209000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10064
+    },
+    {
+      "request_id": "req-00381",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 209000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10622
+    },
+    {
+      "request_id": "req-00382",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 209000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10182
+    },
+    {
+      "request_id": "req-00383",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 209000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13839
+    },
+    {
+      "request_id": "req-00384",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 209000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7453
+    },
+    {
+      "request_id": "req-00385",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 209000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7193
+    },
+    {
+      "request_id": "req-00386",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 209000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10658
+    },
+    {
+      "request_id": "req-00387",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 209000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10236
+    },
+    {
+      "request_id": "req-00388",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 210000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10001
+    },
+    {
+      "request_id": "req-00389",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 210000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8614
+    },
+    {
+      "request_id": "req-00390",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 211000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11312
+    },
+    {
+      "request_id": "req-00391",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 211000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13422
+    },
+    {
+      "request_id": "req-00392",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 211000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10027
+    },
+    {
+      "request_id": "req-00393",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 211000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12372
+    },
+    {
+      "request_id": "req-00394",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 211000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8916
+    },
+    {
+      "request_id": "req-00395",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 211000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10809
+    },
+    {
+      "request_id": "req-00396",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 212000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9517
+    },
+    {
+      "request_id": "req-00397",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 212000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13921
+    },
+    {
+      "request_id": "req-00398",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 212000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10974
+    },
+    {
+      "request_id": "req-00399",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 212000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9404
+    },
+    {
+      "request_id": "req-00400",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 212000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11678
+    },
+    {
+      "request_id": "req-00401",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 212000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10563
+    },
+    {
+      "request_id": "req-00402",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 212000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7162
+    },
+    {
+      "request_id": "req-00403",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 212000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10169
+    },
+    {
+      "request_id": "req-00404",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 213000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9278
+    },
+    {
+      "request_id": "req-00405",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 213000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9626
+    },
+    {
+      "request_id": "req-00406",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 213000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11869
+    },
+    {
+      "request_id": "req-00407",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 214000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10971
+    },
+    {
+      "request_id": "req-00408",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 214000,
+      "sample_count": 8,
+      "deadline_latency_ms": 12389
+    },
+    {
+      "request_id": "req-00409",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 214000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7996
+    },
+    {
+      "request_id": "req-00410",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 214000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9462
+    },
+    {
+      "request_id": "req-00411",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 214000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7968
+    },
+    {
+      "request_id": "req-00412",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 215000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9545
+    },
+    {
+      "request_id": "req-00413",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 215000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9203
+    },
+    {
+      "request_id": "req-00414",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 215000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7581
+    },
+    {
+      "request_id": "req-00415",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 216000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10632
+    },
+    {
+      "request_id": "req-00416",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 216000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13980
+    },
+    {
+      "request_id": "req-00417",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 216000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7799
+    },
+    {
+      "request_id": "req-00418",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 217000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9452
+    },
+    {
+      "request_id": "req-00419",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 217000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11296
+    },
+    {
+      "request_id": "req-00420",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 217000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10725
+    },
+    {
+      "request_id": "req-00421",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 218000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12960
+    },
+    {
+      "request_id": "req-00422",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 218000,
+      "sample_count": 7,
+      "deadline_latency_ms": 12027
+    },
+    {
+      "request_id": "req-00423",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 218000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12581
+    },
+    {
+      "request_id": "req-00424",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 218000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8107
+    },
+    {
+      "request_id": "req-00425",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 218000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9262
+    },
+    {
+      "request_id": "req-00426",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 218000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8658
+    },
+    {
+      "request_id": "req-00427",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 218000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7307
+    },
+    {
+      "request_id": "req-00428",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 218000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7705
+    },
+    {
+      "request_id": "req-00429",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 239000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13424
+    },
+    {
+      "request_id": "req-00430",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 239000,
+      "sample_count": 1,
+      "deadline_latency_ms": 12816
+    },
+    {
+      "request_id": "req-00431",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 239000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12842
+    },
+    {
+      "request_id": "req-00432",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 239000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9139
+    },
+    {
+      "request_id": "req-00433",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 239000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10269
+    },
+    {
+      "request_id": "req-00434",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 239000,
+      "sample_count": 2,
+      "deadline_latency_ms": 8915
+    },
+    {
+      "request_id": "req-00435",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 239000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10256
+    },
+    {
+      "request_id": "req-00436",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 239000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10115
+    },
+    {
+      "request_id": "req-00437",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 240000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11045
+    },
+    {
+      "request_id": "req-00438",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 240000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11825
+    },
+    {
+      "request_id": "req-00439",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 240000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10054
+    },
+    {
+      "request_id": "req-00440",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 240000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9810
+    },
+    {
+      "request_id": "req-00441",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12972
+    },
+    {
+      "request_id": "req-00442",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11794
+    },
+    {
+      "request_id": "req-00443",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9752
+    },
+    {
+      "request_id": "req-00444",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9452
+    },
+    {
+      "request_id": "req-00445",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 5,
+      "deadline_latency_ms": 13640
+    },
+    {
+      "request_id": "req-00446",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 241000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11977
+    },
+    {
+      "request_id": "req-00447",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 241000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9976
+    },
+    {
+      "request_id": "req-00448",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 241000,
+      "sample_count": 3,
+      "deadline_latency_ms": 7482
+    },
+    {
+      "request_id": "req-00449",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 242000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10960
+    },
+    {
+      "request_id": "req-00450",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 242000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9598
+    },
+    {
+      "request_id": "req-00451",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 243000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9561
+    },
+    {
+      "request_id": "req-00452",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 243000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8137
+    },
+    {
+      "request_id": "req-00453",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 244000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9569
+    },
+    {
+      "request_id": "req-00454",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 244000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11515
+    },
+    {
+      "request_id": "req-00455",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 244000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7334
+    },
+    {
+      "request_id": "req-00456",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 244000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10753
+    },
+    {
+      "request_id": "req-00457",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 244000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8136
+    },
+    {
+      "request_id": "req-00458",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 244000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11540
+    },
+    {
+      "request_id": "req-00459",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 245000,
+      "sample_count": 6,
+      "deadline_latency_ms": 13112
+    },
+    {
+      "request_id": "req-00460",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 245000,
+      "sample_count": 4,
+      "deadline_latency_ms": 13393
+    },
+    {
+      "request_id": "req-00461",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 245000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9195
+    },
+    {
+      "request_id": "req-00462",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 245000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7321
+    },
+    {
+      "request_id": "req-00463",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 245000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7599
+    },
+    {
+      "request_id": "req-00464",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 245000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8810
+    },
+    {
+      "request_id": "req-00465",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 246000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11725
+    },
+    {
+      "request_id": "req-00466",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 246000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9201
+    },
+    {
+      "request_id": "req-00467",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 246000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7771
+    },
+    {
+      "request_id": "req-00468",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 247000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10766
+    },
+    {
+      "request_id": "req-00469",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 247000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11980
+    },
+    {
+      "request_id": "req-00470",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 247000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9547
+    },
+    {
+      "request_id": "req-00471",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 247000,
+      "sample_count": 4,
+      "deadline_latency_ms": 11577
+    },
+    {
+      "request_id": "req-00472",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 248000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9376
+    },
+    {
+      "request_id": "req-00473",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 248000,
+      "sample_count": 5,
+      "deadline_latency_ms": 8327
+    },
+    {
+      "request_id": "req-00474",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 269000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10597
+    },
+    {
+      "request_id": "req-00475",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 269000,
+      "sample_count": 1,
+      "deadline_latency_ms": 12115
+    },
+    {
+      "request_id": "req-00476",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 269000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9940
+    },
+    {
+      "request_id": "req-00477",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 269000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13715
+    },
+    {
+      "request_id": "req-00478",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 269000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11366
+    },
+    {
+      "request_id": "req-00479",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 269000,
+      "sample_count": 8,
+      "deadline_latency_ms": 8633
+    },
+    {
+      "request_id": "req-00480",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 269000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7585
+    },
+    {
+      "request_id": "req-00481",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 269000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8595
+    },
+    {
+      "request_id": "req-00482",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 270000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13313
+    },
+    {
+      "request_id": "req-00483",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 270000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12280
+    },
+    {
+      "request_id": "req-00484",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 271000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10743
+    },
+    {
+      "request_id": "req-00485",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 272000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10446
+    },
+    {
+      "request_id": "req-00486",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 272000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11401
+    },
+    {
+      "request_id": "req-00487",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 272000,
+      "sample_count": 4,
+      "deadline_latency_ms": 8253
+    },
+    {
+      "request_id": "req-00488",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 273000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13039
+    },
+    {
+      "request_id": "req-00489",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 273000,
+      "sample_count": 2,
+      "deadline_latency_ms": 12823
+    },
+    {
+      "request_id": "req-00490",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 273000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9532
+    },
+    {
+      "request_id": "req-00491",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 273000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10470
+    },
+    {
+      "request_id": "req-00492",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 273000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7391
+    },
+    {
+      "request_id": "req-00493",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 273000,
+      "sample_count": 7,
+      "deadline_latency_ms": 8824
+    },
+    {
+      "request_id": "req-00494",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 274000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10509
+    },
+    {
+      "request_id": "req-00495",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 274000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9698
+    },
+    {
+      "request_id": "req-00496",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 274000,
+      "sample_count": 7,
+      "deadline_latency_ms": 9409
+    },
+    {
+      "request_id": "req-00497",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 274000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10503
+    },
+    {
+      "request_id": "req-00498",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 274000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8011
+    },
+    {
+      "request_id": "req-00499",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 275000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9198
+    },
+    {
+      "request_id": "req-00500",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 276000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9713
+    },
+    {
+      "request_id": "req-00501",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 276000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10187
+    },
+    {
+      "request_id": "req-00502",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 276000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7124
+    },
+    {
+      "request_id": "req-00503",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 276000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9077
+    },
+    {
+      "request_id": "req-00504",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 276000,
+      "sample_count": 1,
+      "deadline_latency_ms": 9805
+    },
+    {
+      "request_id": "req-00505",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 276000,
+      "sample_count": 8,
+      "deadline_latency_ms": 8399
+    },
+    {
+      "request_id": "req-00506",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 277000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9507
+    },
+    {
+      "request_id": "req-00507",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 277000,
+      "sample_count": 2,
+      "deadline_latency_ms": 10992
+    },
+    {
+      "request_id": "req-00508",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 277000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11009
+    },
+    {
+      "request_id": "req-00509",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 277000,
+      "sample_count": 2,
+      "deadline_latency_ms": 8618
+    },
+    {
+      "request_id": "req-00510",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 278000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11146
+    },
+    {
+      "request_id": "req-00511",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 278000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9259
+    },
+    {
+      "request_id": "req-00512",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 278000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11523
+    },
+    {
+      "request_id": "req-00513",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 299000,
+      "sample_count": 6,
+      "deadline_latency_ms": 13237
+    },
+    {
+      "request_id": "req-00514",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 299000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11404
+    },
+    {
+      "request_id": "req-00515",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 299000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11539
+    },
+    {
+      "request_id": "req-00516",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 299000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11528
+    },
+    {
+      "request_id": "req-00517",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 299000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11629
+    },
+    {
+      "request_id": "req-00518",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 299000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11560
+    },
+    {
+      "request_id": "req-00519",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 299000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9409
+    },
+    {
+      "request_id": "req-00520",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 299000,
+      "sample_count": 5,
+      "deadline_latency_ms": 10943
+    },
+    {
+      "request_id": "req-00521",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 300000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10920
+    },
+    {
+      "request_id": "req-00522",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 300000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11677
+    },
+    {
+      "request_id": "req-00523",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 300000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7548
+    },
+    {
+      "request_id": "req-00524",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 301000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8303
+    },
+    {
+      "request_id": "req-00525",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 301000,
+      "sample_count": 2,
+      "deadline_latency_ms": 7203
+    },
+    {
+      "request_id": "req-00526",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 301000,
+      "sample_count": 7,
+      "deadline_latency_ms": 7736
+    },
+    {
+      "request_id": "req-00527",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 302000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13218
+    },
+    {
+      "request_id": "req-00528",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 302000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7673
+    },
+    {
+      "request_id": "req-00529",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 302000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11682
+    },
+    {
+      "request_id": "req-00530",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 302000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9581
+    },
+    {
+      "request_id": "req-00531",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 303000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9601
+    },
+    {
+      "request_id": "req-00532",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 303000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10850
+    },
+    {
+      "request_id": "req-00533",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 303000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11940
+    },
+    {
+      "request_id": "req-00534",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 303000,
+      "sample_count": 6,
+      "deadline_latency_ms": 9848
+    },
+    {
+      "request_id": "req-00535",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 304000,
+      "sample_count": 6,
+      "deadline_latency_ms": 12627
+    },
+    {
+      "request_id": "req-00536",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 304000,
+      "sample_count": 1,
+      "deadline_latency_ms": 8787
+    },
+    {
+      "request_id": "req-00537",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 304000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9938
+    },
+    {
+      "request_id": "req-00538",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 305000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13688
+    },
+    {
+      "request_id": "req-00539",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 305000,
+      "sample_count": 1,
+      "deadline_latency_ms": 12808
+    },
+    {
+      "request_id": "req-00540",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 305000,
+      "sample_count": 6,
+      "deadline_latency_ms": 8517
+    },
+    {
+      "request_id": "req-00541",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 306000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10956
+    },
+    {
+      "request_id": "req-00542",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 306000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11459
+    },
+    {
+      "request_id": "req-00543",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 307000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11781
+    },
+    {
+      "request_id": "req-00544",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 308000,
+      "sample_count": 3,
+      "deadline_latency_ms": 9337
+    },
+    {
+      "request_id": "req-00545",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 308000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11808
+    },
+    {
+      "request_id": "req-00546",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 308000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11463
+    },
+    {
+      "request_id": "req-00547",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 329000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9125
+    },
+    {
+      "request_id": "req-00548",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 329000,
+      "sample_count": 1,
+      "deadline_latency_ms": 13339
+    },
+    {
+      "request_id": "req-00549",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 329000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10509
+    },
+    {
+      "request_id": "req-00550",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 329000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10491
+    },
+    {
+      "request_id": "req-00551",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 329000,
+      "sample_count": 7,
+      "deadline_latency_ms": 10700
+    },
+    {
+      "request_id": "req-00552",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 329000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11052
+    },
+    {
+      "request_id": "req-00553",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 329000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10959
+    },
+    {
+      "request_id": "req-00554",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 329000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8239
+    },
+    {
+      "request_id": "req-00555",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 330000,
+      "sample_count": 5,
+      "deadline_latency_ms": 9704
+    },
+    {
+      "request_id": "req-00556",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 330000,
+      "sample_count": 1,
+      "deadline_latency_ms": 7259
+    },
+    {
+      "request_id": "req-00557",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 330000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11261
+    },
+    {
+      "request_id": "req-00558",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 330000,
+      "sample_count": 6,
+      "deadline_latency_ms": 11341
+    },
+    {
+      "request_id": "req-00559",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 331000,
+      "sample_count": 2,
+      "deadline_latency_ms": 9631
+    },
+    {
+      "request_id": "req-00560",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 331000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7725
+    },
+    {
+      "request_id": "req-00561",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 332000,
+      "sample_count": 3,
+      "deadline_latency_ms": 11944
+    },
+    {
+      "request_id": "req-00562",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 332000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11823
+    },
+    {
+      "request_id": "req-00563",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 332000,
+      "sample_count": 6,
+      "deadline_latency_ms": 10544
+    },
+    {
+      "request_id": "req-00564",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 332000,
+      "sample_count": 5,
+      "deadline_latency_ms": 12014
+    },
+    {
+      "request_id": "req-00565",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 332000,
+      "sample_count": 8,
+      "deadline_latency_ms": 10431
+    },
+    {
+      "request_id": "req-00566",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 332000,
+      "sample_count": 1,
+      "deadline_latency_ms": 11467
+    },
+    {
+      "request_id": "req-00567",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 333000,
+      "sample_count": 3,
+      "deadline_latency_ms": 12519
+    },
+    {
+      "request_id": "req-00568",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 333000,
+      "sample_count": 6,
+      "deadline_latency_ms": 13857
+    },
+    {
+      "request_id": "req-00569",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 333000,
+      "sample_count": 6,
+      "deadline_latency_ms": 7260
+    },
+    {
+      "request_id": "req-00570",
+      "store_id": "hotel-sh-01",
+      "service_id": "room-pricing",
+      "arrival_ms": 333000,
+      "sample_count": 1,
+      "deadline_latency_ms": 10851
+    },
+    {
+      "request_id": "req-00571",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 335000,
+      "sample_count": 8,
+      "deadline_latency_ms": 11341
+    },
+    {
+      "request_id": "req-00572",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 336000,
+      "sample_count": 3,
+      "deadline_latency_ms": 13099
+    },
+    {
+      "request_id": "req-00573",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 336000,
+      "sample_count": 4,
+      "deadline_latency_ms": 7099
+    },
+    {
+      "request_id": "req-00574",
+      "store_id": "hotel-bj-02",
+      "service_id": "room-pricing",
+      "arrival_ms": 336000,
+      "sample_count": 2,
+      "deadline_latency_ms": 11380
+    },
+    {
+      "request_id": "req-00575",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 336000,
+      "sample_count": 7,
+      "deadline_latency_ms": 11778
+    },
+    {
+      "request_id": "req-00576",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 336000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7584
+    },
+    {
+      "request_id": "req-00577",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 337000,
+      "sample_count": 8,
+      "deadline_latency_ms": 13788
+    },
+    {
+      "request_id": "req-00578",
+      "store_id": "hotel-sh-01",
+      "service_id": "demand-forecast",
+      "arrival_ms": 337000,
+      "sample_count": 4,
+      "deadline_latency_ms": 9974
+    },
+    {
+      "request_id": "req-00579",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 337000,
+      "sample_count": 3,
+      "deadline_latency_ms": 8332
+    },
+    {
+      "request_id": "req-00580",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "arrival_ms": 338000,
+      "sample_count": 4,
+      "deadline_latency_ms": 10582
+    },
+    {
+      "request_id": "req-00581",
+      "store_id": "hotel-gz-03",
+      "service_id": "demand-forecast",
+      "arrival_ms": 338000,
+      "sample_count": 3,
+      "deadline_latency_ms": 10743
+    },
+    {
+      "request_id": "req-00582",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "arrival_ms": 338000,
+      "sample_count": 8,
+      "deadline_latency_ms": 9338
+    },
+    {
+      "request_id": "req-00583",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "arrival_ms": 338000,
+      "sample_count": 5,
+      "deadline_latency_ms": 7387
+    },
+    {
+      "request_id": "req-00584",
+      "store_id": "hotel-sz-04",
+      "service_id": "room-pricing",
+      "arrival_ms": 338000,
+      "sample_count": 5,
+      "deadline_latency_ms": 11203
+    }
+  ],
+  "promotions": [
+    {
+      "event_id": "promo-bj-spring",
+      "kind": "promotion",
+      "store_id": "hotel-bj-02",
+      "service_id": "demand-forecast",
+      "start_ms": 60000,
+      "end_ms": 180000,
+      "multiplier": 1.85
+    },
+    {
+      "event_id": "promo-gz-expo",
+      "kind": "promotion",
+      "store_id": "hotel-gz-03",
+      "service_id": "room-pricing",
+      "start_ms": 90000,
+      "end_ms": 210000,
+      "multiplier": 2.15
+    },
+    {
+      "event_id": "holiday-sz-autumn",
+      "kind": "holiday",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "start_ms": 210000,
+      "end_ms": 270000,
+      "multiplier": 1.45
+    }
+  ],
+  "anomalies": {
+    "cancelled_requests": [
+      {
+        "request_id": "req-00003",
+        "cancel_at_ms": 0,
+        "reason": "guest_cancelled_before_dispatch"
+      },
+      {
+        "request_id": "req-00018",
+        "cancel_at_ms": 90000,
+        "reason": "late_cancel_after_dispatch"
+      }
+    ],
+    "replica_start_failures": [
+      {
+        "replica_id": "room-pricing-r003",
+        "service_id": "room-pricing",
+        "at_ms": 12000,
+        "reason": "simulated_image_pull_failure"
+      }
+    ],
+    "migration_target_full": [
+      {
+        "service_id": "room-pricing",
+        "at_ms": 270000,
+        "reason": "simulated_replica_group_capacity_guard"
+      }
+    ]
+  },
+  "incremental_update": {
+    "operation": "upsert",
+    "event": {
+      "event_id": "promo-sz-roadshow",
+      "kind": "promotion",
+      "store_id": "hotel-sz-04",
+      "service_id": "demand-forecast",
+      "start_ms": 120000,
+      "end_ms": 240000,
+      "multiplier": 2.2
+    }
+  }
+}
