@@ -1,19 +1,276 @@
-建筑可视化设计师在方案汇报前需要把室内外效果图快速渲染出来：客户会坐在旁边一边看一边改材质和灯光，因此每调节一次墙面漫反射率或把面光源挪动半米，都必须马上看到新画面。真实路径追踪画面物理可靠却要等上很久，于是团队在直接光照光栅化结果上叠加辐照度缓存与辐照度探针两级间接光近似，代价很低但会在家具边缘、墙角这类间接光突变处出现亮度偏差。设计师真正需要回答的是：这张预览图比参考图亮在哪、暗在哪，偏差属于家具边缘还是墙角，以及刚才那次编辑到底让哪些缓存条目和哪些视角失效；只有把偏差来源和影响范围说清楚，才敢把预览图当作汇报依据。
+# Archviz Preview
 
-任务环境与准备：
-准备 Python 3 运行环境，创建 venv 后用 pip 安装 NumPy，用于网格数据、辐照度累加与图像比对。
-在工作区中使用团队提供的确定性场景生成脚本产物：每个场景一个目录，包含网格、材质、光源、相机序列与参考路径追踪图，字段为 JSON 与二进制浮点数组。
-通过 python -m 运行组件入口，完成单视角渲染、偏差分析、一次编辑后的局部重算与一致性核验；所有输入为本地文件，不访问网络服务。
+确定性建筑预览渲染器：直接光照光栅化 + 辐照度缓存（irradiance cache）+ 三维辐照度探针（probe grid），并提供参考路径追踪图偏差分析、编辑影响域失效、局部重算与全量重算一致性核验。
 
-业务要求：
-1. 读取固定种子生成的建筑场景（三角网格墙体、楼板、家具与幕墙玻璃的顶点、法线、材质漫反射率/金属度/粗糙度/折射率，面光源位置、尺寸、强度与色温，以及相机视角序列），输出每个视角的确定性光栅化预览图，画面须体现直接光照方向性与材质基础着色，并对不同视角逐一落盘。
-2. 在表面着色点按固定分层与种子抖动采样间接漫反射方向，累加可见性后得到每个着色点的间接漫反射辐照度并写入辐照度缓存条目，条目记录位置、法线、辐照度分量与所属网格标识；空间哈希按位置格键分桶，查询时只复用与当前点位置距离和法线夹角都在阈内的条目，命中与未命中须可统计。
-3. 在场景包围空间按固定格距布置辐照度探针，逐探针沿确定性方向集采样间接光线并做遮挡判定，将结果投影为探针辐照度；任意表面点的间接光照由包围它的八个探针三线性插值重建，插值权重之和须归一到 1，并在探针落在墙体内部时按最近合法邻域降级处理。
-4. 把直接光照预览与缓存命中结果、探针插值结果按固定合成次序叠成最终间接光照近似渲染图；缓存未命中的着色点必须回退到探针重建值，不得留空，每个视角输出缓存命中比例与探针回退像素计数，便于判断近似路径构成。
-5. 以参考路径追踪渲染图为独立基准逐像素比对最终近似图的亮度，生成偏差热力图，并按家具边缘、墙角、开阔区三类区域输出平均绝对误差与超差像素比例；区域划分依据须由场景几何与两点间距离定义，不得直接读取参考图分类。
-6. 收到一次材质或灯光参数编辑后，按编辑影响域推导需失效的辐照度缓存条目与探针格点，列出受影响视角，仅在受影响条目与视角上重算并生成局部更新预览；未被判定失效的条目必须原样复用，失效清单与重算后实际发生数值变化的条目集合须吻合。
-7. 将局部重算结果与同一次编辑后的全量重算结果逐像素比对，输出一致性核验报告：差异超过 1/255 的像素须列出所属视角与屏幕坐标区段，并统计受影响视角列表是否存在漏算或多算。
-8. 当场景描述出现非法输入时（材质漫反射率超出 [0,1]、光源强度为负、探针格距为零、相机序列为空、编辑引用了不存在的材质标识），组件须以稳定业务错误码拒绝并给出可定位字段，不产生半成品渲染产物或残留失效标记。
+运行期只依赖 NumPy，不访问网络。图像、缓存、探针、失效清单和一致性报告全部落盘到本地。
 
-验收：
-以参考路径追踪图为基准核验近似预览的偏差热力图与分区域误差，并验证一次编辑后局部重算结果与全量重算逐像素一致且失效清单吻合。
+## 环境准备
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+也可以直接使用已经安装 NumPy 的 Python 3 环境：
+
+```bash
+python -m archviz --help
+```
+
+## 快速验收
+
+生成固定种子的室内场景与参考路径追踪图：
+
+```bash
+python -m archviz generate --out data/demo --seed 20261130 --resolution 72x96
+```
+
+渲染全部视角、写入缓存和探针，并生成偏差热力图与分区域指标：
+
+```bash
+python -m archviz render \
+  --scene data/demo/scene.json \
+  --out artifacts/demo_render
+```
+
+只渲染一个视角：
+
+```bash
+python -m archviz render \
+  --scene data/demo/scene.json \
+  --view living_room \
+  --out artifacts/living_room
+```
+
+单独重算偏差分析：
+
+```bash
+python -m archviz analyze \
+  --scene data/demo/scene.json \
+  --render-dir artifacts/demo_render
+```
+
+执行一次材质编辑，同时运行局部重算、全量重算和一致性核验：
+
+```bash
+python -m archviz incremental \
+  --scene data/demo/scene.json \
+  --edit edits/wall_diffuse.json \
+  --out artifacts/demo_edit
+```
+
+`incremental` 的别名是 `edit`。
+
+## 输出
+
+`render` 产物：
+
+```text
+artifacts/demo_render/
+  manifest.json                 # 视角 id 到输出目录映射、合成次序
+  render_report.json            # 每视角缓存命中率、探针回退像素数、探针统计
+  cache.json                    # 缓存条目、空间哈希规模、阈值
+  probes.json                   # 规则探针格点、合法性和辐照度
+  reference/<view>.npy          # 参考图副本
+  views/<view>/
+    final.png / final.npy       # 最终近似预览（8-bit PNG + float32 数组）
+    final_linear.npy            # 合成后的线性亮度
+    direct.png / direct.npy     # 直接光照
+    indirect.png / indirect.npy # 间接光
+    source.npy                  # 0=背景，1=缓存命中，2=探针回退
+  analysis/
+    analysis.json               # 总体、家具边缘、墙角、开阔区指标
+    <view>/heatmap.png          # 红=偏亮，蓝=偏暗，白=接近
+    <view>/signed_luma_error.npy
+    <view>/absolute_luma_error.npy
+    <view>/region_masks.npz
+    <view>/region_metrics.json
+```
+
+`incremental` 产物：
+
+```text
+artifacts/demo_edit/
+  views/                        # 局部更新后的预览
+  baseline/                     # 编辑前的全量结果
+  full/                         # 编辑后的全量重算结果
+  edit_applied.json
+  invalidation.json
+  consistency.json
+  render_report.json
+```
+
+## 场景格式
+
+场景目录包含 `scene.json` 和二进制数组。数组支持 `.npy`，也支持带形状的原始浮点文件：
+
+```json
+{
+  "vertices": {
+    "path": "arrays/floor.vertices.f32",
+    "shape": [24, 3],
+    "dtype": "float32"
+  }
+}
+```
+
+关键字段：
+
+```json
+{
+  "scene_id": "archviz_seed_20261130",
+  "seed": 20261130,
+  "resolution": [72, 96],
+  "probe_spacing": 0.72,
+  "background": [0.008, 0.011, 0.018],
+  "environment_radiance": [0.035, 0.045, 0.067],
+  "materials": {
+    "mat_wall": {
+      "diffuse": [0.72, 0.64, 0.52],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "ior": 1.5
+    }
+  },
+  "meshes": [
+    {
+      "id": "floor",
+      "kind": "floor",
+      "material": "mat_floor",
+      "vertices": {"path": "arrays/floor.vertices.npy"},
+      "indices": {"path": "arrays/floor.indices.npy"},
+      "normals": {"path": "arrays/floor.normals.npy"}
+    }
+  ],
+  "lights": [
+    {
+      "id": "ceiling_softbox",
+      "type": "area",
+      "position": [0.0, 2.94, 0.0],
+      "size": [2.3, 1.7],
+      "normal": [0.0, -1.0, 0.0],
+      "intensity": 3.6,
+      "color_temperature": 5100
+    }
+  ],
+  "cameras": [
+    {
+      "id": "living_room",
+      "position": [0.2, 1.58, -2.45],
+      "target": [-0.4, 1.2, 1.6],
+      "up": [0.0, 1.0, 0.0],
+      "fov_degrees": 61.0,
+      "reference": "reference/living_room.npy"
+    }
+  ],
+  "settings": {
+    "cache_radius": 0.28,
+    "cache_normal_degrees": 22.0,
+    "cache_stride": 2,
+    "cache_directions": 16,
+    "probe_directions": 12,
+    "reference_directions": 36,
+    "light_samples_preview": 4,
+    "light_samples_reference": 9,
+    "indirect_max_distance": 5.5
+  }
+}
+```
+
+网格 `kind` 用于误差区域划分：`furniture`、`wall`、`floor`、`ceiling`、`structure`、`glass`。
+
+## 实现要点
+
+直接光：
+
+- 相机主射线批量做 Moller-Trumbore 三角形求交，保留深度、位置、插值法线、网格和材质。
+- 面光源按固定分层采样；进行面光源朝向、距离平方衰减、余弦项和遮挡判断。
+- 材质按漫反射率、金属度、粗糙度生成基础漫反射及高光响应。
+
+辐照度缓存：
+
+- 每个视角按固定像素步长在可见表面布置着色点。
+- 以固定数量分层余弦半球方向加逐点确定性抖动方向采样；一次间接反弹后写入辐照度。
+- 条目包含位置、法线、RGB 辐照度、所属网格与材质。
+- 空间哈希按位置格键分桶；查询只接受距离和法线夹角都在阈值内的条目，并统计命中/未命中。
+
+辐照度探针：
+
+- 在场景包围空间按固定格距布置探针，方向集固定且与随机状态无关。
+- 逐探针做间接射线遮挡判定，写入 RGB 辐照度。
+- 表面点使用包围它的 8 个探针做三线性插值，权重显式归一化到 1。
+- 用闭合网格射线奇偶测试识别墙内探针；插值遇到非法探针时搜索最近合法邻域，使用距离反比权重并再次归一化。
+
+合成次序固定为：
+
+```text
+final_linear = direct_linear
+             + (local_diffuse / pi)
+               * (cache_irradiance if hit else eight_probe_interpolation)
+```
+
+缓存未命中时 100% 回退到探针，不会留空。
+
+## 偏差区域
+
+区域分类只读取场景几何、G-buffer 和像素/世界距离，不读取参考图标签：
+
+- `furniture_edge`：家具像素或距家具几何 2 像素内，且存在深度、法线或网格突变。
+- `wall_corner`：剩余结构中距 2 像素内存在墙/地/顶法线或表面突变。
+- `open_area`：其余区域。
+
+亮度误差使用 Rec.709 亮度，输出 MAE、超差像素比例（阈值 `1/255`）和最大绝对误差；热力图为带符号亮度差。
+
+## 编辑格式
+
+材质编辑：
+
+```json
+{
+  "type": "material_diffuse",
+  "material_id": "mat_wall",
+  "diffuse": [0.88, 0.79, 0.62]
+}
+```
+
+灯光编辑：
+
+```json
+{
+  "type": "light",
+  "light_id": "ceiling_softbox",
+  "position": [0.45, 2.92, 0.2],
+  "intensity": 4.1
+}
+```
+
+增量流程会：
+
+1. 根据编辑目标、几何包围盒、间接光最大传播距离和视角 G-buffer 推导候选缓存条目、候选探针与候选视角。
+2. 只重算候选条目/探针，并保留其余条目的原对象与原数值。
+3. 重新渲染受影响视角；未受影响视角直接复用基线结果。
+4. 再执行一次编辑后的全量重算，逐像素对比局部结果。
+5. `invalidated_entry_ids` 与重算前后实际变化集合一致；`missing_views`/`extra_views` 必须为空。
+
+## 错误码与原子性
+
+非法输入以退出码 `2` 拒绝，stderr 输出 `{ok:false,error:{code,field,message,value}}`。
+
+| 错误码 | 字段示例 |
+| --- | --- |
+| `E_MATERIAL_DIFFUSE_RANGE` | `$.materials.mat_wall.diffuse` |
+| `E_LIGHT_INTENSITY_NEGATIVE` | `$.lights[0].intensity` |
+| `E_PROBE_SPACING_INVALID` | `$.probe_spacing` |
+| `E_CAMERA_SEQUENCE_EMPTY` | `$.cameras` |
+| `E_EDIT_MATERIAL_NOT_FOUND` | `$.edit.material_id` |
+
+所有输出目录先写入同级的临时目录，全部成功后才原子替换目标目录。校验失败不会创建半成品目录，也不会改动已有输出或残留失效标记。
+
+## 测试
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+测试覆盖：逐视角落盘与统计、缓存距离/法线阈值、探针权重归一与非法探针降级、几何区域互斥完备、热力图/区域指标、材质编辑局部与全量逐像素一致、失效集合一致、非法场景错误码和失败时输出目录原子性。
