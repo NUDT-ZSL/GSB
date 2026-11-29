@@ -1,0 +1,26 @@
+[
+  {
+    "cost_weight": 1.0,
+    "description": "课程与实验类型的结束会话计数及耗材汇总",
+    "freshness_tolerance_sec": 900,
+    "name": "mv_course_type",
+    "refresh_budget": 5.0,
+    "sql": "SELECT\n  s.course_id AS course_id,\n  s.experiment_type AS experiment_type,\n  COUNT(*) AS session_count,\n  SUM(s.consumable) AS consumable_sum,\n  AVG(s.consumable) AS consumable_avg\nFROM lab_sessions s\nJOIN dim_course c ON c.course_id = s.course_id\nWHERE c.enabled = 1\n  AND s.end_ts IS NOT NULL\n  AND s.status IN ('completed', 'aborted')\nGROUP BY s.course_id, s.experiment_type"
+  },
+  {
+    "cost_weight": 2.0,
+    "description": "按小时时段、课程与实验类型聚合的完成会话",
+    "freshness_tolerance_sec": 600,
+    "name": "mv_time_slot",
+    "refresh_budget": 8.0,
+    "sql": "SELECT\n  strftime('%Y-%m-%dT%H:00:00', s.start_ts) AS time_bucket,\n  s.course_id AS course_id,\n  s.experiment_type AS experiment_type,\n  COUNT(*) AS session_count,\n  SUM(s.consumable) AS consumable_sum,\n  AVG(s.consumable) AS consumable_avg\nFROM lab_sessions s\nJOIN dim_course c ON c.course_id = s.course_id\nWHERE c.enabled = 1\n  AND s.end_ts IS NOT NULL\n  AND s.status = 'completed'\nGROUP BY strftime('%Y-%m-%dT%H:00:00', s.start_ts), s.course_id, s.experiment_type"
+  },
+  {
+    "cost_weight": 1.5,
+    "description": "实验台近邻组、实验台与运行状态的会话计数及耗材汇总",
+    "freshness_tolerance_sec": 1200,
+    "name": "mv_lab_neighbor",
+    "refresh_budget": 4.5,
+    "sql": "SELECT\n  l.neighbor_group AS lab_neighbor,\n  s.lab_id AS lab_id,\n  s.status AS status,\n  COUNT(*) AS session_count,\n  SUM(s.consumable) AS consumable_sum,\n  AVG(s.consumable) AS consumable_avg\nFROM lab_sessions s\nJOIN dim_course c ON c.course_id = s.course_id\nJOIN dim_lab l ON l.lab_id = s.lab_id\nWHERE c.enabled = 1\n  AND l.enabled = 1\n  AND s.end_ts IS NOT NULL\nGROUP BY l.neighbor_group, s.lab_id, s.status"
+  }
+]

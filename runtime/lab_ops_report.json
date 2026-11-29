@@ -1,0 +1,3444 @@
+{
+  "boundary_check": {
+    "case_id": "boundary_group_changes_v1",
+    "dedupe": {
+      "actual": [
+        [
+          "BD-S4",
+          4,
+          "DUPLICATE_IN_BATCH"
+        ],
+        [
+          "BD-S5",
+          6,
+          "STALE_OUT_OF_ORDER"
+        ],
+        [
+          "BD-S6",
+          7,
+          "IDENTICAL_REPLAY"
+        ]
+      ],
+      "expected": [
+        [
+          "BD-S4",
+          4,
+          "DUPLICATE_IN_BATCH"
+        ],
+        [
+          "BD-S5",
+          6,
+          "STALE_OUT_OF_ORDER"
+        ],
+        [
+          "BD-S6",
+          7,
+          "IDENTICAL_REPLAY"
+        ]
+      ],
+      "passed": true
+    },
+    "passed": true,
+    "views": {
+      "mv_course_type": {
+        "actual_count": 6,
+        "expected_count": 6,
+        "extra_groups": [],
+        "missing_groups": [],
+        "passed": true,
+        "source_mismatches": []
+      },
+      "mv_lab_neighbor": {
+        "actual_count": 5,
+        "expected_count": 5,
+        "extra_groups": [],
+        "missing_groups": [],
+        "passed": true,
+        "source_mismatches": []
+      },
+      "mv_time_slot": {
+        "actual_count": 6,
+        "expected_count": 6,
+        "extra_groups": [],
+        "missing_groups": [],
+        "passed": true,
+        "source_mismatches": []
+      }
+    }
+  },
+  "checks": {
+    "all_views_match_full_recompute": true,
+    "boundary_samples_passed": true
+  },
+  "dedupe": {
+    "count": 4,
+    "deduped_session_keys": [
+      "S0003",
+      "S0004",
+      "S0062"
+    ],
+    "entries": [
+      {
+        "batch_id": "B02",
+        "event_ts": "2026-03-03T09:50:00",
+        "kept_op_seq": 8,
+        "op_seq": 1,
+        "reason": "DUPLICATE_IN_BATCH",
+        "session_id": "S0004"
+      },
+      {
+        "batch_id": "B02",
+        "event_ts": "2026-03-03T09:51:00",
+        "kept_op_seq": 8,
+        "op_seq": 7,
+        "reason": "DUPLICATE_IN_BATCH",
+        "session_id": "S0004"
+      },
+      {
+        "batch_id": "B04",
+        "event_ts": "2026-03-01T00:00:00",
+        "kept_op_seq": null,
+        "op_seq": 2,
+        "reason": "STALE_OUT_OF_ORDER",
+        "session_id": "S0062"
+      },
+      {
+        "batch_id": "B06",
+        "event_ts": "2026-03-02T09:06:00",
+        "kept_op_seq": 2,
+        "op_seq": 1,
+        "reason": "DUPLICATE_IN_BATCH",
+        "session_id": "S0003"
+      }
+    ]
+  },
+  "queries": [
+    {
+      "at_batch": "B01",
+      "at_ts": "2026-03-03T09:15:00",
+      "base_result": [
+        {
+          "consumable_avg": 64.8236,
+          "consumable_sum": 324.118,
+          "course_id": "C002",
+          "experiment_type": "综合实验",
+          "session_count": 5
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 1,
+        "consistent": true,
+        "diffs": [],
+        "missing_groups": 0,
+        "numeric_mismatches": 0,
+        "path": "materialized-view",
+        "tolerance_bypassed": false
+      },
+      "coverage": [
+        {
+          "conclusion": "DIRECT_HIT",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "course_id",
+            "experiment_type"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [
+            "course_id",
+            "experiment_type"
+          ],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "actual_refresh": {
+            "batch_id": "B01",
+            "changed_groups": 1,
+            "cost": 1.0,
+            "deleted_groups": 0,
+            "inserted_groups": 0,
+            "refreshed_groups": 1,
+            "trigger": "QUERY:Q01",
+            "view": "mv_course_type"
+          },
+          "conclusion": "DIRECT_HIT",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T08:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "综合实验"
+              },
+              "source_sessions": [
+                "S0002"
+              ]
+            }
+          ],
+          "estimated_cost": 1.0,
+          "freshness_tolerance_sec": 900,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C002",
+              "experiment_type": "综合实验"
+            }
+          ],
+          "over_limit_groups": 1,
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_WITHIN_BUDGET"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 1,
+          "verdict": "REFRESH",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T08:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "综合实验",
+                "time_bucket": "2026-03-02T08:00:00"
+              },
+              "source_sessions": [
+                "S0002"
+              ]
+            }
+          ],
+          "estimated_cost": 2.0,
+          "freshness_tolerance_sec": 600,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C002",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T08:00:00"
+            }
+          ],
+          "over_limit_groups": 1,
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_WITHIN_BUDGET"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 1,
+          "verdict": "REFRESH",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "VIEW_AFTER_REFRESH",
+      "query_id": "Q01",
+      "reason_code": "VIEW_AFTER_REFRESH",
+      "selected_view": "mv_course_type",
+      "view_result": [
+        {
+          "consumable_avg": 64.8236,
+          "consumable_sum": 324.118,
+          "course_id": "C002",
+          "experiment_type": "综合实验",
+          "session_count": 5
+        }
+      ]
+    },
+    {
+      "at_batch": "B02",
+      "at_ts": "2026-03-03T12:30:00",
+      "base_result": [
+        {
+          "consumable_avg": 53.40271428571429,
+          "consumable_sum": 747.638,
+          "course_id": "C001",
+          "session_count": 14
+        },
+        {
+          "consumable_avg": 43.169285714285714,
+          "consumable_sum": 604.37,
+          "course_id": "C002",
+          "session_count": 14
+        },
+        {
+          "consumable_avg": 42.952625,
+          "consumable_sum": 687.242,
+          "course_id": "C003",
+          "session_count": 16
+        },
+        {
+          "consumable_avg": 36.567214285714286,
+          "consumable_sum": 511.94100000000003,
+          "course_id": "C004",
+          "session_count": 14
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 4,
+        "consistent": true,
+        "diffs": [],
+        "missing_groups": 0,
+        "numeric_mismatches": 0,
+        "path": "shadow-refresh-view",
+        "tolerance_bypassed": false
+      },
+      "coverage": [
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id"
+          ],
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id"
+          ],
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "course_id"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C001",
+                "experiment_type": "综合实验"
+              },
+              "source_sessions": [
+                "S0009"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "综合实验"
+              },
+              "source_sessions": [
+                "S0006"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "设计实验"
+              },
+              "source_sessions": [
+                "S0010"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C003",
+                "experiment_type": "基础实验"
+              },
+              "source_sessions": [
+                "S0015"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:52:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "基础实验"
+              },
+              "source_sessions": [
+                "S0004"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "综合实验"
+              },
+              "source_sessions": [
+                "S0020"
+              ]
+            }
+          ],
+          "estimated_cost": 6.0,
+          "freshness_tolerance_sec": 900,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C001",
+              "experiment_type": "综合实验"
+            },
+            {
+              "course_id": "C002",
+              "experiment_type": "综合实验"
+            },
+            {
+              "course_id": "C002",
+              "experiment_type": "设计实验"
+            },
+            {
+              "course_id": "C003",
+              "experiment_type": "基础实验"
+            },
+            {
+              "course_id": "C004",
+              "experiment_type": "基础实验"
+            },
+            {
+              "course_id": "C004",
+              "experiment_type": "综合实验"
+            }
+          ],
+          "over_limit_groups": 6,
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_OVER_BUDGET"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 6,
+          "verdict": "FALLBACK",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C001",
+                "experiment_type": "综合实验",
+                "time_bucket": "2026-03-02T09:00:00"
+              },
+              "source_sessions": [
+                "S0009"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "综合实验",
+                "time_bucket": "2026-03-02T08:00:00"
+              },
+              "source_sessions": [
+                "S0006"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C002",
+                "experiment_type": "设计实验",
+                "time_bucket": "2026-03-02T09:00:00"
+              },
+              "source_sessions": [
+                "S0010"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C003",
+                "experiment_type": "基础实验",
+                "time_bucket": "2026-03-02T09:00:00"
+              },
+              "source_sessions": [
+                "S0015"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:52:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "基础实验",
+                "time_bucket": "2026-03-02T08:00:00"
+              },
+              "source_sessions": [
+                "S0004"
+              ]
+            },
+            {
+              "dirty_at": "2026-03-03T09:50:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "综合实验",
+                "time_bucket": "2026-03-02T10:00:00"
+              },
+              "source_sessions": [
+                "S0020"
+              ]
+            }
+          ],
+          "estimated_cost": 12.0,
+          "freshness_tolerance_sec": 600,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C001",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T09:00:00"
+            },
+            {
+              "course_id": "C002",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T08:00:00"
+            },
+            {
+              "course_id": "C002",
+              "experiment_type": "设计实验",
+              "time_bucket": "2026-03-02T09:00:00"
+            },
+            {
+              "course_id": "C003",
+              "experiment_type": "基础实验",
+              "time_bucket": "2026-03-02T09:00:00"
+            },
+            {
+              "course_id": "C004",
+              "experiment_type": "基础实验",
+              "time_bucket": "2026-03-02T08:00:00"
+            },
+            {
+              "course_id": "C004",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T10:00:00"
+            }
+          ],
+          "over_limit_groups": 6,
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_OVER_BUDGET"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 6,
+          "verdict": "FALLBACK",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "BASE_FALLBACK",
+      "query_id": "Q02",
+      "reason_code": "BASE_FALLBACK_COST_OVER_BUDGET",
+      "selected_view": "mv_course_type",
+      "view_result": [
+        {
+          "consumable_avg": 53.40271428571428,
+          "consumable_sum": 747.6379999999999,
+          "course_id": "C001",
+          "session_count": 14
+        },
+        {
+          "consumable_avg": 43.169285714285714,
+          "consumable_sum": 604.37,
+          "course_id": "C002",
+          "session_count": 14
+        },
+        {
+          "consumable_avg": 42.952625,
+          "consumable_sum": 687.242,
+          "course_id": "C003",
+          "session_count": 16
+        },
+        {
+          "consumable_avg": 36.567214285714286,
+          "consumable_sum": 511.941,
+          "course_id": "C004",
+          "session_count": 14
+        }
+      ]
+    },
+    {
+      "at_batch": "B02",
+      "at_ts": "2026-03-03T12:30:00",
+      "base_result": [
+        {
+          "consumable_avg": 21.92025,
+          "consumable_sum": 87.681,
+          "course_id": "C004",
+          "experiment_type": "基础实验",
+          "session_count": 4
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 1,
+        "consistent": true,
+        "diffs": [],
+        "missing_groups": 0,
+        "numeric_mismatches": 0,
+        "path": "materialized-view",
+        "tolerance_bypassed": false
+      },
+      "coverage": [
+        {
+          "conclusion": "DIRECT_HIT",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "course_id",
+            "experiment_type"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [
+            "course_id",
+            "experiment_type"
+          ],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "actual_refresh": {
+            "batch_id": "B02",
+            "changed_groups": 1,
+            "cost": 1.0,
+            "deleted_groups": 0,
+            "inserted_groups": 0,
+            "refreshed_groups": 1,
+            "trigger": "QUERY:Q03",
+            "view": "mv_course_type"
+          },
+          "conclusion": "DIRECT_HIT",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T09:52:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "基础实验"
+              },
+              "source_sessions": [
+                "S0004"
+              ]
+            }
+          ],
+          "estimated_cost": 1.0,
+          "freshness_tolerance_sec": 900,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C004",
+              "experiment_type": "基础实验"
+            }
+          ],
+          "over_limit_groups": 1,
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_WITHIN_BUDGET"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 1,
+          "verdict": "REFRESH",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T09:52:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "基础实验",
+                "time_bucket": "2026-03-02T08:00:00"
+              },
+              "source_sessions": [
+                "S0004"
+              ]
+            }
+          ],
+          "estimated_cost": 2.0,
+          "freshness_tolerance_sec": 600,
+          "over_limit_group_keys": [
+            {
+              "course_id": "C004",
+              "experiment_type": "基础实验",
+              "time_bucket": "2026-03-02T08:00:00"
+            }
+          ],
+          "over_limit_groups": 1,
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_WITHIN_BUDGET"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 1,
+          "verdict": "REFRESH",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "VIEW_AFTER_REFRESH",
+      "query_id": "Q03",
+      "reason_code": "VIEW_AFTER_REFRESH",
+      "selected_view": "mv_course_type",
+      "view_result": [
+        {
+          "consumable_avg": 21.92025,
+          "consumable_sum": 87.681,
+          "course_id": "C004",
+          "experiment_type": "基础实验",
+          "session_count": 4
+        }
+      ]
+    },
+    {
+      "at_batch": "B03",
+      "at_ts": "2026-03-03T11:00:00",
+      "base_result": [
+        {
+          "consumable_avg": 70.6035,
+          "consumable_sum": 141.207,
+          "course_id": "C004",
+          "experiment_type": "综合实验",
+          "session_count": 2,
+          "time_bucket": "2026-03-02T12:00:00"
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 1,
+        "consistent": false,
+        "diffs": [
+          {
+            "base_minus_view": 2.0,
+            "base_value": 141.207,
+            "field": "consumable_sum",
+            "key": {
+              "course_id": "C004",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T12:00:00"
+            },
+            "kind": "VALUE_MISMATCH",
+            "view_value": 139.207
+          },
+          {
+            "base_minus_view": 1.0,
+            "base_value": 70.6035,
+            "field": "consumable_avg",
+            "key": {
+              "course_id": "C004",
+              "experiment_type": "综合实验",
+              "time_bucket": "2026-03-02T12:00:00"
+            },
+            "kind": "VALUE_MISMATCH",
+            "view_value": 69.6035
+          }
+        ],
+        "missing_groups": 0,
+        "numeric_mismatches": 2,
+        "path": "materialized-view",
+        "tolerance_bypassed": true
+      },
+      "coverage": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "time_bucket"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_TIME_RANGE"
+          ],
+          "time_range_materialized": false,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "DIRECT_HIT",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER",
+            "UNCOVERABLE_UNMATERIALIZED_TIME_RANGE"
+          ],
+          "time_range_materialized": false,
+          "unmaterialized_filters": [
+            "course_id",
+            "experiment_type"
+          ],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_TIME_RANGE"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "DIRECT_HIT",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T10:55:00",
+              "key": {
+                "course_id": "C004",
+                "experiment_type": "综合实验",
+                "time_bucket": "2026-03-02T12:00:00"
+              },
+              "source_sessions": [
+                "S0036"
+              ]
+            }
+          ],
+          "estimated_cost": 2.0,
+          "freshness_tolerance_sec": 600,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "DIRTY_WITHIN_FRESHNESS_WINDOW"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 1,
+          "verdict": "USE_DIRECT",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER",
+            "UNCOVERABLE_UNMATERIALIZED_TIME_RANGE"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "VIEW_DIRECT",
+      "query_id": "Q04",
+      "reason_code": "VIEW_DIRECT_WITHIN_FRESHNESS_WINDOW",
+      "selected_view": "mv_time_slot",
+      "view_result": [
+        {
+          "consumable_avg": 69.6035,
+          "consumable_sum": 139.207,
+          "course_id": "C004",
+          "experiment_type": "综合实验",
+          "session_count": 2,
+          "time_bucket": "2026-03-02T12:00:00"
+        }
+      ]
+    },
+    {
+      "at_batch": "B04",
+      "at_ts": "2026-03-03T13:30:00",
+      "base_result": [
+        {
+          "consumable_avg": 46.192750000000004,
+          "consumable_sum": 369.54200000000003,
+          "lab_id": "L02",
+          "lab_neighbor": "N-A",
+          "session_count": 8,
+          "status": "completed"
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 1,
+        "consistent": true,
+        "diffs": [],
+        "missing_groups": 0,
+        "numeric_mismatches": 0,
+        "path": "materialized-view",
+        "tolerance_bypassed": false
+      },
+      "coverage": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [
+            "status"
+          ],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [
+            "lab_id"
+          ],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [
+            "status"
+          ],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [
+            "lab_id"
+          ],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "DIRECT_HIT",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_time_slot"
+        },
+        {
+          "actual_refresh": {
+            "batch_id": "B04",
+            "changed_groups": 1,
+            "cost": 1.5,
+            "deleted_groups": 0,
+            "inserted_groups": 0,
+            "refreshed_groups": 1,
+            "trigger": "QUERY:Q05",
+            "view": "mv_lab_neighbor"
+          },
+          "conclusion": "DIRECT_HIT",
+          "dirty_groups": [
+            {
+              "dirty_at": "2026-03-03T12:50:00",
+              "key": {
+                "lab_id": "L02",
+                "lab_neighbor": "N-A",
+                "status": "completed"
+              },
+              "source_sessions": [
+                "S0057"
+              ]
+            }
+          ],
+          "estimated_cost": 1.5,
+          "freshness_tolerance_sec": 1200,
+          "over_limit_group_keys": [
+            {
+              "lab_id": "L02",
+              "lab_neighbor": "N-A",
+              "status": "completed"
+            }
+          ],
+          "over_limit_groups": 1,
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "STALE_OVER_FRESHNESS_WINDOW",
+            "REFRESH_COST_WITHIN_BUDGET"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 1,
+          "verdict": "REFRESH",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "VIEW_AFTER_REFRESH",
+      "query_id": "Q05",
+      "reason_code": "VIEW_AFTER_REFRESH",
+      "selected_view": "mv_lab_neighbor",
+      "view_result": [
+        {
+          "consumable_avg": 46.192750000000004,
+          "consumable_sum": 369.54200000000003,
+          "lab_id": "L02",
+          "lab_neighbor": "N-A",
+          "session_count": 8,
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "at_batch": "B05",
+      "at_ts": "2026-03-03T14:00:00",
+      "base_result": [
+        {
+          "consumable_avg": 48.187,
+          "course_id": "C001",
+          "lab_id": "L01",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 54.472,
+          "course_id": "C001",
+          "lab_id": "L02",
+          "session_count": 4,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 91.439,
+          "course_id": "C001",
+          "lab_id": "L03",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 35.590333333333334,
+          "course_id": "C001",
+          "lab_id": "L04",
+          "session_count": 3,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 34.185,
+          "course_id": "C001",
+          "lab_id": "L05",
+          "session_count": 1,
+          "status": "aborted"
+        },
+        {
+          "consumable_avg": 77.192,
+          "course_id": "C001",
+          "lab_id": "L05",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 52.33,
+          "course_id": "C001",
+          "lab_id": "L06",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 70.316,
+          "course_id": "C001",
+          "lab_id": "L07",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 20.474999999999998,
+          "course_id": "C002",
+          "lab_id": "L01",
+          "session_count": 3,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 61.482,
+          "course_id": "C002",
+          "lab_id": "L03",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 51.24,
+          "course_id": "C002",
+          "lab_id": "L04",
+          "session_count": 1,
+          "status": "aborted"
+        },
+        {
+          "consumable_avg": 102.284,
+          "course_id": "C002",
+          "lab_id": "L04",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 59.5015,
+          "course_id": "C002",
+          "lab_id": "L05",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 33.5455,
+          "course_id": "C002",
+          "lab_id": "L06",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 37.574000000000005,
+          "course_id": "C002",
+          "lab_id": "L08",
+          "session_count": 3,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 16.065,
+          "course_id": "C003",
+          "lab_id": "L01",
+          "session_count": 1,
+          "status": "aborted"
+        },
+        {
+          "consumable_avg": 20.578,
+          "course_id": "C003",
+          "lab_id": "L01",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 22.82,
+          "course_id": "C003",
+          "lab_id": "L02",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 23.221500000000002,
+          "course_id": "C003",
+          "lab_id": "L03",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 73.944,
+          "course_id": "C003",
+          "lab_id": "L05",
+          "session_count": 3,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 52.001000000000005,
+          "course_id": "C003",
+          "lab_id": "L06",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 46.671499999999995,
+          "course_id": "C003",
+          "lab_id": "L07",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 59.103,
+          "course_id": "C003",
+          "lab_id": "L08",
+          "session_count": 1,
+          "status": "aborted"
+        },
+        {
+          "consumable_avg": 49.87,
+          "course_id": "C003",
+          "lab_id": "L08",
+          "session_count": 1,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 32.4425,
+          "course_id": "C004",
+          "lab_id": "L01",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 53.007000000000005,
+          "course_id": "C004",
+          "lab_id": "L02",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 31.279500000000002,
+          "course_id": "C004",
+          "lab_id": "L03",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 34.366,
+          "course_id": "C004",
+          "lab_id": "L04",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 55.344,
+          "course_id": "C004",
+          "lab_id": "L05",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 32.131,
+          "course_id": "C004",
+          "lab_id": "L07",
+          "session_count": 2,
+          "status": "completed"
+        },
+        {
+          "consumable_avg": 18.4005,
+          "course_id": "C004",
+          "lab_id": "L08",
+          "session_count": 2,
+          "status": "completed"
+        }
+      ],
+      "comparison": {
+        "available": false,
+        "consistent": null,
+        "diffs": [],
+        "reason": "NO_COVERING_VIEW"
+      },
+      "coverage": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "lab_id",
+            "status"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "lab_id",
+            "status"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "course_id"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "lab_id",
+            "status"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "BASE_FALLBACK",
+      "query_id": "Q06",
+      "reason_code": "BASE_FALLBACK_NO_COVERING_VIEW",
+      "selected_view": null,
+      "view_result": []
+    },
+    {
+      "at_batch": "B06",
+      "at_ts": "2026-03-03T15:00:00",
+      "base_result": [
+        {
+          "consumable_avg": 65.6236,
+          "consumable_sum": 328.118,
+          "course_id": "C002",
+          "experiment_type": "综合实验",
+          "session_count": 5
+        }
+      ],
+      "comparison": {
+        "available": true,
+        "compared_records": 1,
+        "consistent": true,
+        "diffs": [],
+        "missing_groups": 0,
+        "numeric_mismatches": 0,
+        "path": "materialized-view",
+        "tolerance_bypassed": false
+      },
+      "coverage": [
+        {
+          "conclusion": "DIRECT_HIT",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_course_type",
+          "view_group_by": [
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [],
+          "view": "mv_time_slot",
+          "view_group_by": [
+            "time_bucket",
+            "course_id",
+            "experiment_type"
+          ]
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "implied_filters": [],
+          "matched_metrics": [
+            "session_count",
+            "consumable_sum",
+            "consumable_avg"
+          ],
+          "missing_group_keys": [
+            "course_id",
+            "experiment_type"
+          ],
+          "missing_metrics": [],
+          "query_group_by": [
+            "course_id",
+            "experiment_type"
+          ],
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "time_range_materialized": true,
+          "unmaterialized_filters": [
+            "course_id",
+            "experiment_type"
+          ],
+          "view": "mv_lab_neighbor",
+          "view_group_by": [
+            "lab_neighbor",
+            "lab_id",
+            "status"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "conclusion": "DIRECT_HIT",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "freshness_tolerance_sec": 900,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "COVER_EXACT_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "VIEW_FRESH"
+          ],
+          "refresh_budget": 5.0,
+          "stale_groups": 0,
+          "verdict": "USE_DIRECT",
+          "view": "mv_course_type"
+        },
+        {
+          "conclusion": "NEEDS_GROUP_RANGE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "freshness_tolerance_sec": 600,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "COVER_ROLLUP_GROUP",
+            "COVER_FILTER_MATERIALIZED",
+            "VIEW_FRESH"
+          ],
+          "refresh_budget": 8.0,
+          "stale_groups": 0,
+          "verdict": "USE_DIRECT",
+          "view": "mv_time_slot"
+        },
+        {
+          "conclusion": "UNCOVERABLE",
+          "dirty_groups": [],
+          "estimated_cost": 0.0,
+          "over_limit_group_keys": [],
+          "over_limit_groups": 0,
+          "reason_codes": [
+            "UNCOVERABLE_MISSING_GROUP_KEY",
+            "UNCOVERABLE_UNMATERIALIZED_FILTER"
+          ],
+          "refresh_budget": 4.5,
+          "stale_groups": 0,
+          "verdict": "INELIGIBLE",
+          "view": "mv_lab_neighbor"
+        }
+      ],
+      "final_mode": "VIEW_DIRECT",
+      "query_id": "Q07",
+      "reason_code": "VIEW_DIRECT_FRESH",
+      "selected_view": "mv_course_type",
+      "view_result": [
+        {
+          "consumable_avg": 65.6236,
+          "consumable_sum": 328.118,
+          "course_id": "C002",
+          "experiment_type": "综合实验",
+          "session_count": 5
+        }
+      ]
+    }
+  ],
+  "run": {
+    "base_as_of": "2026-03-02T23:00:00",
+    "db_path": "runtime/lab_ops.sqlite3",
+    "fingerprint": "5f227650a2b7b3cb78152329104a77ebc761f6ec1e20499abffa50e517eb98ff",
+    "ingest_batches": [
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B01",
+        "completed_at": "2026-03-03T09:15:00",
+        "logical_ts": "2026-03-03T09:15:00",
+        "payload_hash": "638b50067a14fab80dc408e3b98bfc62d4e15894bf71c8e1ed4177a80278bcb0",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      },
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B02",
+        "completed_at": "2026-03-03T10:00:00",
+        "logical_ts": "2026-03-03T10:00:00",
+        "payload_hash": "3d7d6bb3d017e4ceefc9781110a6ebe247e3fa4ea4c6b7ba2e92fcd6b4fdb506",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      },
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B03",
+        "completed_at": "2026-03-03T11:00:00",
+        "logical_ts": "2026-03-03T11:00:00",
+        "payload_hash": "071a9d7dc506f69b1ddc150f662f65e98c63db202fe050245afa95503bf983a6",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      },
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B04",
+        "completed_at": "2026-03-03T13:00:00",
+        "logical_ts": "2026-03-03T13:00:00",
+        "payload_hash": "18a4c213c741c29ad2069458f2040f6fb15d2fd29cbaf92a62b0556dc326fe49",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      },
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B05",
+        "completed_at": "2026-03-03T14:00:00",
+        "logical_ts": "2026-03-03T14:00:00",
+        "payload_hash": "b6b11bbecae179404335d4e46ea1234e4e8e0460fba9ccc9927bf33fe57d7cac",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      },
+      {
+        "applied_at": "2026-11-29T19:39:22+00:00",
+        "batch_id": "B06",
+        "completed_at": "2026-03-03T15:00:00",
+        "logical_ts": "2026-03-03T15:00:00",
+        "payload_hash": "cee937e023e7259ab83d65b50ea029b8612df6472116e1b2f23a90cb0aa65c30",
+        "run_id": "run_5f227650a2b7b3cb",
+        "status": "COMPLETE"
+      }
+    ],
+    "latest_logical_ts": "2026-03-03T15:00:00",
+    "run_id": "run_5f227650a2b7b3cb",
+    "sample_dir": "samples",
+    "seed": 20261130,
+    "state": "COMPLETE"
+  },
+  "views": {
+    "mv_course_type": {
+      "changed_entries": 23,
+      "definition": {
+        "cost_weight": 1.0,
+        "freshness_tolerance_sec": 900,
+        "group_by": [
+          "course_id",
+          "experiment_type"
+        ],
+        "metrics": [
+          "session_count",
+          "consumable_sum",
+          "consumable_avg"
+        ],
+        "refresh_budget": 5.0,
+        "where": "c.enabled = 1\n  AND s.end_ts IS NOT NULL\n  AND s.status IN ('completed', 'aborted')"
+      },
+      "freshness_overdue_groups": [],
+      "last_refresh_at": "2026-03-03T15:00:00",
+      "ledger_entries": 24,
+      "refresh_cost_total": 12.0,
+      "refresh_count": 12,
+      "refresh_ledger": [
+        {
+          "batch_id": "B01",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "综合实验"
+          },
+          "new_values": {
+            "consumable_avg": 64.8236,
+            "consumable_sum": 324.118,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "session_count": 5
+          },
+          "old_values": {
+            "consumable_avg": 63.3236,
+            "consumable_sum": 316.618,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 5,
+            "source_row_count": 5
+          },
+          "refreshed_at": "2026-03-03T09:15:00",
+          "source_session_keys": [
+            "S0002"
+          ],
+          "trigger": "QUERY:Q01"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "基础实验"
+          },
+          "new_values": {
+            "consumable_avg": 21.92025,
+            "consumable_sum": 87.681,
+            "course_id": "C004",
+            "experiment_type": "基础实验",
+            "session_count": 4
+          },
+          "old_values": {
+            "consumable_avg": 19.67025,
+            "consumable_sum": 78.681,
+            "course_id": "C004",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 4,
+            "source_row_count": 4
+          },
+          "refreshed_at": "2026-03-03T12:30:00",
+          "source_session_keys": [
+            "S0004"
+          ],
+          "trigger": "QUERY:Q03"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C001",
+            "experiment_type": "综合实验"
+          },
+          "new_values": {
+            "consumable_avg": 62.207142857142856,
+            "consumable_sum": 435.45,
+            "course_id": "C001",
+            "experiment_type": "综合实验",
+            "session_count": 7
+          },
+          "old_values": {
+            "consumable_avg": 61.635714285714286,
+            "consumable_sum": 431.45,
+            "course_id": "C001",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0009"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "综合实验"
+          },
+          "new_values": {
+            "consumable_avg": 65.6236,
+            "consumable_sum": 328.118,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "session_count": 5
+          },
+          "old_values": {
+            "consumable_avg": 64.8236,
+            "consumable_sum": 324.118,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "B01",
+            "refreshed_at": "2026-03-03T09:15:00",
+            "session_count": 5,
+            "source_row_count": 5
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0006"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "设计实验"
+          },
+          "new_values": {
+            "consumable_avg": 31.99642857142857,
+            "consumable_sum": 223.975,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "session_count": 7
+          },
+          "old_values": {
+            "consumable_avg": 31.425,
+            "consumable_sum": 219.975,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0010"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "基础实验"
+          },
+          "new_values": {
+            "consumable_avg": 35.378,
+            "consumable_sum": 247.64600000000002,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "session_count": 7
+          },
+          "old_values": {
+            "consumable_avg": 34.80657142857143,
+            "consumable_sum": 243.64600000000002,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0015"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "综合实验"
+          },
+          "new_values": {
+            "consumable_avg": 43.86666666666667,
+            "consumable_sum": 263.2,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "session_count": 6
+          },
+          "old_values": {
+            "consumable_avg": 43.199999999999996,
+            "consumable_sum": 259.2,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 6,
+            "source_row_count": 6
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0020"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B03",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "综合实验"
+          },
+          "new_values": {
+            "consumable_avg": 44.199999999999996,
+            "consumable_sum": 265.2,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "session_count": 6
+          },
+          "old_values": {
+            "consumable_avg": 43.86666666666667,
+            "consumable_sum": 263.2,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "B02",
+            "refreshed_at": "2026-03-03T10:00:00",
+            "session_count": 6,
+            "source_row_count": 6
+          },
+          "refreshed_at": "2026-03-03T11:00:00",
+          "source_session_keys": [
+            "S0036"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C001",
+            "experiment_type": "基础实验"
+          },
+          "new_values": {
+            "consumable_avg": 31.683,
+            "consumable_sum": 63.366,
+            "course_id": "C001",
+            "experiment_type": "基础实验",
+            "session_count": 2
+          },
+          "old_values": {
+            "consumable_avg": 30.183,
+            "consumable_sum": 60.366,
+            "course_id": "C001",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2
+          },
+          "refreshed_at": "2026-03-03T13:00:00",
+          "source_session_keys": [
+            "S0057"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "设计实验"
+          },
+          "new_values": {
+            "consumable_avg": 32.47533333333333,
+            "consumable_sum": 194.852,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "session_count": 6
+          },
+          "old_values": {
+            "consumable_avg": 31.99642857142857,
+            "consumable_sum": 223.975,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "B02",
+            "refreshed_at": "2026-03-03T10:00:00",
+            "session_count": 7,
+            "source_row_count": 7
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0078"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "基础实验"
+          },
+          "new_values": {
+            "consumable_avg": 36.21333333333333,
+            "consumable_sum": 217.28,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "session_count": 6
+          },
+          "old_values": {
+            "consumable_avg": 35.378,
+            "consumable_sum": 247.64600000000002,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "B02",
+            "refreshed_at": "2026-03-03T10:00:00",
+            "session_count": 7,
+            "source_row_count": 7
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0079"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed": false,
+          "cost": 1.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "设计实验"
+          },
+          "new_values": {
+            "consumable_avg": 42.729499999999994,
+            "consumable_sum": 170.91799999999998,
+            "course_id": "C003",
+            "experiment_type": "设计实验",
+            "session_count": 4
+          },
+          "old_values": {
+            "consumable_avg": 42.729499999999994,
+            "consumable_sum": 170.91799999999998,
+            "course_id": "C003",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 4,
+            "source_row_count": 4
+          },
+          "refreshed_at": "2026-03-03T15:00:00",
+          "source_session_keys": [
+            "S0003"
+          ],
+          "trigger": "BATCH"
+        }
+      ],
+      "refresh_ledger_by_batch": [
+        {
+          "batch_id": "B01",
+          "changed_entries": 1,
+          "cost": 1.0,
+          "entries": 1,
+          "trigger_name": "QUERY:Q01"
+        },
+        {
+          "batch_id": "B02",
+          "changed_entries": 5,
+          "cost": 5.0,
+          "entries": 5,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed_entries": 1,
+          "cost": 1.0,
+          "entries": 1,
+          "trigger_name": "QUERY:Q03"
+        },
+        {
+          "batch_id": "B03",
+          "changed_entries": 1,
+          "cost": 1.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed_entries": 1,
+          "cost": 1.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed_entries": 2,
+          "cost": 2.0,
+          "entries": 2,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed_entries": 0,
+          "cost": 1.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "INITIAL",
+          "changed_entries": 12,
+          "cost": 0.0,
+          "entries": 12,
+          "trigger_name": "INITIAL"
+        }
+      ],
+      "stale_groups": 0,
+      "verification": {
+        "baseline_groups": 12,
+        "checked_groups": 12,
+        "consistent": true,
+        "diffs": [],
+        "first_mismatch": null,
+        "incremental_groups": 12
+      }
+    },
+    "mv_lab_neighbor": {
+      "changed_entries": 24,
+      "definition": {
+        "cost_weight": 1.5,
+        "freshness_tolerance_sec": 1200,
+        "group_by": [
+          "lab_neighbor",
+          "lab_id",
+          "status"
+        ],
+        "metrics": [
+          "session_count",
+          "consumable_sum",
+          "consumable_avg"
+        ],
+        "refresh_budget": 4.5,
+        "where": "c.enabled = 1\n  AND l.enabled = 1\n  AND s.end_ts IS NOT NULL"
+      },
+      "freshness_overdue_groups": [],
+      "last_refresh_at": "2026-03-03T15:00:00",
+      "ledger_entries": 24,
+      "refresh_cost_total": 18.0,
+      "refresh_count": 12,
+      "refresh_ledger": [
+        {
+          "batch_id": "B01",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 45.631166666666665,
+            "consumable_sum": 273.787,
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "session_count": 6,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 44.381166666666665,
+            "consumable_sum": 266.287,
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 6,
+            "source_row_count": 6,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T09:15:00",
+          "source_session_keys": [
+            "S0002"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 48.22071428571429,
+            "consumable_sum": 337.545,
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "session_count": 7,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 46.36357142857143,
+            "consumable_sum": 324.545,
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0004",
+            "S0009"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 46.29783333333333,
+            "consumable_sum": 277.787,
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "session_count": 6,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 45.631166666666665,
+            "consumable_sum": 273.787,
+            "lab_id": "L04",
+            "lab_neighbor": "N-B",
+            "refresh_batch_id": "B01",
+            "refreshed_at": "2026-03-03T09:15:00",
+            "session_count": 6,
+            "source_row_count": 6,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0020"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L05",
+            "lab_neighbor": "N-B",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 66.089375,
+            "consumable_sum": 528.715,
+            "lab_id": "L05",
+            "lab_neighbor": "N-B",
+            "session_count": 8,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 65.089375,
+            "consumable_sum": 520.715,
+            "lab_id": "L05",
+            "lab_neighbor": "N-B",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 8,
+            "source_row_count": 8,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0010",
+            "S0015"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L08",
+            "lab_neighbor": "N-C",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 33.232166666666664,
+            "consumable_sum": 199.393,
+            "lab_id": "L08",
+            "lab_neighbor": "N-C",
+            "session_count": 6,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 32.5655,
+            "consumable_sum": 195.393,
+            "lab_id": "L08",
+            "lab_neighbor": "N-C",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 6,
+            "source_row_count": 6,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0006"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B03",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 45.584199999999996,
+            "consumable_sum": 227.921,
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "session_count": 5,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 45.1842,
+            "consumable_sum": 225.921,
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 5,
+            "source_row_count": 5,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T11:00:00",
+          "source_session_keys": [
+            "S0036"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 46.192750000000004,
+            "consumable_sum": 369.54200000000003,
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "session_count": 8,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 48.22071428571429,
+            "consumable_sum": 337.545,
+            "lab_id": "L02",
+            "lab_neighbor": "N-A",
+            "refresh_batch_id": "B02",
+            "refreshed_at": "2026-03-03T10:00:00",
+            "session_count": 7,
+            "source_row_count": 7,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T13:30:00",
+          "source_session_keys": [
+            "S0057"
+          ],
+          "trigger": "QUERY:Q05"
+        },
+        {
+          "batch_id": "B04",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 27.86785714285714,
+            "consumable_sum": 195.075,
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "session_count": 7,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 28.009,
+            "consumable_sum": 224.072,
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 8,
+            "source_row_count": 8,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T13:00:00",
+          "source_session_keys": [
+            "S0057"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L03",
+            "lab_neighbor": "N-A",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 43.65383333333333,
+            "consumable_sum": 261.923,
+            "lab_id": "L03",
+            "lab_neighbor": "N-A",
+            "session_count": 6,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 41.577999999999996,
+            "consumable_sum": 291.046,
+            "lab_id": "L03",
+            "lab_neighbor": "N-A",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0078"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L06",
+            "lab_neighbor": "N-B",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 45.95883333333333,
+            "consumable_sum": 275.753,
+            "lab_id": "L06",
+            "lab_neighbor": "N-B",
+            "session_count": 6,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 43.73128571428572,
+            "consumable_sum": 306.119,
+            "lab_id": "L06",
+            "lab_neighbor": "N-B",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 7,
+            "source_row_count": 7,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0079"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 28.301,
+            "consumable_sum": 226.408,
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "session_count": 8,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 27.86785714285714,
+            "consumable_sum": 195.075,
+            "lab_id": "L01",
+            "lab_neighbor": "N-A",
+            "refresh_batch_id": "B04",
+            "refreshed_at": "2026-03-03T13:00:00",
+            "session_count": 7,
+            "source_row_count": 7,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T15:00:00",
+          "source_session_keys": [
+            "S0003"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed": true,
+          "cost": 1.5,
+          "group": {
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "status": "completed"
+          },
+          "new_values": {
+            "consumable_avg": 49.147,
+            "consumable_sum": 196.588,
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "session_count": 4,
+            "status": "completed"
+          },
+          "old_values": {
+            "consumable_avg": 45.584199999999996,
+            "consumable_sum": 227.921,
+            "lab_id": "L07",
+            "lab_neighbor": "N-C",
+            "refresh_batch_id": "B03",
+            "refreshed_at": "2026-03-03T11:00:00",
+            "session_count": 5,
+            "source_row_count": 5,
+            "status": "completed"
+          },
+          "refreshed_at": "2026-03-03T15:00:00",
+          "source_session_keys": [
+            "S0003"
+          ],
+          "trigger": "BATCH"
+        }
+      ],
+      "refresh_ledger_by_batch": [
+        {
+          "batch_id": "B01",
+          "changed_entries": 1,
+          "cost": 1.5,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed_entries": 4,
+          "cost": 6.0,
+          "entries": 4,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B03",
+          "changed_entries": 1,
+          "cost": 1.5,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed_entries": 1,
+          "cost": 1.5,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed_entries": 1,
+          "cost": 1.5,
+          "entries": 1,
+          "trigger_name": "QUERY:Q05"
+        },
+        {
+          "batch_id": "B05",
+          "changed_entries": 2,
+          "cost": 3.0,
+          "entries": 2,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed_entries": 2,
+          "cost": 3.0,
+          "entries": 2,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "INITIAL",
+          "changed_entries": 12,
+          "cost": 0.0,
+          "entries": 12,
+          "trigger_name": "INITIAL"
+        }
+      ],
+      "stale_groups": 0,
+      "verification": {
+        "baseline_groups": 12,
+        "checked_groups": 12,
+        "consistent": true,
+        "diffs": [],
+        "first_mismatch": null,
+        "incremental_groups": 12
+      }
+    },
+    "mv_time_slot": {
+      "changed_entries": 51,
+      "definition": {
+        "cost_weight": 2.0,
+        "freshness_tolerance_sec": 600,
+        "group_by": [
+          "time_bucket",
+          "course_id",
+          "experiment_type"
+        ],
+        "metrics": [
+          "session_count",
+          "consumable_sum",
+          "consumable_avg"
+        ],
+        "refresh_budget": 8.0,
+        "where": "c.enabled = 1\n  AND s.end_ts IS NOT NULL\n  AND s.status = 'completed'"
+      },
+      "freshness_overdue_groups": [],
+      "last_refresh_at": "2026-03-03T15:00:00",
+      "ledger_entries": 52,
+      "refresh_cost_total": 24.0,
+      "refresh_count": 12,
+      "refresh_ledger": [
+        {
+          "batch_id": "B01",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 64.59400000000001,
+            "consumable_sum": 129.18800000000002,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "session_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 60.844,
+            "consumable_sum": 121.688,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "refreshed_at": "2026-03-03T09:15:00",
+          "source_session_keys": [
+            "S0002"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C001",
+            "experiment_type": "综合实验",
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 24.994,
+            "consumable_sum": 24.994,
+            "course_id": "C001",
+            "experiment_type": "综合实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 20.994,
+            "consumable_sum": 20.994,
+            "course_id": "C001",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0009"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 66.59400000000001,
+            "consumable_sum": 133.18800000000002,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "session_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 64.59400000000001,
+            "consumable_sum": 129.18800000000002,
+            "course_id": "C002",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "B01",
+            "refreshed_at": "2026-03-03T09:15:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0006"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 19.5225,
+            "consumable_sum": 39.045,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "session_count": 2,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 17.5225,
+            "consumable_sum": 35.045,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0010"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 48.176,
+            "consumable_sum": 48.176,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 44.176,
+            "consumable_sum": 44.176,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T09:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0015"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "基础实验",
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 14.5345,
+            "consumable_sum": 29.069,
+            "course_id": "C004",
+            "experiment_type": "基础实验",
+            "session_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 10.034500000000001,
+            "consumable_sum": 20.069000000000003,
+            "course_id": "C004",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0004"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "time_bucket": "2026-03-02T10:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 27.789,
+            "consumable_sum": 27.789,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T10:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 23.789,
+            "consumable_sum": 23.789,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T10:00:00"
+          },
+          "refreshed_at": "2026-03-03T10:00:00",
+          "source_session_keys": [
+            "S0020"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B03",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "time_bucket": "2026-03-02T12:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 70.6035,
+            "consumable_sum": 141.207,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "session_count": 2,
+            "time_bucket": "2026-03-02T12:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 69.6035,
+            "consumable_sum": 139.207,
+            "course_id": "C004",
+            "experiment_type": "综合实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T12:00:00"
+          },
+          "refreshed_at": "2026-03-03T11:00:00",
+          "source_session_keys": [
+            "S0036"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C001",
+            "experiment_type": "基础实验",
+            "time_bucket": "2026-03-02T15:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 31.997,
+            "consumable_sum": 31.997,
+            "course_id": "C001",
+            "experiment_type": "基础实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T15:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 28.997,
+            "consumable_sum": 28.997,
+            "course_id": "C001",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T15:00:00"
+          },
+          "refreshed_at": "2026-03-03T13:00:00",
+          "source_session_keys": [
+            "S0057"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "time_bucket": "2026-03-02T18:00:00"
+          },
+          "new_values": null,
+          "old_values": {
+            "consumable_avg": 29.123,
+            "consumable_sum": 29.123,
+            "course_id": "C002",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T18:00:00"
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0078"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed": true,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "time_bucket": "2026-03-02T18:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 41.708,
+            "consumable_sum": 41.708,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T18:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 36.037,
+            "consumable_sum": 72.074,
+            "course_id": "C003",
+            "experiment_type": "基础实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 2,
+            "source_row_count": 2,
+            "time_bucket": "2026-03-02T18:00:00"
+          },
+          "refreshed_at": "2026-03-03T14:00:00",
+          "source_session_keys": [
+            "S0079"
+          ],
+          "trigger": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed": false,
+          "cost": 2.0,
+          "group": {
+            "course_id": "C003",
+            "experiment_type": "设计实验",
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "new_values": {
+            "consumable_avg": 31.333,
+            "consumable_sum": 31.333,
+            "course_id": "C003",
+            "experiment_type": "设计实验",
+            "session_count": 1,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "old_values": {
+            "consumable_avg": 31.333,
+            "consumable_sum": 31.333,
+            "course_id": "C003",
+            "experiment_type": "设计实验",
+            "refresh_batch_id": "INITIAL",
+            "refreshed_at": "2026-03-02T23:00:00",
+            "session_count": 1,
+            "source_row_count": 1,
+            "time_bucket": "2026-03-02T08:00:00"
+          },
+          "refreshed_at": "2026-03-03T15:00:00",
+          "source_session_keys": [
+            "S0003"
+          ],
+          "trigger": "BATCH"
+        }
+      ],
+      "refresh_ledger_by_batch": [
+        {
+          "batch_id": "B01",
+          "changed_entries": 1,
+          "cost": 2.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B02",
+          "changed_entries": 6,
+          "cost": 12.0,
+          "entries": 6,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B03",
+          "changed_entries": 1,
+          "cost": 2.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B04",
+          "changed_entries": 1,
+          "cost": 2.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B05",
+          "changed_entries": 2,
+          "cost": 4.0,
+          "entries": 2,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "B06",
+          "changed_entries": 0,
+          "cost": 2.0,
+          "entries": 1,
+          "trigger_name": "BATCH"
+        },
+        {
+          "batch_id": "INITIAL",
+          "changed_entries": 40,
+          "cost": 0.0,
+          "entries": 40,
+          "trigger_name": "INITIAL"
+        }
+      ],
+      "stale_groups": 0,
+      "verification": {
+        "baseline_groups": 39,
+        "checked_groups": 39,
+        "consistent": true,
+        "diffs": [],
+        "first_mismatch": null,
+        "incremental_groups": 39
+      }
+    }
+  }
+}
