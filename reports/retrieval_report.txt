@@ -1,0 +1,314 @@
+========================================================================
+会议消息与字幕检索内核 - 命令行检索报告
+========================================================================
+样本规模: 频道 6，参会者 12，消息 600，字幕片段 693
+消息表当前实际行数: 600（代价计算实时取自本行数与现查分布，不依赖任何运行期累积的统计摘要）
+
+候选复合索引清单:
+  idx_msg_channel_time(channel_id, logical_time)
+  idx_msg_speaker_time(speaker_id, logical_time)
+  idx_msg_channel_speaker_time(channel_id, speaker_id, logical_time)
+  idx_msg_time(logical_time)
+
+代价模型常量（可复算）:
+  每表页行数 ROWS_PER_PAGE = 40
+  索引叶页条目数 INDEX_ENTRIES_PER_PAGE = 80
+  页访问折合键比较 PAGE_WEIGHT = 10
+  全表扫描: 比较 = 行数；页 = ceil(行数 / ROWS_PER_PAGE)
+  索引扫描: 比较 = ceil(log2(行数)) + 前缀命中行数 + 回表残余谓词求值数；
+            页 = ceil(前缀命中行数 / INDEX_ENTRIES_PER_PAGE) + 前缀命中行数
+  总代价 = 比较次数 + 页访问数 * PAGE_WEIGHT；裁决取较小者，平手回全表
+
+------------------------------------------------------------------------
+Q01  单频道等值 + 发言时段闭区间
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: channel_id = 3 AND logical_time in [120, 260]
+候选索引枚举行:
+  分支 1 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 3, logical_time in [120, 260]]；回表取值列: 无
+  分支 1 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 3]；回表取值列: logical_time
+  分支 1 命中 idx_msg_time: 覆盖前缀 [logical_time in [120, 260]]；回表取值列: channel_id
+  分支 1 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 54，页 45，总代价 504
+    分支 1 选 idx_msg_channel_time: 前缀命中 44 行，定位比较 10，残余求值 0，索引页 1，回表页 44，小计 504
+访问路径裁决: index_scan
+裁决依据: 索引扫描总代价 504 低于全表扫描总代价 750
+执行结果: 命中消息 44 条，关联字幕片段 40 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=195 logical_time=120 channel=3 speaker=7 keyword=回滚 captions=0
+  [1] message_id=201 logical_time=125 channel=3 speaker=11 keyword=上线 captions=0
+  [2] message_id=207 logical_time=130 channel=3 speaker=3 keyword=需求 captions=2
+  [3] message_id=213 logical_time=133 channel=3 speaker=2 keyword=回滚 captions=0
+  [4] message_id=219 logical_time=136 channel=3 speaker=4 keyword=上线 captions=1
+  ... 其余 39 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q02  单发言人等值
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: speaker_id = 7
+候选索引枚举行:
+  分支 1 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 7]；回表取值列: 无
+  分支 1 跳过 idx_msg_channel_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_channel_speaker_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 64，页 55，总代价 614
+    分支 1 选 idx_msg_speaker_time: 前缀命中 54 行，定位比较 10，残余求值 0，索引页 1，回表页 54，小计 614
+访问路径裁决: index_scan
+裁决依据: 索引扫描总代价 614 低于全表扫描总代价 750
+执行结果: 命中消息 54 条，关联字幕片段 59 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=21 logical_time=18 channel=3 speaker=7 keyword=预算 captions=1
+  [1] message_id=11 logical_time=19 channel=5 speaker=7 keyword=预算 captions=0
+  [2] message_id=2 logical_time=25 channel=2 speaker=7 keyword=复盘 captions=0
+  [3] message_id=18 logical_time=25 channel=6 speaker=7 keyword=风险 captions=0
+  [4] message_id=38 logical_time=40 channel=2 speaker=7 keyword=客户 captions=0
+  ... 其余 49 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q03  频道与发言人组合等值（析取两支）
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: channel_id = 1 AND speaker_id = 4
+  分支 2 索引键序列: channel_id = 2 AND speaker_id = 9
+候选索引枚举行:
+  分支 1 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 1]；回表取值列: speaker_id
+  分支 1 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 4]；回表取值列: channel_id
+  分支 1 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 1, speaker_id = 4]；回表取值列: 无
+  分支 1 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+  分支 2 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 2]；回表取值列: speaker_id
+  分支 2 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 9]；回表取值列: channel_id
+  分支 2 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 2, speaker_id = 9]；回表取值列: 无
+  分支 2 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 37，页 19，总代价 227
+    分支 1 选 idx_msg_channel_speaker_time: 前缀命中 11 行，定位比较 10，残余求值 0，索引页 1，回表页 11，小计 141
+    分支 2 选 idx_msg_channel_speaker_time: 前缀命中 6 行，定位比较 10，残余求值 0，索引页 1，回表页 6，小计 86
+访问路径裁决: index_scan
+裁决依据: 索引扫描总代价 227 低于全表扫描总代价 750
+执行结果: 命中消息 17 条，关联字幕片段 25 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=8 logical_time=26 channel=2 speaker=9 keyword=复盘 captions=3
+  [1] message_id=79 logical_time=58 channel=1 speaker=4 keyword=预算 captions=1
+  [2] message_id=91 logical_time=61 channel=1 speaker=4 keyword=需求 captions=0
+  [3] message_id=128 logical_time=87 channel=2 speaker=9 keyword=客户 captions=0
+  [4] message_id=194 logical_time=127 channel=2 speaker=9 keyword=客户 captions=3
+  ... 其余 12 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q04  纯关键字等值（无关键字索引，预期退回全表）
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: keyword = '回滚'
+候选索引枚举行:
+  分支 1 跳过 idx_msg_channel_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_channel_speaker_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 不可行（至少一个分支无可用候选索引）
+访问路径裁决: full_scan
+裁决依据: 存在分支没有任何候选复合索引覆盖其谓词首列前缀，退回全表扫描
+执行结果: 命中消息 47 条，关联字幕片段 62 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=15 logical_time=15 channel=3 speaker=4 keyword=回滚 captions=1
+  [1] message_id=12 logical_time=21 channel=6 speaker=1 keyword=回滚 captions=2
+  [2] message_id=17 logical_time=25 channel=5 speaker=10 keyword=回滚 captions=3
+  [3] message_id=32 logical_time=39 channel=2 speaker=12 keyword=回滚 captions=2
+  [4] message_id=56 logical_time=46 channel=2 speaker=1 keyword=回滚 captions=0
+  ... 其余 42 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q05  嵌套析取：频道等值 且 (发言人等值 或 时段区间)
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: channel_id = 5 AND speaker_id = 2
+  分支 2 索引键序列: channel_id = 5 AND logical_time in [300, 420]
+候选索引枚举行:
+  分支 1 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 5]；回表取值列: speaker_id
+  分支 1 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 2]；回表取值列: channel_id
+  分支 1 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 5, speaker_id = 2]；回表取值列: 无
+  分支 1 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+  分支 2 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 5, logical_time in [300, 420]]；回表取值列: 无
+  分支 2 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 5]；回表取值列: logical_time
+  分支 2 命中 idx_msg_time: 覆盖前缀 [logical_time in [300, 420]]；回表取值列: channel_id
+  分支 2 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 49，页 31，总代价 359
+    分支 1 选 idx_msg_channel_speaker_time: 前缀命中 9 行，定位比较 10，残余求值 0，索引页 1，回表页 9，小计 119
+    分支 2 选 idx_msg_channel_time: 前缀命中 20 行，定位比较 10，残余求值 0，索引页 1，回表页 20，小计 240
+访问路径裁决: index_scan
+裁决依据: 索引扫描总代价 359 低于全表扫描总代价 750
+执行结果: 命中消息 28 条，关联字幕片段 26 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=59 logical_time=47 channel=5 speaker=2 keyword=需求 captions=0
+  [1] message_id=95 logical_time=70 channel=5 speaker=2 keyword=复盘 captions=0
+  [2] message_id=155 logical_time=106 channel=5 speaker=2 keyword=需求 captions=0
+  [3] message_id=173 logical_time=117 channel=5 speaker=2 keyword=复盘 captions=3
+  [4] message_id=251 logical_time=157 channel=5 speaker=2 keyword=风险 captions=0
+  ... 其余 23 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q06  纯发言时段闭区间（前闭后闭）
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: logical_time in [200, 240]
+候选索引枚举行:
+  分支 1 命中 idx_msg_time: 覆盖前缀 [logical_time in [200, 240]]；回表取值列: 无
+  分支 1 跳过 idx_msg_channel_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_channel_speaker_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 87，页 78，总代价 867
+    分支 1 选 idx_msg_time: 前缀命中 77 行，定位比较 10，残余求值 0，索引页 1，回表页 77，小计 867
+访问路径裁决: full_scan
+裁决依据: 索引扫描总代价 867 不低于全表扫描总代价 750，裁决回全表扫描
+执行结果: 命中消息 77 条，关联字幕片段 102 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=330 logical_time=200 channel=6 speaker=7 keyword=客户 captions=3
+  [1] message_id=332 logical_time=200 channel=2 speaker=2 keyword=上线 captions=3
+  [2] message_id=336 logical_time=201 channel=6 speaker=1 keyword=预算 captions=3
+  [3] message_id=311 logical_time=202 channel=5 speaker=1 keyword=客户 captions=0
+  [4] message_id=337 logical_time=202 channel=1 speaker=4 keyword=客户 captions=0
+  ... 其余 72 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q07  同列区间相交归并 + 发言人等值
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: logical_time in [150, 460] AND speaker_id = 11
+候选索引枚举行:
+  分支 1 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 11, logical_time in [150, 460]]；回表取值列: 无
+  分支 1 命中 idx_msg_time: 覆盖前缀 [logical_time in [150, 460]]；回表取值列: speaker_id
+  分支 1 跳过 idx_msg_channel_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_channel_speaker_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 38，页 29，总代价 328
+    分支 1 选 idx_msg_speaker_time: 前缀命中 28 行，定位比较 10，残余求值 0，索引页 1，回表页 28，小计 328
+访问路径裁决: index_scan
+裁决依据: 索引扫描总代价 328 低于全表扫描总代价 750
+执行结果: 命中消息 28 条，关联字幕片段 36 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=334 logical_time=193 channel=4 speaker=11 keyword=风险 captions=0
+  [1] message_id=362 logical_time=216 channel=2 speaker=11 keyword=客户 captions=1
+  [2] message_id=378 logical_time=216 channel=6 speaker=11 keyword=排期 captions=0
+  [3] message_id=393 logical_time=227 channel=3 speaker=11 keyword=复盘 captions=0
+  [4] message_id=408 logical_time=229 channel=6 speaker=11 keyword=上线 captions=0
+  ... 其余 23 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q08  关键字析取 + 频道等值（混合：部分分支有索引、部分无）
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: channel_id = 4 AND keyword = '预算'
+  分支 2 索引键序列: channel_id = 4 AND speaker_id = 6
+候选索引枚举行:
+  分支 1 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 4]；回表取值列: keyword
+  分支 1 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 4]；回表取值列: keyword
+  分支 1 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+  分支 2 命中 idx_msg_channel_time: 覆盖前缀 [channel_id = 4]；回表取值列: speaker_id
+  分支 2 命中 idx_msg_speaker_time: 覆盖前缀 [speaker_id = 6]；回表取值列: channel_id
+  分支 2 命中 idx_msg_channel_speaker_time: 覆盖前缀 [channel_id = 4, speaker_id = 6]；回表取值列: 无
+  分支 2 跳过 idx_msg_time: 前缀为空（索引首列 logical_time 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 231，页 114，总代价 1371
+    分支 1 选 idx_msg_channel_time: 前缀命中 100 行，定位比较 10，残余求值 100，索引页 2，回表页 100，小计 1230
+    分支 2 选 idx_msg_channel_speaker_time: 前缀命中 11 行，定位比较 10，残余求值 0，索引页 1，回表页 11，小计 141
+访问路径裁决: full_scan
+裁决依据: 索引扫描总代价 1371 不低于全表扫描总代价 750，裁决回全表扫描
+执行结果: 命中消息 17 条，关联字幕片段 18 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=34 logical_time=32 channel=4 speaker=6 keyword=需求 captions=0
+  [1] message_id=46 logical_time=41 channel=4 speaker=6 keyword=复盘 captions=0
+  [2] message_id=70 logical_time=58 channel=4 speaker=5 keyword=预算 captions=3
+  [3] message_id=88 logical_time=62 channel=4 speaker=3 keyword=预算 captions=0
+  [4] message_id=124 logical_time=77 channel=4 speaker=6 keyword=预算 captions=0
+  ... 其余 12 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+------------------------------------------------------------------------
+Q09  非法：谓词引用不存在的列 priority
+------------------------------------------------------------------------
+业务拒绝: 谓词引用了不存在的列: priority
+该检索未写入任何命中结果，其余检索继续执行。
+
+------------------------------------------------------------------------
+Q10  非法：闭区间上下界颠倒
+------------------------------------------------------------------------
+业务拒绝: 闭区间上下界颠倒: logical_time in [500, 100]
+该检索未写入任何命中结果，其余检索继续执行。
+
+------------------------------------------------------------------------
+Q11  非法：发言人标识不在参会者表中
+------------------------------------------------------------------------
+业务拒绝: 发言人标识不在参会者表中: [999]
+该检索未写入任何命中结果，其余检索继续执行。
+
+------------------------------------------------------------------------
+Q12  宽时段区间（预期代价高于全表扫描而裁决回全表）
+------------------------------------------------------------------------
+合取分支展开（DNF）与按键归并:
+  分支 1 索引键序列: logical_time in [1, 100000]
+候选索引枚举行:
+  分支 1 命中 idx_msg_time: 覆盖前缀 [logical_time in [1, 100000]]；回表取值列: 无
+  分支 1 跳过 idx_msg_channel_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_speaker_time: 前缀为空（索引首列 speaker_id 上没有任何等值或闭区间谓词）
+  分支 1 跳过 idx_msg_channel_speaker_time: 前缀为空（索引首列 channel_id 上没有任何等值或闭区间谓词）
+代价明细（实时现算）:
+  全表扫描: 比较 600，页 15，总代价 750
+  索引扫描: 比较 610，页 608，总代价 6690
+    分支 1 选 idx_msg_time: 前缀命中 600 行，定位比较 10，残余求值 0，索引页 8，回表页 600，小计 6690
+访问路径裁决: full_scan
+裁决依据: 索引扫描总代价 6690 不低于全表扫描总代价 750，裁决回全表扫描
+执行结果: 命中消息 600 条，关联字幕片段 693 条
+排序: logical_time 升序，并列按 message_id 升序（稳定）
+  [0] message_id=1 logical_time=6 channel=1 speaker=12 keyword=排期 captions=2
+  [1] message_id=3 logical_time=6 channel=3 speaker=6 keyword=风险 captions=0
+  [2] message_id=7 logical_time=7 channel=1 speaker=12 keyword=预算 captions=3
+  [3] message_id=9 logical_time=9 channel=3 speaker=4 keyword=需求 captions=1
+  [4] message_id=4 logical_time=12 channel=4 speaker=5 keyword=客户 captions=3
+  ... 其余 595 条略
+重复执行一致性: 通过（两次执行结果逐条一致）
+基准比对: 与独立全表扫描基准逐条一致（集合与顺序均无差异）
+
+========================================================================
+汇总
+========================================================================
+索引扫描路径: Q01, Q02, Q03, Q05, Q07
+代价裁决回全表: Q06, Q08, Q12
+无候选索引退回全表清单（含退回理由）:
+  Q04: 存在分支没有任何候选复合索引覆盖其谓词首列前缀，退回全表扫描；缺失前缀形态涉及 idx_msg_channel_speaker_time, idx_msg_channel_time, idx_msg_speaker_time, idx_msg_time
+      缺失的索引前缀形态: 以 keyword 为首列的复合索引
+业务拒绝清单:
+  Q09: 谓词引用了不存在的列: priority
+  Q10: 闭区间上下界颠倒: logical_time in [500, 100]
+  Q11: 发言人标识不在参会者表中: [999]
+基准比对差异: 全部检索零差异
+重复执行一致性: 全部通过
+验收结论: 通过——命中集合与排序顺序同全表扫描基准逐条吻合
