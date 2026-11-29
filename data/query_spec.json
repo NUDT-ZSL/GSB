@@ -1,0 +1,53 @@
+{
+  "filters": {
+    "center": {
+      "require_active": true
+    },
+    "dispatch": {
+      "dispatch_time_from": "2026-11-20T00:00:00+08:00",
+      "dispatch_time_to": "2026-11-23T23:59:59+08:00",
+      "excluded_statuses": [
+        "CANCELLED"
+      ]
+    },
+    "path": {
+      "require_valid_node": true
+    },
+    "route": {
+      "require_active": true
+    }
+  },
+  "group_by": [
+    "region",
+    "center_code"
+  ],
+  "incremental": {
+    "route_scope_syntax": "prefix_or_glob",
+    "time_inclusive": true
+  },
+  "join": {
+    "aggregation_chunk_size": 7,
+    "estimate_relative_tolerance": 0.35,
+    "max_intermediate_rows": 5000
+  },
+  "mileage_definition": "actual_mileage - routes.planned_mileage",
+  "report_name": "regional_center_dispatch_metrics",
+  "retention_definition": "departure_time - arrival_time; retained when greater than threshold",
+  "retention_threshold_minutes": 120,
+  "scoring": {
+    "delayed_statuses": [
+      "DELAYED",
+      "RETAINED"
+    ],
+    "mileage_deviation_weight": 2,
+    "retention_minutes_weight": 1,
+    "sort": [
+      "score desc",
+      "waybill_no asc",
+      "first_dispatch_time asc",
+      "node_key asc"
+    ]
+  },
+  "spec_version": "2026-11-30.1",
+  "timestamp_alignment_tolerance_minutes": 180
+}
