@@ -1,0 +1,60 @@
+{
+  "baseline_simulated_rate": {
+    "finished": 45,
+    "on_time": 33,
+    "on_time_rate": 0.733333
+  },
+  "divert_target_segment": "feedback",
+  "recommendations": [
+    {
+      "action": "divert",
+      "label": "备用通道分流",
+      "target_segment": "feedback",
+      "expected_on_time_rate": 0.866667,
+      "gain": 0.133334,
+      "cost": 2,
+      "cost_detail": {
+        "backup_channels": 2,
+        "affected_incidents": 19
+      },
+      "trigger": {
+        "condition": "劣化区间数(5) >= 阈值(2) 或 超标警情数(3) >= 阈值(3)",
+        "triggered": true
+      },
+      "rank": 1
+    },
+    {
+      "action": "keep",
+      "label": "维持原链路",
+      "expected_on_time_rate": 0.733333,
+      "gain": 0.0,
+      "cost": 0,
+      "cost_detail": {
+        "backup_channels": 0,
+        "affected_incidents": 0
+      },
+      "trigger": {
+        "condition": "始终可选",
+        "triggered": true
+      },
+      "rank": 2
+    },
+    {
+      "action": "degrade",
+      "label": "图传非实时降级",
+      "target_segment": "feedback",
+      "expected_on_time_rate": 0.688889,
+      "gain": -0.044444,
+      "cost": 9,
+      "cost_detail": {
+        "backup_channels": 0,
+        "affected_incidents": 9
+      },
+      "trigger": {
+        "condition": "图传通道存在劣化区间 或 超标警情数(3) >= 阈值(3)",
+        "triggered": true
+      },
+      "rank": 3
+    }
+  ]
+}
