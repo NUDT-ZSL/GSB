@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机械部件纹理补全演示</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>机械部件纹理补全 · 本地维修演示</h1>
+    <div class="meta">
+      <span id="version-badge" class="badge">版本校验中…</span>
+      <span id="accuracy-badge" class="badge"></span>
+    </div>
+  </header>
+
+  <nav id="component-tabs" class="tabs" aria-label="部件切换"></nav>
+
+  <main>
+    <section class="viewer">
+      <div class="toolbar">
+        <label>视图
+          <select id="layer-select">
+            <option value="restored">补全图像</option>
+            <option value="damaged">缺损原图</option>
+            <option value="clean">解析真值</option>
+            <option value="overlay">掩码叠加</option>
+            <option value="orientation">纹理方向场</option>
+            <option value="confidence">方向置信度</option>
+            <option value="seams">接缝定位</option>
+            <option value="edge_offset">边缘偏移量</option>
+          </select>
+        </label>
+        <label>缩放
+          <input id="zoom-range" type="range" min="1" max="6" step="0.25" value="2">
+        </label>
+        <span id="zoom-label">2.00×</span>
+        <button id="reset-view" type="button">复位视图</button>
+      </div>
+      <div id="viewport" class="viewport">
+        <img id="main-image" alt="部件图像">
+      </div>
+      <p class="hint">在图像上拖动可平移，双击复位；红色框为超限区域，白色轮廓为补全边界。</p>
+    </section>
+
+    <aside class="reports">
+      <h2>连续性评分</h2>
+      <div class="score-ring">
+        <span id="score-value">--</span>
+        <small>综合评分</small>
+      </div>
+      <ul id="metric-list" class="metric-list"></ul>
+
+      <h2>边界梯度与接缝</h2>
+      <ul id="seam-list" class="metric-list"></ul>
+
+      <h2>超限区域</h2>
+      <div id="excess-list" class="excess-list"></div>
+
+      <h2>合成记录（前 8 块）</h2>
+      <div class="table-wrap">
+        <table id="fill-table">
+          <thead>
+            <tr><th>次序</th><th>目标(y,x)</th><th>来源(y,x)</th><th>代价</th><th>方向差°</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <footer>仅监听 127.0.0.1 · 数据来自确定性生成器与本地补全管线</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
