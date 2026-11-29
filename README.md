@@ -17,3 +17,53 @@
 
 验收：
 用固定种子样本核验归一字段来源、逐时刻副本裁决、冷却抑制、库存扣减副本保留下限、增量与全量比对一致性及 SQLite 快照续算。
+
+---
+
+## 交付物与使用
+
+### 目录结构
+
+- `scaler_verify/` 核验内核包
+  - `normalize.py` 三个 schema 版本(v1/v2/v3)声明归一化,逐字段记录来源版本、字段路径与原始值;校验失败抛出含业务错误码的结构化错误
+  - `metrics.py` 指标序列聚合与探针缺失继承(记录继承链,不用零值填充)
+  - `engine.py` 逐时刻副本裁决:期望副本公式+取整、冷却窗口抑制、最大步长、库存扣减副本保留下限
+  - `incremental.py` 阈值/声明调整后的受影响时刻推导、增量重算与全量逐时刻比对
+  - `store.py` SQLite 核验快照(版本标识、服务汇总、从上次完整时刻续算)
+  - `report.py` 人工标注对齐与报告/摘要渲染
+  - `cli.py` 命令行入口
+- `tools/gen_samples.py` 固定种子(20261130)样本生成器,内含独立参考实现产出人工标注
+- `tools/verify_acceptance.py` 端到端验收脚本(16 项检查)
+- `samples/` 生成的样本目录(declarations/、changed_declarations/、metrics.json、annotations.json)
+- `samples_invalid/` 错误声明样本(未知版本、上下限倒置、必填缺失)
+
+### 运行
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate   # 可选
+pip install PyYAML                              # 唯一第三方依赖
+python3 tools/gen_samples.py samples            # 生成固定种子样本
+python3 -m scaler_verify.cli --samples samples \
+    --db snapshots.db --report report.json --summary summary.txt
+```
+
+输出:`report.json` 结构化核验报告(归一模型与字段来源、逐时刻决策与触发依据、
+冷却抑制、库存扣减保护清单与容量缺口、增量/全量比对、人工标注对齐)、
+`summary.txt` 摘要文本、`snapshots.db` SQLite 快照(v1 基线、v2 变更后)。
+
+### 续算与增量演示
+
+```bash
+python3 -m scaler_verify.cli --samples samples --db /tmp/demo.db \
+    --report /tmp/r1.json --summary /tmp/s1.txt --max-ticks 11   # 截断推演
+python3 -m scaler_verify.cli --samples samples --db /tmp/demo.db \
+    --report /tmp/r2.json --summary /tmp/s2.txt --resume         # 从时刻 11 续算
+python3 -m scaler_verify.cli --samples samples_invalid \
+    --db /tmp/bad.db --report /tmp/b.json --summary /tmp/b.txt   # 结构化错误,退出码 2
+```
+
+### 验收
+
+```bash
+python3 tools/verify_acceptance.py   # 16 项检查全部 PASS
+```

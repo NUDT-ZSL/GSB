@@ -1,0 +1,36 @@
+核验快照版本: v1
+最后完整时刻: 27
+
+归一化模型:
+  [catalog-query] 来源 catalog-query-v1.yaml (schema v1): 副本 [2,12], 指标 store_order_rps 阈值 50.0, 取整 ceil, 冷却 上2/下2, 步长 上3/下3
+  [parts-search] 来源 parts-search-v3.yaml (schema v3): 副本 [2,10], 指标 catalog_search_rps 阈值 60.0, 取整 floor, 冷却 上2/下3, 步长 上4/下2
+  [store-order] 来源 store-order-v2.yaml (schema v2): 副本 [1,8], 指标 inventory_deduction_rps 阈值 40.0, 取整 round, 冷却 上1/下1, 步长 上2/下2, 库存扣减保护 min_alive=2
+
+服务汇总 (扩容/收缩/保护抑制):
+  [catalog-query] 扩容 4 次, 收缩 5 次, 保护抑制 0 次
+  [parts-search] 扩容 3 次, 收缩 4 次, 保护抑制 0 次
+  [store-order] 扩容 6 次, 收缩 5 次, 保护抑制 14 次
+
+冷却抑制记录: 15 条
+  tick 8 [catalog-query] up: cooldown_up: last scale-up at tick 7, window 2 ticks
+  tick 8 [parts-search] up: cooldown_up: last scale-up at tick 7, window 2 ticks
+  tick 10 [catalog-query] up: cooldown_up: last scale-up at tick 9, window 2 ticks
+  tick 12 [catalog-query] up: cooldown_up: last scale-up at tick 11, window 2 ticks
+  tick 12 [parts-search] up: cooldown_up: last scale-up at tick 11, window 2 ticks
+  tick 15 [catalog-query] down: cooldown_down: last scale-down at tick 14, window 2 ticks
+  tick 15 [parts-search] down: cooldown_down: last scale-down at tick 14, window 3 ticks
+  tick 16 [parts-search] down: cooldown_down: last scale-down at tick 14, window 3 ticks
+  tick 17 [catalog-query] down: cooldown_down: last scale-down at tick 16, window 2 ticks
+  tick 18 [parts-search] down: cooldown_down: last scale-down at tick 17, window 3 ticks
+
+库存扣减副本保护清单: 28 条, 容量不足 6 条
+  tick 7 [store-order] 副本 2 容量 80.0 < 需求 98.0, 缺口 18.0
+  tick 10 [store-order] 副本 6 容量 240.0 < 需求 243.2, 缺口 3.2
+  tick 11 [store-order] 副本 7 容量 280.0 < 需求 282.0, 缺口 2.0
+  tick 13 [store-order] 副本 7 容量 280.0 < 需求 286.7, 缺口 6.7
+  tick 14 [store-order] 副本 7 容量 280.0 < 需求 286.7, 缺口 6.7
+  tick 17 [store-order] 副本 6 容量 240.0 < 需求 330.0, 缺口 90.0
+
+增量/全量比对一致: incremental recompute matches full recompute across 84 decisions and 28 protection records
+
+人工标注对齐: 58/58 一致, 偏差 0 条, 跳过(超出最后完整时刻) 0 条

@@ -1,0 +1,19 @@
+version: "2"
+service: store-order
+namespace: spare-parts
+replicas:
+  min: 1
+  max: 8
+trigger:
+  metric: inventory_deduction_rps
+  threshold: 35
+cooldown:
+  scaleUpTicks: 1
+  scaleDownTicks: 1
+step:
+  up: 2
+  down: 2
+rounding: round
+protection:
+  inventoryDeduction: true
+  minAlive: 2
