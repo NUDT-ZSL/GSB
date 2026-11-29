@@ -1,0 +1,199 @@
+{
+  "active_documents": [
+    "policy-v1",
+    "policy-v2",
+    "policy-v3"
+  ],
+  "documents": [
+    {
+      "declared_seq": 10,
+      "document_id": "policy-v1",
+      "rules": [
+        {
+          "channel": "prod-stable",
+          "effect": "allow",
+          "id": "prod-release",
+          "match": {
+            "coordinate": "acme/*",
+            "labels": {
+              "scope": "release"
+            }
+          }
+        },
+        {
+          "allow_replace": false,
+          "channel": "pre-stable",
+          "effect": "allow",
+          "id": "pre-all",
+          "match": {
+            "coordinate": "acme/*"
+          }
+        },
+        {
+          "allow_replace": true,
+          "channel": "dr-stable",
+          "effect": "allow",
+          "id": "dr-all",
+          "match": {
+            "coordinate": "acme/*"
+          }
+        }
+      ],
+      "schema": "channel-policy/v1",
+      "version": 1
+    },
+    {
+      "declared_seq": 20,
+      "document_id": "policy-v2",
+      "rules": [
+        {
+          "action": "allow",
+          "channels": [
+            "prod-stable"
+          ],
+          "rule_id": "prod-release",
+          "select": {
+            "coordinate_globs": [
+              "acme/*"
+            ],
+            "labels": {
+              "scope": "release"
+            }
+          }
+        },
+        {
+          "action": "allow",
+          "allow_replace": false,
+          "channels": [
+            "pre-stable"
+          ],
+          "rule_id": "pre-all",
+          "select": {
+            "coordinate_globs": [
+              "acme/*"
+            ]
+          }
+        },
+        {
+          "action": "allow",
+          "allow_replace": false,
+          "channels": [
+            "dr-stable"
+          ],
+          "rule_id": "dr-all",
+          "select": {
+            "coordinate_globs": [
+              "acme/*"
+            ]
+          }
+        },
+        {
+          "action": "deny",
+          "channels": [
+            "pre-stable"
+          ],
+          "priority": 5,
+          "rule_id": "pre-optional-deny",
+          "select": {
+            "coordinate_globs": [
+              "acme/optional"
+            ]
+          }
+        },
+        {
+          "action": "allow",
+          "allow_replace": false,
+          "channels": [
+            "dr-stable"
+          ],
+          "priority": 10,
+          "rule_id": "dr-core-freeze",
+          "select": {
+            "coordinate_globs": [
+              "acme/core"
+            ]
+          }
+        }
+      ],
+      "schema": "channel-policy/v2",
+      "version": 2
+    },
+    {
+      "declared_seq": 30,
+      "document_id": "policy-v3",
+      "rules": [
+        {
+          "artifact_selector": {
+            "coordinate_globs": [
+              "acme/*"
+            ],
+            "labels": {
+              "scope": "release"
+            }
+          },
+          "channel_selector": [
+            "prod-stable"
+          ],
+          "effect": "allow",
+          "id": "prod-release"
+        },
+        {
+          "allow_replace": true,
+          "artifact_selector": {
+            "coordinate_globs": [
+              "acme/*"
+            ]
+          },
+          "channel_selector": [
+            "pre-stable"
+          ],
+          "effect": "allow",
+          "id": "pre-all"
+        },
+        {
+          "allow_replace": true,
+          "artifact_selector": {
+            "coordinate_globs": [
+              "acme/*"
+            ]
+          },
+          "channel_selector": [
+            "dr-stable"
+          ],
+          "effect": "allow",
+          "id": "dr-all"
+        },
+        {
+          "artifact_selector": {
+            "coordinate_globs": [
+              "acme/optional"
+            ]
+          },
+          "channel_selector": [
+            "pre-stable"
+          ],
+          "effect": "allow",
+          "id": "pre-optional-deny",
+          "priority": 5
+        },
+        {
+          "allow_replace": false,
+          "artifact_selector": {
+            "coordinate_globs": [
+              "acme/core"
+            ]
+          },
+          "channel_selector": [
+            "dr-stable"
+          ],
+          "effect": "allow",
+          "id": "dr-core-freeze",
+          "priority": 10
+        }
+      ],
+      "schema": "channel-policy/v3",
+      "version": 3
+    }
+  ],
+  "schema": "channel-policy-set/v1"
+}

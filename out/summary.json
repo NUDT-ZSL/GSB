@@ -1,0 +1,157 @@
+{
+  "acceptance": {
+    "boundary_samples_passed": true,
+    "cleanup_match": true,
+    "deferred_and_forbidden_match": true,
+    "first_blocking_dependency_match": true,
+    "incremental_equals_full": true,
+    "ledger_match": true
+  },
+  "all_boundaries_passed": true,
+  "all_dual_checkpoints_consistent": true,
+  "artifact_dependency_cycles": [
+    [
+      "acme/cycle-a@1.0.0",
+      "acme/cycle-b@1.0.0",
+      "acme/cycle-a@1.0.0"
+    ]
+  ],
+  "batch_count": 3,
+  "boundary_checks": [
+    {
+      "expected": "new 恰好填满 pre 的 900 字节配额",
+      "name": "pre_quota_exact_boundary",
+      "observed": {
+        "decision": "mirrorable",
+        "quota_after_bytes": 0
+      },
+      "passed": true
+    },
+    {
+      "expected": "tiny 超配额 1 字节并暂缓",
+      "name": "pre_quota_over_by_one",
+      "observed": {
+        "decision": "capacity_insufficient",
+        "quota_projected_bytes": -1
+      },
+      "passed": true
+    },
+    {
+      "expected": "dr 批次 120+130=250，依赖先于被依赖者",
+      "name": "dr_batch_bandwidth_exact",
+      "observed": {
+        "items": [
+          "acme/dr-tool@1.0.0",
+          "acme/audit@1.0.0"
+        ],
+        "total_bytes": 250
+      },
+      "passed": true
+    },
+    {
+      "expected": "检测到人工构造的制品依赖环",
+      "name": "artifact_dependency_cycle",
+      "observed": [
+        "acme/cycle-a@1.0.0",
+        "acme/cycle-b@1.0.0"
+      ],
+      "passed": true
+    },
+    {
+      "expected": "检测到 pre/dr 仓库镜像环",
+      "name": "repo_cycle",
+      "observed": [
+        [
+          "pre",
+          "dr",
+          "pre"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "expected": "保留被新版本覆盖的规则条目",
+      "name": "policy_overrides_recorded",
+      "observed": 8,
+      "passed": true
+    },
+    {
+      "expected": "逐制品逐通道完全一致",
+      "name": "incremental_equals_full",
+      "observed": 0,
+      "passed": true
+    }
+  ],
+  "business_codes": [
+    "DEPENDENCY_DELETED",
+    "MISSING_TOPOLOGY_EDGE"
+  ],
+  "cleanup_candidate_count": 2,
+  "cleanup_consistent": true,
+  "command": "python3 main.py run fixed-seed-621 out",
+  "decision_count": 39,
+  "decision_counts": {
+    "capacity_insufficient": 4,
+    "mirrorable": 20,
+    "mirrorable_needs_write": 6,
+    "missing_dependency": 10,
+    "policy_forbidden": 5,
+    "total": 39
+  },
+  "deferred_total_bytes": 791,
+  "event_count": 7,
+  "file_guide": {
+    "batches.csv": "批次明细表格视图",
+    "batches.json": "镜像批次、批次字节数、容量暂缓清单",
+    "cleanup.csv": "清理候选表格视图",
+    "cleanup.json": "孤儿及断链清理候选与一致性审计",
+    "comparison.json": "增量与全量逐制品逐通道比对",
+    "decisions.csv": "逐制品逐通道判定的表格视图",
+    "decisions.json": "最终逐制品逐通道判定",
+    "deferred.csv": "暂缓制品表格视图",
+    "dual-review.json": "策略回退/拓扑变更后的双重口径复核",
+    "full-baseline.json": "独立全量重镜像基准",
+    "incremental.json": "事件闭包、增量重镜像结果与检查点复核",
+    "ledger.json": "通道字节/带宽账目与守恒校验",
+    "policies.normalized.json": "三条 schema 策略归一、来源版本与覆盖记录",
+    "summary.json": "运行摘要、判定统计、人工边界核验",
+    "topology.json": "仓库图/SCC/环/可达性与制品依赖图"
+  },
+  "final_event_seq": 7,
+  "first_divergence": null,
+  "incremental_vs_full_consistent": true,
+  "kernel_version": "1.0.0",
+  "ledger_conserved": true,
+  "mirror_bytes": 850,
+  "per_channel_counts": {
+    "dr-stable": {
+      "capacity_insufficient": 1,
+      "mirrorable": 3,
+      "missing_dependency": 7,
+      "policy_forbidden": 2
+    },
+    "pre-stable": {
+      "capacity_insufficient": 3,
+      "mirrorable": 6,
+      "missing_dependency": 3,
+      "policy_forbidden": 1
+    },
+    "prod-stable": {
+      "capacity_insufficient": 0,
+      "mirrorable": 11,
+      "missing_dependency": 0,
+      "policy_forbidden": 2
+    }
+  },
+  "repo_cycles": [
+    [
+      "pre",
+      "dr",
+      "pre"
+    ]
+  ],
+  "sample_dir": "/home/liang/feedback/uid42a8691e-default-621/samples/fixed-seed-621",
+  "sample_id": "fixed-seed-621",
+  "schema": "artifact-kernel-summary/v1",
+  "seed": 621
+}

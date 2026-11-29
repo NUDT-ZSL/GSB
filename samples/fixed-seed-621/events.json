@@ -1,0 +1,61 @@
+{
+  "events": [
+    {
+      "artifact_id": "acme/new@1.1.0",
+      "note": "新增构建进入生产仓库",
+      "repo": "prod",
+      "seq": 1,
+      "type": "upload"
+    },
+    {
+      "artifact_id": "acme/shared@1.0.0",
+      "note": "共享依赖全局删除，optional 引用链断链",
+      "seq": 2,
+      "type": "delete"
+    },
+    {
+      "active_documents": [
+        "policy-v1",
+        "policy-v2"
+      ],
+      "note": "回退到 v2，验证替换冻结与 deny 规则",
+      "seq": 3,
+      "type": "policy_rollback"
+    },
+    {
+      "note": "预发布仓库下线，灾备路径暂时中断",
+      "repo": "pre",
+      "seq": 4,
+      "type": "repo_offline"
+    },
+    {
+      "add_edges": [
+        {
+          "edge_id": "prod-dr-direct",
+          "from": "prod",
+          "to": "dr"
+        }
+      ],
+      "note": "增加生产到灾备直连，恢复下线期间的可达路径",
+      "seq": 5,
+      "type": "topology_change"
+    },
+    {
+      "note": "预发布仓库恢复",
+      "repo": "pre",
+      "seq": 6,
+      "type": "repo_online"
+    },
+    {
+      "active_documents": [
+        "policy-v1",
+        "policy-v2",
+        "policy-v3"
+      ],
+      "note": "重新启用 v3，验证策略双口径一致",
+      "seq": 7,
+      "type": "policy_activate"
+    }
+  ],
+  "schema": "event-log/v1"
+}

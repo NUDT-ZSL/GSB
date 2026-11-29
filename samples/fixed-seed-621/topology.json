@@ -1,0 +1,79 @@
+{
+  "channels": [
+    {
+      "batch_bandwidth_bytes": 1000,
+      "disk_quota_bytes": 2500,
+      "id": "prod-stable",
+      "repo": "prod"
+    },
+    {
+      "batch_bandwidth_bytes": 500,
+      "disk_quota_bytes": 900,
+      "id": "pre-stable",
+      "repo": "pre"
+    },
+    {
+      "batch_bandwidth_bytes": 250,
+      "disk_quota_bytes": 550,
+      "id": "dr-stable",
+      "repo": "dr"
+    }
+  ],
+  "mirror_edges": [
+    {
+      "edge_id": "prod-pre",
+      "from": "prod",
+      "to": "pre"
+    },
+    {
+      "edge_id": "pre-dr",
+      "from": "pre",
+      "to": "dr"
+    },
+    {
+      "edge_id": "dr-pre-cycle",
+      "from": "dr",
+      "to": "pre"
+    },
+    {
+      "edge_id": "quarantine-pre",
+      "from": "quarantine",
+      "to": "pre"
+    },
+    {
+      "edge_id": "quarantine-dr",
+      "from": "quarantine",
+      "to": "dr"
+    }
+  ],
+  "repositories": [
+    {
+      "id": "prod",
+      "name": "production"
+    },
+    {
+      "id": "pre",
+      "name": "pre-release"
+    },
+    {
+      "id": "dr",
+      "name": "disaster-recovery"
+    },
+    {
+      "id": "quarantine",
+      "name": "quarantine"
+    },
+    {
+      "id": "cold",
+      "name": "cold-backup"
+    }
+  ],
+  "required_paths": [
+    {
+      "business_code": "MISSING_TOPOLOGY_EDGE",
+      "from": "prod",
+      "to": "cold"
+    }
+  ],
+  "schema": "repo-topology/v1"
+}
