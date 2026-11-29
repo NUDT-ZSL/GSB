@@ -17,3 +17,46 @@
 
 验收：
 以独立参考调度器逐作业核对准入与放置结论，增量重算与全量重算逐作业一致，节点与存储卷占用账目自洽且可回溯源文件行。
+
+## 项目使用
+
+仅依赖 Python 3 标准库（含 sqlite3），无需安装第三方包。
+
+```bash
+# 1. 按固定种子生成确定性样本（三版本分片声明、作业清单、节点/存储卷台账、事件流、变化样例）
+python3 main.py generate --seed 20261130 --out samples
+
+# 2. 运行放置裁决：输出 JSON 报告与 SQLite 状态库，并做增量/全量重算比对
+python3 main.py run --sample samples --report out/report.json --db out/state.db
+
+# 3. 独立核对：参考调度器逐作业比对 + 占用账目不变量 + 溯源行号校验
+python3 main.py verify --sample samples
+
+# 验收测试
+python3 -m unittest discover -s tests -v
+```
+
+### 目录结构
+
+- `gsb/generator.py`：固定种子确定性样本生成（`shards_v1.jsonl` / `shards_v2.jsonl` / `shards_v3.csv` 三版本 schema）
+- `gsb/loader.py`：三版本声明归一为统一作业—节点—存储卷模型，逐字段记录来源版本/路径/行号
+- `gsb/scheduler.py`：排队序键稳定排序、首次适配准入、占用账目、故障逐出与重安置
+- `gsb/recompute.py`：受影响逻辑时刻区间的增量重算与全量重算逐作业比对
+- `gsb/reference.py`：独立参考调度器（验收核对用）
+- `gsb/progress.py`：按观测季与天区汇总进度并与声明总量独立对账
+- `gsb/db.py` / `gsb/report.py`：SQLite 状态库持久化与结构化 JSON 报告
+
+### 统一口径
+
+- CPU 统一为毫核（int）：v1 数值核数、v2 `"2.5"`/`"2500m"` 字符串、v3 毫核列各自换算
+- 内存统一为 MiB（int）：v1 `memory_mb`、v2 `"6Gi"`/`"6144Mi"`、v3 GiB 列各自换算
+- 天区统一为角度制 `[ra_min, ra_max] / [dec_min, dec_max]`
+- 存储卷引用统一为裸卷名：v2 去 `vol://` 前缀、v3 拆分 `;` 分隔引用
+- 优先级统一为 1-5 整数：v3 等级字符串（critical/high/medium/low/minimal）映射
+
+### 裁决语义
+
+- 排队序键：`(-优先级, 提交逻辑时刻, 清单原始次序)`，同一时刻提交保持清单原始次序
+- 每个逻辑时刻依次：完成结算归还资源 → 应用节点/存储卷事件并逐出受影响作业 → 按序键首次适配准入
+- 拒绝原因分类：`INSUFFICIENT_CAPACITY`（存在可挂载在线节点但容量不足）/ `VOLUME_UNMOUNTABLE`（无在线节点可挂载依赖存储卷）
+- 节点下线/存储卷解绑逐出运行中作业并重新安置，结案结论为 `reallocated` 或 `no_node_available`
