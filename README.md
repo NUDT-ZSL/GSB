@@ -1,19 +1,134 @@
-封装工艺展示片的后期制作人员拿到的是一批晶圆级封装与倒装焊工艺演示的整数像素RGB帧序列，版图里金属互连层、介质层与钝化层多边形在镜头运动中不断改变可见面积，平坦的介质层与细密的金属栅线在帧内并存。若把整帧统一编码，平坦介质层吸走大量码率而互连细节发虚，展台播放器又希望能按层选择展示、单独解码某一层的画面。工艺层调色板或混合权重表修订后，制作人员需要判断哪些层的哪些帧片段真正需要重编，并确认层码流拼接出的整帧与全量编码逐像素一致，才能交给播放器上线。
+# WaferPack 分层工艺演示编码工程
 
-任务环境与准备：
-准备 Python 3 运行环境，并使用仓库虚拟环境安装 NumPy，用于逐层掩蔽栅格化、整数正交变换与PSNR/SSIM统计。
-工作目录为空，需要从零建立工程结构；确定性封装工艺演示样本由题面描述的生成器脚本产出，帧序列、版图多边形与逐层掩蔽真值均写入本地文件，运行过程只读取本地文件。
-在 Linux（WSL Ubuntu） 本机执行，编码、解码、局部重编与逐像素比对均以命令行脚本运行，结果账目与比对报告写到本地输出目录。
+本工程从零生成一套确定性的晶圆级封装/倒装焊工艺演示序列，并完成逐层掩蔽、活动性分析、拉格朗日率失真分配、独立层码流、整帧重组以及版本修订后的局部重编与逐像素核验。
 
-业务要求：
-1. 读取固定种子生成的封装工艺演示工程，把各层多边形按逐帧位姿栅格化为与帧分辨率、时间戳对齐的逐层掩蔽图，输出每层掩蔽面积与层号索引在帧间的连续序列，并标出掩蔽面积出现跳变的帧与层。
-2. 在每层掩蔽区域内先做层内活动性统计，再对掩蔽块执行整数正交变换与量化反变换，输出逐层逐镜头的纹理活动度与失真敏感度指标，作为后续量化分配的依据。
-3. 金属互连层、介质层与钝化层使用各自调色板与混合权重表做层内预测与残差合成，重建时按层号顺序与权重表混合，保证单层区域的混合结果与整帧合成一致。
-4. 在整片码率预算与每层最低质量下限的双重约束下，用拉格朗日率失真优化为各层各镜头分配量化步长，输出逐层码率账目，并对超出预算的层给出量化的回退建议与预计节省字节。
-5. 把每层编码为携带层参数集的可独立解码层码流，层参数集记录层号、时间戳、量化步长与调色板版本，单独解码任意一层时无需读取其他层的码流数据。
-6. 按层号与时间戳把各层码流重组为整帧并解码，核验拼接重建的整帧与逐层单独解码后按权重混合的结果一致，同时输出每层相对原始帧的PSNR与SSIM，标记未达到质量下限的帧。
-7. 层调色板或混合权重表修订后，依据层参数集里的版本记录圈定受影响的层与帧片段，只重编这些码流，其余层码流保持字节不变并给出复用清单。
-8. 把局部重编后的整帧解码序列与全量重编结果逐像素比对，报告首个不一致帧的时间戳、所属层与像素坐标，全部一致时给出明确的一致结论。
+## 环境与运行
 
-验收：
-逐层掩蔽边界、分层量化分配、层码流独立解码与局部重编结果均与独立参照比对一致。
+依赖只有 NumPy。仓库内已准备 `.venv`；重新建立时可使用：
+
+```bash
+uv venv --seed .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+若本机 `venv` 模块可用，也可使用标准方式：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+一键生成、编码、修订、核验并运行单元测试：
+
+```bash
+./run_demo.sh
+```
+
+也可以只运行完整处理链：
+
+```bash
+.venv/bin/python -m waferpack all --root .
+```
+
+可选预算覆盖：
+
+```bash
+.venv/bin/python -m waferpack encode --root . --budget-bytes 470000
+```
+
+不指定预算时，预算取“全部层达到最低质量要求的最小可行字节数”和“质量目标需求字节数的 91%”二者较大值；具体值写入 `outputs/base/rate/budget_plan.json`。
+
+## 样本内容
+
+- 分辨率 `160 x 120`，整数 RGB，`30` 帧，`5 fps`，固定种子 `20261130`
+- 三个镜头：帧 `0-9`、`10-19`、`20-29`
+- 三个工艺层：
+  - `0 metal_interconnect`：金属互连与细密栅线
+  - `1 dielectric`：大面积平坦介质层
+  - `2 passivation`：钝化层与开口/边缘
+- 原始帧、逐层目标、版图多边形、相机位姿、调色板、混合权重和掩蔽真值均由生成器写入 `project/`
+- 生成后，掩蔽、分析、编码和修订流程只读取这些本地文件
+
+## 处理链
+
+1. `generate`：按固定种子生成版图、逐帧相机位姿、RGB 帧、逐层目标、掩蔽与层标签真值。
+2. `masks`：在世界坐标多边线上应用逐帧位姿，按像素中心 `(x+0.5, y+0.5)` 做 even-odd 栅格化；输出逐层面积序列、层号索引图与面积跳变事件。
+3. `analyze`：在每层掩蔽内统计梯度活动度，并对掩蔽块做 `8x8` 整数 Walsh-Hadamard 变换，统计 AC 能量与失真敏感度。
+4. `encode`：对每个“层-镜头”单元试验整数量化步长，使用真实层码流字节数，在总预算与每层 PSNR 下限约束下做拉格朗日搜索。调色板颜色作为块内预测，残差经 WHT、量化和熵压缩后写入层码流。
+5. `reconstruct`：每层码流包含掩码、PPS、调色板和残差，可单独解码；整帧按层号升序做权重混合，并分别用聚合路径与逐层独立路径解码比对。
+6. `revise`：根据 PPS 中的调色板版本和混合权重版本圈定受影响的层与连续帧片段；只重编这些片段，其余层码流逐字节复用。
+7. `verify`：用独立射线穿越栅格器和独立 WPL1 解析/反变换器复核掩蔽边界、层码流、预算与 RDO、单层区域混合一致性、复用清单以及局部/全量重编结果。
+
+## 主要输出
+
+- `project/`：确定性输入工程
+  - `frames.npy`、`layer_targets.npy`
+  - `layout.json`、`revision.json`
+  - `ground_truth/masks.npy`、`ground_truth/labels.npy`
+- `outputs/base/masks/`
+  - `mask_area_sequence.csv`：逐帧逐层连续面积序列
+  - `mask_index.npy`：逐帧层号索引
+  - `mask_jumps.csv`：面积跳变帧与层
+- `outputs/base/analysis/`
+  - `activity_frames.csv`、`activity_shots.csv`：纹理活动度与失真敏感度
+- `outputs/base/rate/`
+  - `candidates.csv`：各层各镜头候选量化步长的真实码率与质量
+  - `allocation.csv`、`budget_plan.json`：最终分配、预算与拉格朗日参数
+  - `layer_accounting.csv`、`fallbacks.json`：逐层码率账目、回退量化建议与预计节省字节
+- `outputs/base/streams/layer_XX/TTTTTT.wpl`：可独立解码层码流
+- `outputs/base/decode/`
+  - `decoded_frames.npy`、`decoded_layers.npy`
+  - `layer_psnr_ssim.csv`、`quality_violations.csv`
+  - `reconstruction_report.json`
+- `outputs/revised/`
+  - `source/affected_segments.json`：受版本影响的层与帧片段
+  - `reuse_manifest.csv/json`：复用/重编清单和 SHA-256
+  - `streams_partial/`、`streams_full/`
+  - `decoded_frames_partial.npy`、`decoded_frames_full.npy`
+  - `revision_report.json`：逐像素比较与首个不一致位置
+- `outputs/verification.json`：全部独立验收检查
+- `outputs/summary.json`：汇总报告
+
+## 层码流格式
+
+每个 `.wpl` 文件由以下部分构成：
+
+1. 魔数 `WPL1` 与 4 字节头部长度
+2. JSON 层参数集（PPS）
+3. zlib 压缩的逐像素掩码
+4. zlib 压缩的调色板索引与量化 WHT 系数
+
+PPS 至少记录 `layer_id`、`timestamp_ms`、`qstep`、`palette_version`、`blend_version`、完整调色板、混合 alpha、背景色、块大小以及载荷长度/CRC。解码任一文件时不需要读取同帧其他层码流。
+
+单独解码示例：
+
+```bash
+.venv/bin/python -m waferpack decode-layer \
+  --stream outputs/base/streams/layer_00/000000.wpl \
+  --output outputs/one_layer.npz
+```
+
+## 修订示例
+
+`project/revision.json` 定义 revision 2：
+
+- 层 `0` 金属调色板在帧 `16-23` 更新
+- 层 `1` 介质层混合权重在帧 `10-19` 更新
+- 层 `2` 钝化层调色板在帧 `26-29` 更新
+
+因此共 `22` 个层码流需要重编，其余 `68` 个逐字节复用。局部重编与全量重编解码出的 30 帧在全部像素上一致；报告会明确给出该结论，若不一致则记录首个不一致帧的时间戳、候选所属层和像素坐标。
+
+## 验收与测试
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m waferpack verify --root .
+```
+
+`verify` 当前检查项：
+
+- 生成器栅格化、生产栅格化与独立射线穿越参照逐像素一致
+- 每个独立 WPL1 码流的分块数、掩码、PPS 与参照解码结果一致
+- 最终量化分配不超总预算，满足层质量下限，并在候选网格上满足拉格朗日最优条件
+- 聚合解码与逐层独立解码完全一致，单层独占区域混合完全一致
+- 复用码流字节及 SHA-256 不变，局部重编与全量重编整帧逐像素一致
