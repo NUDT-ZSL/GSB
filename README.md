@@ -16,3 +16,44 @@
 
 验收：
 以人工构造演进样本核对兼容矩阵与拒绝依据，再按多订阅方读版本比对消息适配结果与拒绝码一致性。
+
+---
+
+## 项目说明（本仓库实现）
+
+纯 Python 3 标准库实现，无第三方依赖、无外部服务。Python 3.14 验证通过。
+
+### 目录结构
+
+- `registry/` 注册与适配内核
+  - `model.py` 统一类型模型（字段名/类型/必填/主键/枚举/单位 + 跨版本血缘）
+  - `loader.py` 主题装载与业务错误码（`SCHEMA_MISSING_KEY` 等）
+  - `compat.py` 字段级兼容矩阵（五项规则裁定）
+  - `core.py` 注册中心：版本提交、矩阵存储、谱系记录、订阅方登记
+  - `validate.py` 消息校验与隔离（`MSG_*` 拒绝码）
+  - `adapter.py` 跨版本读取适配（改名映射、微度整数换算、删除字段丢弃）
+  - `diagnostics.py` 聚合统计与版本谱系诊断视图
+  - `errors.py` 全部业务错误码/拒绝码常量
+- `samples/` 确定性样本（种子 20261129）
+  - `generate_samples.py` 样本生成器，重复运行输出一致
+  - `topics/*.json` 两个主题各三版本定义（含一个破坏性版本）
+  - `subscribers.json` 三种订阅方读版本组合 + 两个配置错误样例
+  - `messages.jsonl` 到达消息流（含各类非法消息）
+- `main.py` 程序入口
+- `tests/selfcheck.py` 验收断言（44 项）
+
+### 本地命令
+
+```bash
+python3 samples/generate_samples.py   # 重新生成确定性样本（可选，已随仓库提供）
+python3 main.py demo                  # 完整演示：装载/矩阵/校验/适配/清单/诊断
+python3 main.py matrix                # 仅字段级兼容矩阵
+python3 main.py manifest              # 仅跨版本读取适配清单
+python3 main.py selfcheck             # 验收自检，全部通过退出码为 0
+```
+
+### 演进样本设计
+
+- `vehicle_position`：v1→v2 为兼容演进（`speed_kmh`→`speed` 改名、经纬度定点→微度整数显式换算、int32→int64 拓宽、枚举新增 `DOOR_OPEN`、可选字段 `route_code` 声明丢弃、新增可选 `occupancy`）；v3 未声明删除必填 `status` 且新增必填 `driver_id`，被判破坏性拒绝，不进入生效序列。
+- `signal_timing`：v1→v2→v3 全兼容（拓宽、枚举超集、新增可选、`junction`→`junction_id` 声明改名）。
+- 订阅方：`bus_dispatch`(vp=v1, st=v3)、`roadside_signal`(vp=v2, st=v2)、`travel_info`(vp=v2, st=v1) 三种组合互不干扰；`legacy_portal`/`ghost_console` 演示配置错误隔离。
