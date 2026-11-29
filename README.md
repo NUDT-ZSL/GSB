@@ -16,3 +16,16 @@
 
 验收：
 逐申请号核对增量重算与全量重放的最终结果值、交换裁决及状态迁移序列一致；旧逻辑时刻更正不引起位点回退，重复事件仅生效一次。
+
+## 使用说明
+
+```bash
+python3 main.py all        # 生成确定性样本数据并运行核对内核
+python3 main.py generate   # 仅生成样本: data/policies/policy_v1..v3.json, data/events.json
+python3 main.py run        # 仅运行: 输出 report.json 与 report.sqlite
+```
+
+- `sample_data.py`：确定性样本生成（三版异构策略 + 乱序/重复/迟到更正 + 策略切换指令）
+- `policy_norm.py`：三版策略归一为统一模型（字段命名、结果单位、时限单位、阈值口径、来源追溯）
+- `kernel.py`：状态位点、幂等去重、旧事件拒绝、更正引用校验、裁决依据链、切换冻结/重算、全量重放比对、机构/项目汇总
+- `main.py`：诊断入口（argparse），控制台摘要 + JSON 报告 + sqlite 落库

@@ -1,0 +1,1024 @@
+{
+  "normalized_policies": [
+    {
+      "version": "V1",
+      "source": {
+        "file": "data/policies/policy_v1.json",
+        "raw_format": "v1_legacy_keys"
+      },
+      "threshold_caliber": "双侧绝对阈值(critical_low/critical_high)，结果单位直接采用版内声明单位",
+      "items": {
+        "GLU": {
+          "test_item": "GLU",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.8,
+          "critical_high": 22.2,
+          "exchange_limit_minutes": 30.0,
+          "threshold_rule": "two_sided"
+        },
+        "K": {
+          "test_item": "K",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.5,
+          "critical_high": 6.5,
+          "exchange_limit_minutes": 30.0,
+          "threshold_rule": "two_sided"
+        },
+        "WBC": {
+          "test_item": "WBC",
+          "canonical_unit": "10^9/L",
+          "critical_low": 2.0,
+          "critical_high": 30.0,
+          "exchange_limit_minutes": 60.0,
+          "threshold_rule": "two_sided"
+        }
+      },
+      "provenance": {
+        "GLU": {
+          "original_fields": {
+            "code": "GLU",
+            "critLow": 2.8,
+            "critHigh": 22.2,
+            "limit": 30,
+            "limitUnit": "minute"
+          },
+          "unit_conversion": null,
+          "limit_conversion": null
+        },
+        "K": {
+          "original_fields": {
+            "code": "K",
+            "critLow": 2.5,
+            "critHigh": 6.5,
+            "limit": 30,
+            "limitUnit": "minute"
+          },
+          "unit_conversion": null,
+          "limit_conversion": null
+        },
+        "WBC": {
+          "original_fields": {
+            "code": "WBC",
+            "critLow": 2.0,
+            "critHigh": 30.0,
+            "limit": 1,
+            "limitUnit": "hour"
+          },
+          "unit_conversion": null,
+          "limit_conversion": "1hour -> 60.0min"
+        }
+      }
+    },
+    {
+      "version": "V2",
+      "source": {
+        "file": "data/policies/policy_v2.json",
+        "raw_format": "v2_camelcase_sec"
+      },
+      "threshold_caliber": "双侧绝对阈值；GLU 原始单位 mg/dL 按 1/18 换算为 mmol/L 后比较，其余项目直接采用版内声明单位",
+      "items": {
+        "GLU": {
+          "test_item": "GLU",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.7778,
+          "critical_high": 22.2222,
+          "exchange_limit_minutes": 30.0,
+          "threshold_rule": "two_sided"
+        },
+        "K": {
+          "test_item": "K",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.8,
+          "critical_high": 6.2,
+          "exchange_limit_minutes": 30.0,
+          "threshold_rule": "two_sided"
+        },
+        "WBC": {
+          "test_item": "WBC",
+          "canonical_unit": "10^9/L",
+          "critical_low": 1.5,
+          "critical_high": 28.0,
+          "exchange_limit_minutes": 60.0,
+          "threshold_rule": "two_sided"
+        }
+      },
+      "provenance": {
+        "GLU": {
+          "original_fields": {
+            "itemCode": "GLU",
+            "resultUnit": "mg/dL",
+            "criticalLow": 50.0,
+            "criticalHigh": 400.0,
+            "exchangeTimeLimitSec": 1800
+          },
+          "unit_conversion": "mg/dL->mmol/L x0.055556",
+          "limit_conversion": "1800second -> 30.0min"
+        },
+        "K": {
+          "original_fields": {
+            "itemCode": "K",
+            "resultUnit": "mmol/L",
+            "criticalLow": 2.8,
+            "criticalHigh": 6.2,
+            "exchangeTimeLimitSec": 1800
+          },
+          "unit_conversion": null,
+          "limit_conversion": "1800second -> 30.0min"
+        },
+        "WBC": {
+          "original_fields": {
+            "itemCode": "WBC",
+            "resultUnit": "10^9/L",
+            "criticalLow": 1.5,
+            "criticalHigh": 28.0,
+            "exchangeTimeLimitSec": 3600
+          },
+          "unit_conversion": null,
+          "limit_conversion": "3600second -> 60.0min"
+        }
+      }
+    },
+    {
+      "version": "V3",
+      "source": {
+        "file": "data/policies/policy_v3.json",
+        "raw_format": "v3_nested_thresholds"
+      },
+      "threshold_caliber": "GLU/K 双侧绝对阈值；WBC 仅上限阈值(upper_only)，低于下限时不再判定危急",
+      "items": {
+        "GLU": {
+          "test_item": "GLU",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.2,
+          "critical_high": 25.0,
+          "exchange_limit_minutes": 45.0,
+          "threshold_rule": "two_sided"
+        },
+        "K": {
+          "test_item": "K",
+          "canonical_unit": "mmol/L",
+          "critical_low": 2.6,
+          "critical_high": 6.8,
+          "exchange_limit_minutes": 45.0,
+          "threshold_rule": "two_sided"
+        },
+        "WBC": {
+          "test_item": "WBC",
+          "canonical_unit": "10^9/L",
+          "critical_low": null,
+          "critical_high": 40.0,
+          "exchange_limit_minutes": 60.0,
+          "threshold_rule": "upper_only"
+        }
+      },
+      "provenance": {
+        "GLU": {
+          "original_fields": {
+            "item": "GLU",
+            "thresholds": {
+              "low": 2.2,
+              "high": 25.0
+            },
+            "exchangeLimit": {
+              "value": 45,
+              "unit": "min"
+            }
+          },
+          "unit_conversion": null,
+          "limit_conversion": null
+        },
+        "K": {
+          "original_fields": {
+            "item": "K",
+            "thresholds": {
+              "low": 2.6,
+              "high": 6.8
+            },
+            "exchangeLimit": {
+              "value": 45,
+              "unit": "min"
+            }
+          },
+          "unit_conversion": null,
+          "limit_conversion": null
+        },
+        "WBC": {
+          "original_fields": {
+            "item": "WBC",
+            "thresholds": {
+              "high": 40.0
+            },
+            "exchangeLimit": {
+              "value": 1,
+              "unit": "hour"
+            }
+          },
+          "unit_conversion": null,
+          "limit_conversion": "1hour -> 60.0min"
+        }
+      }
+    }
+  ],
+  "policy_switch_reports": [
+    {
+      "instruction_id": "S1",
+      "to_version": "V2",
+      "effective_logical_time": 100,
+      "affected_messages": [
+        {
+          "application_no": "A006",
+          "trigger_event_id": "E050",
+          "before": {
+            "policy_version": "V1",
+            "adjudication": "待更正",
+            "evidence": {
+              "trigger_event_id": "E050",
+              "policy_version": "V1",
+              "value": 35.0,
+              "unit": "10^9/L",
+              "critical_low": 2.0,
+              "critical_high": 30.0,
+              "threshold_rule": "two_sided",
+              "comparison": "35.010^9/L >= critical_low 2.0; 35.010^9/L > critical_high 30.0"
+            }
+          },
+          "after": {
+            "policy_version": "V2",
+            "adjudication": "待更正",
+            "evidence": {
+              "trigger_event_id": "E050",
+              "policy_version": "V2",
+              "value": 35.0,
+              "unit": "10^9/L",
+              "critical_low": 1.5,
+              "critical_high": 28.0,
+              "threshold_rule": "two_sided",
+              "comparison": "35.010^9/L >= critical_low 1.5; 35.010^9/L > critical_high 28.0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "instruction_id": "S2",
+      "to_version": "V3",
+      "effective_logical_time": 200,
+      "affected_messages": [
+        {
+          "application_no": "A006",
+          "trigger_event_id": "E050",
+          "before": {
+            "policy_version": "V2",
+            "adjudication": "待更正",
+            "evidence": {
+              "trigger_event_id": "E050",
+              "policy_version": "V2",
+              "value": 35.0,
+              "unit": "10^9/L",
+              "critical_low": 1.5,
+              "critical_high": 28.0,
+              "threshold_rule": "two_sided",
+              "comparison": "35.010^9/L >= critical_low 1.5; 35.010^9/L > critical_high 28.0"
+            }
+          },
+          "after": {
+            "policy_version": "V3",
+            "adjudication": "已放行",
+            "evidence": {
+              "trigger_event_id": "E050",
+              "policy_version": "V3",
+              "value": 35.0,
+              "unit": "10^9/L",
+              "critical_low": null,
+              "critical_high": 40.0,
+              "threshold_rule": "upper_only",
+              "comparison": "35.010^9/L <= critical_high 40.0"
+            }
+          }
+        },
+        {
+          "application_no": "A003",
+          "trigger_event_id": "E020",
+          "before": {
+            "policy_version": "V2",
+            "adjudication": "待更正",
+            "evidence": {
+              "trigger_event_id": "E020",
+              "policy_version": "V2",
+              "value": 29.0,
+              "unit": "10^9/L",
+              "critical_low": 1.5,
+              "critical_high": 28.0,
+              "threshold_rule": "two_sided",
+              "comparison": "29.010^9/L >= critical_low 1.5; 29.010^9/L > critical_high 28.0"
+            }
+          },
+          "after": {
+            "policy_version": "V3",
+            "adjudication": "已放行",
+            "evidence": {
+              "trigger_event_id": "E020",
+              "policy_version": "V3",
+              "value": 29.0,
+              "unit": "10^9/L",
+              "critical_low": null,
+              "critical_high": 40.0,
+              "threshold_rule": "upper_only",
+              "comparison": "29.010^9/L <= critical_high 40.0"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "applications": {
+    "A001": {
+      "final_vector": {
+        "value": 6.0,
+        "unit": "mmol/L",
+        "policy_version": "V1",
+        "logical_time": 30,
+        "trigger_event_id": "E004",
+        "adjudication": "已放行",
+        "evidence": {
+          "trigger_event_id": "E004",
+          "policy_version": "V1",
+          "value": 6.0,
+          "unit": "mmol/L",
+          "critical_low": 2.8,
+          "critical_high": 22.2,
+          "threshold_rule": "two_sided",
+          "comparison": "6.0mmol/L >= critical_low 2.8; 6.0mmol/L <= critical_high 22.2"
+        },
+        "withdrawn": false
+      },
+      "terminated": true,
+      "correction_decisions": [
+        {
+          "event_id": "E002",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 20,
+          "ref_exchange_msg_no": "E001"
+        },
+        {
+          "event_id": "E004",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 30,
+          "ref_exchange_msg_no": "E001"
+        },
+        {
+          "event_id": "E003",
+          "decision": "ignored",
+          "reason": "stale_logical_time",
+          "logical_time": 15,
+          "ref_exchange_msg_no": "E001"
+        },
+        {
+          "event_id": "E002",
+          "decision": "ignored",
+          "reason": "duplicate_event",
+          "logical_time": 20,
+          "ref_exchange_msg_no": "E001"
+        }
+      ],
+      "ignored_events": [
+        {
+          "event_id": "E001",
+          "logical_time": 10,
+          "reason": "duplicate_event"
+        },
+        {
+          "event_id": "E003",
+          "logical_time": 15,
+          "reason": "stale_logical_time"
+        },
+        {
+          "event_id": "E002",
+          "logical_time": 20,
+          "reason": "duplicate_event"
+        }
+      ],
+      "migration_sequence": [
+        {
+          "event_id": "E001",
+          "logical_time": 10,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构甲",
+          "test_item": "GLU",
+          "value": 5.6,
+          "unit": "mmol/L",
+          "policy_version": "V1",
+          "adjudication": "已放行",
+          "critical_alert": false
+        },
+        {
+          "event_id": "E002",
+          "logical_time": 20,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构甲",
+          "test_item": "GLU",
+          "value": 25.0,
+          "unit": "mmol/L",
+          "policy_version": "V1",
+          "adjudication": "待更正",
+          "critical_alert": true
+        },
+        {
+          "event_id": "E004",
+          "logical_time": 30,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构甲",
+          "test_item": "GLU",
+          "value": 6.0,
+          "unit": "mmol/L",
+          "policy_version": "V1",
+          "adjudication": "已放行",
+          "critical_alert": false
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": [
+        {
+          "switch_instruction": "S1",
+          "frozen_vector": {
+            "value": 6.0,
+            "unit": "mmol/L",
+            "policy_version": "V1",
+            "logical_time": 30,
+            "trigger_event_id": "E004",
+            "adjudication": "已放行",
+            "evidence": {
+              "trigger_event_id": "E004",
+              "policy_version": "V1",
+              "value": 6.0,
+              "unit": "mmol/L",
+              "critical_low": 2.8,
+              "critical_high": 22.2,
+              "threshold_rule": "two_sided",
+              "comparison": "6.0mmol/L >= critical_low 2.8; 6.0mmol/L <= critical_high 22.2"
+            },
+            "withdrawn": false
+          }
+        },
+        {
+          "switch_instruction": "S2",
+          "frozen_vector": {
+            "value": 6.0,
+            "unit": "mmol/L",
+            "policy_version": "V1",
+            "logical_time": 30,
+            "trigger_event_id": "E004",
+            "adjudication": "已放行",
+            "evidence": {
+              "trigger_event_id": "E004",
+              "policy_version": "V1",
+              "value": 6.0,
+              "unit": "mmol/L",
+              "critical_low": 2.8,
+              "critical_high": 22.2,
+              "threshold_rule": "two_sided",
+              "comparison": "6.0mmol/L >= critical_low 2.8; 6.0mmol/L <= critical_high 22.2"
+            },
+            "withdrawn": false
+          }
+        }
+      ]
+    },
+    "A002": {
+      "final_vector": {
+        "value": 7.0,
+        "unit": "mmol/L",
+        "policy_version": "V1",
+        "logical_time": 60,
+        "trigger_event_id": "E011",
+        "adjudication": "已撤回",
+        "evidence": {
+          "trigger_event_id": "E011",
+          "policy_version": "V1",
+          "value": 7.0,
+          "unit": "mmol/L",
+          "critical_low": 2.5,
+          "critical_high": 6.5,
+          "threshold_rule": "two_sided",
+          "comparison": "撤销更正生效，不再参与阈值比较"
+        },
+        "withdrawn": true
+      },
+      "terminated": true,
+      "correction_decisions": [
+        {
+          "event_id": "E011",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 60,
+          "ref_exchange_msg_no": "E010"
+        }
+      ],
+      "ignored_events": [],
+      "migration_sequence": [
+        {
+          "event_id": "E010",
+          "logical_time": 50,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构甲",
+          "test_item": "K",
+          "value": 7.0,
+          "unit": "mmol/L",
+          "policy_version": "V1",
+          "adjudication": "待更正",
+          "critical_alert": true
+        },
+        {
+          "event_id": "E011",
+          "logical_time": 60,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构甲",
+          "test_item": "K",
+          "value": 7.0,
+          "unit": "mmol/L",
+          "policy_version": "V1",
+          "adjudication": "已撤回",
+          "critical_alert": false
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": [
+        {
+          "switch_instruction": "S1",
+          "frozen_vector": {
+            "value": 7.0,
+            "unit": "mmol/L",
+            "policy_version": "V1",
+            "logical_time": 60,
+            "trigger_event_id": "E011",
+            "adjudication": "已撤回",
+            "evidence": {
+              "trigger_event_id": "E011",
+              "policy_version": "V1",
+              "value": 7.0,
+              "unit": "mmol/L",
+              "critical_low": 2.5,
+              "critical_high": 6.5,
+              "threshold_rule": "two_sided",
+              "comparison": "撤销更正生效，不再参与阈值比较"
+            },
+            "withdrawn": true
+          }
+        },
+        {
+          "switch_instruction": "S2",
+          "frozen_vector": {
+            "value": 7.0,
+            "unit": "mmol/L",
+            "policy_version": "V1",
+            "logical_time": 60,
+            "trigger_event_id": "E011",
+            "adjudication": "已撤回",
+            "evidence": {
+              "trigger_event_id": "E011",
+              "policy_version": "V1",
+              "value": 7.0,
+              "unit": "mmol/L",
+              "critical_low": 2.5,
+              "critical_high": 6.5,
+              "threshold_rule": "two_sided",
+              "comparison": "撤销更正生效，不再参与阈值比较"
+            },
+            "withdrawn": true
+          }
+        }
+      ]
+    },
+    "A003": {
+      "final_vector": {
+        "value": 29.0,
+        "unit": "10^9/L",
+        "policy_version": "V3",
+        "logical_time": 150,
+        "trigger_event_id": "E020",
+        "adjudication": "已放行",
+        "evidence": {
+          "trigger_event_id": "E020",
+          "policy_version": "V3",
+          "value": 29.0,
+          "unit": "10^9/L",
+          "critical_low": null,
+          "critical_high": 40.0,
+          "threshold_rule": "upper_only",
+          "comparison": "29.010^9/L <= critical_high 40.0"
+        },
+        "withdrawn": false
+      },
+      "terminated": true,
+      "correction_decisions": [],
+      "ignored_events": [],
+      "migration_sequence": [
+        {
+          "event_id": "E020",
+          "logical_time": 150,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构乙",
+          "test_item": "WBC",
+          "value": 29.0,
+          "unit": "10^9/L",
+          "policy_version": "V2",
+          "adjudication": "待更正",
+          "critical_alert": true
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": []
+    },
+    "A004": {
+      "final_vector": {
+        "value": 5.0,
+        "unit": "mmol/L",
+        "policy_version": "V2",
+        "logical_time": 130,
+        "trigger_event_id": "E031",
+        "adjudication": "已放行",
+        "evidence": {
+          "trigger_event_id": "E031",
+          "policy_version": "V2",
+          "value": 5.0,
+          "unit": "mmol/L",
+          "critical_low": 2.7778,
+          "critical_high": 22.2222,
+          "threshold_rule": "two_sided",
+          "comparison": "5.0mmol/L >= critical_low 2.7778; 5.0mmol/L <= critical_high 22.2222"
+        },
+        "withdrawn": false
+      },
+      "terminated": true,
+      "correction_decisions": [
+        {
+          "event_id": "E031",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 130,
+          "ref_exchange_msg_no": "E030"
+        }
+      ],
+      "ignored_events": [],
+      "migration_sequence": [
+        {
+          "event_id": "E030",
+          "logical_time": 120,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构乙",
+          "test_item": "GLU",
+          "value": 25.0,
+          "unit": "mmol/L",
+          "policy_version": "V2",
+          "adjudication": "待更正",
+          "critical_alert": true
+        },
+        {
+          "event_id": "E031",
+          "logical_time": 130,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构乙",
+          "test_item": "GLU",
+          "value": 5.0,
+          "unit": "mmol/L",
+          "policy_version": "V2",
+          "adjudication": "已放行",
+          "critical_alert": false
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": [
+        {
+          "switch_instruction": "S2",
+          "frozen_vector": {
+            "value": 5.0,
+            "unit": "mmol/L",
+            "policy_version": "V2",
+            "logical_time": 130,
+            "trigger_event_id": "E031",
+            "adjudication": "已放行",
+            "evidence": {
+              "trigger_event_id": "E031",
+              "policy_version": "V2",
+              "value": 5.0,
+              "unit": "mmol/L",
+              "critical_low": 2.7778,
+              "critical_high": 22.2222,
+              "threshold_rule": "two_sided",
+              "comparison": "5.0mmol/L >= critical_low 2.7778; 5.0mmol/L <= critical_high 22.2222"
+            },
+            "withdrawn": false
+          }
+        }
+      ]
+    },
+    "A005": {
+      "final_vector": {
+        "value": 4.0,
+        "unit": "mmol/L",
+        "policy_version": "V3",
+        "logical_time": 230,
+        "trigger_event_id": "E042",
+        "adjudication": "已放行",
+        "evidence": {
+          "trigger_event_id": "E042",
+          "policy_version": "V3",
+          "value": 4.0,
+          "unit": "mmol/L",
+          "critical_low": 2.6,
+          "critical_high": 6.8,
+          "threshold_rule": "two_sided",
+          "comparison": "4.0mmol/L >= critical_low 2.6; 4.0mmol/L <= critical_high 6.8"
+        },
+        "withdrawn": false
+      },
+      "terminated": true,
+      "correction_decisions": [
+        {
+          "event_id": "E041",
+          "decision": "ignored",
+          "reason": "invalid_reference",
+          "logical_time": 220,
+          "ref_exchange_msg_no": "E999"
+        },
+        {
+          "event_id": "E042",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 230,
+          "ref_exchange_msg_no": "E040"
+        },
+        {
+          "event_id": "E042",
+          "decision": "ignored",
+          "reason": "duplicate_event",
+          "logical_time": 230,
+          "ref_exchange_msg_no": "E040"
+        }
+      ],
+      "ignored_events": [
+        {
+          "event_id": "E041",
+          "logical_time": 220,
+          "reason": "invalid_reference"
+        },
+        {
+          "event_id": "E042",
+          "logical_time": 230,
+          "reason": "duplicate_event"
+        }
+      ],
+      "migration_sequence": [
+        {
+          "event_id": "E040",
+          "logical_time": 210,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构甲",
+          "test_item": "K",
+          "value": 6.9,
+          "unit": "mmol/L",
+          "policy_version": "V3",
+          "adjudication": "待更正",
+          "critical_alert": true
+        },
+        {
+          "event_id": "E042",
+          "logical_time": 230,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构甲",
+          "test_item": "K",
+          "value": 4.0,
+          "unit": "mmol/L",
+          "policy_version": "V3",
+          "adjudication": "已放行",
+          "critical_alert": false
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": []
+    },
+    "A006": {
+      "final_vector": {
+        "value": 10.0,
+        "unit": "10^9/L",
+        "policy_version": "V3",
+        "logical_time": 260,
+        "trigger_event_id": "E052",
+        "adjudication": "已放行",
+        "evidence": {
+          "trigger_event_id": "E052",
+          "policy_version": "V3",
+          "value": 10.0,
+          "unit": "10^9/L",
+          "critical_low": null,
+          "critical_high": 40.0,
+          "threshold_rule": "upper_only",
+          "comparison": "10.010^9/L <= critical_high 40.0"
+        },
+        "withdrawn": false
+      },
+      "terminated": true,
+      "correction_decisions": [
+        {
+          "event_id": "E051",
+          "decision": "ignored",
+          "reason": "stale_logical_time",
+          "logical_time": 70,
+          "ref_exchange_msg_no": "E050"
+        },
+        {
+          "event_id": "E052",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 260,
+          "ref_exchange_msg_no": "E050"
+        }
+      ],
+      "ignored_events": [
+        {
+          "event_id": "E051",
+          "logical_time": 70,
+          "reason": "stale_logical_time"
+        }
+      ],
+      "migration_sequence": [
+        {
+          "event_id": "E050",
+          "logical_time": 80,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构乙",
+          "test_item": "WBC",
+          "value": 35.0,
+          "unit": "10^9/L",
+          "policy_version": "V1",
+          "adjudication": "待更正",
+          "critical_alert": true
+        },
+        {
+          "event_id": "E052",
+          "logical_time": 260,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构乙",
+          "test_item": "WBC",
+          "value": 10.0,
+          "unit": "10^9/L",
+          "policy_version": "V3",
+          "adjudication": "已放行",
+          "critical_alert": false
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": []
+    },
+    "A007": {
+      "final_vector": {
+        "value": 28.0,
+        "unit": "mmol/L",
+        "policy_version": "V3",
+        "logical_time": 330,
+        "trigger_event_id": "E062",
+        "adjudication": "待更正",
+        "evidence": {
+          "trigger_event_id": "E062",
+          "policy_version": "V3",
+          "value": 28.0,
+          "unit": "mmol/L",
+          "critical_low": 2.2,
+          "critical_high": 25.0,
+          "threshold_rule": "two_sided",
+          "comparison": "28.0mmol/L >= critical_low 2.2; 28.0mmol/L > critical_high 25.0"
+        },
+        "withdrawn": false
+      },
+      "terminated": false,
+      "correction_decisions": [
+        {
+          "event_id": "E062",
+          "decision": "applied",
+          "reason": null,
+          "logical_time": 330,
+          "ref_exchange_msg_no": "E060"
+        },
+        {
+          "event_id": "E061",
+          "decision": "ignored",
+          "reason": "stale_logical_time",
+          "logical_time": 320,
+          "ref_exchange_msg_no": "E060"
+        }
+      ],
+      "ignored_events": [
+        {
+          "event_id": "E061",
+          "logical_time": 320,
+          "reason": "stale_logical_time"
+        }
+      ],
+      "migration_sequence": [
+        {
+          "event_id": "E060",
+          "logical_time": 300,
+          "msg_type": "RESULT",
+          "lab_org": "检验机构乙",
+          "test_item": "GLU",
+          "value": 3.0,
+          "unit": "mmol/L",
+          "policy_version": "V3",
+          "adjudication": "已放行",
+          "critical_alert": false
+        },
+        {
+          "event_id": "E062",
+          "logical_time": 330,
+          "msg_type": "CORRECTION",
+          "lab_org": "检验机构乙",
+          "test_item": "GLU",
+          "value": 28.0,
+          "unit": "mmol/L",
+          "policy_version": "V3",
+          "adjudication": "待更正",
+          "critical_alert": true
+        }
+      ],
+      "migration_logical_time_monotonic": true,
+      "frozen_snapshots": []
+    }
+  },
+  "replay_comparison": {
+    "consistent": true,
+    "first_mismatch": null
+  },
+  "aggregation": {
+    "groups": [
+      {
+        "lab_org": "检验机构乙",
+        "test_item": "GLU",
+        "已放行": 2,
+        "待更正": 2,
+        "已撤回": 0,
+        "critical_alerts": [
+          {
+            "event_id": "E030",
+            "application_no": "A004"
+          },
+          {
+            "event_id": "E062",
+            "application_no": "A007"
+          }
+        ]
+      },
+      {
+        "lab_org": "检验机构乙",
+        "test_item": "WBC",
+        "已放行": 1,
+        "待更正": 2,
+        "已撤回": 0,
+        "critical_alerts": [
+          {
+            "event_id": "E050",
+            "application_no": "A006"
+          },
+          {
+            "event_id": "E020",
+            "application_no": "A003"
+          }
+        ]
+      },
+      {
+        "lab_org": "检验机构甲",
+        "test_item": "GLU",
+        "已放行": 2,
+        "待更正": 1,
+        "已撤回": 0,
+        "critical_alerts": [
+          {
+            "event_id": "E002",
+            "application_no": "A001"
+          }
+        ]
+      },
+      {
+        "lab_org": "检验机构甲",
+        "test_item": "K",
+        "已放行": 1,
+        "待更正": 2,
+        "已撤回": 1,
+        "critical_alerts": [
+          {
+            "event_id": "E010",
+            "application_no": "A002"
+          },
+          {
+            "event_id": "E040",
+            "application_no": "A005"
+          }
+        ]
+      }
+    ],
+    "total_messages": 14,
+    "counted_messages": 14,
+    "conserved": true
+  }
+}
