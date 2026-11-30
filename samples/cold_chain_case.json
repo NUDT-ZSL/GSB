@@ -1,0 +1,322 @@
+{
+  "case_id": "cold-chain-handover-001",
+  "transaction_id": "TX-COLD-20261201-001",
+  "schema_file": "schema.sql",
+  "seed_file": "seed.sql",
+  "options": {
+    "transaction_session": "TX-COLD",
+    "retry_denied_on_release": true
+  },
+  "steps": [
+    {
+      "id": "S01",
+      "op": "savepoint",
+      "name": "sp_head"
+    },
+    {
+      "id": "S02",
+      "op": "acquire_lock",
+      "scope": "row",
+      "table": "handover_head",
+      "key": ["H-CC-001"],
+      "mode": "X",
+      "lock_id": "TX-LOCK-HEAD"
+    },
+    {
+      "id": "S03",
+      "op": "insert",
+      "table": "handover_head",
+      "values": {
+        "handover_id": "H-CC-001",
+        "batch_no": "BATCH-20261201",
+        "status": "RECEIVING",
+        "row_version": 1,
+        "updated_step": "S03"
+      }
+    },
+    {
+      "id": "S04",
+      "op": "savepoint",
+      "name": "sp_samples"
+    },
+    {
+      "id": "S05",
+      "op": "acquire_lock",
+      "scope": "table",
+      "table": "temperature_sample",
+      "mode": "S",
+      "lock_id": "TX-LOCK-SAMPLE-TABLE"
+    },
+    {
+      "id": "S06",
+      "op": "insert",
+      "table": "temperature_sample",
+      "values": {
+        "handover_id": "H-CC-001",
+        "probe_no": "P-100",
+        "temperature_c": -18.2,
+        "confirmed": 1,
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S07",
+      "op": "insert",
+      "table": "temperature_sample",
+      "values": {
+        "handover_id": "H-CC-001",
+        "probe_no": "P-101",
+        "temperature_c": -18.5,
+        "confirmed": 1,
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S08",
+      "op": "update",
+      "table": "handover_head",
+      "where": {"handover_id": "H-CC-001"},
+      "set": {"status": "SAMPLED", "updated_step": "S08"},
+      "increment": {"row_version": 1}
+    },
+    {
+      "id": "S09",
+      "op": "open_cursor",
+      "cursor_id": "cur_samples",
+      "table": "temperature_sample",
+      "columns": [
+        "sample_id",
+        "handover_id",
+        "probe_no",
+        "row_version"
+      ],
+      "where": {"handover_id": "H-CC-001"},
+      "order_by": ["sample_id ASC"]
+    },
+    {
+      "id": "S10",
+      "op": "fetch",
+      "cursor_id": "cur_samples",
+      "count": 1
+    },
+    {
+      "id": "S11",
+      "op": "savepoint",
+      "name": "sp_links"
+    },
+    {
+      "id": "S12",
+      "op": "acquire_lock",
+      "scope": "row",
+      "table": "probe_link",
+      "key": ["H-CC-001", "B1"],
+      "mode": "X",
+      "lock_id": "TX-LOCK-LINK-B1"
+    },
+    {
+      "id": "S13",
+      "op": "fetch",
+      "cursor_id": "cur_samples",
+      "count": 1
+    },
+    {
+      "id": "S14",
+      "op": "insert",
+      "table": "probe_link",
+      "values": {
+        "handover_id": "H-CC-001",
+        "box_no": "B1",
+        "probe_no": "P-100",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S15",
+      "op": "fetch",
+      "cursor_id": "cur_samples",
+      "count": 1
+    },
+    {
+      "id": "S16",
+      "op": "insert",
+      "table": "probe_link",
+      "values": {
+        "handover_id": "H-CC-001",
+        "box_no": "B2",
+        "probe_no": "P-101",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S17",
+      "op": "update",
+      "table": "handover_head",
+      "where": {"handover_id": "H-CC-001"},
+      "set": {"status": "LINKED", "updated_step": "S17"},
+      "increment": {"row_version": 1}
+    },
+    {
+      "id": "S18",
+      "op": "savepoint",
+      "name": "sp_signoff"
+    },
+    {
+      "id": "S19",
+      "op": "acquire_lock",
+      "scope": "row",
+      "table": "handover_signoff",
+      "key": ["H-CC-001"],
+      "mode": "X",
+      "lock_id": "TX-LOCK-SIGNOFF"
+    },
+    {
+      "id": "S20",
+      "op": "open_cursor",
+      "cursor_id": "cur_links",
+      "table": "probe_link",
+      "columns": ["handover_id", "box_no", "probe_no", "row_version"],
+      "where": {"handover_id": "H-CC-001"},
+      "order_by": ["box_no ASC"]
+    },
+    {
+      "id": "S21",
+      "op": "fetch",
+      "cursor_id": "cur_links",
+      "count": 1
+    },
+    {
+      "id": "S22",
+      "op": "insert",
+      "table": "handover_signoff",
+      "values": {
+        "handover_id": "H-CC-001",
+        "signed_by": "operator-a",
+        "sign_result": "PENDING_TOKEN",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S23",
+      "op": "acquire_lock",
+      "scope": "row",
+      "table": "handover_signoff",
+      "key": ["H-CC-001"],
+      "mode": "X",
+      "lock_id": "TX-LOCK-SIGNOFF-RETRY"
+    },
+    {
+      "id": "S24",
+      "op": "insert",
+      "table": "handover_signoff",
+      "values": {
+        "handover_id": "H-CC-001",
+        "signed_by": "operator-a",
+        "sign_result": "SIGNED",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "S25",
+      "op": "update",
+      "table": "handover_head",
+      "where": {"handover_id": "H-CC-001"},
+      "set": {"status": "SIGNED", "updated_step": "S25"},
+      "increment": {"row_version": 1}
+    },
+    {
+      "id": "S26",
+      "op": "release",
+      "name": "sp_signoff"
+    },
+    {
+      "id": "S27",
+      "op": "release",
+      "name": "sp_links"
+    },
+    {
+      "id": "S28",
+      "op": "release",
+      "name": "sp_samples"
+    },
+    {
+      "id": "S29",
+      "op": "release",
+      "name": "sp_head"
+    },
+    {
+      "id": "S30",
+      "op": "commit"
+    }
+  ],
+  "failure_injections": [
+    {
+      "id": "FAIL-PROBE-NUMBER-CONFLICT",
+      "step_id": "S14",
+      "timing": "before",
+      "error_code": "PROBE_NUMBER_CONFLICT",
+      "message": "probe P-100 is already attached to box B1 in the field confirmation",
+      "recover": true
+    },
+    {
+      "id": "FAIL-SIGNOFF-TOKEN-EXPIRED",
+      "step_id": "S22",
+      "timing": "after",
+      "error_code": "SIGNOFF_VALIDATION_FAILED",
+      "message": "signature token expired after the signoff row became visible",
+      "recover": true
+    }
+  ],
+  "concurrent_actions": [
+    {
+      "id": "C01-LOCK-SAMPLE-X",
+      "after_step": "S07",
+      "action": "acquire",
+      "session": "OBS-SAMPLE",
+      "scope": "row",
+      "table": "temperature_sample",
+      "key": [1],
+      "mode": "X",
+      "blocking": false
+    },
+    {
+      "id": "C02-LOCK-HEAD-S",
+      "after_step": "S09",
+      "action": "acquire",
+      "session": "OBS-HEAD",
+      "scope": "row",
+      "table": "handover_head",
+      "key": ["H-OLD-001"],
+      "mode": "S",
+      "blocking": false
+    },
+    {
+      "id": "C03-LOCK-LINK-X",
+      "after_step": "S13",
+      "action": "acquire",
+      "session": "OBS-LINK",
+      "scope": "row",
+      "table": "probe_link",
+      "key": ["H-CC-001", "B1"],
+      "mode": "X",
+      "blocking": false
+    },
+    {
+      "id": "C04-RELEASE-LINK",
+      "after_step": "S16",
+      "action": "release",
+      "session": "OBS-LINK",
+      "scope": "row",
+      "table": "probe_link",
+      "key": ["H-CC-001", "B1"]
+    },
+    {
+      "id": "C05-RELEASE-HEAD",
+      "after_step": "S28",
+      "action": "release",
+      "session": "OBS-HEAD",
+      "scope": "row",
+      "table": "handover_head",
+      "key": ["H-OLD-001"]
+    }
+  ]
+}
