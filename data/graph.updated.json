@@ -1,0 +1,134 @@
+{
+  "version": "2",
+  "modules": [
+    {
+      "id": "contract-schema",
+      "paths": [
+        "services/contract/schema/"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "contract-domain",
+      "paths": [
+        "services/contract/domain/"
+      ],
+      "dependencies": [
+        "contract-schema"
+      ]
+    },
+    {
+      "id": "billing-adapter",
+      "paths": [
+        "services/billing/"
+      ],
+      "dependencies": [
+        "contract-schema"
+      ]
+    },
+    {
+      "id": "notification",
+      "paths": [
+        "services/notification/"
+      ],
+      "dependencies": [
+        "contract-domain"
+      ]
+    },
+    {
+      "id": "contract-api",
+      "paths": [
+        "services/contract/api/"
+      ],
+      "dependencies": [
+        "contract-domain",
+        "billing-adapter"
+      ]
+    },
+    {
+      "id": "fraud-check",
+      "paths": [
+        "services/fraud/"
+      ],
+      "dependencies": [
+        "contract-domain"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "tests.schema.test_contract_json_schema",
+      "modules": [
+        "contract-schema"
+      ],
+      "duration_seconds": 3,
+      "risk_weight": 4
+    },
+    {
+      "id": "tests.billing.test_invoice_round_trip",
+      "modules": [
+        "billing-adapter"
+      ],
+      "duration_seconds": 9,
+      "risk_weight": 7
+    },
+    {
+      "id": "tests.contract.test_domain_unit",
+      "modules": [
+        "contract-domain"
+      ],
+      "duration_seconds": 6,
+      "risk_weight": 8
+    },
+    {
+      "id": "tests.contract.test_create_contract",
+      "modules": [
+        "contract-api"
+      ],
+      "duration_seconds": 12,
+      "risk_weight": 9
+    },
+    {
+      "id": "tests.notification.test_contract_signed",
+      "modules": [
+        "notification"
+      ],
+      "duration_seconds": 5,
+      "risk_weight": 6
+    },
+    {
+      "id": "tests.e2e.test_contract_lifecycle",
+      "modules": [
+        "contract-api",
+        "billing-adapter",
+        "notification"
+      ],
+      "duration_seconds": 20,
+      "risk_weight": 10
+    },
+    {
+      "id": "tests.regression.test_schema_reader",
+      "modules": [
+        "contract-schema"
+      ],
+      "duration_seconds": 4,
+      "risk_weight": 5
+    },
+    {
+      "id": "tests.smoke.test_schema_available",
+      "modules": [
+        "contract-schema"
+      ],
+      "duration_seconds": 2,
+      "risk_weight": 2
+    },
+    {
+      "id": "tests.fraud.test_contract_risk_rules",
+      "modules": [
+        "fraud-check"
+      ],
+      "duration_seconds": 7,
+      "risk_weight": 9
+    }
+  ]
+}

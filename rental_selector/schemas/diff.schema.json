@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.rental-selector/schemas/diff.schema.json",
+  "title": "Normalized commit diff",
+  "type": "object",
+  "required": ["changes"],
+  "properties": {
+    "base": {
+      "type": ["string", "null"]
+    },
+    "head": {
+      "type": ["string", "null"]
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["change_id", "status"],
+        "properties": {
+          "change_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": ["added", "modified", "deleted", "renamed"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "old_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_path": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "const": "renamed"
+                }
+              }
+            },
+            "then": {
+              "required": ["old_path", "new_path"]
+            }
+          },
+          {
+            "if": {
+              "required": ["status"],
+              "properties": {
+                "status": {
+                  "enum": ["added", "modified", "deleted"]
+                }
+              }
+            },
+            "then": {
+              "required": ["path"]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": true
+}

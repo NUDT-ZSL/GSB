@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.rental-selector/schemas/pipeline.schema.json",
+  "title": "Local pipeline selection configuration",
+  "type": "object",
+  "required": ["parallel_channels", "batch_time_limit_seconds"],
+  "properties": {
+    "parallel_channels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "batch_time_limit_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "regression": {
+      "type": "object",
+      "required": ["enabled", "lookback_days", "minimum_failures", "statuses"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "lookback_days": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minimum_failures": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "statuses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "max_tests": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "coverage_policy": {
+      "type": "object",
+      "properties": {
+        "minimum_module_coverage_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "block_on_coverage_gap": {
+          "type": "boolean"
+        },
+        "block_on_unmapped_changes": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

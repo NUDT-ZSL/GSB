@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.rental-selector/schemas/report.schema.json",
+  "title": "Admission selection report",
+  "type": "object",
+  "required": [
+    "report_version",
+    "generated_at",
+    "conclusion",
+    "conclusion_label",
+    "decision",
+    "inputs",
+    "validation",
+    "changes",
+    "affected",
+    "regression",
+    "selection",
+    "scheduling",
+    "coverage",
+    "incremental"
+  ],
+  "properties": {
+    "report_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "conclusion": {
+      "enum": ["passed", "conditional", "blocked"]
+    },
+    "conclusion_label": {
+      "enum": ["通过", "有条件通过", "阻塞"]
+    },
+    "decision": {
+      "type": "object",
+      "required": ["blocking_reasons", "conditional_reasons", "basis"],
+      "properties": {
+        "blocking_reasons": {
+          "type": "array"
+        },
+        "conditional_reasons": {
+          "type": "array"
+        },
+        "basis": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "validation": {
+      "type": "object",
+      "required": ["valid", "errors", "warnings"],
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array"
+        },
+        "warnings": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "changes": {
+      "type": "object",
+      "required": ["normalized", "changed_modules", "unmapped_changes"],
+      "additionalProperties": true
+    },
+    "affected": {
+      "type": "object",
+      "required": ["module_closure", "test_ids", "tests"],
+      "additionalProperties": true
+    },
+    "regression": {
+      "type": "object",
+      "required": ["policy", "selected_test_ids", "selected", "candidates"],
+      "additionalProperties": true
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "affected_test_ids",
+        "regression_test_ids",
+        "all_test_ids",
+        "overlap_removed"
+      ],
+      "additionalProperties": true
+    },
+    "scheduling": {
+      "type": "object",
+      "required": [
+        "feasible",
+        "parallel_channels",
+        "batch_time_limit_seconds",
+        "batches",
+        "conflicts",
+        "unscheduled_test_ids"
+      ],
+      "additionalProperties": true
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "minimum_module_coverage_ratio",
+        "overall_module_coverage_ratio",
+        "modules",
+        "coverage_gaps",
+        "uncovered_risk_points",
+        "unmapped_changes"
+      ],
+      "additionalProperties": true
+    },
+    "incremental": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

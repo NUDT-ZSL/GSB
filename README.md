@@ -1,19 +1,151 @@
-房屋租赁办理平台的发布工程师在租赁交易高峰前需要判断一次合同服务代码变更会让哪些测试失效，并据此安排并行批次。变更差异、模块与测试的依赖声明、历史失败记录以及本地流水线配置分别由不同小组维护，三方对模块粒度和风险权重的理解并不一致；平台还要求每次准入都能给出覆盖证据和被遗漏的变更风险点，而不是简单给出通过或失败。现有做法是全量执行测试，耗时不可控，也无法向门禁复核人员解释为什么某些测试没有被选中。为让生产者与使用者都能各自核对结果，本任务要求实现一个本地运行的选择内核：读取变更差异、依赖图与流水线配置，推导受影响测试闭包，在耗时限额内排出并行批次，并生成结构化准入报告。
+# 房屋租赁合同服务测试选择内核
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu） 下的 Python 3 运行环境，使用标准库 json、sqlite3、unittest 与第三方 jsonschema 完成实现与校验，需预先安装 jsonschema。
-在本地工作目录放置变更差异、模块与测试依赖图、历史失败记录及流水线配置的样例文件，使用 SQLite 保存依赖图快照与准入报告。
-题目不依赖真实集群环境，流水线相关配置仅以本地配置文件形式参与读取与校验。
+这是一个可在本机运行的发布准入工具。它读取提交差异、模块与测试依赖图、历史失败记录和流水线配置，计算受影响测试闭包，在单批耗时与并行通道约束下排批，并将结果写入 JSON 准入报告和 SQLite 快照。
 
-业务要求：
-1. 解析提交差异文件，按新增、修改、删除、重命名四种状态归一文件路径，落位到模块粒度并形成变更集；无法归属到任何模块的路径须单独记录为未映射变更，不得静默丢弃。
-2. 依据模块依赖图计算受影响模块闭包，再结合测试对模块的直接与传递依赖推导受影响测试集；依赖图中出现环时须判定为配置错误并指明成环的模块链，而不是无限展开。
-3. 读取流水线配置中的并行通道数与单批耗时上限，以测试耗时和风险权重为依据把受影响测试编排为有序批次；同一测试只能出现在一个批次内，且每批总耗时不得超过上限，无法满足时须给出可诊断的冲突说明。
-4. 对未受影响但历史上近期失败的测试按配置中的放行规则决定是否纳入批次，并在报告中区分受影响集合与回归补选集合，避免两类来源混淆。
-5. 生成覆盖证据：对每个受影响模块统计被选中测试的依赖覆盖比例，并列出未被任何测试覆盖的变更风险点，证据字段须能回溯到具体模块与测试标识。
-6. 汇总输出可供发布门禁复核的准入结论，结论需区分通过、有条件通过与阻塞三种取值，并由批次可行性、覆盖缺口与配置错误共同决定，各判定依据须在报告中可查。
-7. 维护依赖图的文件化快照，当快照中的模块或测试发生局部变化时，只重算受影响的模块闭包与测试选择，并保证重算结果与从零全量计算逐项一致。
-8. 对差异文件、依赖图与流水线配置做结构校验，缺失字段、重复模块、悬空依赖与非法数值须记为阻塞错误并在报告中定位到具体条目，不得以异常中断整体运行。
+## 环境
 
-验收：
-以全量选测结果作基准，核对批次耗时与覆盖证据，并验证快照局部重算与全量结果一致。
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m unittest discover -s tests -v
+```
+
+实现只使用 Python 标准库 `json`、`sqlite3`、`unittest`，以及结构校验所需的 `jsonschema`。
+
+## 快速运行
+
+全量计算样例：
+
+```bash
+python3 -m rental_selector \
+  --diff data/diff.json \
+  --graph data/graph.json \
+  --pipeline data/pipeline.json \
+  --history data/history.json \
+  --now 2026-12-01T09:00:00Z \
+  --snapshot artifacts/selector-snapshot.sqlite \
+  --output artifacts/admission-report.json
+```
+
+也可以将入口写成 `python3 main.py ...`，参数完全相同。
+
+基于最近一次 SQLite 快照做局部增量计算，并额外执行一次全量审计：
+
+```bash
+python3 -m rental_selector \
+  --graph data/graph.updated.json \
+  --incremental \
+  --verify-full \
+  --now 2026-12-01T09:00:00Z \
+  --snapshot artifacts/selector-snapshot.sqlite \
+  --output artifacts/admission-report.incremental.json
+```
+
+`--fail-on-blocked` 可让 CLI 在结论为 `blocked` 时返回退出码 `2`。报告写入失败等运行错误才会返回退出码 `1`；输入结构错误会进入报告，不会中断分析。
+
+## 输入合同
+
+四类输入均为 JSON。加载后会先归一化，再由 `rental_selector/schemas/` 下的 JSON Schema 校验。
+
+**变更差异**
+
+`changes` 支持 `added`、`modified`、`deleted`、`renamed`，也接受 `A/M/D/R`、`R100` 和常见中文状态别名。重命名使用 `old_path` 和 `new_path`。绝对路径或越出仓库根目录的路径会被记录为阻塞错误。
+
+```json
+{
+  "changes": [
+    {"status": "modified", "path": "services/contract/domain/pricing.py"},
+    {"status": "renamed", "old_path": "a/old.py", "new_path": "a/new.py"}
+  ]
+}
+```
+
+**依赖图**
+
+模块的 `dependencies` 表示“当前模块依赖哪些模块”。模块的 `paths` 是仓库相对目录前缀或 glob。一个文件命中多个模块时，选择最具体的声明并产生 `ambiguous_module_mapping` 警告；证据保留全部命中的模块。
+
+测试的 `modules` 是直接依赖。工具沿模块依赖继续展开，得到测试的直接与传递依赖闭包。
+
+```json
+{
+  "modules": [
+    {"id": "contract-domain", "paths": ["services/contract/domain/"], "dependencies": ["contract-schema"]}
+  ],
+  "tests": [
+    {
+      "id": "tests.contract.test_domain_unit",
+      "modules": ["contract-domain"],
+      "duration_seconds": 6,
+      "risk_weight": 8
+    }
+  ]
+}
+```
+
+**流水线配置**
+
+必填字段是 `parallel_channels` 和 `batch_time_limit_seconds`。回归补选与覆盖策略可选。
+
+```json
+{
+  "parallel_channels": 2,
+  "batch_time_limit_seconds": 25,
+  "regression": {
+    "enabled": true,
+    "lookback_days": 14,
+    "minimum_failures": 1,
+    "statuses": ["failed", "error"],
+    "max_tests": 3
+  },
+  "coverage_policy": {
+    "minimum_module_coverage_ratio": 1.0,
+    "block_on_coverage_gap": false,
+    "block_on_unmapped_changes": false
+  }
+}
+```
+
+**历史失败**
+
+每条记录至少包含 `test_id` 和 ISO-8601 格式的 `occurred_at`；`status` 缺省为 `failed`。只有未受影响、在回看窗口内、失败次数达到阈值且状态匹配的测试才进入回归补选集合。
+
+## 计算规则
+
+- 从变更文件映射出的模块作为种子，沿模块反向依赖计算受影响模块闭包；即某模块变更会波及依赖它的模块。
+- 测试依赖闭包与受影响模块闭包有交集时，该测试进入 `affected_test_ids`。每条命中记录包含具体模块和最短依赖路径。
+- 模块依赖成环、重复模块、重复测试、悬空模块/测试依赖、非法路径和 Schema 错误都会成为阻塞依据。环错误携带完整闭环链，例如 `a -> b -> c -> a`。
+- 批次排序键为风险权重降序、耗时降序、测试标识升序。按此顺序使用 first-fit 装入容量为 `batch_time_limit_seconds` 的批次，再按批次风险顺序分配到负载最低的并行通道。
+- 单项测试耗时超过单批上限、缺少合法耗时或配置非法时，报告给出可定位冲突并判定不可行。测试不会跨批次重复。
+- 每个受影响模块的覆盖率为“选中测试数 / 依赖该模块的全部测试数”。模块证据包含 `module_id`、`test_id` 和 `dependency_path`。没有任何测试依赖的模块进入 `uncovered_risk_points`；有依赖但零选中的模块另列入 `unselected_risk_points`。
+- 未映射变更单独保存在 `changes.unmapped_changes` 和 `coverage.unmapped_changes`，不会静默丢弃。
+
+## 准入结论
+
+报告输出三个机器可读结论：
+
+- `passed` / `通过`：结构有效、批次可行且没有覆盖缺口或未映射变更。
+- `conditional` / `有条件通过`：批次可行且配置有效，但存在覆盖缺口或未映射变更，策略允许有条件放行。
+- `blocked` / `阻塞`：存在阻塞性校验错误、依赖环、批次不可行、增量一致性失败，或覆盖策略明确要求缺口阻塞。
+
+`decision.basis` 固定列出输入校验、环检测、批次可行性、覆盖完整性、未映射变更和回归补选六类依据；`decision.blocking_reasons` 与 `decision.conditional_reasons` 给出逐条原因。
+
+## SQLite 快照
+
+`--snapshot` 指向的数据库包含：
+
+- `snapshots`：完整依赖图、差异、配置、历史、选择缓存状态和报告。
+- `snapshot_modules` / `snapshot_tests`：按快照拆分的模块与测试定义，便于核对依赖图变化。
+- `admission_reports`：每次准入报告的历史记录。
+
+增量模式比较新旧图与变更种子，只失效并重算相关模块闭包和测试。报告中的 `incremental.recomputed_module_closure_ids`、`recomputed_test_ids` 与 `reused_*` 字段直接展示重算范围。`--verify-full` 会增加 `incremental.verification`，用受影响模块、受影响/回归测试、批次和覆盖证据的指纹与全量计算逐项比对。
+
+## 样例预期
+
+`data/graph.json` 的全量运行应得到：
+
+- 受影响模块：`contract-api`、`contract-domain`、`notification`
+- 4 个受影响测试、1 个回归补选测试
+- 2 个批次，每批耗时不超过 25 秒
+- 3 个受影响模块覆盖率均为 `1.0`
+- `docs/contract-release-playbook.md` 作为未映射变更使结论为 `conditional`
+
+改用 `data/graph.updated.json` 后，增量报告只应重算新增 `fraud-check` 模块的闭包和 `tests.fraud.test_contract_risk_rules`；`--verify-full` 应与全量计算指纹一致。
