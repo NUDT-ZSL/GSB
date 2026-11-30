@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>MCTS Review Lab · 棋类复盘工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-name">MCTS REVIEW</div>
+          <div class="brand-sub">LOCAL ANALYSIS LAB</div>
+        </div>
+      </div>
+
+      <div class="local-badge"><i></i> 离线 · 本地重算</div>
+
+      <form id="searchForm" class="control-stack">
+        <section class="side-section">
+          <div class="section-kicker">棋局输入</div>
+          <label class="field">
+            <span>人工样本</span>
+            <select id="sampleSelect" aria-label="人工样本"></select>
+          </label>
+          <details class="editor-details" id="editorDetails">
+            <summary>查看 / 编辑棋局 JSON</summary>
+            <textarea id="gameEditor" spellcheck="false" aria-label="棋局 JSON"></textarea>
+            <div class="editor-actions">
+              <button type="button" class="button button-small button-ghost" id="applyEditor">应用编辑器棋局</button>
+              <span id="editorStatus" class="micro-status">未修改</span>
+            </div>
+          </details>
+        </section>
+
+        <section class="side-section">
+          <div class="section-kicker">搜索参数</div>
+          <div class="field-grid">
+            <label class="field">
+              <span>总预算</span>
+              <input id="budget" type="number" min="0" max="200000" step="1" value="256">
+            </label>
+            <label class="field">
+              <span>单节点上限</span>
+              <input id="maxChildren" type="number" min="1" max="64" step="1" value="4">
+            </label>
+            <label class="field">
+              <span>随机种子</span>
+              <input id="seed" type="number" step="1" value="20261201">
+            </label>
+            <label class="field">
+              <span>探索常数 C</span>
+              <input id="cPuct" type="number" min="0" step="0.05" value="1.35">
+            </label>
+            <label class="field">
+              <span>模拟噪声</span>
+              <input id="noise" type="number" min="0" max="0.5" step="0.01" value="0.06">
+            </label>
+            <label class="field">
+              <span>重复次数</span>
+              <input id="repeats" type="number" min="2" max="20" step="1" value="3">
+            </label>
+          </div>
+        </section>
+
+        <section class="side-section">
+          <div class="section-kicker">预算扫描</div>
+          <label class="field">
+            <span>对比预算（逗号分隔）</span>
+            <input id="budgets" type="text" value="8,16,24,32,48,64,96,128,192,256">
+          </label>
+          <label class="check-row">
+            <input id="refine" type="checkbox">
+            <span>逐单位细化阈值（跨度 ≤ 512）</span>
+          </label>
+        </section>
+
+        <button id="runButton" type="submit" class="button button-primary">
+          <span class="run-icon">▷</span> 运行确定性搜索
+        </button>
+      </form>
+
+      <div class="contract-note">
+        <div class="contract-title">可复核契约</div>
+        <p>先验与探索项共同决定 UCT；平局按先验、输入序裁决。回传值由种子与稳定节点键派生。</p>
+        <div class="contract-lines">
+          <span>BUDGET ≤ TOTAL</span>
+          <span>FLOAT.BITWISE CHECK</span>
+          <span>NO EXTERNAL CALLS</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">复盘批次 / SEARCH EVIDENCE</div>
+          <h1 id="gameTitle">正在载入棋局…</h1>
+          <div id="gameMeta" class="game-meta">本地命令行入口与浏览器使用同一搜索内核</div>
+        </div>
+        <div class="topbar-actions">
+          <div id="runStatus" class="run-status idle"><i></i> 等待运行</div>
+          <button id="downloadReport" type="button" class="button button-ghost" disabled>导出评估报告</button>
+        </div>
+      </header>
+
+      <div id="errorBanner" class="error-banner" hidden></div>
+      <div id="loadingOverlay" class="loading-overlay" hidden>
+        <div class="loader"></div>
+        <div>
+          <strong>正在本地推演</strong>
+          <span id="loadingText">搜索、重复性核对与预算扫描同步进行</span>
+        </div>
+      </div>
+
+      <section id="metrics" class="metric-grid" aria-label="搜索概览"></section>
+
+      <section class="content-grid content-grid-wide">
+        <article class="panel ranking-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">ROOT ALLOCATION</div>
+              <h2>推荐着法排序</h2>
+            </div>
+            <div class="panel-note">点击任一行检视子树</div>
+          </div>
+          <div id="rankingTable" class="table-wrap"></div>
+        </article>
+
+        <article class="panel evidence-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">WHY THIS MOVE</div>
+              <h2>推荐证据</h2>
+            </div>
+            <span class="accent-chip">可追溯</span>
+          </div>
+          <div id="recommendationEvidence"></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel pv-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">PRINCIPAL VARIATION</div>
+              <h2>主要变例</h2>
+            </div>
+            <span id="pvStopBadge" class="status-badge neutral">—</span>
+          </div>
+          <div id="principalVariation" class="pv-flow"></div>
+          <div id="pvStopReason" class="stop-reason"></div>
+        </article>
+
+        <article class="panel branches-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-kicker">CRITICAL BRANCHES</div>
+              <h2>关键分支标注</h2>
+            </div>
+          </div>
+          <div class="tab-strip" id="branchTabs"></div>
+          <div id="branchList" class="branch-list"></div>
+        </article>
+      </section>
+
+      <section class="panel subtree-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">SELECTED SUBTREE</div>
+            <h2 id="subtreeTitle">子树与预算分项</h2>
+          </div>
+          <span id="subtreeBadge" class="accent-chip">—</span>
+        </div>
+        <div class="subtree-layout">
+          <div id="subtreeTable" class="table-wrap subtree-table"></div>
+          <aside id="candidateLedger" class="candidate-ledger"></aside>
+        </div>
+      </section>
+
+      <section class="panel ledger-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">BUDGET RECONCILIATION</div>
+            <h2>预算消耗账目</h2>
+          </div>
+          <div id="ledgerEquation" class="equation-chip">—</div>
+        </div>
+        <div id="ledgerTable" class="table-wrap"></div>
+        <div id="reconciliation" class="reconciliation-grid"></div>
+      </section>
+
+      <section class="panel stability-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">REPRODUCIBILITY / BUDGET THRESHOLDS</div>
+            <h2>稳定性与排序阈值</h2>
+          </div>
+          <span id="repeatBadge" class="status-badge neutral">—</span>
+        </div>
+        <div class="stability-grid">
+          <div id="repeatChecks" class="repeat-checks"></div>
+          <div id="budgetChart" class="budget-chart"></div>
+        </div>
+        <div id="transitionList" class="transition-list"></div>
+      </section>
+
+      <section class="panel trace-panel">
+        <div class="panel-head">
+          <div>
+            <div class="panel-kicker">NODE-LEVEL AUDIT TRAIL</div>
+            <h2>搜索证据回放</h2>
+          </div>
+          <label class="check-row compact-check">
+            <input id="traceFilter" type="checkbox" checked>
+            <span>仅当前子树</span>
+          </label>
+        </div>
+        <div class="tab-strip" id="traceTabs"></div>
+        <div id="traceSummary" class="trace-summary"></div>
+        <div id="traceTable" class="table-wrap trace-table"></div>
+        <button id="traceMore" type="button" class="button button-ghost button-small" hidden>显示更多记录</button>
+      </section>
+
+      <footer class="footer">
+        <span>MCTS Review Lab · Python / NumPy · 本地确定性推演</span>
+        <span id="footerBuild">搜索内核 v1.0</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
