@@ -1,19 +1,131 @@
-端侧推理算子工程师正在为界面辅助提示生成搭建低延迟采样内核。每步解码产生覆盖完整词表的 logits 向量，工程师需要执行 TopK 归约与 nucleus 采样，把候选 token 交给下游拼装提示。大词表直接全排序开销过高，必须分块计算局部 TopK 再归并；同时界面链路要求同一种子与配置在任意分块大小下采样结果完全一致，低精度 logits 的舍入又可能让平局裁决和截断阈值漂移。
+# 分块 TopK + Nucleus 采样内核
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）上的 Python 3 运行环境，并安装 NumPy 用于 logits 向量运算和低精度量化模拟。
-在空白工作区创建项目目录，确保可写入本地 JSON 配置、logits 样本文件与输出报告文件。
-运行前由使用者准备小规模标准 logits 样本和全排序参考实现所需的输入文件，不依赖外部服务或 GPU。
+纯 Python 3 + NumPy 实现，面向端侧解码的完整词表 logits。主路径使用
+分块局部 TopK、显式平局规则和两两归并；nucleus 采样在完整词表上分块排序并
+惰性归并，不把概率质量截断在局部 TopK 内。独立参考实现直接对完整向量全排序。
 
-业务要求：
-1. 读取包含每步 logits 向量、K 值、nucleus 概率阈值 p、分块大小和固定种子的配置与数据文件，按指定分块切分 logits，逐块计算局部 TopK 及对应索引，再设计归并规则合并为全局 TopK；全局结果必须与对完整向量直接排序得到的 TopK 索引和值一致，且索引按值降序、同值按索引升序排列。
-2. nucleus 采样前必须对原始 logits 施加数值稳定的 softmax，使用全向量最大 logit 做平移以避免指数溢出，再按概率降序累加；确定截断位置时采用阈值二分或等价方法定位累计概率首次达到 p 的候选索引，输出候选集、每个候选的重新归一化概率与累计概率，并保证候选集概率和与 1 的偏差在声明容差内。
-3. 在 TopK 归并和 nucleus 截断中显式处理平局：若多个候选的值相同且落在第 K 名或截断边界上，必须依据确定性规则（值降序后索引升序）选入，不得依赖输入顺序或排序稳定性；同时固定随机种子生成采样 token，在相同种子和相同输入下，即使分块大小改变，采样 token 与候选集也必须完全一致。
-4. 对低精度模式，将 logits 按声明精度（FP16 或 BF16）量化后再参与计算；量化舍入可能导致 TopK 阈值附近平局或 nucleus 累计概率边界翻转，必须按量化后的值执行平局裁决与截断，并输出量化前后 TopK 索引差异数、采样 token 是否变化以及被翻转的边界位置，供定位数值敏感点。
-5. 实现分块归约的逐块账目：记录每块局部 TopK 的比较次数、归并阶段两两合并的比较次数，并汇总为总比较次数；当分块大小取多个候选值时，输出各配置的总比较次数和运行耗时对比报告，报告需包含每种配置下的 TopK 结果一致性校验标志。
-6. 提供独立的全排序参考采样实现（直接对完整 logits 排序后做稳定 softmax、截断和采样），主算子与参考实现分别运行，输出逐项对比结果；对比范围包括 TopK 索引与值、nucleus 候选集、累计概率和采样 token，任何一项不一致都应在报告中标记失败并给出差异明细。
-7. 设计异常输入处理：当 K 大于词表大小、p 不在 (0,1] 范围内、分块大小为零或负、logits 含 NaN/Inf 时，算子不得静默产出错误结果，应返回包含业务错误码和定位信息的结构化错误；错误码需在 JSON 输出和 stderr 中保持一致，且合法输入下的正常结果不受异常分支影响。
-8. 生成一份可重复的执行报告，包含每个采样步的全局 TopK 索引与值、nucleus 候选 token 与归一化概率、采样 token、逐块比较次数账目、低精度误差统计和不同分块大小的性能对比；同一配置重复运行时报告内容应逐字节可比较，以便归档复核。
+## 快速开始
 
-验收：
-用标准 logits 与独立全排序参考核对 TopK、nucleus 候选和采样 token；固定种子跨分块大小结果一致，低精度与异常输入按报告规则处理。
+```bash
+python3 -m pip install -r requirements.txt
+python3 run_demo.py
+```
+
+也可执行 `python3 -m pip install -e .` 后使用 `topk-nucleus` 命令。
+
+等价命令：
+
+```bash
+python3 -m topk_nucleus \
+  --config configs/sample_config.json \
+  --output reports/sample_report.json
+```
+
+也可使用 `python3 main.py`，参数完全相同。
+
+成功时返回码为 `0`，`reports/sample_report.json` 可通过
+`reports/sample_report.benchmark.json` 查看真实墙钟耗时。
+
+## 输入格式
+
+配置文件示例：
+
+```json
+{
+  "k": 4,
+  "p": 0.85,
+  "block_sizes": [1, 2, 3, 5, 8],
+  "seed": 20261201,
+  "precision": "fp16",
+  "tolerance": 1e-9,
+  "data_file": "../data/sample_logits.json"
+}
+```
+
+- `k`：TopK 大小，必须为 `1 <= k <= vocab_size`。
+- `p`：nucleus 阈值，必须满足 `0 < p <= 1`。
+- `block_sizes` / `block_size`：一个或多个正整数分块大小。
+- `seed`：固定随机种子，范围 `[0, 2**64)`。
+- `precision`：`fp32`、`fp16` 或 `bf16`；默认 `fp32`。
+- `tolerance`：概率和、参考实现数值对比的绝对/相对容差。
+- `data_file`：相对于配置文件目录的数据路径；也可用 CLI 的 `--data` 覆盖，
+  或直接在配置中放 `steps`。
+
+数据文件可直接是步骤数组，或使用以下结构：
+
+```json
+{
+  "steps": [
+    {"step_id": 0, "logits": [2.5, 1.0, 2.5, 3.0]},
+    [1.0, 0.5, 0.0, -1.0]
+  ]
+}
+```
+
+## 确定性规则
+
+- 所有排序统一按 `(logit 降序, token 索引升序)`。
+- TopK 在每块内维护有界最差堆，再按确定顺序做两两归并；结果不依赖数组稳定性。
+- nucleus 在稳定 softmax 后按同样顺序累计，首次达到 `p` 的位置为截断位置。
+- softmax 先减去全向量最大 logit，避免指数溢出。
+- 每步 RNG 由 `(seed, step_id)` 派生，分块大小不参与随机数生成。
+- 主报告不写时间戳、绝对输出路径或墙钟数据，同输入重复运行逐字节一致。
+
+## 报告内容
+
+`report.json` 包含：
+
+- 每步全局 TopK 索引/值、全排序参考结果和一致性标志。
+- nucleus 候选 token、重新归一化前概率、重新归一化概率、累计概率、概率和误差。
+- 采样 token、均匀随机数、参考实现 token。
+- 每块局部 TopK 比较次数、各归并轮次比较次数、总比较次数。
+- 每个分块大小的总比较次数、TopK 参考一致性、跨分块一致性和采样一致性。
+- FP16/BF16 模式下的量化前后 TopK 差异、采样 token 变化、截断边界翻转位置。
+- 任何主算子/参考差异的字段级明细；失败时顶层为
+  `status: "validation_failed"` 且 `error_code: "E_VALIDATION_FAILED"`。
+
+墙钟耗时与“逐字节可复现”天然冲突，因此单独写入
+`<report stem>.benchmark.json`。该文件包含每种分块大小的
+`min_ms`、`median_ms`、`mean_ms`、原始重复测量和一致性标志。使用
+`--no-benchmark` 可关闭该文件。
+
+## 结构化错误
+
+非法输入返回码为 `2`；错误对象同时写入 JSON 输出和 stderr，二者错误码一致。
+主要错误码：
+
+| 错误码 | 场景 |
+| --- | --- |
+| `E_TOPK_K_OUT_OF_RANGE` | `k <= 0` 或 `k > vocab_size` |
+| `E_NUCLEUS_P_OUT_OF_RANGE` | `p` 不在 `(0, 1]` |
+| `E_BLOCK_SIZE_INVALID` | 分块大小为零或负数 |
+| `E_LOGITS_NON_FINITE` | logits 含 NaN/Inf |
+| `E_QUANTIZED_NON_FINITE` | FP16/BF16 量化后溢出为非有限值 |
+| `E_CONFIG_SCHEMA` / `E_DATA_SCHEMA` | 配置或数据缺少/类型错误 |
+| `E_CONFIG_IO` / `E_DATA_IO` | 输入文件不可读 |
+| `E_CONFIG_PARSE` / `E_DATA_PARSE` | JSON 解析失败 |
+| `E_OUTPUT_IO` | 报告写入失败 |
+| `E_VALIDATION_FAILED` | 主算子与参考或跨分块一致性校验失败 |
+
+错误对象格式：
+
+```json
+{
+  "status": "error",
+  "error": {
+    "code": "E_LOGITS_NON_FINITE",
+    "message": "logit must be finite (NaN and Inf are rejected)",
+    "location": "data.steps[0].logits[3]",
+    "details": {"value": "nan"}
+  }
+}
+```
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖：平局规则、随机数据跨分块参考一致性、nucleus 边界与 `p=1`、
+FP16/BF16 舍入、低精度边界翻转、异常输入错误码、参考差异明细和报告字节复现。
