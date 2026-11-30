@@ -1,0 +1,409 @@
+{
+  "plan_id": "fire_patrol_nulls_tail",
+  "batch_size": 4,
+  "schema": {
+    "station": {"data_type": "string", "nullable": false},
+    "forest_block": {"data_type": "string", "nullable": false},
+    "period": {"data_type": "string", "nullable": false},
+    "event_type": {"data_type": "string", "nullable": false},
+    "temperature": {"data_type": "float", "nullable": true},
+    "fire_points": {"data_type": "int", "nullable": true},
+    "patrol_miles": {"data_type": "float", "nullable": true},
+    "comm_breaks": {"data_type": "int", "nullable": true}
+  },
+  "operators": [
+    {
+      "id": "filter_events",
+      "kind": "filter",
+      "input": "source",
+      "predicate": {
+        "id": "and_main",
+        "kind": "logic",
+        "op": "and",
+        "data_type": "bool",
+        "null_semantics": "three_valued",
+        "args": [
+          {
+            "id": "not_drill",
+            "kind": "logic",
+            "op": "not",
+            "data_type": "bool",
+            "null_semantics": "three_valued",
+            "args": [
+              {
+                "id": "cmp_event_eq_drill",
+                "kind": "compare",
+                "op": "eq",
+                "data_type": "bool",
+                "null_semantics": "propagate",
+                "args": [
+                  {
+                    "id": "col_event_filter",
+                    "kind": "column",
+                    "name": "event_type",
+                    "data_type": "string",
+                    "null_semantics": "source"
+                  },
+                  {
+                    "id": "const_drill",
+                    "kind": "string_const",
+                    "value": "drill",
+                    "data_type": "string",
+                    "null_semantics": "never_null"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "or_temperature",
+            "kind": "logic",
+            "op": "or",
+            "data_type": "bool",
+            "null_semantics": "three_valued",
+            "args": [
+              {
+                "id": "cmp_temperature_ge_20",
+                "kind": "compare",
+                "op": "ge",
+                "data_type": "bool",
+                "null_semantics": "propagate",
+                "args": [
+                  {
+                    "id": "col_temperature_filter",
+                    "kind": "column",
+                    "name": "temperature",
+                    "data_type": "float",
+                    "null_semantics": "source"
+                  },
+                  {
+                    "id": "const_20_int",
+                    "kind": "int_const",
+                    "value": 20,
+                    "data_type": "int",
+                    "null_semantics": "never_null"
+                  }
+                ]
+              },
+              {
+                "id": "temp_is_null",
+                "kind": "null_check",
+                "op": "is_null",
+                "data_type": "bool",
+                "null_semantics": "never_null",
+                "args": [
+                  {
+                    "id": "col_temperature_nulltest",
+                    "kind": "column",
+                    "name": "temperature",
+                    "data_type": "float",
+                    "null_semantics": "source"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "or_fire_points",
+            "kind": "logic",
+            "op": "or",
+            "data_type": "bool",
+            "null_semantics": "three_valued",
+            "args": [
+              {
+                "id": "cmp_fire_gt_zero",
+                "kind": "compare",
+                "op": "gt",
+                "data_type": "bool",
+                "null_semantics": "propagate",
+                "args": [
+                  {
+                    "id": "col_fire_filter",
+                    "kind": "column",
+                    "name": "fire_points",
+                    "data_type": "int",
+                    "null_semantics": "source"
+                  },
+                  {
+                    "id": "const_zero_int",
+                    "kind": "int_const",
+                    "value": 0,
+                    "data_type": "int",
+                    "null_semantics": "never_null"
+                  }
+                ]
+              },
+              {
+                "id": "fire_is_null",
+                "kind": "null_check",
+                "op": "is_null",
+                "data_type": "bool",
+                "null_semantics": "never_null",
+                "args": [
+                  {
+                    "id": "col_fire_nulltest",
+                    "kind": "column",
+                    "name": "fire_points",
+                    "data_type": "int",
+                    "null_semantics": "source"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "project_measures",
+      "kind": "project",
+      "input": "filter_events",
+      "outputs": [
+        {
+          "name": "forest_block",
+          "expr": {
+            "id": "proj_block",
+            "kind": "column",
+            "name": "forest_block",
+            "data_type": "string",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "period",
+          "expr": {
+            "id": "proj_period",
+            "kind": "column",
+            "name": "period",
+            "data_type": "string",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "event_type",
+          "expr": {
+            "id": "proj_event",
+            "kind": "column",
+            "name": "event_type",
+            "data_type": "string",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "fire_points",
+          "expr": {
+            "id": "proj_fire",
+            "kind": "column",
+            "name": "fire_points",
+            "data_type": "int",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "patrol_miles",
+          "expr": {
+            "id": "proj_patrol",
+            "kind": "column",
+            "name": "patrol_miles",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "comm_breaks",
+          "expr": {
+            "id": "proj_comm",
+            "kind": "column",
+            "name": "comm_breaks",
+            "data_type": "int",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "temperature",
+          "expr": {
+            "id": "proj_temperature",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "name": "risk_index",
+          "expr": {
+            "id": "proj_risk_index",
+            "kind": "arith",
+            "op": "+",
+            "data_type": "float",
+            "null_semantics": "propagate",
+            "args": [
+              {
+                "id": "proj_temperature_arith",
+                "kind": "column",
+                "name": "temperature",
+                "data_type": "float",
+                "null_semantics": "source"
+              },
+              {
+                "id": "proj_fire_arith",
+                "kind": "column",
+                "name": "fire_points",
+                "data_type": "int",
+                "null_semantics": "source"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "aggregate_measures",
+      "kind": "aggregate",
+      "input": "project_measures",
+      "group_by": ["forest_block", "period"],
+      "aggregates": [
+        {
+          "id": "agg_fire_total",
+          "name": "fire_total",
+          "op": "sum",
+          "data_type": "int",
+          "null_policy": "skip",
+          "input": {
+            "id": "agg_in_fire",
+            "kind": "column",
+            "name": "fire_points",
+            "data_type": "int",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_patrol_total",
+          "name": "patrol_miles_total",
+          "op": "sum",
+          "data_type": "float",
+          "null_policy": "skip",
+          "input": {
+            "id": "agg_in_patrol",
+            "kind": "column",
+            "name": "patrol_miles",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_comm_total",
+          "name": "comm_break_total",
+          "op": "sum",
+          "data_type": "int",
+          "null_policy": "skip",
+          "input": {
+            "id": "agg_in_comm",
+            "kind": "column",
+            "name": "comm_breaks",
+            "data_type": "int",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_temp_avg",
+          "name": "temperature_avg",
+          "op": "avg",
+          "data_type": "float",
+          "null_policy": "skip",
+          "input": {
+            "id": "agg_in_temp_avg",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_temp_count",
+          "name": "temperature_non_null_count",
+          "op": "count",
+          "data_type": "int",
+          "null_policy": "count_non_null",
+          "input": {
+            "id": "agg_in_temp_count",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_temp_max",
+          "name": "temperature_max",
+          "op": "max",
+          "data_type": "float",
+          "null_policy": "skip",
+          "input": {
+            "id": "agg_in_temp_max",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_temp_rows",
+          "name": "temperature_row_count",
+          "op": "count",
+          "data_type": "int",
+          "null_policy": "count_rows",
+          "input": {
+            "id": "agg_in_temp_rows",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_patrol_empty",
+          "name": "patrol_miles_empty_zero",
+          "op": "sum",
+          "data_type": "float",
+          "null_policy": "empty_zero",
+          "input": {
+            "id": "agg_in_patrol_empty",
+            "kind": "column",
+            "name": "patrol_miles",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_fire_prop",
+          "name": "fire_total_propagate",
+          "op": "sum",
+          "data_type": "int",
+          "null_policy": "propagate",
+          "input": {
+            "id": "agg_in_fire_prop",
+            "kind": "column",
+            "name": "fire_points",
+            "data_type": "int",
+            "null_semantics": "source"
+          }
+        },
+        {
+          "id": "agg_temp_avg_prop",
+          "name": "temperature_avg_propagate",
+          "op": "avg",
+          "data_type": "float",
+          "null_policy": "propagate",
+          "input": {
+            "id": "agg_in_temp_avg_prop",
+            "kind": "column",
+            "name": "temperature",
+            "data_type": "float",
+            "null_semantics": "source"
+          }
+        }
+      ]
+    }
+  ]
+}

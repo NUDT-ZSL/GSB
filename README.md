@@ -1,19 +1,199 @@
-林区巡护与防火通信平台把各管护站上报的火情事件、巡护轨迹与通信状态汇总成事件表，值班分析员按林班、时段与事件类型过滤投影后统计火点数量、巡护里程与通信中断次数。这些查询原先由一棵解释型表达式树逐行求值，树节点多、批数据大时每行都要做类型判断与空值分支，开销压在值班响应上。引擎组决定把过滤、投影、聚合三类表达式树编译成可执行函数，并融合相邻过滤与投影算子减少中间批物化，同时保留逐节点语义映射以便回溯。难点在于编译路径一旦绕开解释器的空值传播与类型提升规则，尾批、混合数值类型和空值列就会给出与基准不同的结果，而融合范围过宽又会掩盖偏差来源。
+# 林区巡护表达式编译引擎
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）下的 Python 3 运行环境，仅使用语言标准库与仓库内文件。
-在工作目录内放入人工构造的表达式树 JSON 样本与列式批数据文件，无需外部服务。
-提供本地命令行入口，用于装载表达式树、执行编译与解释路径并输出账目与比对报告。
+本仓库提供一个仅依赖 Python 3 标准库的本地引擎，用于装载林区巡护/防火通信事件计划，把过滤、投影、聚合表达式编译为 Python 函数，并与逐节点解释基准进行逐批逐组比对。输入是 JSON 表达式计划与列式 JSON 数据，不依赖外部服务。
 
-业务要求：
-1. 实现表达式树装载，接受 JSON 描述的逻辑表达式树，节点类型覆盖列引用、整型与浮点常量、比较、算术、逻辑与或非、空值判断，并校验每棵树的类型声明与空值语义声明完整，缺失声明时返回 E_PLAN 业务码而非静默推断。
-2. 实现编译路径，把过滤、投影、聚合三类表达式树按节点类型翻译成可直接调用的 Python 函数，生成结果需以源码文本落盘并可从落盘文本重新装载执行，执行结果与内存中编译对象逐批一致。
-3. 实现算子融合，将相邻的过滤与投影算子合并为单趟求值，输出融合映射表，标明每个融合产物覆盖的原始节点编号集合，且融合后对每个覆盖节点给出其被求值次数与所在融合阶段。
-4. 实现可调批规模执行，将输入列式数据块按批规模切分后逐批求值，累计聚合状态跨批保持，并记录逐批账目，包含批序号、本批过滤后行数、本批聚合增量与是否尾批。
-5. 保证空值与类型语义，空值参与比较、算术与逻辑时按声明语义传播，整型与浮点混合比较时按类型提升规则求值，聚合对空值列的计数、求和、均值按声明口径处理，不得因编译改写而改变结果。
-6. 实现独立的解释执行基准，逐节点对同一表达式树求值，不共享编译路径的任何中间结果，输出与编译执行可对齐的逐批结果，用于逐批逐组比对。
-7. 实现逐批比对报告，将编译执行与解释基准的每批结果逐一比对，出现偏差时定位到具体批序号、分组键、表达式节点编号与两侧取值，未出现偏差时给出覆盖的批数与节点数。
-8. 处理尾批与边界批次，最后一批行数小于批规模、批规模等于总行数、总行数为零三种情况均需正确产出结果，零行输入时输出带结构的分组结果与空账目明细，不抛异常。
+## 快速开始
 
-验收：
-人工构造覆盖空值、混合数值类型与尾批的表达式树，编译执行与独立解释基准逐批逐组一致，融合映射与节点账目可追溯。
+```bash
+# 校验计划和列式数据
+python3 -m forest_engine validate \
+  --plan samples/fire_patrol_plan.json \
+  --data samples/fire_patrol_data.json
+
+# 编译、落盘重载、解释执行、融合账目与比对报告
+python3 -m forest_engine run \
+  --plan samples/fire_patrol_plan.json \
+  --data samples/fire_patrol_data.json \
+  --batch-size 4 \
+  --out-dir artifacts/sample-run
+
+# 等价入口
+python3 forest_cli.py run \
+  --plan samples/fire_patrol_plan.json \
+  --data samples/fire_patrol_data.json \
+  --batch-size 4 \
+  --out-dir artifacts/sample-run
+
+# 运行内置样本
+python3 -m forest_engine demo --batch-size 4
+
+# 自动化验收
+python3 -m unittest discover -v
+```
+
+`run` 成功时退出码为 `0`；编译/解释偏差或源码重载偏差返回 `1`；`E_PLAN`/`E_DATA` 等业务错误返回 `2`；其他执行错误返回 `3`。业务错误以 JSON 输出，包含 `code`、`message` 与可定位的 `path`。
+
+## 计划格式
+
+计划由线性算子链组成，依次引用 `source` 或前一算子：
+
+```json
+{
+  "plan_id": "demo",
+  "batch_size": 4,
+  "schema": {
+    "temperature": {"data_type": "float", "nullable": true},
+    "fire_points": {"data_type": "int", "nullable": true}
+  },
+  "operators": [
+    {
+      "id": "filter_1",
+      "kind": "filter",
+      "input": "source",
+      "predicate": {
+        "id": "f",
+        "kind": "compare",
+        "op": "ge",
+        "data_type": "bool",
+        "null_semantics": "propagate",
+        "args": [
+          {"id": "t", "kind": "column", "name": "temperature", "data_type": "float", "null_semantics": "source"},
+          {"id": "twenty", "kind": "int_const", "value": 20, "data_type": "int", "null_semantics": "never_null"}
+        ]
+      }
+    },
+    {
+      "id": "project_1",
+      "kind": "project",
+      "input": "filter_1",
+      "outputs": [
+        {"name": "temperature", "expr": {"id": "pt", "kind": "column", "name": "temperature", "data_type": "float", "null_semantics": "source"}},
+        {"name": "fire_points", "expr": {"id": "pf", "kind": "column", "name": "fire_points", "data_type": "int", "null_semantics": "source"}}
+      ]
+    },
+    {
+      "id": "aggregate_1",
+      "kind": "aggregate",
+      "input": "project_1",
+      "group_by": ["temperature"],
+      "aggregates": [
+        {
+          "id": "agg_1",
+          "name": "fire_total",
+          "op": "sum",
+          "data_type": "int",
+          "null_policy": "skip",
+          "input": {"id": "a", "kind": "column", "name": "fire_points", "data_type": "int", "null_semantics": "source"}
+        }
+      ]
+    }
+  ]
+}
+```
+
+也支持顶层简写：`filter`、`projection`（输出数组或名称到表达式对象）、`aggregate`（含 `group_by` 与 `aggregates`）。简写会展开为 `filter_1 -> project_1 -> aggregate_1` 线性链。
+
+### 表达式节点
+
+每个表达式节点必须同时声明 `id`、`kind`、`data_type`、`null_semantics`。缺失任一声明即返回 `E_PLAN`，不做静默推断。支持的 `kind`：
+
+- `column`：`name`，列必须存在于当前算子输入的模式。
+- `int_const`、`float_const`、`string_const`、`bool_const`：`value`，常量类型必须与声明一致。
+- `const`：`value`，按 `data_type` 校验。
+- `compare`：`op` 为 `eq/ne/lt/le/gt/ge`，`args` 为两个表达式；结果必须声明为 `bool`。
+- `arith`：`op` 为 `+ - * / %`，`args` 为两个数值表达式；`/` 结果必须为 `float`，任一操作数为 `float` 时结果也必须为 `float`，否则为 `int`。
+- `logic`：`op` 为 `and/or/not`，操作数为 `bool`；`not` 必须恰好一个操作数。
+- `null_check`：`op` 为 `is_null/is_not_null`，一个操作数；结果必须为 `bool` 且 `null_semantics=never_null`。
+
+算子的声明同样会校验：过滤根必须为 `bool`；投影输出名不可重复；聚合输入表达式和 `group_by` 必须存在于聚合算子输入模式；聚合项必须声明唯一 `id`、输出 `name`、`op`、`data_type` 和 `null_policy`。
+
+### 空值与类型规则
+
+节点 `null_semantics` 支持：
+
+- `source`：列节点的原始空值语义，可空性由模式中的 `nullable` 声明。
+- `propagate`：任一操作数为 `None` 时结果为 `None`。
+- `three_valued`：比较/算术与 `propagate` 相同；`and/or/not` 按 SQL 三值逻辑求值，例如 `false AND unknown = false`、`true OR unknown = true`、`NOT unknown = unknown`。
+- `strict`：遇到 `None` 抛出 `E_EXEC`。
+- `never_null`：声明结果不应为空；运行时遇到空值抛出 `E_EXEC`。列模式为可空时不能声明此语义。
+
+过滤只保留谓词严格为 `True` 的行；`False` 与 `None` 均不进入后续算子。整型与浮点比较使用数值提升后的值；整型/浮点算术把结果转换为声明的 `float` 或 `int`。
+
+### 聚合口径
+
+支持的聚合 `op` 与 `null_policy`：
+
+- `count`：`count_non_null` 统计非空值，`count_rows` 统计输入行（含空值），结果必须为 `int`。
+- `sum`：`skip` 跳过空值，全空时结果为 `None`；`empty_zero` 跳过空值，全空时结果为 `0`；`propagate` 只要出现空值结果即为 `None`。
+- `avg`：`skip` 跳过空值，分母为非空计数，全空为 `None`；`propagate` 只要出现空值即为 `None`，结果必须为 `float`。
+- `min/max`：`skip` 或 `propagate`，结果类型与输入类型一致。
+
+每组聚合状态在批之间保持一致，最终结果与逐批账目中的 `cumulative` 均由同一状态终态化。
+
+## 编译、融合与执行
+
+- 编译路径为每个表达式节点生成独立函数，并生成投影、过滤、融合及聚合增量/终态函数。
+- 融合仅限紧邻的 `filter -> project` 对，不使用范围更宽的链式融合，便于把偏差归因到明确的两个算子。
+- 融合函数在过滤通过的同一行上直接计算投影，避免为未通过过滤的行物化投影批次。
+- 编译结果源码先写入 `compiled_plan.py`，再通过 `importlib` 从文件重新装载并执行；CLI 会把内存执行与文件重载执行再做一次逐批比对。
+- 解释基准在 `forest_engine/interpreter.py` 中逐节点递归求值，拥有独立的空值/类型/聚合状态实现，不调用编译函数或使用编译中间结果。
+
+`fusion_mapping.json` 包含：
+
+- `fused_products`：每个融合产物的算子、覆盖节点编号集合及逐节点账目。
+- `node_ledger`：所有表达式节点与聚合节点的 `evaluation_count`、`stage`、`stage_kind`、`operator_id`、`role`。
+- `fusion_policy`：当前保守融合策略。
+
+## 批处理与产物
+
+批号从 `1` 开始。每批账目记录 `batch_rows`、`filtered_rows`（进入聚合的过滤后行数）、`is_tail`、本批各组各聚合的 `increments` 与跨批 `cumulative`。`batch_size` 可由计划提供，也可由命令行覆盖。
+
+边界行为：
+
+- 总行数为零时不产生批次，输出空 `result`、空 `ledger`，但保留 `group_by`、`aggregate_outputs` 等结构；
+- 总行数小于批规模或 `batch_size == 总行数` 时只产生一个尾批；
+- 最后一行数不足批规模时，最后一批 `is_tail=true`。
+
+`run` 产物：
+
+- `compiled_plan.py`：可重新装载的编译源码。
+- `compiled_result.json`：内存编译路径的批结果、账目、终态与节点求值次数。
+- `interpreted_result.json`：独立解释基准结果。
+- `comparison_report.json`：编译与解释的逐批、逐组、逐节点比对。
+- `compiled_reload_report.json`：内存编译对象与落盘源码重载对象的比对。
+- `fusion_mapping.json`：融合范围与节点账目。
+- `ledger.json`、`interpreted_ledger.json`：两条路径的逐批账目。
+
+比对不通过时，`differences` 中每项包含 `batch_index`、`group_key`、`group_label`、`node_id`、`field`、`compiled_value`、`interpreted_value`，轨迹差异还会包含 `row_index` 与 `occurrence`。
+
+## Python API
+
+```python
+import json
+from forest_engine import (
+    load_dataset, load_plan, compile_plan,
+    execute_compiled, execute_interpreted, compare_executions,
+)
+
+plan_raw = json.load(open("samples/fire_patrol_plan.json", encoding="utf-8"))
+data_raw = json.load(open("samples/fire_patrol_data.json", encoding="utf-8"))
+dataset = load_dataset(data_raw)
+plan = load_plan(plan_raw, schema=dataset.schema, batch_size=4)
+
+program = compile_plan(plan)
+compiled = execute_compiled(plan, dataset, program, batch_size=4)
+interpreted = execute_interpreted(plan, dataset, batch_size=4)
+print(compare_executions(compiled, interpreted)["ok"])
+```
+
+## 文件结构
+
+- `forest_engine/loader.py`：JSON 装载、模式/类型/空值声明校验。
+- `forest_engine/compiler.py`：源码生成、内存编译、落盘重载。
+- `forest_engine/executor.py`：编译路径批执行与聚合状态。
+- `forest_engine/interpreter.py`：独立逐节点解释基准。
+- `forest_engine/fusion.py`：保守融合规划和节点账目。
+- `forest_engine/compare.py`：逐批、逐组、逐节点比对报告。
+- `forest_engine/cli.py`：本地命令行入口。
+- `samples/`：覆盖空值、混合数值类型、尾批与零行的 JSON 样本。
+- `tests/test_engine.py`：标准库 unittest 验收。

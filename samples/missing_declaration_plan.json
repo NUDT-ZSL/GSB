@@ -1,0 +1,37 @@
+{
+  "plan_id": "invalid_missing_null_semantics",
+  "batch_size": 2,
+  "schema": {
+    "forest_block": {"data_type": "string", "nullable": false},
+    "fire_points": {"data_type": "int", "nullable": true}
+  },
+  "operators": [
+    {
+      "id": "filter_one",
+      "kind": "filter",
+      "input": "source",
+      "predicate": {
+        "id": "bad_compare",
+        "kind": "compare",
+        "op": "gt",
+        "data_type": "bool",
+        "args": [
+          {
+            "id": "bad_col",
+            "kind": "column",
+            "name": "fire_points",
+            "data_type": "int",
+            "null_semantics": "source"
+          },
+          {
+            "id": "bad_zero",
+            "kind": "int_const",
+            "value": 0,
+            "data_type": "int",
+            "null_semantics": "never_null"
+          }
+        ]
+      }
+    }
+  ]
+}
