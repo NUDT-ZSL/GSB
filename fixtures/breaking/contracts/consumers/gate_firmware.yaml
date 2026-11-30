@@ -1,0 +1,56 @@
+consumer:
+  id: gate_firmware
+  tier: critical
+  version: 1.0.0
+operations:
+  - path: /v1/admission/verify
+    method: POST
+    request:
+      parameters:
+        query:
+          deviceId:
+            required: true
+            schema:
+              type: string
+              enum: [AUTO, MANUAL]
+      body:
+        type: object
+        additionalProperties: false
+        required: [ticketCode, gateId, scanTime]
+        properties:
+          ticketCode:
+            type: string
+            enum: [T-1, T-2, T-3]
+          gateId:
+            type: string
+          scanTime:
+            type: integer
+            minimum: 0
+            maximum: 9999999999
+          channel:
+            type: string
+            enum: [GATE, DESK]
+    responses:
+      "200":
+        body:
+          type: object
+          additionalProperties: false
+          required: [admission, ticketCode, remainingUses]
+          properties:
+            admission:
+              type: string
+              enum: [ADMITTED, REJECTED, EXCEPTION]
+            ticketCode:
+              type: string
+              enum: [T-1, T-2, T-3]
+            remainingUses:
+              type: integer
+              minimum: 0
+              maximum: 10
+            holderName:
+              type: string
+            mode:
+              type: string
+              enum: [AUTO, DESK]
+              default: AUTO
+

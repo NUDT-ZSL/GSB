@@ -1,0 +1,78 @@
+policy_version: "1"
+levels:
+  compatible: 0
+  info: 0
+  warning: 1
+  breaking: 2
+allowed_types: ["string", "integer", "number", "boolean", "object", "array", "null"]
+change_levels:
+  type_widened: compatible
+  type_narrowed: breaking
+  type_changed: breaking
+  field_renamed: breaking
+  enum_added: compatible
+  enum_removed: breaking
+  enum_restriction_added: breaking
+  enum_restriction_removed: compatible
+  required_added: {request: breaking, response: compatible}
+  required_removed: {request: compatible, response: breaking}
+  default_changed: warning
+  nullable_added: {request: compatible, response: warning}
+  nullable_removed: {request: breaking, response: compatible}
+  field_missing: breaking
+  operation_missing: breaking
+  response_missing: breaking
+  provider_field_added: compatible
+  contract_test_failure: breaking
+change_priorities:
+  type_changed: 100
+  field_renamed: 99
+  type_narrowed: 95
+  enum_removed: 90
+  enum_restriction_added: 85
+  required_added: 80
+  nullable_removed: 75
+  nullable_added: 70
+  field_missing: 65
+  operation_missing: 60
+  response_missing: 58
+  contract_test_failure: 56
+  default_changed: 50
+  required_removed: 45
+  enum_added: 30
+  enum_restriction_removed: 25
+  type_widened: 20
+  provider_field_added: 10
+rules:
+  - consumer_tier: critical
+    compatibility_level: breaking
+    decision: block
+    reason_code: CRITICAL_BREAKING
+  - consumer_tier: critical
+    compatibility_level: warning
+    decision: warn
+    reason_code: CRITICAL_WARNING
+  - consumer_tier: critical
+    compatibility_level: compatible
+    decision: allow
+    reason_code: CRITICAL_COMPATIBLE
+  - consumer_tier: standard
+    compatibility_level: breaking
+    decision: block
+    reason_code: STANDARD_BREAKING
+  - consumer_tier: standard
+    compatibility_level: warning
+    decision: exempt
+    reason_code: STANDARD_WARNING_WAIVED
+    message: standard desk warning is covered by the release waiver
+  - consumer_tier: standard
+    compatibility_level: compatible
+    decision: allow
+    reason_code: STANDARD_COMPATIBLE
+  - consumer_tier: "*"
+    compatibility_level: info
+    decision: allow
+    reason_code: INFORMATIONAL
+default_decision: block
+default_reason_code: NO_MATCHING_POLICY_RULE
+default_message: no tier/level rule matched; default blocking policy applied

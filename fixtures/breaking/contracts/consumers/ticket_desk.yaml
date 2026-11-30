@@ -1,0 +1,57 @@
+consumer:
+  id: ticket_desk
+  tier: standard
+  version: 3.0.0
+operations:
+  - path: /v1/admission/verify
+    method: POST
+    request:
+      parameters:
+        query:
+          deviceId:
+            required: true
+            schema:
+              type: string
+              enum: [AUTO]
+      body:
+        type: object
+        additionalProperties: false
+        required: [ticketId, gateZone, scanTime]
+        properties:
+          ticketId:
+            type: integer
+            enum: [100, 200]
+          gateZone:
+            type: string
+            enum: [NORTH, SOUTH]
+          scanTime:
+            type: integer
+            minimum: 0
+            maximum: 999
+          channel:
+            type: string
+            enum: [GATE]
+    responses:
+      "200":
+        body:
+          type: object
+          additionalProperties: false
+          required: [admission, ticketId, remainingUses, mode]
+          properties:
+            admission:
+              type: string
+              enum: [ADMITTED, REJECTED]
+            ticketId:
+              type: integer
+              enum: [100, 200]
+            remainingUses:
+              type: integer
+              minimum: 0
+              maximum: 5
+            holderName:
+              type: string
+            mode:
+              type: string
+              enum: [MANUAL, DESK]
+              default: MANUAL
+

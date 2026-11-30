@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Admission Verification API
+  version: 3.0.0
+paths:
+  /v1/admission/verify:
+    post:
+      parameters:
+        - name: deviceId
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [AUTO]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ticketId, gateZone, scanTime]
+              properties:
+                ticketId:
+                  type: integer
+                  enum: [100, 200]
+                gateZone:
+                  type: string
+                  enum: [NORTH, SOUTH]
+                scanTime:
+                  type: integer
+                  minimum: 0
+                  maximum: 999
+                channel:
+                  type: string
+                  enum: [GATE]
+                  default: GATE
+      responses:
+        "200":
+          description: admission decision
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [admission, ticketId, remainingUses, mode]
+                properties:
+                  admission:
+                    type: string
+                    enum: [ADMITTED, REJECTED]
+                  ticketId:
+                    type: integer
+                    enum: [100, 200]
+                  remainingUses:
+                    type: integer
+                    minimum: 0
+                    maximum: 5
+                  holderName:
+                    type: string
+                    nullable: true
+                  mode:
+                    type: string
+                    enum: [MANUAL, DESK]
+                    default: MANUAL
+

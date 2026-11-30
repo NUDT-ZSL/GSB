@@ -1,0 +1,66 @@
+openapi: 3.1.0
+info:
+  title: Admission Verification API
+  version: 2.0.0
+paths:
+  /v1/admission/verify:
+    post:
+      parameters:
+        - name: deviceId
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [AUTO, MANUAL]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ticketId, gateId, scanTime]
+              properties:
+                ticketId:
+                  type: string
+                  minLength: 1
+                gateId:
+                  type: string
+                  minLength: 1
+                scanTime:
+                  type: integer
+                  minimum: 0
+                  maximum: 9999999999
+                channel:
+                  type: string
+                  enum: [GATE, DESK]
+                  default: GATE
+      responses:
+        "200":
+          description: admission decision
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [admission, ticketId, remainingUses, expiresAt]
+                properties:
+                  admission:
+                    type: string
+                    enum: [ADMITTED, REJECTED, RECHECK]
+                  ticketId:
+                    type: string
+                  remainingUses:
+                    type: integer
+                    minimum: 0
+                    maximum: 10
+                  holderName:
+                    type: string
+                    nullable: true
+                  expiresAt:
+                    type: string
+                    format: date-time
+                  mode:
+                    type: string
+                    enum: [GATE, DESK]
+
