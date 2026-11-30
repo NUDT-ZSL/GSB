@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>分镜关键帧一致性工作台</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='workbench.css') }}">
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">LOCAL STORYBOARD KEYFRAME LAB</p>
+          <h1>分镜关键帧一致性工作台</h1>
+          <p class="subtitle">解析分镜、融合角色与风格参考、固定种子逐镜生成，并输出可复算的一致性结论。</p>
+        </div>
+        <div id="health" class="health">检查运行环境…</div>
+      </header>
+
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <div>
+            <h2>提交分镜任务</h2>
+            <p>每行格式：镜头号 | 景别 | 主体角色 | 动作 | 场景地点 | 情绪标签</p>
+          </div>
+          <button id="load-sample" class="ghost">载入样本</button>
+        </div>
+        <textarea id="storyboard" spellcheck="false"></textarea>
+        <div class="controls">
+          <label>种子 <input id="seed" type="number" step="1"></label>
+          <button id="submit" class="primary">开始生成</button>
+          <span id="submit-message" class="muted"></span>
+        </div>
+      </section>
+
+      <section id="task-panel" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>任务状态</h2>
+            <p id="task-id" class="mono"></p>
+          </div>
+          <span id="status-badge" class="badge">queued</span>
+        </div>
+        <div class="progress-row">
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <span id="progress-text">0 / 0</span>
+        </div>
+        <div id="summary-grid" class="summary-grid"></div>
+        <div id="error-list" class="error-list"></div>
+      </section>
+
+      <section id="frames-panel" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <h2>关键帧序列</h2>
+            <p>最终投影帧与不可篡改的原始解码副本均可查看。</p>
+          </div>
+          <a id="contact-link" class="ghost" target="_blank" rel="noreferrer">联系表 PNG</a>
+        </div>
+        <div id="frames" class="frame-grid"></div>
+        <div id="consistency" class="consistency"></div>
+      </section>
+
+      <section id="artifacts-panel" class="panel hidden">
+        <div class="panel-head">
+          <h2>复现与报告</h2>
+        </div>
+        <div class="artifact-links">
+          <a id="report-link" target="_blank" rel="noreferrer">一致性报告 JSON</a>
+          <a id="log-link" target="_blank" rel="noreferrer">生成日志 JSON</a>
+          <button id="recompute" class="ghost">重新计算一致性</button>
+        </div>
+        <pre id="conclusion"></pre>
+      </section>
+    </main>
+    <script src="{{ url_for('static', filename='workbench.js') }}"></script>
+  </body>
+</html>
