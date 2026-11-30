@@ -1,0 +1,34 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
+
+FAULTS_PATH = DATA_DIR / "faults.jsonl"
+SUGGESTIONS_PATH = DATA_DIR / "suggestions.jsonl"
+PREFERENCES_PATH = DATA_DIR / "preference_annotations.jsonl"
+RISK_RULES_PATH = DATA_DIR / "risk_rules.json"
+METADATA_PATH = DATA_DIR / "metadata.json"
+
+MODEL_PATH = ARTIFACTS_DIR / "reward_model.pt"
+MODEL_MANIFEST_PATH = ARTIFACTS_DIR / "model_manifest.json"
+
+SEED = 42
+HOLDOUT_RATIO = 0.20
+PAIRWISE_ACCURACY_THRESHOLD = 0.75
+
+ENCODER_HIDDEN_SIZE = 64
+ENCODER_LAYERS = 1
+ENCODER_HEADS = 4
+MAX_SEQUENCE_LENGTH = 256
+
+DEFAULT_EPOCHS = 80
+DEFAULT_BATCH_SIZE = 16
+DEFAULT_LEARNING_RATE = 8e-3
+DEFAULT_WEIGHT_DECAY = 1e-4
+DEFAULT_MARGIN = 0.45
+DEFAULT_MARGIN_WEIGHT = 0.50
+DEFAULT_NDCG_K = 3
