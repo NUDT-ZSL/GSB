@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "timetable-read-shadow",
+      "service": "timetable",
+      "operation": "read",
+      "priority": 200,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "target": {
+        "database": "shadow",
+        "table": "timetable_entries"
+      }
+    },
+    {
+      "id": "timetable-read-production",
+      "service": "timetable",
+      "operation": "read",
+      "priority": 10,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "target": {
+        "database": "production",
+        "table": "timetable_entries"
+      }
+    },
+    {
+      "id": "timetable-write-shadow",
+      "service": "timetable",
+      "operation": "write",
+      "priority": 200,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "target": {
+        "database": "shadow",
+        "table": "timetable_entries"
+      }
+    },
+    {
+      "id": "timetable-write-production",
+      "service": "timetable",
+      "operation": "write",
+      "priority": 10,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "target": {
+        "database": "production",
+        "table": "timetable_entries"
+      }
+    },
+    {
+      "id": "maintenance-write-shadow",
+      "service": "maintenance",
+      "operation": "write",
+      "priority": 200,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "target": {
+        "database": "shadow",
+        "table": "maintenance_plans"
+      }
+    },
+    {
+      "id": "maintenance-write-production",
+      "service": "maintenance",
+      "operation": "write",
+      "priority": 10,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "target": {
+        "database": "production",
+        "table": "maintenance_plans"
+      }
+    },
+    {
+      "id": "dispatch-write-shadow",
+      "service": "dispatch_writer",
+      "operation": "write",
+      "priority": 200,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "target": {
+        "database": "shadow",
+        "table": "dispatch_records"
+      }
+    },
+    {
+      "id": "dispatch-write-production",
+      "service": "dispatch_writer",
+      "operation": "write",
+      "priority": 10,
+      "match": {
+        "all": [
+          {
+            "field": "request.is_stress",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "target": {
+        "database": "production",
+        "table": "dispatch_records"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "entry": "ingress",
+  "services": {
+    "ingress": {
+      "port": 18080,
+      "description": "受理入口",
+      "downstream": ["timetable"],
+      "timeout_seconds": 5.0
+    },
+    "timetable": {
+      "port": 18081,
+      "description": "列车运行图服务",
+      "downstream": ["maintenance"],
+      "timeout_seconds": 5.0
+    },
+    "maintenance": {
+      "port": 18082,
+      "description": "检修计划服务",
+      "downstream": ["dispatch_writer"],
+      "timeout_seconds": 5.0
+    },
+    "dispatch_writer": {
+      "port": 18083,
+      "description": "调度记录写入服务",
+      "downstream": ["metrics"],
+      "timeout_seconds": 5.0
+    },
+    "metrics": {
+      "port": 18084,
+      "description": "指标汇总服务",
+      "downstream": [],
+      "timeout_seconds": 5.0
+    }
+  }
+}

@@ -1,19 +1,268 @@
-铁路车务与检修调度系统的值班 SRE 工程师在每次大版本上线前要对调度链路做压测，链路包含受理入口、列车运行图服务、检修计划服务、调度记录写入服务和指标汇总服务。压测请求一旦混入生产调度库，就会在列车运行图与检修计划中留下虚假记录，影响真实调度员判断；压测指标若混入正常业务请求，也无法说明系统在目标负载下的真实承受能力。工程师需要在本地搭一套能真正跑起来的调度服务链路，让压测请求携带稳定的压测标识从入口一路透传到下游服务，按标识把读写导向影子库表，生产库表保持零压测写入，统计时剔除未染色的生产请求，同时能对漏染色的请求给出污染告警与证据定位，并支持压测批次中断后的隔离状态恢复。
+# 铁路调度压测链路与影子隔离
 
-任务环境与准备：
-在 Linux（WSL Ubuntu）上准备 Python 3 运行环境，所需 sqlite3、http.server、json、threading 均为 Python 标准库，无需安装第三方包或外部服务。
-工作区从零开始，需创建配置文件、样本请求流与服务入口脚本；样本请求与依赖拓扑由本地固定种子生成，全部在 127.0.0.1 回环上运行。
-启动前确认工作目录下存在生产库表与影子库表的 SQLite 数据库文件及规则配置文件，压测批次通过本地脚本发起，批次账本写入工作目录内的文件。
+这是一个可直接在 Linux / WSL Ubuntu 上运行的本地调度压测工程，仅使用 Python 3 标准库：
 
-业务要求：
-1. 实现可由工程师启动的本地调度服务链路：受理入口、列车运行图服务、检修计划服务、调度记录写入服务与指标汇总服务各自作为独立进程或可单独调用的服务单元运行，通过 127.0.0.1 上的 JSON 行协议或 HTTP 接口互相调用，服务依赖关系、调用顺序与数据源路由规则均由仓库内的 JSON 配置文件声明，不允许把依赖硬编码在调用代码里。
-2. 在受理入口为每个压测请求生成稳定且可校验的压测标识：标识中要带压测批次号与请求序号，并按确定性规则从请求头或请求体中提取可透传的染色字段；同一个批次内同一请求重放时标识必须一致，出生标识与原有业务请求号要能互相追溯，压测标识缺失或格式非法的请求按生产请求处理但记录待审条目。
-3. 实现染色标识在受理入口、列车运行图服务、检修计划服务、调度记录写入服务之间的全链透传：每个服务在转发下游调用时必须把收到的染色字段原样写入下游请求头或 JSON 字段，压测标识不得被服务自身的请求封装逻辑丢弃；链路走完后由指标汇总服务根据实际收到的字段核对透传完整度，输出染色透传链路清单，列明每个服务节点是否收到并传出了该标识，任何一环缺失都要能在清单中定位到具体节点和请求序号。
-4. 按染色标识将读写操作路由到影子库表：调度记录写入服务与检修计划服务要依据配置的数据源路由规则，把带压测标识的请求写入影子表，把普通请求写入生产表，影子表与生产表结构一致但物理分离；路由决策由规则表驱动，规则表本身要从配置文件加载并在启动时校验每条规则的匹配条件与目标库表是否存在，非法规则应当拒绝启动并给出可定位的错误信息。
-5. 提供生产数据零污染的审计能力：压测批次结束后，扫描生产库表中所有记录，逐条检查是否携带压测批次标记或压测标识，输出污染审计报告，明确生产表总记录数、疑似压测记录数、每条疑似记录的定位信息与出现该记录的写入服务；审计过程中不得修改生产表内容，审计结果要能以稳定格式写入批次账本供后续复查。
-6. 在指标汇总时剔除未染色的生产流量并生成可信指标：对同一时间段内的全部请求样本按染色结果分组，统计压测请求的吞吐、时延分位与错误率，再单独统计被误当作生产请求或漏染请求的数量；剔除后的压测指标中不得包含任何生产请求样本，同时要给出被剔除样本的数量与原因分布，使工程师能判断这批指标的置信度。
-7. 对漏染色请求生成污染告警与定位证据：当任何一个下游服务收到缺少压测标识但仍被当作压测批次一部分的请求时，立即产生告警条目，记录发生时刻、服务名、请求序号、缺失的字段名与上游调用来源；告警要能按请求序号串联出该请求经过的完整路径，便于工程师定位是哪个服务漏写了染色字段，告警与证据一并落入批次账本。
-8. 支持压测批次中断后的隔离状态恢复：批次进行中每个服务单元把当前染色计数器、已处理请求序号、影子表写入位点与告警清单持久化到批次账本，进程被正常中断信号终止后重启时从账本恢复上述状态并继续处理后续请求；强制终止后恢复只能依赖账本中已持久化的部分，恢复后要继续执行零污染审计与指标汇总，确保中断不会让压测记录残留在生产表。
+```text
+受理入口 ingress :18080
+   -> 列车运行图 timetable :18081
+   -> 检修计划 maintenance :18082
+   -> 调度记录写入 dispatch_writer :18083
+   -> 指标汇总 metrics :18084
+```
 
-验收：
-人工构造请求流与生产/影子数据源，独立核对影子命中、生产零污染、透传完整度与剔除后指标，并注入漏染色请求检验告警与证据定位。
+五个服务各自运行在独立 Python 进程中，通过 `127.0.0.1` 上的 HTTP + JSON 调用。服务调用顺序来自 `config/topology.json`，数据源路由来自 `config/routing_rules.json`，调用代码中不写死下游服务。
+
+## 快速开始
+
+要求 Python 3.10+、Linux（当前验证环境为 Python 3.14 / WSL Ubuntu）。
+
+```bash
+# 1. 创建生产库、影子库、批次账本目录，并校验路由规则
+python3 scripts/init_environment.py --reset
+
+# 2. 启动五个独立服务进程
+python3 scripts/start_services.py start
+
+# 3. 用固定种子生成请求流
+python3 scripts/generate_samples.py --count 48
+
+# 4. 发起批次，结束后自动汇总指标并执行只读污染审计
+python3 scripts/run_batch.py --sample-file data/samples.json
+
+# 5. 查看进程和续跑状态
+python3 scripts/start_services.py status
+```
+
+也可以直接使用 Makefile：
+
+```bash
+make reset start sample batch
+make status
+make stop
+```
+
+端口在 `config/topology.json` 中配置，默认是 `18080` 到 `18084`。启动前会校验：
+
+- 两个 SQLite 文件存在且生产/影子物理路径不同；
+- 三张业务表在双库中存在，且结构一致；
+- 每条路由规则的服务、操作、匹配字段、匹配运算符合法；
+- 每条规则的目标数据库和目标表真实存在；
+- 服务依赖无环、端口不重复、所有服务都在入口链路上。
+
+任一校验失败都会拒绝启动，错误信息包含文件、规则 ID、字段或目标表。
+
+## 目录
+
+```text
+config/app.json            环境、账本、数据库、压力标识和样本种子
+config/topology.json       服务端口、入口和下游依赖
+config/routing_rules.json  生产/影子库表路由规则
+db/schema.sql              生产库与影子库共用的表结构
+railway_sre/               服务运行时、染色、账本、路由、审计、指标
+scripts/                   初始化、样本、批次、审计、服务启停
+tests/                     核心单元测试与完整端到端验收
+data/                      运行期 SQLite、JSONL 账本、日志
+reports/                   指标报告与污染审计报告
+```
+
+## 染色协议
+
+入口识别以下请求头，缺失时按固定顺序读取 JSON 请求体或 `trace.dye`：
+
+- `X-Load-Test: 1`：声明这是压测请求；
+- `X-Stress-Batch`：压测批次号；
+- `X-Stress-Seq`：批次内请求序号；
+- `X-Business-Request-Id`：原始业务请求号；
+- `X-Stress-Expected`：是否预期存在压测标识；
+- `X-Stress-Id`：可选的调用方预签发标识。
+
+如果请求带有 `X-Load-Test` 但没有 `X-Stress-Id`，入口生成：
+
+```text
+ST1-<批次号>-<6 位以上请求序号>-<20 位大写十六进制 HMAC>
+```
+
+HMAC 材料为 `批次号 | 请求序号 | 业务请求号`，密钥在 `config/app.json` 的 `stress.secret` 中声明。相同批次、序号和业务号重放时会得到同一标识；服务端会重算 HMAC 并核对批次和序号。
+
+标识与业务号的追溯关系同时记录在：
+
+- 批次账本的 `request_received` 事件；
+- 每个服务产生的 `node_trace` 事件；
+- 生产/影子表的 `business_request_id`、`stress_id`、`stress_batch` 列。
+
+缺失、格式非法、签名不匹配或字段不一致的请求不进入影子隔离，按生产请求处理，同时写入 `pending_review` 账本事件。入口不会伪造或修复调用方给出的非法标识。
+
+## 路由与隔离
+
+`routing_rules.json` 按 `service`、`operation` 和匹配条件选择目标：
+
+- 有效压测标识：`timetable`、`maintenance`、`dispatch_writer` 的写入全部进入影子库；
+- 普通生产请求：进入生产库；
+- 两个库是独立 SQLite 文件，表名和结构一致；
+- 影子表的 `stress_id` 有唯一索引，同一请求重放不会重复写；
+- 写入结果中的 `rule_id`、`database`、`role`、`table`、`row_id` 会进入节点证据。
+
+路由规则示例：
+
+```json
+{
+  "id": "maintenance-write-shadow",
+  "service": "maintenance",
+  "operation": "write",
+  "priority": 200,
+  "match": {
+    "all": [
+      {"field": "request.is_stress", "op": "eq", "value": true}
+    ]
+  },
+  "target": {
+    "database": "shadow",
+    "table": "maintenance_plans"
+  }
+}
+```
+
+## 指标与剔除规则
+
+指标汇总服务从批次账本读取 `metric_sample`，只把同时满足以下条件的样本计入压测指标：
+
+1. 请求携带可校验的有效压测标识；
+2. 四个主链路节点均收到并原样传出该标识；
+3. 该实例没有漏染色告警。
+
+报告包含：
+
+- 压测样本吞吐、p50/p95/p99、最小/最大时延、错误率和错误数；
+- 被剔除样本总数与原因分布：`production_traffic`、`missing_stress_id`、`invalid_stress_id`、`incomplete_dye_chain`；
+- 被剔除样本实例明细；
+- `stress_metrics_contains_production_traffic=false` 置信度标记；
+- 按实例生成的完整染色链路清单：每个节点是否收到、是否传出、缺失字段、上游节点和路径。
+
+生产请求不进入压测指标，即使它与压测批次在同一时间窗口内到达。
+
+## 漏染色告警
+
+任何非入口节点收到 `X-Stress-Expected=1` 但缺少有效标识时，立即写入 `alert`：
+
+- 发生时间、服务名、请求序号、批次号、实例号、业务号；
+- 缺失字段名、非法原因；
+- 上游服务、已走路径、实际收到的染色字段；
+- 告警键与证据，按请求序号可在 `/chain` 和指标报告中串联完整路径。
+
+默认样本是干净的，不会故意污染生产库。可用以下命令注入一条“检修节点漏写 `X-Stress-Id`”的请求：
+
+```bash
+python3 scripts/run_batch.py \
+  --batch-id FAULT-DEMO \
+  --count 12 \
+  --inject-fault
+```
+
+预期结果：
+
+- `maintenance` 节点 `emitted=false`，`missing_fields_emitted=["X-Stress-Id"]`；
+- `dispatch_writer` 告警的 `upstream_service="maintenance"`；
+- 指标报告 `break_origin="maintenance"`；
+- 下游误写入生产表的记录被审计为疑似污染，并定位到 `dispatch_writer`。
+
+还可以加入非法标识样本：
+
+```bash
+python3 scripts/run_batch.py \
+  --batch-id MALFORMED-DEMO \
+  --count 12 \
+  --inject-malformed
+```
+
+## 污染审计
+
+批次结束自动审计，也可以单独重跑：
+
+```bash
+python3 scripts/audit.py --batch-id LOAD-20261201-A
+```
+
+审计使用 SQLite 只读 URI 打开生产库，不执行任何写语句。它扫描全部生产表记录，检查：
+
+- `stress_id` / `stress_batch` / `is_stress` 列；
+- `payload_json` 中的压测字段；
+- 字段值中的合法 `ST1-...` 压测标识指纹。
+
+报告包括生产表总记录数、疑似压测记录数、逐条主键位置、业务号、请求序号、证据字段和写入服务，并同时写入：
+
+- `reports/audit_<batch>.json`；
+- 批次账本的 `audit_report` 事件（含完整稳定结构报告）。
+
+## 中断与恢复
+
+每个服务在每次请求后向 `data/batch_ledger.jsonl` 追加 `service_state`，包含：
+
+- 已染色的不同请求序号计数 `stress_counter`；
+- 已处理请求序号、处理数量和最后序号；
+- 影子表写入位点 `shadow_write_offsets`；
+- 当前服务的告警清单。
+
+正常 SIGTERM/SIGINT 会等待在途请求结束、写最终检查点并显式同步账本。SIGKILL 后只能依赖已写入账本事件的持久化前缀（进程终止不会清空内核页缓存）；影子表/生产表的实例唯一索引、压测标识唯一索引和写入位点保证重放幂等。
+
+模拟中断并续跑：
+
+```bash
+# 完成若干条后暂停本次派发
+python3 scripts/run_batch.py \
+  --batch-id RECOVERY-DEMO \
+  --count 30 \
+  --stop-after 5
+
+# 重启服务，/health 会显示从账本恢复的状态
+python3 scripts/start_services.py restart
+python3 scripts/start_services.py status
+
+# 跳过账本中已成功的实例，继续后续请求并自动审计/汇总
+python3 scripts/run_batch.py \
+  --batch-id RECOVERY-DEMO \
+  --count 30 \
+  --concurrency 3 \
+  --resume
+```
+
+对于真实进程崩溃，可使用同样方式：先重启服务，再执行 `run_batch.py --resume`，最后单独执行 `scripts/audit.py`。
+
+## HTTP 接口
+
+- `POST /ingest`：入口受理，仅入口服务开放；
+- `POST /invoke`：服务间通用调用，请求体为 `{request, trace}`；
+- `POST /summarize`：指标服务按 `batch_id` 汇总并落报告；
+- `GET /chain?batch_id=...&request_seq=...`：查看指定请求的节点证据和告警；
+- `GET /health`：进程、下游、恢复状态。
+
+所有服务只监听 `config/app.json` 中的 `host`，默认 `127.0.0.1`。
+
+## 验证
+
+纯核心测试不会改动数据库：
+
+```bash
+python3 -m unittest tests.test_core -v
+```
+
+完整端到端验收会重置本地数据库并启动/停止服务，覆盖干净批次、服务重启恢复、断点续跑、故障注入、告警证据和污染审计：
+
+```bash
+RUN_RAILWAY_E2E=1 python3 -m unittest tests.test_e2e -v
+```
+
+独立核对 SQLite 的示例：
+
+```bash
+python3 - <<'PY'
+import sqlite3
+for name in ("production", "shadow"):
+    db = sqlite3.connect(f"data/{name}.sqlite3")
+    for table in ("timetable_entries", "maintenance_plans", "dispatch_records"):
+        total = db.execute(f"select count(*) from {table}").fetchone()[0]
+        stress = db.execute(
+            f"select count(*) from {table} where stress_id is not null"
+        ).fetchone()[0]
+        print(name, table, "total=", total, "stress=", stress)
+PY
+```
