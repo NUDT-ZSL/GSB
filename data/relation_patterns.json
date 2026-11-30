@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "relations": [
+    {
+      "code": "LOCATION",
+      "label": "位置",
+      "subject_type": "地铁站点",
+      "object_type": "小区",
+      "direction": "station_to_community",
+      "dependency_path": "地铁站点 <-位置(到/距/邻/旁)- 小区",
+      "templates": [
+        {
+          "id": "LOC_WALK_TO",
+          "trigger_regex": "步行\\s*(?:到|至)|距(?:离)?|靠近|邻近|紧邻|附近|周边|旁|旁边|米|公里",
+          "completeness": 1.0
+        },
+        {
+          "id": "LOC_SAME_SENTENCE",
+          "trigger_regex": "地铁|站点|社区",
+          "completeness": 0.72
+        }
+      ]
+    },
+    {
+      "code": "AFFILIATION",
+      "label": "隶属",
+      "subject_type": "地铁站点",
+      "object_type": "地铁线路",
+      "direction": "station_to_line",
+      "dependency_path": "地铁站点 <-隶属(所属线路)- 地铁线路",
+      "templates": [
+        {
+          "id": "AFF_LINE_PREFIX",
+          "trigger_regex": "地铁\\s*[一二三四五六七八九十0-9]+号线\\s*$",
+          "completeness": 1.0
+        },
+        {
+          "id": "AFF_LINE_NEAR",
+          "trigger_regex": "号线|线路",
+          "completeness": 0.8
+        }
+      ]
+    },
+    {
+      "code": "PRICE",
+      "label": "价格",
+      "subject_type": "小区",
+      "object_type": "价格",
+      "direction": "community_to_price",
+      "dependency_path": "小区 <-价格(总价/单价/成交价)- 价格",
+      "templates": [
+        {
+          "id": "PRICE_EXPLICIT_TOTAL",
+          "trigger_regex": "总价|挂牌价|成交价|报价|售价",
+          "completeness": 1.0
+        },
+        {
+          "id": "PRICE_EXPLICIT_UNIT",
+          "trigger_regex": "单价|元\\s*/\\s*(?:平|平方米|平米|㎡)",
+          "completeness": 1.0
+        },
+        {
+          "id": "PRICE_IMPLICIT",
+          "trigger_regex": "万|万元|元",
+          "completeness": 0.82
+        }
+      ]
+    },
+    {
+      "code": "SCHOOL_DISTRICT",
+      "label": "学区",
+      "subject_type": "小区",
+      "object_type": "学区学校",
+      "direction": "community_to_school",
+      "dependency_path": "小区 <-学区(对口/划片/入读)- 学区学校",
+      "templates": [
+        {
+          "id": "SCHOOL_EXPLICIT",
+          "trigger_regex": "对口|学区|划片|入读|就读|学区房|配套",
+          "completeness": 1.0
+        },
+        {
+          "id": "SCHOOL_CONTEXT",
+          "trigger_regex": "小学|学校",
+          "completeness": 0.75
+        }
+      ]
+    }
+  ],
+  "confidence": {
+    "weights": {
+      "dictionary_hit": 0.45,
+      "template_completeness": 0.35,
+      "source_support": 0.2
+    },
+    "source_support_saturation": 3,
+    "source_support_formula": "min(1, unique_content_source_count / source_support_saturation)",
+    "round_digits": 4
+  }
+}
