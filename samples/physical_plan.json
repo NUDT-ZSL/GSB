@@ -1,0 +1,102 @@
+{
+  "query_id": "monthly-water-quality-cross-site",
+  "root": "final_monthly_rollup",
+  "operators": [
+    {
+      "id": "scan_plant_north",
+      "type": "partition_scan",
+      "input_partitions": 0,
+      "output_partitions": 8,
+      "children": []
+    },
+    {
+      "id": "filter_plant_north",
+      "type": "filter",
+      "input_partitions": 8,
+      "output_partitions": 8,
+      "children": [
+        "scan_plant_north"
+      ]
+    },
+    {
+      "id": "repartition_plant_north",
+      "type": "hash_repartition",
+      "input_partitions": 8,
+      "output_partitions": 4,
+      "children": [
+        "filter_plant_north"
+      ]
+    },
+    {
+      "id": "aggregate_plant_monthly",
+      "type": "group_aggregate",
+      "input_partitions": 4,
+      "output_partitions": 4,
+      "children": [
+        "repartition_plant_north"
+      ]
+    },
+    {
+      "id": "scan_outfall_south",
+      "type": "partition_scan",
+      "input_partitions": 0,
+      "output_partitions": 8,
+      "children": []
+    },
+    {
+      "id": "filter_outfall_south",
+      "type": "filter",
+      "input_partitions": 8,
+      "output_partitions": 8,
+      "children": [
+        "scan_outfall_south"
+      ]
+    },
+    {
+      "id": "repartition_outfall_south",
+      "type": "hash_repartition",
+      "input_partitions": 8,
+      "output_partitions": 4,
+      "children": [
+        "filter_outfall_south"
+      ]
+    },
+    {
+      "id": "aggregate_outfall_monthly",
+      "type": "group_aggregate",
+      "input_partitions": 4,
+      "output_partitions": 4,
+      "children": [
+        "repartition_outfall_south"
+      ]
+    },
+    {
+      "id": "join_plant_outfall",
+      "type": "hash_join",
+      "input_partitions": 4,
+      "output_partitions": 4,
+      "children": [
+        "aggregate_plant_monthly",
+        "aggregate_outfall_monthly"
+      ]
+    },
+    {
+      "id": "aggregate_water_quality",
+      "type": "group_aggregate",
+      "input_partitions": 4,
+      "output_partitions": 2,
+      "children": [
+        "join_plant_outfall"
+      ]
+    },
+    {
+      "id": "final_monthly_rollup",
+      "type": "final_aggregate",
+      "input_partitions": 2,
+      "output_partitions": 1,
+      "children": [
+        "aggregate_water_quality"
+      ]
+    }
+  ]
+}
