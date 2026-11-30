@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Event Ops · 多声部事件算子工作台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="brand-copy">
+          <strong>EVENT OPS</strong>
+          <small>POLYPHONIC ARCHIVE / DETERMINISTIC OPERATOR</small>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="engine-pill"><i></i> LOCAL ENGINE</span>
+        <span class="meta-divider"></span>
+        <span class="meta-item">WSL / UBUNTU</span>
+        <span class="meta-item" id="runtimeClock">--:--:--</span>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="control-rail">
+        <div class="rail-heading">
+          <span class="section-kicker">BATCH CONTROL</span>
+          <h1>算子配置</h1>
+          <p>事件索引分块映射、确定性聚合与访存核算。</p>
+        </div>
+
+        <section class="control-section">
+          <div class="label-line">
+            <label for="sampleSelect">本地数据样本</label>
+            <span class="micro-tag">JSON</span>
+          </div>
+          <select id="sampleSelect" class="select-control" aria-label="选择本地数据样本"></select>
+          <p class="sample-description" id="sampleDescription">正在读取本地样本…</p>
+          <button class="ghost-button full-width" id="importConfigBtn" type="button">
+            <span class="button-glyph">↥</span> 导入本地配置
+          </button>
+          <input id="configFileInput" type="file" accept=".json,application/json" hidden>
+        </section>
+
+        <section class="control-section">
+          <span class="section-label">输入摘要</span>
+          <div class="input-summary">
+            <div><span>EVENTS</span><strong id="summaryEvents">—</strong></div>
+            <div><span>WINDOWS</span><strong id="summaryWindows">—</strong></div>
+            <div><span>TABLE</span><strong id="summaryTable">—</strong></div>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <div class="label-line">
+            <label for="chunkSize">主分块大小</label>
+            <span class="micro-tag">EVENTS / BLOCK</span>
+          </div>
+          <div class="number-control">
+            <input id="chunkSize" type="number" min="1" step="1" value="8">
+            <span>行</span>
+          </div>
+          <div class="label-line compact-top">
+            <label for="chunkSizes">比较分块配置</label>
+            <span class="micro-tag">CSV</span>
+          </div>
+          <input id="chunkSizes" class="text-control" type="text" value="1, 2, 4, 8, 16, 32" spellcheck="false">
+          <div class="field-help">主分块会自动并入比较列表。</div>
+        </section>
+
+        <section class="control-section">
+          <span class="section-label">低精度累加档位</span>
+          <div class="segmented-control" id="precisionControl" role="group" aria-label="低精度累加档位"></div>
+          <div class="label-line compact-top">
+            <label for="roundingSelect">显式舍入规则</label>
+          </div>
+          <select id="roundingSelect" class="select-control"></select>
+          <div class="label-line compact-top">
+            <label for="toleranceInput">参考比对容差</label>
+            <span class="micro-tag">ABS</span>
+          </div>
+          <input id="toleranceInput" class="text-control" type="number" min="0" step="1e-9" value="1e-9">
+        </section>
+
+        <div class="rail-actions">
+          <button class="primary-button full-width" id="executeBtn" type="button">
+            <span class="run-icon" aria-hidden="true">▶</span>
+            <span>执行整批算子</span>
+            <kbd>⌘ ↵</kbd>
+          </button>
+          <button class="outline-button full-width" id="editInputBtn" type="button">
+            编辑事件清单与嵌入表
+          </button>
+        </div>
+
+        <div class="rail-footer">
+          <span class="footer-dot"></span>
+          <div>
+            <strong>DETERMINISTIC CORE</strong>
+            <small>索引升序 · 逐次归整 · 本地内存</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-stage">
+        <div class="error-banner" id="errorBanner" hidden>
+          <div class="error-icon">!</div>
+          <div class="error-copy">
+            <span class="section-kicker">BATCH REJECTED / ATOMIC</span>
+            <h2 id="errorTitle">输入未被接受</h2>
+            <p id="errorMessage"></p>
+            <div class="error-meta">
+              <span>错误码 <code id="errorCode">—</code></span>
+              <span>配置项 <code id="errorItem">—</code></span>
+            </div>
+            <pre class="error-details" id="errorDetails"></pre>
+          </div>
+        </div>
+
+        <div class="loading-state" id="loadingState">
+          <div class="loading-mark">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="section-kicker">PREPARING BATCH</span>
+          <h2>正在执行分块 Gather 与确定性聚合</h2>
+          <p>读取嵌入行、生成裁决记录并建立参考账目…</p>
+        </div>
+
+        <div id="resultRoot" hidden>
+          <section class="run-hero">
+            <div class="run-title-block">
+              <span class="section-kicker"><i class="live-dot"></i> RUN COMPLETE / LOCAL</span>
+              <h2>嵌入聚合与访存账目</h2>
+              <p id="runSubtitle">—</p>
+              <div class="run-badges" id="runBadges"></div>
+            </div>
+            <div class="metric-grid">
+              <article class="metric-card accent">
+                <span class="metric-label">EVENTS</span>
+                <strong id="metricEvents">—</strong>
+                <small id="metricEventsSub">输入事件总数</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">WINDOWS</span>
+                <strong id="metricWindows">—</strong>
+                <small id="metricWindowsSub">分析窗</small>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">DUP MERGES</span>
+                <strong id="metricDuplicates">—</strong>
+                <small id="metricDuplicatesSub">重复索引合并操作</small>
+              </article>
+              <article class="metric-card warning">
+                <span class="metric-label">MAX ABS ERR</span>
+                <strong id="metricError">—</strong>
+                <small id="metricErrorSub">相对全精度参考</small>
+              </article>
+            </div>
+          </section>
+
+          <nav class="tab-bar" id="tabBar" role="tablist" aria-label="结果视图">
+            <button class="tab-button active" data-tab="aggregate" role="tab" aria-selected="true">聚合矩阵</button>
+            <button class="tab-button" data-tab="adjudication" role="tab" aria-selected="false">重复裁决 <span id="adjudicationCount" class="tab-count">0</span></button>
+            <button class="tab-button" data-tab="errors" role="tab" aria-selected="false">误差账目</button>
+            <button class="tab-button" data-tab="performance" role="tab" aria-selected="false">分块账目</button>
+            <button class="tab-button" data-tab="reference" role="tab" aria-selected="false">参考比对</button>
+            <div class="tab-spacer"></div>
+            <button class="icon-text-button" id="copyResultBtn" type="button">复制 JSON</button>
+            <button class="icon-text-button" id="downloadResultBtn" type="button">下载结果</button>
+          </nav>
+
+          <section class="tab-panel" id="panel-aggregate" role="tabpanel">
+            <div class="panel-card">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">SCATTER-ADD OUTPUT</span>
+                  <h3>逐分析窗嵌入和</h3>
+                  <p>输出顺序固定为分析窗、索引升序、原事件位置。</p>
+                </div>
+                <div class="heading-badges" id="aggregateBadges"></div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table matrix-table" id="aggregateTable"></table>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-heading compact">
+                <div>
+                  <span class="section-kicker">EVENT WINDOW STRIPS</span>
+                  <h3>窗口事件带</h3>
+                  <p>色块为索引；同色连续出现表示重复命中。</p>
+                </div>
+              </div>
+              <div class="window-strips" id="windowStrips"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-adjudication" role="tabpanel" hidden>
+            <div class="panel-card">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">DETERMINISTIC MERGE LOG</span>
+                  <h3>重复索引裁决记录</h3>
+                  <p>每个重复索引按索引升序聚合，组内按原事件位置稳定排序。</p>
+                </div>
+                <span class="rule-chip">INDEX ↑ / POSITION ↑</span>
+              </div>
+              <div class="adjudication-list" id="adjudicationList"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-errors" role="tabpanel" hidden>
+            <div class="ledger-hero">
+              <div>
+                <span class="section-kicker">ROUNDING LEDGER</span>
+                <h3>低精度误差账目</h3>
+                <p id="ledgerDescription">—</p>
+              </div>
+              <div class="ledger-stats" id="ledgerStats"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-heading compact">
+                <div>
+                  <h3>偏差来源</h3>
+                  <p>每个 Scatter-Add 结果按统一规则归整后再进入下一次累加。</p>
+                </div>
+              </div>
+              <div class="source-list" id="errorSources"></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-heading compact">
+                <div>
+                  <h3>逐分析窗误差</h3>
+                  <p>参考值为独立全精度逐条 Gather + 到达序 Scatter-Add。</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="errorTable"></table>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-heading compact">
+                <div>
+                  <h3>分量明细</h3>
+                  <p>展开分析窗查看每个嵌入维度的绝对偏差与相对量级。</p>
+                </div>
+              </div>
+              <div class="component-details" id="componentDetails"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-performance" role="tabpanel" hidden>
+            <div class="performance-hero" id="performanceHero"></div>
+            <div class="panel-card">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">CHUNK CONFIGURATION MATRIX</span>
+                  <h3>分块性能账目</h3>
+                  <p>同一批输入在不同分块大小下的读取结构与耗时。</p>
+                </div>
+                <span class="rule-chip">GATHER ONLY</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="performanceTable"></table>
+              </div>
+            </div>
+            <div class="two-column">
+              <div class="panel-card">
+                <div class="panel-heading compact">
+                  <div>
+                    <h3>主分块逐块明细</h3>
+                    <p id="blockDetailSubtitle">—</p>
+                  </div>
+                </div>
+                <div class="table-scroll tall-table">
+                  <table class="data-table" id="blockTable"></table>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-heading compact">
+                  <div>
+                    <h3>代价如何上浮</h3>
+                    <p>分块配置改变时的成本迁移。</p>
+                  </div>
+                </div>
+                <div class="cost-notes" id="costNotes"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="panel-reference" role="tabpanel" hidden>
+            <div class="reference-hero" id="referenceHero"></div>
+            <div class="panel-card">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-kicker">INDEPENDENT REFERENCE</span>
+                  <h3>逐分析窗比对</h3>
+                  <p>全量逐条 Gather 后按到达序执行 float64 Scatter-Add。</p>
+                </div>
+                <span class="rule-chip" id="referenceToleranceChip">TOL 1e-9</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="referenceTable"></table>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-heading compact">
+                <div>
+                  <h3>差异定位</h3>
+                  <p>仅在不满足容差的分析窗下列出维度与参与事件。</p>
+                </div>
+              </div>
+              <div class="difference-list" id="differenceList"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-overlay" id="editorOverlay" hidden>
+    <div class="editor-drawer" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div class="drawer-head">
+        <div>
+          <span class="section-kicker">RAW INPUT EDITOR</span>
+          <h2 id="editorTitle">事件与嵌入表</h2>
+        </div>
+        <button class="close-button" id="closeEditorBtn" type="button" aria-label="关闭编辑器">×</button>
+      </div>
+      <p class="drawer-description">使用逗号、空格或换行分隔整数；嵌入表保持二维 JSON 数组。应用后会完整替换当前批次。</p>
+      <div class="editor-tabs" id="editorTabs">
+        <button class="editor-tab active" type="button" data-editor-tab="events">事件索引</button>
+        <button class="editor-tab" type="button" data-editor-tab="windows">分析窗标记</button>
+        <button class="editor-tab" type="button" data-editor-tab="embedding">嵌入表</button>
+      </div>
+      <div class="editor-field" id="editor-field-events">
+        <label for="eventsEditor">events[] <span id="eventsEditorCount">0</span></label>
+        <textarea id="eventsEditor" spellcheck="false"></textarea>
+      </div>
+      <div class="editor-field" id="editor-field-windows" hidden>
+        <label for="windowsEditor">windows[] <span id="windowsEditorCount">0</span></label>
+        <textarea id="windowsEditor" spellcheck="false"></textarea>
+      </div>
+      <div class="editor-field" id="editor-field-embedding" hidden>
+        <label for="embeddingEditor">embedding_table.values[][] <span id="embeddingEditorCount">0 × 0</span></label>
+        <textarea id="embeddingEditor" class="embedding-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="editor-error" id="editorError" hidden></div>
+      <div class="drawer-actions">
+        <button class="ghost-button" id="cancelEditorBtn" type="button">取消</button>
+        <button class="primary-button" id="applyEditorBtn" type="button">应用并执行</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</body>
+</html>
