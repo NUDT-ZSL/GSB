@@ -1,18 +1,204 @@
-药物化学研究员在候选分子虚拟筛选阶段，面对一批来自不同供应商、表示方式不统一的分子结构文件，需要先用计算手段预测关键理化性质与活性，再按目标性质和预测可靠性排出优先合成名单。当前困难有三：同一分子可能以芳香/脂肪交替、互变异构或盐形式出现，若不规范化则描述符计算失真；候选库中部分分子缺少目标性质标注，模型只能基于少量标注样本学习；湿实验预算有限，排序不仅要看预测值，还要权衡模型对该分子的不确定程度。研究员希望在本机离线完成从结构规范化、特征计算、模型训练到批量预测与排序的全流程，并能用留出集和人工构造分子库检验预测误差与排序合理性。
+# 离线分子性质筛选流水线（molscreen）
 
-任务环境与准备：
-在 Linux（WSL Ubuntu）下准备 Python 3 运行环境，并安装 NumPy 与 RDKit，用于分子解析、规范化与描述符计算。
-准备题目自带的候选分子库、标注集与人工构造校验分子库文件，均放在工作目录的 data/ 下，无需联网下载。
+本项目在 Linux/WSL Ubuntu 上离线完成：
 
-业务要求：
-1. 实现分子结构规范化：读取候选库中 SMILES 字符串，按固定规则做去盐、电荷中和、芳香化统一与互变异构体选择，输出规范 SMILES 及规范化日志；对无法解析的条目记录错误码并跳过，不中断整批处理。
-2. 基于规范化结构计算分子描述符与图编码特征：至少包含分子量、脂水分配系数、氢键供体/受体数、可旋转键数、拓扑极性表面积与环形子结构计数，并输出每个候选的特征向量与缺失/越界标记。
-3. 利用标注分子集训练目标性质回归模型：按给定训练/验证/留出划分进行拟合，输出验证集与留出集的 RMSE、MAE 与决定系数，并保存模型参数与特征标准化统计量供后续批量预测复用。
-4. 对未标注候选库执行批量预测并量化不确定性：每个候选输出预测值、基于模型集成或残差估计的不确定性分数，并标记特征分布明显偏离训练集的高风险候选。
-5. 按照目标性质与不确定性生成筛选排序：排序需综合预测值与不确定性惩罚，支持研究员指定阈值和入选名额，输出排序列表、入选名单及每个候选的入选/排除理由。
-6. 提供独立校验入口：对人工构造的已知性质小分子库执行预测并输出逐分子误差，同时报告排序命中率（命中真实高活性分子比例），校验结果与训练流程解耦，不依赖训练时随机种子。
-7. 对输入边界进行防御性处理：检测分子量超出合理范围、特征含 NaN/无穷、候选库为空、标注集正负样本比例极端等情形，返回对应业务错误码与处理建议，不产生静默错误结果。
-8. 生成可追溯的筛选报告：汇总规范化统计、模型评估指标、候选排序表与不确定性分布，报告采用结构化 JSON 与可读文本两种形式，字段命名统一且包含本次运行的数据指纹。
+1. SMILES 去盐、电荷中和、芳香化统一、规范互变异构体选择；
+2. RDKit 描述符 + Morgan 图指纹特征计算与缺失/越界检查；
+3. 自助岭回归集成训练、验证/留出评估、模型参数持久化；
+4. 批量预测、集成方差 + OOB 残差不确定性、适用域/高风险标记；
+5. 预测值减不确定性惩罚的综合排序、阈值与合成名额筛选；
+6. 使用已保存模型的独立人工校验，报告 RMSE/MAE/R²、逐分子误差和 Top-K 命中率；
+7. 业务错误码、可追溯 JSON/文本报告和数据指纹。
 
-验收：
-用人工分子库与留出集验证预测误差、排序命中及异常输入的错误码与报告完整性。
+## 环境与安装
+
+```bash
+cd /path/to/project
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+`numpy` 与 `rdkit` 即可运行完整流程；模型使用 NumPy 实现，不依赖 scikit-learn。
+
+## 一键验收
+
+```bash
+python3 -m molscreen demo \
+  --data-dir data \
+  --output runs/demo \
+  --threshold 5.5 \
+  --top-k 8 \
+  --activity-threshold 6.0
+```
+
+输出：
+
+```text
+runs/demo/screen/
+  report.json              结构化筛选报告
+  report.txt               可读筛选报告
+  model.json               模型参数、标准化统计量、适用域参数
+  normalization_log.csv/.json
+  features.csv             每个候选的完整特征向量
+  predictions.csv          预测值、不确定性、高风险标记
+  ranking.csv              综合排序及入选/排除原因
+runs/demo/validation/
+  validation_report.json   独立校验报告
+  validation_report.txt
+  predictions.csv          逐分子预测与真实值、绝对误差
+```
+
+## 分步运行
+
+### 训练、预测与筛选
+
+```bash
+python3 -m molscreen screen \
+  --candidates data/candidate_library.csv \
+  --labels data/labeled_set.csv \
+  --output runs/screen \
+  --threshold 5.5 \
+  --top-k 8 \
+  --direction higher_is_better \
+  --uncertainty-penalty 1.0 \
+  --target-name activity_pIC50
+```
+
+关键参数：
+
+- `--threshold`：原始预测值的入选阈值；高优目标要求预测值 `>= threshold`，低优目标要求 `<= threshold`。
+- `--top-k`：最多入选分子数；规范化重复结构不会重复占用名额。
+- `--uncertainty-penalty`：综合分 `priority_score = 方向化预测值 - penalty × uncertainty` 中的惩罚系数。
+- `--exclude-high-risk`：默认只标记高风险并扣分；加此参数后硬性排除超出适用域的候选。
+- `--ood-z-threshold`：连续描述符标准化 z 分数的偏离阈值，默认 3。
+- `--no-tautomer`：关闭规范互变异构体选择，用于对照实验。
+- `--train-seed`：仅控制训练集自助采样；独立校验命令没有随机种子参数。
+
+### 独立校验
+
+```bash
+python3 -m molscreen validate \
+  --model runs/screen/model.json \
+  --dataset data/validation_library.csv \
+  --output runs/validation \
+  --top-k 6 \
+  --activity-threshold 6.0
+```
+
+校验仅加载模型并执行确定性预测，不重新训练，也不使用训练时的随机种子。
+若数据含 `active/is_active/high_activity` 列，则优先使用该真实高活性标签；
+否则用 `--activity-threshold`，再缺省时使用真实活性的上四分位（高优）或下四分位（低优）。
+
+`ranking_hit_rate = Top-K 命中的真实高活性分子数 / 真实高活性分子总数`（召回率）；
+报告同时给出 `precision_at_k`、`recall_at_k` 和 Spearman 相关。
+
+## 输入格式
+
+支持 CSV、TSV、JSON、JSONL 和 `.smi`。CSV/JSON 推荐字段：
+
+| 含义 | 推荐列名 | 可识别别名 |
+| --- | --- | --- |
+| 唯一编号 | `id` | `candidate_id`, `molecule_id`, `compound_id`, `name` |
+| 结构 | `smiles` | `SMILES`, `canonical_smiles`, `structure` |
+| 目标值 | `target` / `activity` | `activity_pIC50`, `pIC50`, `y`, `value` |
+| 划分 | `split` | `train` / `validation` / `holdout` 及其常见别名 |
+| 真实高活性 | `active` | `is_active`, `high_activity`（可选） |
+
+`labeled_set.csv` 应含 `split`；若完全没有 `split` 列，流水线会用规范化 SMILES 的
+SHA-256 做确定性划分。若个别行缺失 `split` 或出现非法值，会返回
+`E_MISSING_SPLIT` / `E_INVALID_SPLIT`，不会静默猜测。
+
+## 规范化规则
+
+固定顺序：RDKit 解析 → Cleanup → 选择最大有机片段（去盐） → 去显式氢 →
+Uncharger 电荷中和 → Normalizer → 规范互变异构体 → 再次 Cleanup/Uncharger →
+RDKit 芳香化与立体化学规范化 → 规范 SMILES。
+
+日志逐条记录：
+
+- 原 SMILES、规范 SMILES、成功/跳过；
+- 移除片段及数量、电荷中和、Normalizer、互变异构体是否改变结构；
+- 解析或规范化错误码、残余形式电荷、重原子数；
+- 后续特征阶段状态与错误码。
+
+单条非法结构只跳过并记录错误，不中断整批；若所有候选都无效，流程返回业务错误。
+
+## 特征
+
+至少包含业务要求的：
+
+`molecular_weight`, `logp`, `hbd`, `hba`, `rotatable_bonds`, `tpsa`, `ring_count`。
+
+另含芳香/脂肪/饱和环、杂环数、重原子数、杂原子数、FractionCSp3、LabuteASA、
+BertzCT、Chi0/Chi1、Kappa1/2、EState、BalabanJ，以及 64 位 radius=2 Morgan 图指纹。
+
+每个候选输出 87 维特征向量，并附带：
+
+- `missing_features`：NaN/无穷特征；
+- `out_of_range_features`：越界描述符；
+- `W_FEATURE_OUT_OF_RANGE` / `E_NONFINITE_FEATURE` /
+  `E_MOLECULAR_WEIGHT_OUT_OF_RANGE` 等诊断码。
+
+默认合理分子量范围为 `10–2000 Da`，可由 `--min-mw/--max-mw` 调整。
+
+## 模型、不确定性与排序
+
+- 训练：对训练划分做固定种子的 bootstrap，拟合多个标准化岭回归成员。
+- 持久化：`model.json` 保存全局/成员标准化均值与尺度、系数、截距、OOB 残差、
+  适用域参数和训练元数据。
+- 不确定性：`sqrt(集成预测方差 + OOB 残差方差)`，并输出 90% 近似预测区间。
+- 高风险：连续描述符的 `max_abs_z` 超过阈值，或 RMS novelty score 超过训练 P99；
+  Morgan 稀疏位不参与该判定，避免把正常新骨架误判为异常。
+- 排序：默认高优，`priority_score = prediction - penalty × uncertainty`；
+  低优时对预测值取负。先按综合分排序，再检查阈值和名额。
+
+每个候选均输出 `decision`、`decision_code`、`decision_reason`：
+`SELECTED`、`BELOW_THRESHOLD`、`OUTSIDE_TOP_K`、`DUPLICATE_CANONICAL`、
+`HIGH_RISK_EXCLUDED`。
+
+## 主要业务错误码
+
+| 错误码 | 含义 |
+| --- | --- |
+| `E_EMPTY_FILE` | 文件不存在或不可用 |
+| `E_EMPTY_CANDIDATE_LIBRARY` | 候选库为空 |
+| `E_EMPTY_LABELED_SET` | 标注集为空 |
+| `E_EMPTY_VALIDATION_LIBRARY` | 独立校验集为空 |
+| `E_SCHEMA_INVALID` | 缺少 SMILES/目标列 |
+| `E_INVALID_SMILES` / `E_EMPTY_SMILES` | 单条结构非法/为空，记录后跳过 |
+| `E_NO_VALID_CANDIDATES` | 无候选通过结构或特征检查 |
+| `E_MOLECULAR_WEIGHT_OUT_OF_RANGE` | 分子量越界 |
+| `E_NONFINITE_FEATURE` | 特征含 NaN/无穷 |
+| `E_INVALID_TARGET` / `E_MISSING_TARGET` | 目标值非法/缺失 |
+| `E_INSUFFICIENT_TRAINING_DATA` | 有效训练样本少于 8 |
+| `E_EXTREME_CLASS_IMBALANCE` | 二分类少数类低于 `--min-class-fraction` |
+| `E_EMPTY_SPLIT` / `E_INVALID_SPLIT` / `E_MISSING_SPLIT` | 划分缺失或非法 |
+| `E_FEATURE_SCHEMA_MISMATCH` | 模型特征定义与当前流水线不一致 |
+| `E_MODEL_NOT_FOUND` / `E_MODEL_INVALID` | 模型缺失/损坏 |
+| `E_THRESHOLD_INVALID` / `E_TOP_K_INVALID` | 阈值或名额参数非法 |
+
+运行失败时仍会在输出目录写入 `report.json`、`error_report.json` 和
+`error_report.txt`，包含错误码、处理建议与上下文，不会静默返回空结果。
+
+## 演示数据与限制
+
+`data/` 中数据是**合成演示数据**，不是真实湿实验测量：
+
+- 60 个带显式划分的标注分子（40 train / 10 validation / 10 holdout）；
+- 24 个独立人工构造校验分子；
+- 45 条候选，包含盐、Kekulé/芳香重复、互变异构体、非法 SMILES、空 SMILES
+  和超出分子量范围的条目。
+
+目标值由固定的物化性质线性代理公式叠加确定性小扰动生成，仅用于验收
+规范化、建模、误差、排序和可追溯报告逻辑。生产使用时必须替换为可靠实验标签，
+并在外部独立集上重新评估适用域。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖规范化等价性、必需描述符/图编码、完整训练预测报告、重复结构去重、
+独立校验确定性、空候选库、分子量越界、非有限特征和极端二分类不平衡。
