@@ -1,0 +1,109 @@
+{
+  "by_page_type": {
+    "index": 15,
+    "table": 65
+  },
+  "by_table": {
+    "alarm_water_quality": 17,
+    "history_water_quality": 62,
+    "pipeline_metadata": 1
+  },
+  "formula": "allocated[p] = hot_count[p] + headroom[p] (if hot), otherwise min(8, distinct_pages[p]) + remainder_share[p]",
+  "partitions": [
+    {
+      "allocated_capacity": 5,
+      "allocation_reason": "hot_page_count + deterministic headroom",
+      "base_capacity": 5,
+      "demand_accesses": 52,
+      "hot_page_count": 4,
+      "hot_pages": [
+        1000,
+        1001,
+        1002,
+        1003
+      ],
+      "observed_distinct_pages": 4,
+      "page_type": "index",
+      "partition_id": "alarm_water_quality|index",
+      "remaining_share": 0,
+      "table": "alarm_water_quality",
+      "trace_event_count": 52
+    },
+    {
+      "allocated_capacity": 12,
+      "allocation_reason": "hot_page_count + deterministic headroom",
+      "base_capacity": 12,
+      "demand_accesses": 130,
+      "hot_page_count": 10,
+      "hot_pages": [
+        1100,
+        1101,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106,
+        1107,
+        1108,
+        1109
+      ],
+      "observed_distinct_pages": 10,
+      "page_type": "table",
+      "partition_id": "alarm_water_quality|table",
+      "remaining_share": 0,
+      "table": "alarm_water_quality",
+      "trace_event_count": 130
+    },
+    {
+      "allocated_capacity": 10,
+      "allocation_reason": "cold minimum + proportional share of remaining capacity by demand accesses",
+      "base_capacity": 8,
+      "demand_accesses": 8,
+      "hot_page_count": 0,
+      "hot_pages": [],
+      "observed_distinct_pages": 8,
+      "page_type": "index",
+      "partition_id": "history_water_quality|index",
+      "remaining_share": 2,
+      "table": "history_water_quality",
+      "trace_event_count": 8
+    },
+    {
+      "allocated_capacity": 52,
+      "allocation_reason": "cold minimum + proportional share of remaining capacity by demand accesses",
+      "base_capacity": 8,
+      "demand_accesses": 160,
+      "hot_page_count": 0,
+      "hot_pages": [],
+      "observed_distinct_pages": 162,
+      "page_type": "table",
+      "partition_id": "history_water_quality|table",
+      "remaining_share": 44,
+      "table": "history_water_quality",
+      "trace_event_count": 320
+    },
+    {
+      "allocated_capacity": 1,
+      "allocation_reason": "cold minimum + proportional share of remaining capacity by demand accesses",
+      "base_capacity": 1,
+      "demand_accesses": 1,
+      "hot_page_count": 0,
+      "hot_pages": [],
+      "observed_distinct_pages": 1,
+      "page_type": "table",
+      "partition_id": "pipeline_metadata|table",
+      "remaining_share": 0,
+      "table": "pipeline_metadata",
+      "trace_event_count": 1
+    }
+  ],
+  "plan": {
+    "alarm_water_quality|index": 5,
+    "alarm_water_quality|table": 12,
+    "history_water_quality|index": 10,
+    "history_water_quality|table": 52,
+    "pipeline_metadata|table": 1
+  },
+  "pool_capacity": 80,
+  "rule": "Hot partitions reserve all alarm-hot pages plus up to 2 headroom pages. Cold partitions reserve min(8, observed distinct pages). The remaining capacity is assigned among cold partitions in proportion to demand access count using largest remainder, with lexical tie-breaks."
+}

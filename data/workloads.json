@@ -1,0 +1,27 @@
+{
+  "description": "Alarm queries repeatedly visit a small hot set. Historical queries scan the partitioned wide table in ascending page order. Alarm probes are interleaved during the scan so pollution is directly observable.",
+  "phases": {
+    "alarm_tail": "Five post-scan alarm queries used for tail-latency comparison.",
+    "history_scan": "History index plan, sequential table scan, explicit prefetch fills, and interleaved alarm probes.",
+    "warmup": "Alarm working set is warmed before the historical scan."
+  },
+  "prefetch_policy": {
+    "lookahead_pages": 2,
+    "scope": "history_water_quality table pages only",
+    "trace_encoding": "After two sequential demand pages, prefetch the next two pages as explicit event_kind=prefetch records. The final lookahead overshoots the scanned range by two pages.",
+    "trigger_run": 2
+  },
+  "schema_version": 1,
+  "workloads": {
+    "alarm": {
+      "access_shape": "small repeated working set over alarm index and data pages",
+      "description": "latest water-quality alarm lookup",
+      "hot_set": "page_map.hot_for_alarm == true"
+    },
+    "history_scan": {
+      "access_shape": "long ascending sequential scan over history table pages",
+      "description": "cross-year historical water-quality query",
+      "prefetch_scope": "history_water_quality table pages only"
+    }
+  }
+}
