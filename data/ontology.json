@@ -1,0 +1,119 @@
+{
+  "name": "标准化术语本体",
+  "version": "1.0",
+  "entity_types": [
+    "field",
+    "method",
+    "metric",
+    "organization"
+  ],
+  "entities": {
+    "artificial_intelligence": {
+      "types": ["field"],
+      "label": "人工智能"
+    },
+    "natural_language_processing": {
+      "types": ["field"],
+      "label": "自然语言处理"
+    },
+    "computer_vision": {
+      "types": ["field"],
+      "label": "计算机视觉"
+    },
+    "machine_learning": {
+      "types": ["field"],
+      "label": "机器学习"
+    },
+    "deep_learning": {
+      "types": ["field"],
+      "label": "深度学习"
+    },
+    "transformer": {
+      "types": ["method"],
+      "label": "Transformer"
+    },
+    "bert": {
+      "types": ["method"],
+      "label": "BERT"
+    },
+    "cnn": {
+      "types": ["method"],
+      "label": "卷积神经网络"
+    },
+    "lab_a": {
+      "types": ["organization"],
+      "label": "甲实验室"
+    },
+    "lab_b": {
+      "types": ["organization"],
+      "label": "乙实验室"
+    },
+    "accuracy": {
+      "types": ["metric"],
+      "label": "准确率"
+    },
+    "f1": {
+      "types": ["metric"],
+      "label": "F1 值"
+    }
+  },
+  "relations": {
+    "is_a": {
+      "label": "属于",
+      "domain": ["method", "field"],
+      "range": ["field", "method"],
+      "cardinality": {"max_per_head": 1},
+      "mutex": ["part_of"],
+      "aliases": ["subclass_of"]
+    },
+    "part_of": {
+      "label": "组成部分",
+      "domain": ["method", "field"],
+      "range": ["field"],
+      "cardinality": {"max_per_head": 1},
+      "mutex": ["is_a"]
+    },
+    "broader_than": {
+      "label": "上位概念",
+      "domain": ["field"],
+      "range": ["field"]
+    },
+    "narrower_than": {
+      "label": "下位概念",
+      "domain": ["field"],
+      "range": ["field"],
+      "parent_relation": "broader_than"
+    },
+    "evaluated_by": {
+      "label": "评估指标",
+      "domain": ["method"],
+      "range": ["metric"]
+    },
+    "developed_by": {
+      "label": "研发机构",
+      "domain": ["method"],
+      "range": ["organization"],
+      "cardinality": {"max_per_head": 1},
+      "mutex": ["maintained_by"]
+    },
+    "maintained_by": {
+      "label": "维护机构",
+      "domain": ["method"],
+      "range": ["organization"],
+      "cardinality": {"max_per_head": 1},
+      "mutex": ["developed_by"]
+    },
+    "related_to": {
+      "label": "相关概念",
+      "domain": ["field"],
+      "range": ["field"]
+    },
+    "legacy_link": {
+      "label": "缺少定义域的旧关系",
+      "range": ["field"]
+    }
+  },
+  "relation_hierarchy": {
+    "narrower_than": {"parent": "broader_than"}
+  }
+}
