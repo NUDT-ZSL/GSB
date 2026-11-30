@@ -16,3 +16,35 @@
 
 验收：
 固定种子下核对师生词表对齐计数、蒸馏损失有限且下降、领域增益与通用遗忘幅度可复算，并验证中断续训记录一致。
+
+---
+
+## 项目使用说明（已实现）
+
+环境：Python 3 + NumPy，全部离线，固定种子（默认 42）生成模型与语料。
+
+### 命令行
+
+```bash
+python3 main.py setup                 # 生成词表/教师/学生（含通用语料预训练）/合成语料
+python3 main.py align                 # 词表对齐：runs/vocab_map.json + runs/alignment_report.json
+python3 main.py train --run-id T2_r60 --temperatures 2.0 --ratio 0.6 --epochs 3
+python3 main.py resume --run-id T2_r60 --epochs 5   # 从最近检查点续训到目标轮数
+python3 main.py evaluate --run-id T2_r60            # 留出集领域增益 / 通用遗忘
+python3 main.py report                # runs/summary.md + runs/eval_report.json
+python3 main.py interactive           # 交互式工作台（无参数时默认进入）
+python3 verify.py                     # 验收：10 项检查（对齐计数/损失有限且下降/续训一致等）
+```
+
+### 关键设计
+
+- 词表对齐：重合词/特殊符号按词名映射；学生独有词位置填充 0 并在损失中掩蔽；
+  教师独有词概率质量裁剪后重归一化，裁剪与重归一质量计入对齐报告。
+- 蒸馏：logits 除以温度后走 logsumexp 稳定 softmax，KL 以 p_t>0 掩码路径计算，
+  低温度极端峰值下损失与梯度保持有限；学习率校验 + 全局梯度范数裁剪。
+- 混合批次：n_domain(step) = floor((step+1)·B·r) − floor(step·B·r)，用 Fraction
+  精确计算，余数按确定位置进位，每步记录实际配比。
+- 检查点：每轮保存，带 `checkpoint_version`；随机性由 (seed, epoch) 派生，
+  续训与不间断训练逐轮损失完全一致；旧版本检查点拒绝加载（E_CKPT_VERSION）。
+- 业务错误码：E_TEMP_INVALID / E_RATIO_INVALID / E_INDEX_RANGE /
+  E_CKPT_VERSION / E_CKPT_MISSING / E_STATE / E_PARAM，交互模式下出错不退出。
