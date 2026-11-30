@@ -1,0 +1,42 @@
+{
+  "business_time_window_seconds": 300,
+  "severity_priority": {
+    "critical": 300,
+    "high": 200,
+    "medium": 100
+  },
+  "failure_codes": {
+    "CONSUMER_TIMEOUT": {
+      "category": "temporary",
+      "reason": "消费超时，告警载荷完整，可安全重放"
+    },
+    "BROKER_UNAVAILABLE": {
+      "category": "temporary",
+      "reason": "消息中间件短暂不可用，可在恢复后重放"
+    },
+    "SCHEMA_INVALID": {
+      "category": "format",
+      "reason": "告警载荷不符合监测平台消息契约，必须先修正"
+    },
+    "POLICY_EXPIRED": {
+      "category": "business_rejected",
+      "reason": "告警已超过业务处置时限，规则拒绝重放"
+    },
+    "MANUAL_OVERRIDE_ALLOWED": {
+      "category": "business_rejected",
+      "reason": "业务侧拒绝，但规则允许人工审批后重放",
+      "replay_allowed": true
+    }
+  },
+  "retry_policy": {
+    "max_retries": 5,
+    "exhausted_category": "temporary",
+    "exhausted_still_replayable": true
+  },
+  "business_rejection": {
+    "allowed_codes": [
+      "MANUAL_OVERRIDE_ALLOWED"
+    ],
+    "approval_required": true
+  }
+}
