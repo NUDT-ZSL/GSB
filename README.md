@@ -1,19 +1,297 @@
-语言学习平台的教师每周要批阅大量普通话朗读作业，学习者上传的是手机录制的单声道朗读音频，配合课文目标文本与平台自带的音素词典。教师目前只能整体听一遍给出笼统评语，说不出哪个字的哪个音发错了，学习者拿到反馈后也无从下手。平台希望把这些朗读音频自动处理成一份可逐条核对的诊断结果：先找出真正有朗读内容的语音段，再把每段语音与目标音素序列对齐到毫秒级边界，逐音素给出评分并标出替换、遗漏、插入三类偏误，最后汇总到单词与句子并提供可执行的改进建议。难点在于学习者会停顿、重读、拉长韵母，也可能漏读整句，对齐与偏误判定必须能在这些边界下给出稳定且可复核的结论。
+# 普通话朗读逐音素诊断服务
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）上的 Python 运行环境，使用仓库内虚拟环境或本机环境安装 NumPy、FastAPI 与 uvicorn，并确保可启动本地服务。
-在仓库内放置题目自带的单声道 WAV 朗读样本、目标文本、含参考音素向量的音素词典与人工标注偏误清单，所有样本固定且不依赖外部下载。
-提供启动 FastAPI 服务的入口与端口约定，评测时通过本地请求提交作业并查询报告，不依赖线上服务或真实账号。
+离线、确定性、可复核的普通话朗读批阅服务。输入单声道 WAV 与目标文本，输出：
 
-业务要求：
-1. 读取单声道 WAV 朗读音频与采样率参数，以固定帧长和帧移计算短时能量与谱特征，结合滑动背景噪声估计做语音活动检测，输出有效语音段的起止采样点；对纯静音、全段噪声和仅含单个音节的极端输入必须给出可区分的判定结果而非空列表。
-2. 依据音素词典把目标文本展开为带词边界的音素序列，支持同一词条的多条发音变体，并在多个变体之间依据声学相近度选择对齐路径；词典中缺失的词返回带词条与位置的明确错误，不得静默跳过。
-3. 在语音活动检测得到的有效段内对音素序列做强制对齐，输出每个音素的起止帧与采样点边界，边界满足单调递增且不越界；对齐算法需允许学习者拉长、停顿与轻微重复，同时给出每个音素的对齐置信度。
-4. 为每个对齐音素提取声学与韵律特征，包括基于梅尔频带的谱包络距离、音素时长比与基频走势偏离，并与音素词典附带的参考音素向量比较；特征提取必须与对齐边界一致，边界变化时特征随之变化。
-5. 按可配置阈值把特征偏差判定为替换、遗漏、插入三类偏误，输出每处偏误的位置、涉及的目标音素、置信度与判定依据；阈值配置变化只影响判定结果，不得改变已对齐边界，且同一输入在固定阈值下结果必须完全一致。
-6. 将音素级结果按词边界与句边界聚合为单词评分、句子评分与整体评分，说明每级评分的加权方式与参与音素数量；当发生遗漏或插入导致音素数量与目标不一致时，聚合必须给出可解释的扣分来源。
-7. 为每个判定为替换或遗漏的音素生成改进建议，建议需引用该音素的实际声学偏差方向与目标发音要点；同一偏误在不同词中重复出现时应合并为一条高频问题并列出出现次数。
-8. 以 FastAPI 提供提交朗读作业与查询诊断报告的接口，逐音素评分账本与错误片段索引须持久化为可复核的结构，报告能按作业标识重新取回并与首次提交结果一致；非法音频、缺失词典条目、采样率不支持分别返回可区分的业务错误码。
+- 自适应噪声基线 VAD 与有效语音段采样点；
+- 目标词/句/音素展开与多发音变体选择；
+- 毫秒级音素边界、逐音素置信度和对齐账本；
+- 梅尔谱包络、时长比、基频走势特征；
+- 替换、遗漏、插入三类偏误；
+- 单词/句子/整体评分及扣分来源；
+- 引用实际偏差方向与发音要点的改进建议；
+- 按作业号持久化并可原样复取的 JSON 报告、账本、错误索引和错误音频片段。
 
-验收：
-提交含人工标注偏误的朗读样本，核对语音段边界、逐音素对齐边界与三类偏误定位，并验证报告可按作业标识原样取回。
+实现不依赖在线 ASR、真实账号或外部下载。固定样本、词典、参考音素向量和人工标注均在仓库内。
+
+## 启动
+
+环境要求：Linux/WSL Ubuntu，Python 3.10+。
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+./run.sh
+```
+
+默认监听 `127.0.0.1:8000`，可覆盖：
+
+```bash
+HOST=0.0.0.0 PORT=8000 ./run.sh
+```
+
+等价命令：
+
+```bash
+python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+交互式文档：`http://127.0.0.1:8000/docs`
+
+健康检查：`GET http://127.0.0.1:8000/health`
+
+支持的音频为单声道整数 PCM WAV，采样率 `8000` 或 `16000 Hz`。其他采样率返回独立业务错误码。
+
+## 固定数据
+
+| 文件 | 用途 |
+|---|---|
+| `data/samples/learner_clean.wav` | 无故意偏误的朗读 |
+| `data/samples/learner_errors.wav` | 含遗漏、替换、插入和拉长韵母的朗读 |
+| `data/samples/learner_sentence_omission.wav` | 整句漏读 |
+| `data/samples/single_syllable.wav` | 仅一个“好”音节 |
+| `data/samples/silence.wav` | 纯数字静音 |
+| `data/samples/stationary_noise.wav` | 全段平稳噪声 |
+| `data/samples/unsupported_44100.wav` | 44.1 kHz 错误采样率测试 |
+| `data/invalid_audio.wav` | 非法音频测试 |
+| `data/samples/reference_calibration.wav` | 词典参考向量的固定校准音频 |
+| `data/lexicon.json` | 词条、多发音变体、24 维参考向量、时长和发音要点 |
+| `data/annotations/learner_errors.json` | 人工偏误标注 |
+| `data/annotations/learner_sentence_omission.json` | 整句漏读人工标注 |
+| `data/assignments/*.json` | 作业目标文本及样本索引 |
+
+`scripts/generate_fixtures.py` 可确定性重生成这些固定资产；评测不要求重生成，仓库中的文件即为固定输入。
+
+`learner_errors.wav` 的人工标注期望为：
+
+- “是”整词遗漏，目标音素 `sh`、`i4` 均为遗漏；
+- “国”的韵母 `uo2` 被读成开口的 `a`，为替换；
+- “天”和“气”之间多出 `l`、`e5` 一段，为两个插入音素；
+- “好”的 `ao3` 被明显拉长，但仍应完成正常对齐。
+
+## API
+
+### 提交 multipart 作业
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/jobs \
+  -F 'audio=@data/samples/learner_errors.wav' \
+  -F 'assignment_id=lesson_001' \
+  -F 'job_id=demo-001'
+```
+
+字段：
+
+- `audio`：必填，单声道 PCM WAV；
+- `target_text`：可选；省略时取 `assignment_id` 对应目标文本；
+- `assignment_id`：可选，默认 `lesson_001`；
+- `thresholds`：可选 JSON 字符串，只影响偏误判定，不影响对齐边界；
+- `job_id`：可选；相同作业号且输入、目标、阈值完全一致时幂等返回首次报告。
+
+### 直接提交仓库内固定样本
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/jobs/from-sample \
+  -H 'Content-Type: application/json' \
+  -d '{"sample_name":"learner_errors.wav","assignment_id":"lesson_001","job_id":"demo-001"}'
+```
+
+### 其他接口
+
+| 方法与路径 | 说明 |
+|---|---|
+| `POST /api/jobs/json` | JSON + base64 WAV 提交 |
+| `POST /api/analyze` | multipart 提交别名 |
+| `POST /api/vad` | 只做音频校验和 VAD，便于单独核对极端输入 |
+| `GET /api/jobs/{job_id}/report` | 原样读取首次持久化报告 |
+| `GET /api/jobs/{job_id}/phoneme-ledger` | 逐音素评分账本 |
+| `GET /api/jobs/{job_id}/errors` | 错误片段索引 |
+| `GET /api/jobs/{job_id}/alignment` | 对齐边界与路径摘要 |
+| `GET /api/jobs/{job_id}/snippets/{error_id}.wav` | 下载错误片段 WAV |
+| `GET /api/jobs/{job_id}` | 作业摘要 |
+| `GET /api/assignments` | 固定作业列表 |
+| `GET /api/assignments/{id}` | 单个作业信息 |
+| `GET /api/assignments/{id}/annotation` | 人工标注 |
+| `GET /api/samples/{name}` | 下载固定样本 |
+
+### 阈值
+
+`thresholds` 支持以下键，未给出的键使用默认值：
+
+```json
+{
+  "substitution_spectral_distance": 0.045,
+  "substitution_margin": 0.008,
+  "substitution_f0_semitones": 4.5,
+  "insertion_min_confidence": 0.42,
+  "insertion_min_duration_ms": 50.0,
+  "omission_min_confidence": 0.50
+}
+```
+
+对齐使用固定的 `AlignmentConfig`，诊断阈值不进入对齐 DP。因此只改阈值时，`alignment.phonemes` 和 `alignment.insertions` 的帧/采样点边界保持不变。
+
+## 业务错误码
+
+错误响应统一为：
+
+```json
+{
+  "error": {
+    "code": "invalid_audio",
+    "error_code": "invalid_audio",
+    "message": "...",
+    "details": {}
+  }
+}
+```
+
+| HTTP | code | 场景 |
+|---|---|---|
+| 422 | `invalid_audio` | 非 WAV、损坏、空音频、非单声道、非整数 PCM |
+| 422 | `missing_dictionary_entry` | 目标文本存在词典缺失词条；`details` 含 `word` 与 `position` |
+| 415 | `unsupported_sample_rate` | 采样率不是 8000/16000 Hz |
+| 422 | `invalid_thresholds` | 阈值 JSON 非法或越界 |
+| 404 | `job_not_found` / `assignment_not_found` | 查询不存在对象 |
+| 409 | `service_error` | 复用已存在作业号但输入/阈值不同 |
+
+## 处理流程
+
+### 1. 帧分析与 VAD
+
+- 固定帧长 25 ms、帧移 10 ms；16 kHz 时分别为 400、160 采样点。
+- 每帧计算短时能量、24 带梅尔对数能量、谱平坦度和自相关基频。
+- 背景噪声用 500 ms 滑动窗的 20 分位估计，并与全局 15 分位上限结合。
+- 语音门限 `max(6 dB, 6 dB + 1.8 × 安静帧标准差)`，再做 50 ms 间隔桥接和最短段过滤。
+- 输出 `input_classification`：
+  - `silence`：无有效语音且能量极低；
+  - `noise_only`：持续能量但动态范围小、无可分辨语音起伏；
+  - `single_syllable`：仅一个短语音段；
+  - `speech`：正常多段朗读。
+- `speech_segments[*]` 同时给出帧范围、起始/结束采样点、毫秒边界、时长和平均能量。
+
+纯静音/纯噪声不会伪造语音段，但报告保留 `input_classification`、VAD 指标和目标账本，因此结果不是无法区分的空响应。
+
+### 2. 词典展开
+
+- 使用最长匹配切词，标点产生词边界/句边界。
+- 每个词条可含多个发音变体。
+- 缺词立即抛出 `missing_dictionary_entry`，包含缺失词条、字符位置和句号，不静默跳过。
+- 对每个候选变体组合执行完整对齐，以总对齐代价最小者为选定路径；候选组合上限 64，报告标明是否截断。
+
+### 3. 强制对齐
+
+对齐器是确定性的序列动态规划，状态转移显式区分：
+
+- `match`：目标音素对应一段连续帧；
+- `delete`：目标音素获得 0 帧，即遗漏候选；
+- `insert`：目标序列之外的额外语音段，即插入候选。
+
+时长代价允许拉长和缩短，但受期望时长与最大帧数约束；插入段按每帧代价和到最近音素原型的声学距离约束。对齐结束后，连续插入段再按稳定最近音素轨迹切成单音素插入，例如固定样本中的 `l`、`e5`。
+
+输出契约：
+
+- 每个目标音素有 `start_frame`/`end_frame` 与 `start_sample`/`end_sample`；
+- 目标边界沿 10 ms 帧移非递减、互不重叠并落在 VAD 语音范围内；
+- `alignment.boundaries_monotonic` 和 `boundary_validation` 给出自动校验结果；
+- 每个音素有 `alignment_confidence`，遗漏为删除候选置信度。
+
+### 4. 特征与偏误
+
+以词典参考向量为基准计算：
+
+- 24 带归一化对数梅尔谱包络的余弦距离；
+- 实际/期望时长比；
+- 自相关基频中位数、音节内斜率、与参考音高走势的 RMS 偏差；
+- 低/中/高梅尔频带相对参考的能量方向；
+- 最近的其他音素候选与距离。
+
+特征始终从当前对齐帧集合和采样点边界提取，因此边界变化会改变特征与评分。
+
+判定规则：
+
+- 替换：谱距离超过阈值且其他音素更近，或基频走势超过阈值并有候选；
+- 遗漏：对齐结果为删除候选且置信度超过阈值；
+- 插入：额外语音段时长/置信度超过阈值，并按稳定轨迹逐音素列出。
+
+每条错误均包含位置、涉及目标音素、实际候选、置信度、规则和原始测量值。
+
+### 5. 聚合与建议
+
+- 音素分：55% 谱相似度 + 20% 基频相似度 + 15% 时长相似度 + 10% 对齐置信度；
+- 单词分：按词典期望时长加权的目标音素分，替换分上限低于 55；遗漏在完整目标音素分母中计 0；每个接受的插入额外扣 8 分，最多扣 30；
+- 句子分：按目标音素数加权平均单词分；
+- 整体分：按目标音素数加权平均句子分。
+
+报告显式给出每级参与音素数、匹配数、替换/遗漏/插入数、基础分和扣分来源。
+
+替换/遗漏建议会引用实测偏差方向（低频/中频/高频、基频高低、时长长短）和词典目标发音要点。同一 `(错误类型, 目标音素, 实际音素)` 在多个词中重复出现时合并为一条建议，并记录出现次数和位置。
+
+## 报告与复核
+
+每个作业目录包含：
+
+```text
+data/jobs/{job_id}/
+  input.wav
+  metadata.json
+  report.json
+  phoneme_ledger.json
+  error_index.json
+  error_snippets/{error_id}.wav
+```
+
+关键字段：
+
+- `audio_analysis.vad`：VAD 分类、噪声底、门限、有效段采样点；
+- `alignment.phonemes`：目标音素边界与置信度；
+- `alignment.insertions`：额外语音段轨迹；
+- `phoneme_ledger`：目标音素与插入音素的逐项账本；
+- `errors`：三类错误索引及证据；
+- `words`、`sentences`、`overall`：三级聚合与扣分来源；
+- `improvement_advice`、`high_frequency_issues`：合并后的可执行建议；
+- `diagnosis_fingerprint`：不含作业号/时间的确定性结果指纹；
+- `integrity.report_sha256`：报告完整内容哈希（哈希范围不含 `integrity` 自身）。
+
+报告首次写入后不再重算。`GET /api/jobs/{job_id}/report` 直接读取持久化 JSON，故与首次响应完全一致。相同输入、目标、词典和阈值在不同作业号下具有相同的 `diagnosis_fingerprint`。
+
+## 验收结果
+
+固定样本的当前自动结果：
+
+| 样本 | VAD | 诊断 |
+|---|---|---|
+| `learner_clean.wav` | `speech` | 0 替换 / 0 遗漏 / 0 插入 |
+| `learner_errors.wav` | `speech` | 1 替换、2 遗漏、2 插入 |
+| `learner_sentence_omission.wav` | `speech` | 12 个目标音素遗漏 |
+| `single_syllable.wav` | `single_syllable` | 正常完成“好”的两音素对齐 |
+| `silence.wav` | `silence` | 不伪造语音段，整体分 `null` |
+| `stationary_noise.wav` | `noise_only` | 不伪造语音段，整体分 `null` |
+
+`learner_errors.wav` 的错确定位：
+
+```text
+omission    sh, i4       词“是”
+substitution uo2 -> a    词“国”
+insertion   l, e5        词“天”之后
+```
+
+## 测试
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+pytest -q
+```
+
+测试覆盖：
+
+- 静音/平稳噪声/单音节 VAD 区分；
+- 人工标注中的三类偏误；
+- 采样点单调、不重叠、不越界；
+- 整句漏读的 12 个遗漏；
+- 阈值变化不移动边界；
+- 边界变化导致特征变化；
+- 缺词错误携带词条与位置；
+- API 提交、账本/错误索引、报告原样复取、幂等；
+- 三类业务错误码。
+
