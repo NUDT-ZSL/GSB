@@ -1,0 +1,487 @@
+{
+  "schema_version": 1,
+  "description": "Invalid graphs used to verify locatable validation errors.",
+  "aggregation": {
+    "neighbor_feature_scale": 0.125,
+    "self_loop_coefficient": 0.5,
+    "duplicate_policy": "merge",
+    "tolerance": 1e-12,
+    "buckets": [
+      {
+        "name": "low",
+        "min_degree": 0,
+        "max_degree": 1
+      },
+      {
+        "name": "medium",
+        "min_degree": 2,
+        "max_degree": 4
+      },
+      {
+        "name": "high",
+        "min_degree": 5,
+        "max_degree": null
+      }
+    ]
+  },
+  "precision": {
+    "mode": "low",
+    "fraction_bits": 10,
+    "accumulator_limit": 128.0,
+    "compensated_sum": true,
+    "empty_neighborhood_contribution": [
+      0.05,
+      0.05,
+      0.05
+    ]
+  },
+  "graphs": [
+    {
+      "id": "invalid_degree",
+      "name": "single sodium ion",
+      "nodes": [
+        {
+          "id": "Na0",
+          "features": [
+            0.8,
+            -0.2,
+            0.1
+          ],
+          "degree": 1,
+          "adjacency": []
+        }
+      ],
+      "edges": []
+    },
+    {
+      "id": "invalid_dangling_edge",
+      "name": "four-carbon chain",
+      "nodes": [
+        {
+          "id": "C0",
+          "features": [
+            -0.5,
+            0.2,
+            0.7
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "missing_edge"
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "features": [
+            0.1,
+            0.8,
+            -0.3
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C0",
+              "edge": "e01"
+            },
+            {
+              "neighbor": "C2",
+              "edge": "e12"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "features": [
+            0.4,
+            -0.6,
+            0.2
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e12"
+            },
+            {
+              "neighbor": "C3",
+              "edge": "e23"
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "features": [
+            -0.2,
+            0.3,
+            0.9
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C2",
+              "edge": "e23"
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e01",
+          "source": "C0",
+          "target": "C1",
+          "features": [
+            0.3,
+            -0.1,
+            0.5
+          ],
+          "weight": 1.0
+        },
+        {
+          "id": "e12",
+          "source": "C1",
+          "target": "C2",
+          "features": [
+            -0.4,
+            0.2,
+            0.6
+          ],
+          "weight": 1.25
+        },
+        {
+          "id": "e23",
+          "source": "C2",
+          "target": "C3",
+          "features": [
+            0.7,
+            0.1,
+            -0.2
+          ],
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "invalid_neighbor",
+      "name": "four-carbon chain",
+      "nodes": [
+        {
+          "id": "C0",
+          "features": [
+            -0.5,
+            0.2,
+            0.7
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "X9",
+              "edge": "e01"
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "features": [
+            0.1,
+            0.8,
+            -0.3
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C0",
+              "edge": "e01"
+            },
+            {
+              "neighbor": "C2",
+              "edge": "e12"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "features": [
+            0.4,
+            -0.6,
+            0.2
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e12"
+            },
+            {
+              "neighbor": "C3",
+              "edge": "e23"
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "features": [
+            -0.2,
+            0.3,
+            0.9
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C2",
+              "edge": "e23"
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e01",
+          "source": "C0",
+          "target": "C1",
+          "features": [
+            0.3,
+            -0.1,
+            0.5
+          ],
+          "weight": 1.0
+        },
+        {
+          "id": "e12",
+          "source": "C1",
+          "target": "C2",
+          "features": [
+            -0.4,
+            0.2,
+            0.6
+          ],
+          "weight": 1.25
+        },
+        {
+          "id": "e23",
+          "source": "C2",
+          "target": "C3",
+          "features": [
+            0.7,
+            0.1,
+            -0.2
+          ],
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "id": "invalid_duplicate",
+      "name": "parallel bond sample (error)",
+      "nodes": [
+        {
+          "id": "C0",
+          "features": [
+            0.2,
+            0.4,
+            -0.1
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e0"
+            },
+            {
+              "neighbor": "C1",
+              "edge": "e1"
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "features": [
+            -0.6,
+            0.3,
+            0.8
+          ],
+          "degree": 3,
+          "adjacency": [
+            {
+              "neighbor": "C0",
+              "edge": "e0"
+            },
+            {
+              "neighbor": "C0",
+              "edge": "e1"
+            },
+            {
+              "neighbor": "C2",
+              "edge": "e2"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "features": [
+            0.1,
+            -0.2,
+            0.5
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e2"
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e0",
+          "source": "C0",
+          "target": "C1",
+          "features": [
+            0.4,
+            0.1,
+            -0.3
+          ],
+          "weight": 1.0
+        },
+        {
+          "id": "e1",
+          "source": "C0",
+          "target": "C1",
+          "features": [
+            0.2,
+            -0.5,
+            0.6
+          ],
+          "weight": 0.75
+        },
+        {
+          "id": "e2",
+          "source": "C1",
+          "target": "C2",
+          "features": [
+            -0.2,
+            0.7,
+            0.1
+          ],
+          "weight": 1.0
+        }
+      ],
+      "config": {
+        "aggregation": {
+          "duplicate_policy": "error"
+        }
+      }
+    },
+    {
+      "id": "invalid_endpoint",
+      "name": "four-carbon chain",
+      "nodes": [
+        {
+          "id": "C0",
+          "features": [
+            -0.5,
+            0.2,
+            0.7
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e01"
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "features": [
+            0.1,
+            0.8,
+            -0.3
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C0",
+              "edge": "e01"
+            },
+            {
+              "neighbor": "C2",
+              "edge": "e12"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "features": [
+            0.4,
+            -0.6,
+            0.2
+          ],
+          "degree": 2,
+          "adjacency": [
+            {
+              "neighbor": "C1",
+              "edge": "e12"
+            },
+            {
+              "neighbor": "C3",
+              "edge": "e23"
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "features": [
+            -0.2,
+            0.3,
+            0.9
+          ],
+          "degree": 1,
+          "adjacency": [
+            {
+              "neighbor": "C2",
+              "edge": "e23"
+            }
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e01",
+          "source": "C0",
+          "target": "C3",
+          "features": [
+            0.3,
+            -0.1,
+            0.5
+          ],
+          "weight": 1.0
+        },
+        {
+          "id": "e12",
+          "source": "C1",
+          "target": "C2",
+          "features": [
+            -0.4,
+            0.2,
+            0.6
+          ],
+          "weight": 1.25
+        },
+        {
+          "id": "e23",
+          "source": "C2",
+          "target": "C3",
+          "features": [
+            0.7,
+            0.1,
+            -0.2
+          ],
+          "weight": 1.0
+        }
+      ]
+    }
+  ]
+}

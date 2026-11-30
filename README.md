@@ -1,19 +1,151 @@
-药物筛选团队在评估一批小分子候选物的水溶性与毒性倾向时，需要为分子性质预测网络的前向链路提供邻域聚合结果。每个分子被表示成带节点特征与边特征的图：原子是节点，化学键是边，邻接表按节点记录其邻居与对应边的编号，节点度差异极大——环上原子邻域长而稠，侧链末端原子常只有一两个邻居，少数金属离子甚至没有键记录。此前的实现先单独把每条边的消息取到连续缓冲，再另起一轮把消息散加回节点，两遍访存既拖慢筛选批处理，又因为累加次序随线程调度变化，同一分子两次运行会给出末位不同的结果，复现性审阅无法通过。团队希望得到一个融合单遍的聚合内核：按节点度分桶组织变长邻域，在同一次遍历中完成边消息取值与归约，对空邻域与自环单独定规则，并在低精度模式下给出可控的误差上界。
+# 分子图确定性邻域聚合
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）上的 Python 3 运行环境，并用 pip 安装 NumPy。
-在工作目录下放置本地分子图样本文件（节点特征、边特征、邻接表与精度配置），全部由人工构造，不依赖外部数据库或网络。
-运行入口为 Python 脚本，输出逐节点聚合结果、运行账目与误差报告的 JSON 文件。
+该工作区提供一套不依赖外部数据库/网络的分子图邻域聚合示例。输入是人工构造的原子-化学键图，内核按节点度分桶，在一个融合循环中完成边消息读取与逐节点归约，并与独立的朴素逐邻域循环逐节点核对。
 
-业务要求：
-1. 从本地分子图样本读取节点特征、边特征与邻接表，校验度声明与邻接项数一致，对悬空边编号、越界邻居和重复边给出可定位到分子与节点的错误对象，合法图才进入聚合。
-2. 实现按节点度分桶的变长邻域组织：低度、中度和高度节点分入不同桶，同桶内邻域长度接近以减少填充浪费，并输出每桶节点数、邻域总项数与桶内最大度差等统计供后续调参。
-3. 把边特征取值与逐节点归约融合为一次邻域遍历，禁止先物化完整的边消息矩阵再归约；同一节点的所有贡献必须在一次顺序扫描中累加完毕，中间结果仅保留每节点累加器。
-4. 为无键记录的孤立原子输出预先声明的空邻域常量贡献并附标记；自环边按声明的自环系数单独计入且不得与重复边混淆，重复边按去重后权重保留或按声明规则合并，三种情形在结果中可区分。
-5. 在低精度模式下提供受控累加：按声明的小数位宽对贡献与累加器做量化，累加器设置饱和上限，提供累加顺序确定的补偿求和选项，并输出每节点量化前后最大偏差与饱和发生次数。
-6. 归约顺序必须确定：同一输入在多次运行、不同桶遍历次序与不同批分子切分下，逐节点聚合值在声明容差内完全一致；给出可复核的确定性说明，禁止依赖哈希表遍历顺序或未排序邻居集合。
-7. 与独立的朴素逐邻域循环参考实现逐节点比对，覆盖单节点、链状、稠密环、含孤立原子和含重复边的图；报告最大绝对误差、相对误差与不一致节点清单。
-8. 当分子图更新导致邻接表与度分布变化时，重建分桶并重新聚合，通过一次全量聚合的运行账目（桶重建耗时占比、邻域扫描项数、累加器分配次数）量化重建代价与沿用旧桶的偏差。
+## 环境与运行
 
-验收：
-用人工构造的小分子图与朴素循环逐节点核对聚合值，覆盖空邻域、自环与重复边；重复执行验证归约确定性，并检查低精度误差上界与饱和记录。
+```bash
+python3 -m pip install -r requirements.txt
+python3 aggregate.py
+```
+
+默认读取：
+
+- `samples/molecular_graphs.json`：10 个合法人工分子图。
+- `samples/invalid_molecular_graphs.json`：5 个非法图，用于验证可定位错误对象。
+
+默认输出：
+
+- `artifacts/aggregation_report.json`：逐节点结果、桶统计、参考实现对比、确定性检查、低精度误差/饱和记录、运行账目与重建账目。
+
+也可以用参数指定路径：
+
+```bash
+python3 aggregate.py \
+  --samples samples/molecular_graphs.json \
+  --invalid-samples samples/invalid_molecular_graphs.json \
+  --output artifacts/aggregation_report.json
+```
+
+运行测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+重新生成人工样本：
+
+```bash
+python3 tools/generate_samples.py
+```
+
+## 聚合语义
+
+对节点 `v` 的每个逻辑邻居 `u`，先在该邻域项中读取边表并局部归约：
+
+```text
+message(v, u) = self_coefficient(if u == v else 1)
+                * (sum(weight_e * edge_feature_e for e in group(v, u))
+                   + neighbor_feature_scale * node_feature_u)
+```
+
+- `duplicate_policy = "merge"`：同一节点对的多条平行边在 `group(v, u)` 中按边编号顺序归约一次。
+- `duplicate_policy = "dedupe"`：保留边编号最小的那条边及其权重。
+- `duplicate_policy = "error"`：重复边进入 `errors`，图不进入聚合。
+- 空邻域：直接使用配置中的 `empty_neighborhood_contribution`，并输出 `empty_neighborhood=true`。
+- 自环：`u == v` 的逻辑邻域项单独使用 `self_loop_coefficient`，输出独立贡献与标记，不与平行边混淆。
+
+融合循环只在每个节点保留一个累加器；每条边的特征向量在扫描时立即读取并加入该累加器。代码不会先创建 `E x F` 的边消息矩阵。
+
+## 输入格式
+
+顶层包含聚合配置、精度配置、图列表与可选更新对：
+
+```json
+{
+  "aggregation": {
+    "neighbor_feature_scale": 0.125,
+    "self_loop_coefficient": 0.5,
+    "duplicate_policy": "merge",
+    "tolerance": 1e-12,
+    "buckets": [
+      {"name": "low", "min_degree": 0, "max_degree": 1},
+      {"name": "medium", "min_degree": 2, "max_degree": 4},
+      {"name": "high", "min_degree": 5, "max_degree": null}
+    ]
+  },
+  "precision": {
+    "mode": "low",
+    "fraction_bits": 10,
+    "accumulator_limit": 128.0,
+    "compensated_sum": true,
+    "empty_neighborhood_contribution": [0.05, 0.05, 0.05]
+  },
+  "graphs": [
+    {
+      "id": "example",
+      "nodes": [
+        {"id": "C0", "features": [0.1, 0.2, 0.3], "degree": 1,
+         "adjacency": [{"neighbor": "C1", "edge": "e0"}]},
+        {"id": "C1", "features": [0.4, 0.5, 0.6], "degree": 1,
+         "adjacency": [{"neighbor": "C0", "edge": "e0"}]}
+      ],
+      "edges": [
+        {"id": "e0", "source": "C0", "target": "C1",
+         "features": [1.0, -0.5, 0.25], "weight": 1.0}
+      ]
+    }
+  ],
+  "update_pairs": []
+}
+```
+
+每个图也可以用 `config.aggregation` / `config.precision` 覆盖顶层配置。节点度必须等于邻接项数；邻居必须存在于节点表；边编号必须存在于边表；边端点和邻接项必须一致。
+
+校验错误统一带有 `code`、`molecule_id`、`message`，能定位时还带有 `node_id`、`adjacency_index`、`edge_id`、`neighbor_id`。非法图只出现在 `validation` 报告中，不进入聚合。
+
+## 样本覆盖
+
+| 图 | 覆盖点 |
+|---|---|
+| `single_atom` | 空邻域与空邻域常量 |
+| `chain_butane` | 链状图与低/中 degree 桶 |
+| `dense_ring` | 稠密环、高度中心节点 |
+| `isolated_salt` | 孤立原子与有键节点混合 |
+| `duplicate_bond_merge` | 平行边 merge 规则 |
+| `duplicate_bond_dedupe` | 平行边 dedupe 规则 |
+| `self_loop_metal` | 自环系数与独立标记 |
+| `saturation_stress` | 低精度累加器饱和 |
+| `revision_demo_v1/v2` | 拓扑更新导致 degree 桶迁移 |
+
+非法样本覆盖 `DEGREE_MISMATCH`、`DANGLING_EDGE_ID`、`NEIGHBOR_OUT_OF_RANGE`、`DUPLICATE_EDGE` 和 `EDGE_ENDPOINT_MISMATCH`。
+
+## 确定性与精度
+
+确定性顺序契约：
+
+1. 节点 ID 使用与哈希无关的全序。
+2. 桶内按 `(degree, node_id)`、节点内按 `(neighbor_id, edge_id, 原邻接索引)` 排序。
+3. 平行边归约按排序后的边编号顺序执行。
+4. 桶遍历顺序和分子批切分只改变节点/图的访问先后，不改变任一节点内部的贡献顺序。
+5. 累加器为节点局部对象，不跨桶或跨批共享。
+
+报告会重复运行、反转桶顺序，并以 batch size `1`、`2`、`3` 和全量执行，比较逐节点指纹与最大绝对误差。
+
+低精度模式将贡献和每一步累加器量化到 `fraction_bits` 位二进制小数，使用 ties-to-even 舍入，并按 `accumulator_limit` 饱和。对未饱和节点，单分量理论绝对误差界为：
+
+```text
+n * 2^(-fraction_bits)
+```
+
+其中 `n` 是该节点的逻辑邻域项数；空邻域节点使用 `0.5 * 2^(-fraction_bits)`。报告逐节点给出量化前后最大偏差、理论上界、饱和事件数和饱和分量数。`saturation_stress` 中的 `S0` 是故意构造的饱和案例：它会被明确记录，并且不宣称满足未饱和累加误差界；其余节点均检查该上界。
+
+## 报告结构
+
+- `graphs[].nodes[]`：逐节点聚合值、全精度值、朴素参考值、空邻域/自环/重复边标记、量化偏差与饱和计数。
+- `graphs[].buckets[]`：每桶节点数、邻域总项数、原始邻接项数、观测 degree 范围、最大 degree 差、稠密填充槽位与节省量。
+- `graphs[].summary.reference_comparison_*`：与独立朴素循环的最大绝对误差、最大相对误差、不一致节点清单。
+- `graphs[].summary.determinism`：重复运行、桶顺序变化、逐节点指纹。
+- `run_accounting`：桶重建耗时、聚合耗时、桶重建占比、扫描项数、边特征读取次数、累加器分配次数。
+- `rebuild_accounting`：更新前后桶统计、桶迁移节点、重建耗时占比，以及沿用旧桶/旧邻域计划的逐节点偏差。
+- `validation_fixtures`：非法样本的拒绝结果与错误码统计。
