@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "AV-MAINT-ADMISSION-2026.1",
+  "profile": "aviation-maintenance-release",
+  "decision": {
+    "order": [
+      "isolate",
+      "manual_review",
+      "admit"
+    ],
+    "ranks": {
+      "admit": 0,
+      "manual_review": 1,
+      "isolate": 2
+    },
+    "default": "admit",
+    "default_clause": "POL-DEFAULT-ADMIT",
+    "default_clause_text": "未触发任何负面发现，按默认准入条款放行"
+  },
+  "precedence": {
+    "mode": "maximum_strictness",
+    "manual_review_cannot_be_upgraded": true,
+    "tie_break": "rank_desc_then_rule_order_then_rule_id",
+    "finding_order": [
+      "signature",
+      "digest",
+      "provenance",
+      "dependency",
+      "input",
+      "policy",
+      "system"
+    ],
+    "combination_policy": {
+      "signature_valid_provenance_anomaly": "仅签名通过不能升格为准入，必须叠加来源证明条款并取较严格结论",
+      "signature_valid_dependency_violation": "仅签名通过不能覆盖依赖越界，必须叠加依赖条款并取较严格结论",
+      "manual_review_with_isolate": "同时触发人工复核与隔离时，隔离优先",
+      "manual_review_cannot_be_upgraded": "人工复核不是准入，任何规则组合都不得把人工复核自动改写为准入"
+    }
+  },
+  "signature": {
+    "algorithm": "HMAC-SHA256",
+    "value_bytes": 32,
+    "required_covered_fields": [
+      "artifact_id",
+      "sha256",
+      "size",
+      "pipeline_id",
+      "build_number",
+      "commit"
+    ],
+    "trusted_keys": {
+      "av-release-hmac-v1": "156c2ab244185ea229d94d1fe7398788d973c7d0e20493f820f70f8344f47bc7"
+    }
+  },
+  "rules": [
+    {
+      "id": "SIG-ISO-ANY",
+      "stage": "signature",
+      "finding": "*",
+      "outcome": "isolate",
+      "clause": "签名字节缺失、截断、覆盖范围错误、签名不匹配或签署内容与记录不一致时隔离"
+    },
+    {
+      "id": "DIG-ISO-ANY",
+      "stage": "digest",
+      "finding": "*",
+      "outcome": "isolate",
+      "clause": "重新计算的制品摘要或大小偏离声明值时隔离"
+    },
+    {
+      "id": "PROV-REVIEW-ANY",
+      "stage": "provenance",
+      "finding": "*",
+      "outcome": "manual_review",
+      "clause": "来源证明存在异常时至少降级为人工复核，不能仅凭有效签名准入"
+    },
+    {
+      "id": "PROV-ISO-LOG",
+      "stage": "provenance",
+      "finding": [
+        "PROV_LOG_MISSING",
+        "PROV_LOG_MISMATCH",
+        "PROV_LOG_INVALID",
+        "PROV_LOG_FIELD_MISMATCH"
+      ],
+      "outcome": "isolate",
+      "clause": "构建日志缺失、无法解析、摘要不匹配或日志字段不匹配时隔离"
+    },
+    {
+      "id": "PROV-ISO-EMPTY",
+      "stage": "provenance",
+      "finding": "PROV_EMPTY",
+      "outcome": "isolate",
+      "clause": "来源证明为空时隔离"
+    },
+    {
+      "id": "PROV-ISO-FILE",
+      "stage": "provenance",
+      "finding": "PROV_FILE_MISSING",
+      "outcome": "isolate",
+      "clause": "来源证明文件缺失时隔离"
+    },
+    {
+      "id": "PROV-ISO-INVALID",
+      "stage": "provenance",
+      "finding": "PROV_INVALID_JSON",
+      "outcome": "isolate",
+      "clause": "来源证明无法解析时隔离"
+    },
+    {
+      "id": "PROV-ISO-IDENTITY",
+      "stage": "provenance",
+      "finding": "PROV_FIELD_MISMATCH",
+      "field_in": [
+        "artifact",
+        "artifact.artifact_id",
+        "artifact.sha256"
+      ],
+      "outcome": "isolate",
+      "clause": "来源证明指向的制品标识或制品摘要与记录不一致时隔离"
+    },
+    {
+      "id": "PROV-ISO-IDENTITY-MISSING",
+      "stage": "provenance",
+      "finding": "PROV_FIELD_MISSING",
+      "field_in": [
+        "artifact",
+        "artifact.artifact_id",
+        "artifact.sha256"
+      ],
+      "outcome": "isolate",
+      "clause": "来源证明缺少制品身份字段时隔离"
+    },
+    {
+      "id": "DEP-REVIEW-ANY",
+      "stage": "dependency",
+      "finding": "*",
+      "outcome": "manual_review",
+      "clause": "依赖清单存在异常时至少降级为人工复核，不能仅凭有效签名准入"
+    },
+    {
+      "id": "DEP-ISO-ALLOWLIST",
+      "stage": "dependency",
+      "finding": "DEP_NOT_ALLOWLISTED",
+      "outcome": "isolate",
+      "clause": "依赖名称或版本不在批准白名单时隔离"
+    },
+    {
+      "id": "DEP-ISO-DUPLICATE",
+      "stage": "dependency",
+      "finding": "DEP_DUPLICATE",
+      "outcome": "isolate",
+      "clause": "依赖清单包含重复条目时隔离"
+    },
+    {
+      "id": "DEP-ISO-LICENSE",
+      "stage": "dependency",
+      "finding": [
+        "DEP_LICENSE_MISSING",
+        "DEP_MATERIAL_LICENSE_MISSING"
+      ],
+      "outcome": "isolate",
+      "clause": "依赖或物料缺少许可标识时隔离"
+    },
+    {
+      "id": "DEP-ISO-MANIFEST",
+      "stage": "dependency",
+      "finding": [
+        "DEP_MANIFEST_MISSING",
+        "DEP_MANIFEST_INVALID"
+      ],
+      "outcome": "isolate",
+      "clause": "依赖清单缺失或无法解析时隔离"
+    },
+    {
+      "id": "DEP-ISO-ENTRY",
+      "stage": "dependency",
+      "finding": [
+        "DEP_ENTRY_INVALID",
+        "DEP_VERSION_MISSING"
+      ],
+      "outcome": "isolate",
+      "clause": "依赖条目结构无效或缺少版本时隔离"
+    },
+    {
+      "id": "INPUT-ISO-ANY",
+      "stage": "input",
+      "finding": "*",
+      "outcome": "isolate",
+      "clause": "制品记录、内容文件或必需输入缺失时隔离"
+    },
+    {
+      "id": "SYS-ISO-ANY",
+      "stage": "system",
+      "finding": "*",
+      "outcome": "isolate",
+      "clause": "处理异常时隔离该制品，不影响同批其他制品"
+    }
+  ]
+}
