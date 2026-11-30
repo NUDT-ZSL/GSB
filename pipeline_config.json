@@ -1,0 +1,337 @@
+{
+  "schema_version": 1,
+  "sample_seed": 20261130,
+  "change_rate_threshold": 0.2,
+  "stale_threshold": 0.12,
+  "low_cardinality_threshold": 32,
+  "default_sample_limit": 1200,
+  "default_bucket_count": 10,
+  "tables": [
+    {
+      "name": "measurement_readings",
+      "columns": [
+        {
+          "name": "reading_id",
+          "type": "INTEGER",
+          "primary_key": true
+        },
+        {
+          "name": "pipeline_section",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "collected_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "medium_type",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "pressure_mpa",
+          "type": "REAL",
+          "not_null": true
+        },
+        {
+          "name": "flow_rate",
+          "type": "REAL",
+          "not_null": true
+        },
+        {
+          "name": "valve_state",
+          "type": "TEXT",
+          "not_null": true
+        }
+      ],
+      "collect_columns": [
+        "pipeline_section",
+        "collected_at",
+        "medium_type",
+        "pressure_mpa",
+        "flow_rate",
+        "valve_state"
+      ],
+      "sample_limit": 1200,
+      "bucket_count": 10,
+      "indexes": [
+        {
+          "name": "idx_readings_section",
+          "columns": [
+            "pipeline_section"
+          ]
+        },
+        {
+          "name": "idx_readings_medium",
+          "columns": [
+            "medium_type"
+          ]
+        },
+        {
+          "name": "idx_readings_collected_at",
+          "columns": [
+            "collected_at"
+          ]
+        },
+        {
+          "name": "idx_readings_valve",
+          "columns": [
+            "valve_state"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "batch_handoffs",
+      "columns": [
+        {
+          "name": "handoff_id",
+          "type": "INTEGER",
+          "primary_key": true
+        },
+        {
+          "name": "pipeline_section",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "medium_type",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "started_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "ended_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "volume_m3",
+          "type": "REAL",
+          "not_null": true
+        },
+        {
+          "name": "handoff_status",
+          "type": "TEXT",
+          "not_null": true
+        }
+      ],
+      "collect_columns": [
+        "pipeline_section",
+        "medium_type",
+        "started_at",
+        "volume_m3",
+        "handoff_status"
+      ],
+      "sample_limit": 600,
+      "bucket_count": 8,
+      "indexes": [
+        {
+          "name": "idx_batch_section",
+          "columns": [
+            "pipeline_section"
+          ]
+        },
+        {
+          "name": "idx_batch_medium",
+          "columns": [
+            "medium_type"
+          ]
+        },
+        {
+          "name": "idx_batch_started_at",
+          "columns": [
+            "started_at"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "valve_status",
+      "columns": [
+        {
+          "name": "status_id",
+          "type": "INTEGER",
+          "primary_key": true
+        },
+        {
+          "name": "station_id",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "pipeline_section",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "observed_at",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "valve_state",
+          "type": "TEXT",
+          "not_null": true
+        },
+        {
+          "name": "pressure_mpa",
+          "type": "REAL",
+          "not_null": true
+        }
+      ],
+      "collect_columns": [
+        "station_id",
+        "pipeline_section",
+        "observed_at",
+        "valve_state",
+        "pressure_mpa"
+      ],
+      "sample_limit": 800,
+      "bucket_count": 8,
+      "indexes": [
+        {
+          "name": "idx_valve_station",
+          "columns": [
+            "station_id"
+          ]
+        },
+        {
+          "name": "idx_valve_state",
+          "columns": [
+            "valve_state"
+          ]
+        },
+        {
+          "name": "idx_valve_observed_at",
+          "columns": [
+            "observed_at"
+          ]
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q1",
+      "description": "S03 区段在指定采集时段内的天然气读数",
+      "table": "measurement_readings",
+      "sql": "SELECT reading_id, pipeline_section, collected_at, medium_type, pressure_mpa FROM measurement_readings WHERE pipeline_section = ? AND collected_at >= ? AND collected_at < ? AND medium_type = ? ORDER BY collected_at, reading_id",
+      "params": [
+        "S03",
+        "2026-02-01T00:00:00",
+        "2026-05-01T00:00:00",
+        "gas"
+      ],
+      "predicates": [
+        {
+          "column": "pipeline_section",
+          "op": "eq",
+          "value": "S03"
+        },
+        {
+          "column": "collected_at",
+          "op": "between",
+          "low": "2026-02-01T00:00:00",
+          "high": "2026-05-01T00:00:00",
+          "high_inclusive": false
+        },
+        {
+          "column": "medium_type",
+          "op": "eq",
+          "value": "gas"
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "description": "S01 区段关闭阀室中的高压读数",
+      "table": "measurement_readings",
+      "sql": "SELECT reading_id, pipeline_section, collected_at, valve_state, pressure_mpa FROM measurement_readings WHERE pipeline_section = ? AND valve_state = ? AND pressure_mpa >= ? ORDER BY collected_at, reading_id",
+      "params": [
+        "S01",
+        "closed",
+        7.5
+      ],
+      "predicates": [
+        {
+          "column": "pipeline_section",
+          "op": "eq",
+          "value": "S01"
+        },
+        {
+          "column": "valve_state",
+          "op": "eq",
+          "value": "closed"
+        },
+        {
+          "column": "pressure_mpa",
+          "op": "ge",
+          "value": 7.5
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "description": "S02 区段二月的油品批次交接",
+      "table": "batch_handoffs",
+      "sql": "SELECT handoff_id, pipeline_section, medium_type, started_at, volume_m3 FROM batch_handoffs WHERE pipeline_section = ? AND medium_type = ? AND started_at >= ? ORDER BY started_at, handoff_id",
+      "params": [
+        "S02",
+        "oil",
+        "2026-02-01T00:00:00"
+      ],
+      "predicates": [
+        {
+          "column": "pipeline_section",
+          "op": "eq",
+          "value": "S02"
+        },
+        {
+          "column": "medium_type",
+          "op": "eq",
+          "value": "oil"
+        },
+        {
+          "column": "started_at",
+          "op": "ge",
+          "value": "2026-02-01T00:00:00"
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "description": "ST-02 站关闭阀状态读数",
+      "table": "valve_status",
+      "sql": "SELECT status_id, station_id, observed_at, valve_state, pressure_mpa FROM valve_status WHERE station_id = ? AND valve_state = ? AND observed_at >= ? ORDER BY observed_at, status_id",
+      "params": [
+        "ST-02",
+        "closed",
+        "2026-02-01T00:00:00"
+      ],
+      "predicates": [
+        {
+          "column": "station_id",
+          "op": "eq",
+          "value": "ST-02"
+        },
+        {
+          "column": "valve_state",
+          "op": "eq",
+          "value": "closed"
+        },
+        {
+          "column": "observed_at",
+          "op": "ge",
+          "value": "2026-02-01T00:00:00"
+        }
+      ]
+    }
+  ]
+}
