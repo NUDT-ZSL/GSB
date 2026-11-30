@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrackLab · 影视多镜轨迹复核台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">TL</div>
+        <div>
+          <div class="eyebrow">CONTINUITY DESK</div>
+          <h1>TrackLab <span>影视多镜轨迹复核台</span></h1>
+        </div>
+      </div>
+      <div class="dataset-meta" id="datasetMeta">
+        <span class="loading-inline">载入样本中…</span>
+      </div>
+      <div class="top-actions">
+        <button class="button ghost" id="reloadButton" type="button">重新加载</button>
+        <button class="button primary" id="recomputeButton" type="button">增量重算</button>
+        <a class="button ghost" href="/api/export" id="exportButton">导出 JSON</a>
+      </div>
+    </header>
+
+    <section class="metric-strip" id="metrics">
+      <div class="metric skeleton"></div>
+      <div class="metric skeleton"></div>
+      <div class="metric skeleton"></div>
+      <div class="metric skeleton"></div>
+      <div class="metric skeleton"></div>
+      <div class="metric skeleton"></div>
+    </section>
+
+    <main class="workspace">
+      <aside class="left-rail">
+        <section class="panel shot-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">SHOTS</span>
+              <h2>镜头序列</h2>
+            </div>
+            <span class="count-badge" id="shotCount">0</span>
+          </div>
+          <div class="shot-list" id="shotList"></div>
+        </section>
+
+        <section class="panel track-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">TRACKS</span>
+              <h2>镜头内轨迹</h2>
+            </div>
+            <span class="count-badge" id="trackCount">0</span>
+          </div>
+          <div class="track-list" id="trackList"></div>
+        </section>
+      </aside>
+
+      <section class="center-stage">
+        <section class="panel scene-panel">
+          <div class="panel-heading scene-heading">
+            <div>
+              <span class="section-kicker" id="sceneKicker">SCENE</span>
+              <h2 id="sceneTitle">等待载入</h2>
+            </div>
+            <div class="scene-tools">
+              <span class="legend-dot tracked"></span><span>已关联</span>
+              <span class="legend-dot selected"></span><span>当前轨迹</span>
+              <span class="frame-pill" id="framePill">帧 -/-</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="sceneCanvas" aria-label="轨迹画布"></canvas>
+            <div class="canvas-hint" id="canvasHint">选择左侧镜头查看逐帧轨迹</div>
+          </div>
+          <div class="transport">
+            <button class="icon-button" id="playButton" type="button" title="播放/暂停">▶</button>
+            <input type="range" id="frameSlider" min="0" max="0" value="0" step="1">
+            <div class="transport-readout">
+              <strong id="timeReadout">0.000s</strong>
+              <span id="candidateReadout">0 个候选</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel evidence-panel" id="trackEvidencePanel">
+          <div class="empty-state compact">
+            <div class="empty-symbol">◎</div>
+            <p>选择一条轨迹，查看外观距离、运动残差与匹配竞争证据。</p>
+          </div>
+        </section>
+      </section>
+
+      <aside class="right-rail panel">
+        <div class="tab-bar" id="tabBar">
+          <button class="tab active" data-tab="links" type="button">跨镜关联</button>
+          <button class="tab" data-tab="decisions" type="button">复核记录</button>
+          <button class="tab" data-tab="quality" type="button">数据质量</button>
+          <button class="tab" data-tab="incremental" type="button">增量报告</button>
+        </div>
+
+        <div class="tab-content active" id="tab-links">
+          <div class="tab-toolbar">
+            <label for="linkFilter">范围</label>
+            <select id="linkFilter">
+              <option value="all">全部关联</option>
+              <option value="review">仅待复核</option>
+              <option value="shot">涉及当前镜头</option>
+            </select>
+          </div>
+          <div class="link-list" id="linkList"></div>
+        </div>
+
+        <div class="tab-content" id="tab-decisions">
+          <div class="decision-summary" id="decisionSummary"></div>
+          <div class="decision-list" id="decisionList"></div>
+        </div>
+
+        <div class="tab-content" id="tab-quality">
+          <div class="quality-block">
+            <div class="panel-heading tight">
+              <div>
+                <span class="section-kicker">VALIDATION</span>
+                <h2>跳过镜头</h2>
+              </div>
+              <span class="count-badge danger" id="errorCount">0</span>
+            </div>
+            <div id="errorList" class="error-list"></div>
+          </div>
+          <div class="quality-block candidate-block">
+            <div class="panel-heading tight">
+              <div>
+                <span class="section-kicker">CANDIDATES</span>
+                <h2>候选相似度清单</h2>
+              </div>
+              <span class="count-badge" id="candidateTableCount">0</span>
+            </div>
+            <div class="table-wrap candidate-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>帧</th><th>候选</th><th>初始主体</th><th>相似度</th><th>轨迹</th></tr>
+                </thead>
+                <tbody id="candidateTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-incremental">
+          <div id="incrementalReport"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
