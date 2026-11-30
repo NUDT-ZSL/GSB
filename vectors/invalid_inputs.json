@@ -1,0 +1,88 @@
+{
+  "description": "Negative input cases. Every case must be rejected atomically.",
+  "cases": [
+    {
+      "name": "missing_event_id",
+      "expect_code": "E_BAD_BLOCK",
+      "workload": {
+        "config": {
+          "dynamic_table_capacity": 128,
+          "max_blocked_streams": 2
+        },
+        "events": [
+          {
+            "logical_time": 0,
+            "type": "insert",
+            "name": "x",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "insertion_count_gap",
+      "expect_code": "E_COUNT_GAP",
+      "workload": {
+        "config": {
+          "dynamic_table_capacity": 128,
+          "max_blocked_streams": 2
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "logical_time": 0,
+            "type": "insert",
+            "insertion_count": 2,
+            "name": "x",
+            "value": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate_stream_at_same_tick",
+      "expect_code": "E_DUP_STREAM",
+      "workload": {
+        "config": {
+          "dynamic_table_capacity": 128,
+          "max_blocked_streams": 2
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "logical_time": 0,
+            "type": "header_block",
+            "stream_id": 4,
+            "headers": {
+              "x": "1"
+            }
+          },
+          {
+            "event_id": 2,
+            "logical_time": 0,
+            "type": "header_block",
+            "stream_id": 4,
+            "headers": {
+              "x": "2"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "state_preservation_baseline": {
+    "config": {
+      "dynamic_table_capacity": 128,
+      "max_blocked_streams": 2
+    },
+    "events": [
+      {
+        "event_id": 1,
+        "logical_time": 0,
+        "type": "insert",
+        "name": "stable",
+        "value": "state"
+      }
+    ]
+  }
+}

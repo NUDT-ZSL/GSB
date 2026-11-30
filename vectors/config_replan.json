@@ -1,0 +1,144 @@
+{
+  "description": "Capacity and blocked-limit changes re-evaluate pending streams while preserving already-decoded streams.",
+  "config": {
+    "dynamic_table_capacity": 120,
+    "max_blocked_streams": 3,
+    "encoder_insert_count": 0,
+    "decoder_insert_count": 0
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "logical_time": 0,
+      "type": "insert",
+      "name": "r-a",
+      "value": "1"
+    },
+    {
+      "event_id": 2,
+      "logical_time": 1,
+      "type": "insert",
+      "name": "r-b",
+      "value": "2"
+    },
+    {
+      "event_id": 3,
+      "logical_time": 2,
+      "type": "insert",
+      "name": "r-c",
+      "value": "3"
+    },
+    {
+      "event_id": 4,
+      "logical_time": 2,
+      "type": "header_block",
+      "stream_id": 2,
+      "encoded": "0000d1",
+      "expect_headers": [
+        [":method", "GET"]
+      ]
+    },
+    {
+      "event_id": 5,
+      "logical_time": 3,
+      "type": "header_block",
+      "stream_id": 4,
+      "priority": 10,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 3,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 0
+          },
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 3
+          }
+        ]
+      }
+    },
+    {
+      "event_id": 6,
+      "logical_time": 4,
+      "type": "header_block",
+      "stream_id": 8,
+      "priority": 5,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 3,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 1
+          },
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 3
+          }
+        ]
+      }
+    },
+    {
+      "event_id": 7,
+      "logical_time": 4,
+      "type": "header_block",
+      "stream_id": 12,
+      "priority": 1,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 3,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 2
+          }
+        ]
+      }
+    },
+    {
+      "event_id": 8,
+      "logical_time": 5,
+      "type": "config",
+      "capacity": 72,
+      "max_blocked_streams": 1
+    },
+    {
+      "event_id": 9,
+      "logical_time": 6,
+      "type": "insert",
+      "name": "r-d",
+      "value": "4"
+    },
+    {
+      "event_id": 10,
+      "logical_time": 7,
+      "type": "header_block",
+      "stream_id": 16,
+      "headers": {
+        "x-scheduler": "replanned"
+      },
+      "expect_headers": [
+        ["x-scheduler", "replanned"]
+      ]
+    },
+    {
+      "event_id": 11,
+      "logical_time": 8,
+      "type": "config",
+      "max_blocked_streams": 2
+    }
+  ],
+  "expected": {
+    "preserved_successful_stream_before_replan": 2,
+    "capacity_cancelled_stream": 4,
+    "limit_cancelled_stream": 12,
+    "post_replan_capacity_failure_stream": 8
+  }
+}

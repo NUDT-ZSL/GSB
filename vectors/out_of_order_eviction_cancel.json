@@ -1,0 +1,162 @@
+{
+  "description": "Out-of-order inserts, in-order resumption, priority adjudication, and capacity-driven reference loss.",
+  "config": {
+    "dynamic_table_capacity": 100,
+    "max_blocked_streams": 2,
+    "encoder_insert_count": 0,
+    "decoder_insert_count": 0
+  },
+  "events": [
+    {
+      "event_id": 1,
+      "logical_time": 0,
+      "type": "insert",
+      "name": "x-a",
+      "value": "1"
+    },
+    {
+      "event_id": 2,
+      "logical_time": 0,
+      "type": "insert",
+      "name": "x-b",
+      "value": "2"
+    },
+    {
+      "event_id": 3,
+      "logical_time": 1,
+      "type": "header_block",
+      "stream_id": 4,
+      "priority": 10,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 4,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 2
+          },
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 3
+          }
+        ]
+      },
+      "expect_headers": [
+        ["x-c", "3"],
+        ["x-d", "4"]
+      ]
+    },
+    {
+      "event_id": 4,
+      "logical_time": 2,
+      "type": "header_block",
+      "stream_id": 8,
+      "priority": 5,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 4,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 2
+          },
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 3
+          }
+        ]
+      }
+    },
+    {
+      "event_id": 5,
+      "logical_time": 3,
+      "type": "header_block",
+      "stream_id": 12,
+      "priority": 1,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 4,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 2
+          }
+        ]
+      }
+    },
+    {
+      "event_id": 6,
+      "logical_time": 4,
+      "type": "header_block",
+      "stream_id": 16,
+      "priority": 20,
+      "field_section": {
+        "required_insert_count": 4,
+        "base": 4,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 2
+          },
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 3
+          }
+        ]
+      },
+      "expect_headers": [
+        ["x-c", "3"],
+        ["x-d", "4"]
+      ]
+    },
+    {
+      "event_id": 7,
+      "logical_time": 5,
+      "type": "insert",
+      "name": "x-c",
+      "value": "3"
+    },
+    {
+      "event_id": 8,
+      "logical_time": 6,
+      "type": "insert",
+      "name": "x-d",
+      "value": "4"
+    },
+    {
+      "event_id": 9,
+      "logical_time": 7,
+      "type": "header_block",
+      "stream_id": 20,
+      "field_section": {
+        "required_insert_count": 1,
+        "base": 1,
+        "field_lines": [
+          {
+            "kind": "indexed",
+            "table": "dynamic",
+            "absolute_index": 0
+          }
+        ]
+      }
+    }
+  ],
+  "expected": {
+    "resumption_order": [
+      [4, 1],
+      [16, 2]
+    ],
+    "cancelled": [
+      [8, "blocking_limit_cancelled", 2],
+      [12, "blocking_limit_cancelled", 0]
+    ],
+    "capacity_failure_stream": 20
+  }
+}
