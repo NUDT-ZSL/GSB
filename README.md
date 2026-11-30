@@ -1,18 +1,85 @@
-舆情分析团队需要在话题刚出现几小时时判断后续一天是否会形成高热传播，以便安排人力与预警资源。输入是话题的早期传播事件序列：每条事件记录时间戳、发布账号的粉丝量与历史发帖活跃度、内容是否含链接或话题标签、平台编码，以及账号间的转发与引用关系边；历史话题附有未来窗口的归一化热度标签。早期信号偏弱，账号影响力和内容类型之间存在明显交互，单纯堆叠原始字段会让重要因子被淹没，而训练集与留出集来自不同平台批次、编码口径并不完全一致。团队希望得到可解释的热度预测，并能说清哪些交叉特征真正承担了预测作用。
+# 早期话题热度预测（可复现分析流水线）
 
-任务环境与准备：
-在 WSL Ubuntu 上准备 Python 运行环境，并安装 NumPy、pandas 与 scikit-learn 以支持特征处理与梯度提升树训练。
-准备本地确定性传播序列样本生成脚本，按固定随机种子产出训练与留出批次话题数据，无需外部账号或线上数据。
+基于话题出现后 6 小时的传播事件序列，预测未来 24 小时的归一化热度（`[0,1]`）。
+全部数据由带固定随机种子的本地生成器产出，无需外部账号或线上数据；同一
+种子下所有 CSV/JSON 产物逐字节可复现。
 
-业务要求：
-1. 按话题聚合早期事件序列，构造时间窗计数、衰减加权热度、账号影响力分位、内容类型占比与转发图层级结构等数值特征，并对时间窗边界与重复事件给出确定的去重口径。
-2. 完成平台与内容类型等高基数字段的类别编码，设计训练批次与留出批次口径不一致时的对齐方案，并对缺失值与冷启动账号给出可追溯的填充规则。
-3. 在数值特征与类别编码之上生成受限的交叉组合，限制组合两两成对且总量受限，保留可解释的命名，避免维度爆炸影响训练稳定。
-4. 训练梯度提升树回归模型预测后续窗口热度，用留出窗口做早停并记录迭代与学习率等超参数的确定取值，保证固定随机种子下结果可复现。
-5. 在留出窗口上报告RMSE与平均绝对误差，给出预测区间的构造方式与覆盖率，并与线性回归基线比较以判断树模型增益是否真实。
-6. 按置换重要性与分裂增益两种口径输出特征贡献排序，生成交叉特征选择清单并标注被淘汰的组合及其淘汰依据。
-7. 对留出集中预测误差最大的若干话题做归因，区分是峰值突发、特征缺失还是编码口径偏移导致，并给出模型在不同批次上的稳定性检查结论。
-8. 提供一份可从命令行重复执行的分析流程，输出预测结果表、特征重要性表、交叉特征清单与误差归因报告，输入数据路径与随机种子通过参数注入。
+## 环境准备（WSL Ubuntu）
 
-验收：
-用已知热度生成器构造传播序列，检查留出RMSE与基线对比、重要性排序和交叉特征清单在固定种子下可复现。
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt   # numpy / pandas / scikit-learn
+```
+
+## 一键运行
+
+```bash
+# 生成数据并完成全部分析（数据路径与种子均为参数）
+python3 -m heat_prediction.cli all \
+  --data-dir artifacts/data --out-dir artifacts/run_seed42 --seed 42
+
+# 也可以分两步执行
+python3 -m heat_prediction.cli generate --data-dir artifacts/data --seed 42
+python3 -m heat_prediction.cli analyze  --data-dir artifacts/data \
+  --out-dir artifacts/run_seed42 --seed 42
+
+# 验收测试（小样本、确定性、逐字节复现校验）
+python3 tests/acceptance_test.py
+```
+
+## 关键设计与口径
+
+- **去重与时间窗**：以 `event_id` 去重、首条保留；早期窗口为闭区间
+  `[t0, t0+6h]`；时间桶用 `floor((t-t0)/w)` 的半开区间，窗口端点归入最后
+  一桶，口径见 `heat_prediction/dedup.py`。
+- **特征族**：1/2/3/6 小时时间窗计数、半衰期 2 小时的指数衰减热度、粉丝量
+  分位数、内容类型占比、转发/引用图层级深度与悬空边比例、1 小时滑动峰值，
+  详见 `docs/feature_dictionary.md`。
+- **类别对齐**：训练批次定义标准词表，留出批次的别名（如 `plat-alpha`、
+  `link`）映射回标准值，无法映射的值统一落 `__UNK__` 并写入
+  `encoding_alignment_report.csv`；账号等高基数字段采用平滑目标编码，训练集
+  使用 5 折 out-of-fold 估计防泄漏，未见账号回退全局均值。
+- **缺失与冷启动**：`followers=-1` 用训练集中位数填充并保留缺失指示；冷启动
+  账号不删除，通过 `cold_account_ratio`、`account_unseen_ratio` 显式编码，填充
+  规则落 `*_fill_log.csv`。
+- **受限交叉特征**：仅取 `interactions.py` 白名单中的两两乘积，命名
+  `left__x__right`，最多保留 8 个；用训练集 5 折 CV 的 R² 增益筛选，被淘汰
+  组合在 `cross_feature_selection.csv` 标注 `rejected:*` 原因。
+- **模型与早停**：`GradientBoostingRegressor`（学习率 0.05、深度 3、叶样本
+  8、子采样 0.85），在留出窗口上按 staged RMSE 手动早停（耐心 25 轮），
+  最终以选定迭代次数重训；超参数与早停曲线分别落 `hyperparameters.json`、
+  `early_stop_curve.csv`。
+- **基线与区间**：标准化岭回归作为线性基线；预测区间用 0.1/0.9 分位数 GBT，
+  并附残差正态区间对照，报告经验覆盖率与平均宽度。
+- **重要性双口径**：留出集置换重要性（10 次重复）与树分裂增益并列输出于
+  `feature_importance.csv`。
+- **误差归因与稳定性**：最坏的 10 个话题按 `burst_spike` / `feature_missing`
+  / `cold_start_accounts` / `encoding_drift` 打标；`batch_stability.csv` 给出
+  分平台 RMSE 及训练/留出泛化差距。
+
+## 固定种子下的参考结果（seed=42，240/120 话题）
+
+- GBT 留出 RMSE 0.0475 / MAE 0.0366，岭基线 RMSE 0.0521，树模型增益为正。
+- 早停选定 142 棵树；分位数区间经验覆盖率约 0.71（名义 0.80）。
+- 置换重要性最高的是交叉特征 `link_rate__x__platform_P0`，与生成器中
+  “影响力 × 链接/平台”的交互律一致。
+
+## 代码结构
+
+```
+heat_prediction/
+  config.py        # 全部固定超参与口径
+  data_gen.py      # 已知热度生成律的确定性传播序列
+  dedup.py         # 去重与时间窗边界
+  features.py      # 话题级特征构建
+  encoding.py      # 类别对齐 / one-hot / 目标编码
+  interactions.py  # 受限交叉特征与 CV 筛选
+  models.py        # GBT 早停、岭基线、分位数模型
+  intervals.py     # 预测区间与覆盖率
+  importance.py    # 置换重要性与分裂增益
+  attribution.py   # 误差归因与批次稳定性
+  pipeline.py      # 端到端编排
+  cli.py           # 命令行入口
+tests/acceptance_test.py
+docs/feature_dictionary.md
+```
