@@ -1,17 +1,214 @@
-水产养殖基地的物联网存储运维工程师负责管理塘口监测数据卷，溶氧、pH、水温探头按分钟写入块卷，卷由数据块与校验块按条带分布到多块磁盘。基地扩建后要新增磁盘并在持续写入中在线扩容：把新盘并入条带布局，将受影响的旧条带迁移到新布局并重算校验块。难点在于同一卷内既有正在追写的活跃块区间，又有若干快照引用的只读区间，若按常规方式整体重排条带，快照区间可能被回收而调阅失败，活跃写入位点也可能与迁移交错造成块内容被覆盖。运维人员需要一套可反复运行的扩容内核，为扩容制定分批迁移计划、重算校验并逐块校验，同时输出容量与异常账目。
+# 塘口监测卷在线扩容内核
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 与 Python 标准库 sqlite3 可用的 SQLite 支持；程序入口为本地命令行脚本，读取工作区内人工构造的条带布局、快照区间与位点文件，SQLite 数据库文件存放在工作目录。
+这是一个可反复运行、可中断续跑的 RAID5 式块卷扩容工具，针对“活跃追写 + 只读快照”共存的场景：
 
-业务要求：
-1. 读取卷条带布局文件，其中每个条带记录编号、数据块位编号序列、校验块位编号、所在磁盘编号以及每块的逻辑偏移与长度；解析后按现有磁盘数与新增磁盘数确定扩容后的条带宽度与新布局，对每个旧条带判断是否受扩容影响并输出受影响条带清单及影响原因（宽度变化、位序重排或校验块换盘）。
-2. 依据受影响条带生成可中断续跑的迁移批次计划，每批次限定迁移条带数量与数据量上限，批次间保持旧条带仍可读的过渡状态；每批记录已迁移条带编号、已完成数据块、校验块重算状态与下一批起点，中断后从持久化位点继续而不重复迁移已完成条带，且未纳入计划的条带保持原位不被改写。
-3. 对被迁移条带按新布局重算校验块，校验算法需与块卷约定一致并支持单块失效时重建任意缺失数据块；重算前须先读取旧布局下的全部数据块，重算后校验块与数据块共同满足恢复关系，并记录每个受影响条带的校验重算前后差异摘要。
-4. 依据快照引用区间清单判断块是否可被回收或覆盖，快照区间以快照标识、逻辑偏移区间与只读标记描述；迁移触及只读区间时只能以写时复制方式落新块并保留旧块，输出快照保护区间清单并保证清单内任一区间在迁移前后按原快照标识读取内容逐字节一致。
-5. 迁移前后对每个数据块与校验块计算逐块哈希，输出逐块哈希校验报告，标注一致、不一致、缺失与仅快照可见四类状态；对报告为不一致的条带须能根据同条带其余块恢复出正确内容并与旧布局下的原始块比对，列出可恢复与不可恢复的条带。
-6. 处理活跃写入位点与迁移交错的情形：扩容期间新写入按新布局定位，但落在尚未迁移的旧条带时要先完成该条带迁移再写入或按过渡规则落到旧块并记录待补迁移；重复执行同一输入必须产生相同的最终条带映射与哈希报告，活跃块最终内容不得因批次顺序不同而改变。
-7. 汇总扩容容量账目，包括扩容前后有效数据容量、新布局下可用容量、迁移数据总量、校验块重算数量、快照保护块数量与被排除回收块数量；异常块按条带、块位与原因归类列出，账目中的迁移总量须与批次计划累计值一致、保护块数量须与快照保护清单一致。
-8. 把条带布局、批次位点、逐块哈希报告与快照保护清单持久化到 SQLite，重启后能读出最近一次完成的批次并续跑剩余批次；持久化内容需支持按卷标识与批次号查询，且同一卷重复扩容时能识别布局版本变化并拒绝用旧版本位点覆盖新版本记录。
+- 按逻辑偏移确定性地生成新条带布局，每个旧条带保序迁入一个更宽的新条带。
+- 使用 XOR 校验；任意单块失效时可由同条带其余块重建。
+- 只读快照覆盖的旧块始终保留；迁移和快照后写入均采用写时复制（COW）。
+- 迁移批次、下一起点、已完成数据块和校验重算状态均写入 SQLite。
+- 旧布局版本进程不能覆盖更高版本记录，也不会用不同输入覆盖同版本位点。
+- 同一输入和相同批次顺序约束下，新布局、块哈希与快照保护结果可重复。
 
-验收：
-以人工构造的小规模条带布局与快照区间运行扩容，核验新映射、校验可恢复性、快照区间内容不变及逐块哈希报告一致。
+## 环境与运行
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 volume_expand.py \
+  --layout examples/layout.json \
+  --snapshots examples/snapshots.json \
+  --writes examples/writes.json \
+  --db volume_expansion.db \
+  --out-dir reports \
+  --batch-stripes 2 \
+  --batch-bytes 12
+```
+
+也可以使用 `python3 main.py`、`python3 expand.py` 或 `python3 -m aqua_expand`。安装包后入口为
+`volume-expand`。
+
+首次只执行一个批次并留下续跑位点：
+
+```bash
+python3 volume_expand.py \
+  --layout examples/layout.json \
+  --snapshots examples/snapshots.json \
+  --writes examples/writes.json \
+  --db volume_expansion.db \
+  --max-batches 1
+```
+
+去掉 `--max-batches` 再执行相同命令，会从 SQLite 中已完成的批次之后继续。续跑会优先采用数据库中
+已保存的批次计划，因此即使本次命令行传入不同批次上限，也不会改变原有位点。
+
+查询持久化批次：
+
+```bash
+python3 volume_expand.py --db volume_expansion.db --show-batches pond-vol-1
+python3 volume_expand.py --db volume_expansion.db \
+  --show-batches pond-vol-1 --layout-version 2
+python3 volume_expand.py --db volume_expansion.db \
+  --show-latest-batch pond-vol-1
+```
+
+## 输入格式
+
+### 条带布局
+
+`--layout` 文件示例见 `examples/layout.json`。关键字段：
+
+- `volume_id`：卷标识。
+- `layout_version`：当前源布局版本。
+- `target_layout_version`：可选；默认 `layout_version + 1`。
+- `disk_count`：现有磁盘数，从 0 开始编号。
+- `added_disks`：新增磁盘数；也可用 `new_disk_count` 表示扩容后的总盘数。
+- `chunk_size`：默认块长，单位字节。
+- `stripes[]`：旧条带列表。
+  - `stripe_id`：条带编号。
+  - `disk_ids`、`width`：磁盘顺序与旧条带宽度。
+  - `data_blocks[]`：按位序排列的数据块。
+  - `parity_block`：校验块。
+- 每个块包含 `block_id`、`position`、`disk_id`、`logical_offset`、`length` 和内容。
+
+内容支持 `content_hex`/`data_hex`/`hex`、`content_b64`、`content`、`data`（整数数组）
+或 `content_file`。可用顶层 `block_data` 映射按块 ID 集中提供内容。
+
+校验块必须满足：
+
+```text
+parity = data[0] XOR data[1] XOR ... XOR data[n-1]
+```
+
+数据块不足 `chunk_size` 时按零字节补齐。缺失任意一个数据块时：
+
+```text
+missing_data = parity XOR all_other_data
+```
+
+缺失校验块时直接对所有数据块做 XOR。
+
+若需要演示损坏与恢复，块可提供规范内容与物理内容：
+
+```json
+{
+  "block_id": "s0-d1",
+  "content_hex": "50483031",
+  "stored_hex": "00000000"
+}
+```
+
+`content_hex` 是期望内容，`stored_hex` 是迁移时读到的实际内容。工具会检测不一致，并尝试用同条带
+其余块恢复；默认写回可恢复块，`--no-repair` 可只报告不修复。
+
+### 快照区间
+
+```json
+{
+  "snapshots": [
+    {
+      "snapshot_id": "snap-morning",
+      "start": 2,
+      "end": 10,
+      "read_only": true
+    }
+  ]
+}
+```
+
+区间为半开区间 `[start, end)`。只有 `read_only=true` 的区间进入保护清单。迁移产生的新块使用新块
+ID，旧块保留，因此快照按旧布局标识读取的内容保持不变。
+
+### 活跃写入位点
+
+```json
+{
+  "writes": [
+    {
+      "write_id": "w-alarm-1",
+      "sequence": 1,
+      "logical_offset": 8,
+      "length": 2,
+      "content_hex": "ffff"
+    }
+  ]
+}
+```
+
+写入按 `(sequence, logical_offset, write_id)` 确定性排序后应用。若写入落在尚未迁移的旧条带，
+结果中标记 `handling=migrate_before_write`、所属 `batch_numbers` 和
+`requires_migration_before_write=true`；对应批次完成后 `pending_migration=false`。
+
+## 新布局规则
+
+设旧总盘数为 `D`，新增盘数为 `A`，新总盘数为 `D+A`：
+
+- 新数据宽度为 `D+A-1`，新条带宽为 `D+A`。
+- 新条带数保持与旧条带数一致。
+- 每个旧条带的数据块按旧位序连续放入新条带的数据槽，新增槽保持为空，供后续写入扩展。
+- 新条带 `i` 的校验盘为 `(D+A-1-i) mod (D+A)`，数据盘从校验盘后一位开始轮转。
+- 全部旧数据块只读一次，随后按新条带数据块 XOR 重算校验。
+
+因此新增容量按“新增数据盘数 × 旧条带数 × 块长”增长，同时旧数据均保留逻辑偏移。
+
+受影响原因包括：
+
+- `width_change`：条带宽度变化。
+- `position_reorder`：数据块位序或落盘变化。
+- `parity_disk_change`：校验块更换磁盘。
+
+## 输出报告
+
+`--out-dir` 下生成：
+
+- `affected_stripes.json`：受影响旧条带、原因和新条带映射。
+- `migration_plan.json`：按条带数与字节上限切分的批次计划。
+- `new_layout.json`：新条带映射、空数据槽和块哈希。
+- `hash_report.json`：迁移前后哈希、四类状态及恢复结果。
+- `snapshot_protection.json`：快照保护区间、保护块和前后内容哈希。
+- `capacity_ledger.json`：容量、迁移量、重算校验数量与保护块数量账目。
+- `recovery_report.json`：可恢复/不可恢复条带。
+- `anomaly_ledger.json`：按原因、条带和块位归类的异常账目。
+- `expansion_result.json`：完整汇总，包括活跃写入处理结果与异常清单。
+
+哈希报告状态：
+
+- `consistent`：目标块哈希与期望哈希一致。
+- `inconsistent`：初始哈希不一致；`final_status` 表示恢复后的状态。
+- `missing`：块缺失。
+- `snapshot_only`：旧块仅为只读快照保留，不参与活跃映射。
+
+报告同时给出 `before_hash`、`after_hash`、`expected_hash` 和条带级恢复结论。
+
+## SQLite 持久化
+
+默认数据库为 `volume_expansion.db`。主要表：
+
+- `runs`：卷、源/目标布局版本、输入指纹和运行状态。
+- `layouts`、`stripes`：源布局和目标布局。
+- `batch_plans`、`batch_positions`：批次计划、已完成条带、已完成数据块、校验状态和下一起点。
+- `block_hashes`：逐块哈希报告。
+- `snapshot_protections`：快照保护清单。
+- `capacity_ledgers`：容量账目。
+- `recovery_results`、`parity_changes`、`anomaly_blocks`、`active_write_outcomes`：恢复、校验差异、
+  异常和活跃写入处理账目。
+
+`hash_report`、`snapshot_protection`、`batch_offsets`、`migration_batches` 是便于查询的视图。
+
+同一卷如果已存在更高目标版本，旧版本运行会返回退出码 `3`，不会执行任何批次或覆盖新记录。同一目标
+版本若输入指纹或源布局版本不同，也会拒绝覆盖原有位点。
+
+退出码：`0` 成功（含仅完成部分批次），`1` 扩容错误，`2` 输入错误，`3` 布局版本/位点冲突。
+
+## 测试
+
+```bash
+pytest -q
+```
+
+测试覆盖：
+
+- 新映射、容量增长和逐块哈希。
+- 快照 COW 与区间内容一致性。
+- 单块恢复与多块不可恢复。
+- 中断后从 SQLite 位点续跑。
+- 不同批次计划下的最终映射和哈希确定性。
+- 新旧布局版本冲突拒绝。
