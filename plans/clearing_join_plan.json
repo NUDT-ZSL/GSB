@@ -1,0 +1,209 @@
+{
+  "plan_id": "clearing_join_nightly_v1",
+  "description": "商户交易事实表与商户维表的夜间清算分润联查",
+  "build_side": {
+    "node_id": "dim_build",
+    "database": "dim/dim_merchant.sqlite",
+    "table": "dim_merchant",
+    "filters": [
+      {
+        "column": "region",
+        "op": "=",
+        "value": "华东"
+      },
+      {
+        "column": "merchant_category",
+        "op": "in",
+        "values": [
+          "零售",
+          "餐饮",
+          "住宿"
+        ]
+      }
+    ]
+  },
+  "probe_sides": [
+    {
+      "node_id": "fact_probe",
+      "partition_manifest": "manifest/fact_partitions.json",
+      "table": "fact_txn"
+    }
+  ],
+  "joins": [
+    {
+      "join_id": "merchant_clearing_join",
+      "build_node": "dim_build",
+      "probe_node": "fact_probe",
+      "filter_direction": "build_to_probe",
+      "partition_columns": [
+        "clearing_date",
+        "merchant_bucket"
+      ],
+      "keys": [
+        {
+          "opportunity_id": "rf_merchant_id",
+          "build_key": {
+            "column": "merchant_id",
+            "type": "int",
+            "nullable": false
+          },
+          "probe_key": {
+            "column": "merchant_id",
+            "type": "int",
+            "nullable": false
+          }
+        },
+        {
+          "opportunity_id": "rf_merchant_code",
+          "build_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8,
+            "nullable": false
+          },
+          "probe_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8,
+            "nullable": false
+          }
+        },
+        {
+          "opportunity_id": "rf_batch_no",
+          "build_key": {
+            "column": "settlement_batch",
+            "type": "int",
+            "nullable": true
+          },
+          "probe_key": {
+            "column": "batch_no",
+            "type": "int",
+            "nullable": true
+          }
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "group_by": [
+      {
+        "expr": "f.merchant_id",
+        "name": "merchant_id"
+      },
+      {
+        "expr": "d.merchant_name",
+        "name": "merchant_name"
+      },
+      {
+        "expr": "f.batch_no",
+        "name": "clearing_batch_no"
+      },
+      {
+        "expr": "d.region",
+        "name": "region"
+      },
+      {
+        "expr": "d.merchant_category",
+        "name": "merchant_category"
+      }
+    ],
+    "measures": [
+      {
+        "name": "txn_count",
+        "func": "count"
+      },
+      {
+        "name": "total_txn_amount_cents",
+        "func": "sum",
+        "column": "f.txn_amount_cents"
+      },
+      {
+        "name": "total_fee_amount_cents",
+        "func": "sum",
+        "column": "f.fee_amount_cents"
+      },
+      {
+        "name": "total_profit_amount_cents",
+        "func": "sum",
+        "column": "f.profit_amount_cents"
+      },
+      {
+        "name": "error_txn_count",
+        "func": "count",
+        "column": "f.txn_id",
+        "where": {
+          "column": "f.status",
+          "op": "=",
+          "value": "ERROR"
+        }
+      },
+      {
+        "name": "error_amount_cents",
+        "func": "sum",
+        "column": "f.txn_amount_cents",
+        "where": {
+          "column": "f.status",
+          "op": "=",
+          "value": "ERROR"
+        }
+      }
+    ],
+    "order_by": [
+      "f.merchant_id",
+      "f.batch_no"
+    ]
+  },
+  "error_detail": {
+    "columns": [
+      {
+        "expr": "f._partition_id",
+        "name": "partition_id"
+      },
+      {
+        "expr": "f.txn_id",
+        "name": "txn_id"
+      },
+      {
+        "expr": "f.merchant_id",
+        "name": "merchant_id"
+      },
+      {
+        "expr": "d.merchant_name",
+        "name": "merchant_name"
+      },
+      {
+        "expr": "f.batch_no",
+        "name": "clearing_batch_no"
+      },
+      {
+        "expr": "f.status",
+        "name": "status"
+      },
+      {
+        "expr": "f.error_code",
+        "name": "error_code"
+      },
+      {
+        "expr": "f.txn_amount_cents",
+        "name": "txn_amount_cents"
+      }
+    ],
+    "condition": {
+      "any": [
+        {
+          "column": "f.status",
+          "op": "!=",
+          "value": "SUCCESS"
+        },
+        {
+          "column": "f.error_code",
+          "op": "is_not_null"
+        }
+      ]
+    },
+    "order_by": [
+      "f.merchant_id",
+      "f.txn_id"
+    ]
+  }
+}

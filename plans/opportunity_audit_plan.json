@@ -1,0 +1,109 @@
+{
+  "plan_id": "clearing_join_opportunity_audit_v1",
+  "description": "用于审计运行时过滤器机会点，不执行结果比对",
+  "build_side": {
+    "node_id": "dim_build",
+    "database": "dim/dim_merchant.sqlite",
+    "table": "dim_merchant",
+    "filters": [
+      {
+        "column": "region",
+        "op": "=",
+        "value": "华东"
+      }
+    ]
+  },
+  "probe_sides": [
+    {
+      "node_id": "fact_probe",
+      "partition_manifest": "manifest/fact_partitions.json",
+      "table": "fact_txn"
+    }
+  ],
+  "joins": [
+    {
+      "join_id": "audit_join",
+      "build_node": "dim_build",
+      "probe_node": "fact_probe",
+      "filter_direction": "build_to_probe",
+      "keys": [
+        {
+          "opportunity_id": "rf_merchant_id",
+          "build_key": {
+            "column": "merchant_id",
+            "type": "int"
+          },
+          "probe_key": {
+            "column": "merchant_id",
+            "type": "int"
+          }
+        },
+        {
+          "opportunity_id": "rf_merchant_code",
+          "build_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8
+          },
+          "probe_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8
+          }
+        },
+        {
+          "opportunity_id": "rf_batch_no_with_null",
+          "build_key": {
+            "column": "settlement_batch",
+            "type": "int",
+            "nullable": true
+          },
+          "probe_key": {
+            "column": "batch_no",
+            "type": "int",
+            "nullable": true
+          }
+        },
+        {
+          "opportunity_id": "rf_missing_dim_key",
+          "build_key": {
+            "column": "missing_dim_key",
+            "type": "fixedstr",
+            "length": 8
+          },
+          "probe_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8
+          }
+        },
+        {
+          "opportunity_id": "rf_type_mismatch",
+          "build_key": {
+            "column": "merchant_code",
+            "type": "fixedstr",
+            "length": 8
+          },
+          "probe_key": {
+            "column": "merchant_id",
+            "type": "int"
+          }
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "group_by": [
+      {
+        "expr": "f.merchant_id",
+        "name": "merchant_id"
+      }
+    ],
+    "measures": [
+      {
+        "name": "txn_count",
+        "func": "count"
+      }
+    ]
+  }
+}
