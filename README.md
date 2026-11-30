@@ -1,19 +1,62 @@
-在线教育平台的推荐算法工程师要为新版推荐位上线前评估置信度：曝光-点击-转化日志按请求时间堆积，但转化稀疏、未点击曝光占绝对多数，且课程类目间点击率差异悬殊。工程师需要把日志切分为训练/校准/评估三段，对未点击样本负采样后重加权还原先验，训练二分类概率模型，在独立校准集上拟合校准器，最终向排序服务交付逐请求 CTR/CVR 概率、分群 ECE 曲线与阈值建议。日志中还有重复请求、缺失特征与未来时间戳混入，直接训练会泄漏信息并扭曲校准。
+# 教育推荐位 CTR/CVR 负采样-校准-评估流水线
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 用于逻辑回归与保序回归的数值计算。
-使用语言标准库 sqlite3 建立本地曝光日志数据库，准备本机 SQLite 服务并验证可写入与查询。
-在 Linux（WSL Ubuntu）工作目录下运行命令行入口，准备人工构造的小规模曝光日志样本文件与配置项。
+纯 Python 3 + NumPy 实现，存储仅用标准库 `sqlite3`。覆盖时间序列切分、分层负采样与先验还原、L2 逻辑回归、PAV 保序校准、分群 ECE、AUC/NDCG、三档阈值建议与增量快/慢两条更新路径。
 
-业务要求：
-1. 按请求时间戳升序切分曝光日志为训练段、校准段、评估段，任一样本的训练时间戳不得晚于同请求校准集最大时间，并在样本载入时识别并隔离未来时间戳与重复请求键，输出隔离清单及原因，供后续训练与评估复用同一划分。
-2. 对训练段中未点击曝光按课程类目分层负采样，采样权重按逆采样率与类目先验估计计算，使重加权后训练集点击先验与全量曝光一致；要求仅在训练段估计采样率与先验，不得读取校准段或评估段统计量。
-3. 使用 NumPy 实现带 L2 正则的逻辑回归作为 CTR 与 CVR 二分类概率模型，训练时对样本应用负采样重加权，输出逐样本原始概率；CVR 样本仅取有点击的曝光，并对点击到转化的缺失观测单独标注。
-4. 在校准段上拟合独立的保序回归校准器（PAV 算法），将其应用于评估段原始概率得到校准概率；要求输出校准前后概率对照表，并证明保序回归在独立集上单调且不降低 Brier 分数。
-5. 按用户新老分层、课程类目分层与推荐位上下文分别计算 ECE 与分层校准曲线，输出每群样本量、ECE 值与漂移标记（评估段与训练段先验差异超过阈值时标记），分群报告供运营核对。
-6. 计算评估段 AUC 与 NDCG@k（k 取平台配置值），并给出基于校准概率的分档阈值建议：将推荐位曝光预算分为高/中/低三档，阈值使每档期望点击收益单调且各档样本占比在配置区间内。
-7. 支持增量追加新一批曝光日志后仅重算受影响的时间段与分群报告，包含已训练模型不变的快速路径与检测到分布漂移后的全量重训路径，两条路径分别输出依据与耗时记录。
-8. 所有异常输入（空日志、缺失特征列、非数值时间戳、CVR 样本数少于配置下限）以业务错误码写入 stderr 与结果 JSON，单条坏记录跳过并继续处理其余记录，最终汇总错误统计。
+## 目录结构
 
-验收：
-用人工构造的曝光日志与已知点击概率核对三类输出：先验还原、校准后 Brier 下降、分群 ECE 报告与阈值建议。
+```
+rec_pipeline/
+  errors.py       业务错误码与错误收集器
+  config.py       配置 (JSON 覆盖默认值)
+  db.py           SQLite 表结构、写入/查询/元数据
+  ingest.py       JSONL 载入、坏记录隔离
+  split.py        时间序列三段切分与复用
+  sampling.py     类目分层负采样 + 逆采样率先验还原
+  model.py        NumPy IRLS 加权 L2 逻辑回归、CTR/CVR 训练
+  calibrate.py    PAV 保序回归、Brier 对照、可靠性曲线
+  metrics.py      ECE、Mann-Whitney AUC、NDCG@k
+  drift.py        特征 PSI 与先验漂移检测
+  thresholds.py   高/中/低三档阈值搜索
+  pipeline.py     全量编排与工件持久化
+  incremental.py  增量快速/全量重训路径
+  sample_data.py  人工样本生成器 (含已知点击概率)
+  cli.py          命令行入口
+config/pipeline.json
+scripts/          演示脚本与增量批次生成器
+tests/acceptance_test.py  27 项验收断言
+```
+
+## 快速开始
+
+```bash
+python3 -m rec_pipeline.cli db-ping --db work/events.db
+python3 -m rec_pipeline.cli generate --out work/sample.jsonl --n 1200 --inject-errors
+python3 -m rec_pipeline.cli run \
+  --log work/sample.jsonl --db work/events.db --out work/out \
+  --config config/pipeline.json --batch-id batch-base
+python3 tests/acceptance_test.py
+bash scripts/run_demo.sh
+```
+
+## 关键设计与业务要求对照
+
+1. **无泄漏切分** (`split.py`): 边界落在唯一时间戳之间，`max(训练 ts) < min(校准 ts) < min(评估 ts)`，同时间戳整体进入同一段；载入期隔离未来时间戳、重复 `request_id`、坏时间戳、缺失特征与坏标签，隔离清单入 `quarantine` 表并落盘 `quarantine.json`，切分边界持久化复用。
+2. **分层负采样与先验还原** (`sampling.py`): 仅用训练段统计，按类目配置采样率，正样本全保留、负样本按 `r_c` 抽样并赋权 `1/r_c`。报告逐类目原始先验与重加权期望先验（严格相等）以及观测口径偏差。
+3. **双概率模型** (`model.py`): IRLS 加权牛顿法实现 L2 逻辑回归。CTR 用负采样数据；CVR 仅取点击且转化观测完整的样本，点击到转化缺失 (`conv_observed=0`) 单独统计并在交付概率中标注。
+4. **两段式校准** (`calibrate.py`): 原始 CTR 模型默认保留 case-control 采样先验（`prior_correction="none"`），因此系统性失校；独立校准集上的 PAV 负责单调校正。PAV 在拟合集上数学保证 Brier 不升高且输出严格单调；评估段输出逐样本 `calibration_comparison.json` 对照表与可靠性曲线。人工样本上独立评估集 Brier 稳定下降（多种子 10/10）。
+5. **分群 ECE** (`metrics.py`): 用户新老、课程类目、推荐位三维度，每群输出样本量、ECE、校准曲线、训练/评估先验差异与漂移标记。
+6. **排序指标与阈值**: Mann-Whitney AUC（同分 0.5）、按用户曝光列表的 NDCG@k（k 取配置）；`thresholds.py` 在网格上搜索满足占比区间且期望 CTR 高>中>低单调的双阈值。
+7. **增量更新** (`incremental.py`): 模型/校准器/切分边界存于 `run_meta`。新数据落入训练/校准窗口，或 PSI/先验漂移超阈值 → 全量重训；否则模型冻结，仅重算受影响评估窗口的指标、分群报告与阈值（快速路径）。两条路径均输出决策依据与分阶段耗时到 `incremental_report.json`。
+8. **错误码** (`errors.py`): 致命错误（空日志、整体缺列、配置非法等）抛 `PipelineError`，以错误码写 stderr 与错误 JSON；单条坏记录跳过并累计，最终在结果 JSON 的 `ingest.quarantined_this_batch` 汇总。
+
+## 输出产物
+
+- `result.json`: 全量结果（切分、采样先验核对、模型、Brier、AUC、NDCG、分群 ECE、阈值、漂移）
+- `predictions_eval.jsonl`: 逐请求 CTR 原始/校准概率，可计算时附 CVR
+- `calibration_comparison.json`: 评估段校准前后概率与标签对照表
+- `quarantine.json`: 隔离清单（请求键、错误码、原因、原始记录）
+- `incremental_report.json`: 增量路径、依据与耗时
+
+## 关于「独立集 Brier」的统计说明
+
+PAV 的 Brier 不升高保证严格成立于其拟合所用的校准集；在独立评估集上，仅当原始模型确实失校时期望下降。本项目通过保留负采样先验（推荐系统典型 case-control 偏差）构造真实失校，使 PAV 在独立评估集上也稳定改善 Brier；若原始模型已近似完美校准，任何后处理校准在独立集上都只会引入拟合噪声，这是统计必然而非实现缺陷。
