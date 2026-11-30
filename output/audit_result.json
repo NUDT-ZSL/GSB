@@ -1,0 +1,1877 @@
+{
+  "schema_version": "1.0",
+  "rule_table": {
+    "path": "/home/liang/feedback/uid42a8691e-default-640/samples/rules/state_transitions.csv",
+    "columns": [
+      "源状态",
+      "目标状态",
+      "是否允许",
+      "条件说明"
+    ],
+    "rules": [
+      {
+        "rule_id": "R002",
+        "line_number": 2,
+        "source": "正常",
+        "target": "缺陷待处理",
+        "allowed": true,
+        "condition": "首次发现缺陷",
+        "required_states": []
+      },
+      {
+        "rule_id": "R003",
+        "line_number": 3,
+        "source": "缺陷待处理",
+        "target": "维修中",
+        "allowed": true,
+        "condition": "开始镟修或更换",
+        "required_states": []
+      },
+      {
+        "rule_id": "R004",
+        "line_number": 4,
+        "source": "维修中",
+        "target": "复检待定",
+        "allowed": true,
+        "condition": "维修完成进入复检",
+        "required_states": []
+      },
+      {
+        "rule_id": "R005",
+        "line_number": 5,
+        "source": "复检待定",
+        "target": "已恢复",
+        "allowed": true,
+        "condition": "复检结果正常",
+        "required_states": []
+      },
+      {
+        "rule_id": "R006",
+        "line_number": 6,
+        "source": "缺陷待处理",
+        "target": "复检待定",
+        "allowed": false,
+        "condition": "复检前必须有维修记录，必须经过维修中",
+        "required_states": [
+          "维修中"
+        ]
+      },
+      {
+        "rule_id": "R007",
+        "line_number": 7,
+        "source": "缺陷待处理",
+        "target": "已恢复",
+        "allowed": false,
+        "condition": "缺陷到已恢复必须经过维修中",
+        "required_states": [
+          "维修中"
+        ]
+      },
+      {
+        "rule_id": "R008",
+        "line_number": 8,
+        "source": "维修中",
+        "target": "已恢复",
+        "allowed": true,
+        "condition": "必须经过复检待定",
+        "required_states": [
+          "复检待定"
+        ]
+      },
+      {
+        "rule_id": "R009",
+        "line_number": 9,
+        "source": "维修中",
+        "target": "缺陷待处理",
+        "allowed": true,
+        "condition": "复检时发现新缺陷可转入待处理",
+        "required_states": []
+      },
+      {
+        "rule_id": "R010",
+        "line_number": 10,
+        "source": "复检待定",
+        "target": "缺陷待处理",
+        "allowed": true,
+        "condition": "复检时发现新缺陷",
+        "required_states": []
+      },
+      {
+        "rule_id": "R011",
+        "line_number": 11,
+        "source": "已恢复",
+        "target": "缺陷待处理",
+        "allowed": true,
+        "condition": "新缺陷事件",
+        "required_states": []
+      },
+      {
+        "rule_id": "R012",
+        "line_number": 12,
+        "source": "已恢复",
+        "target": "正常",
+        "allowed": true,
+        "condition": "后续检查正常",
+        "required_states": []
+      },
+      {
+        "rule_id": "R013",
+        "line_number": 13,
+        "source": "正常",
+        "target": "已恢复",
+        "allowed": true,
+        "condition": "检查未发现缺陷",
+        "required_states": []
+      },
+      {
+        "rule_id": "R014",
+        "line_number": 14,
+        "source": "已恢复",
+        "target": "维修中",
+        "allowed": false,
+        "condition": "无新缺陷不得维修",
+        "required_states": []
+      },
+      {
+        "rule_id": "R015",
+        "line_number": 15,
+        "source": "正常",
+        "target": "维修中",
+        "allowed": false,
+        "condition": "无缺陷不得维修",
+        "required_states": []
+      }
+    ]
+  },
+  "work_orders": [
+    {
+      "work_order_id": "WO-2024-001",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-001.txt",
+      "inspection_date": "2024-03-12",
+      "wheel_ids": [
+        "LW-023"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-001-D001",
+          "work_order_id": "WO-2024-001",
+          "wheel_id": "LW-023",
+          "type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 25.0,
+            "width_mm": 8.0,
+            "depth_mm": 1.5
+          },
+          "level": 2,
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现一处剥离，长约25mm，宽约8mm，深度约1.5mm，判定为二级缺陷。",
+          "evidence_start": 64,
+          "evidence_end": 108
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-001-A002",
+          "work_order_id": "WO-2024-001",
+          "wheel_id": "LW-023",
+          "kind": "maintenance",
+          "action": "镟修",
+          "state": "维修中",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "detail": {
+            "action_text": "镟修"
+          }
+        },
+        {
+          "event_id": "WO-2024-001-A003",
+          "work_order_id": "WO-2024-001",
+          "wheel_id": "LW-023",
+          "kind": "recheck",
+          "action": "复测",
+          "state": "复检待定",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "处理后",
+            "phase": "处理后",
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "detail": {
+            "action_text": "复测"
+          }
+        },
+        {
+          "event_id": "WO-2024-001-A004",
+          "work_order_id": "WO-2024-001",
+          "wheel_id": "LW-023",
+          "kind": "recovery",
+          "action": "复检结果正常",
+          "state": "已恢复",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "处理后",
+            "phase": "处理后",
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "detail": {
+            "result": "正常",
+            "after_recheck": "复测"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-002",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-002.txt",
+      "inspection_date": "2024-03-12",
+      "wheel_ids": [
+        "LW-024"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-002-D001",
+          "work_order_id": "WO-2024-002",
+          "wheel_id": "LW-024",
+          "type": "裂纹",
+          "axle": "第三轴右侧",
+          "axle_normalized": "3轴-右",
+          "dimensions_mm": {
+            "length_mm": 18.0,
+            "width_mm": 2.0,
+            "depth_mm": 3.0
+          },
+          "level": 3,
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴右侧踏面发现裂纹，长约18mm，宽约2mm，深度约3mm，判定为三级缺陷。",
+          "evidence_start": 48,
+          "evidence_end": 88
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-002-A002",
+          "work_order_id": "WO-2024-002",
+          "wheel_id": "LW-024",
+          "kind": "recovery",
+          "action": "恢复结果正常",
+          "state": "已恢复",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 2,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "未做镟修，恢复为正常。",
+          "evidence_start": 88,
+          "evidence_end": 99,
+          "detail": {
+            "result": "恢复为正常",
+            "note": "未明确出现维修或复检动作"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-003",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-003.txt",
+      "inspection_date": "2024-03-12",
+      "wheel_ids": [
+        "LW-025"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-003-D001",
+          "work_order_id": "WO-2024-003",
+          "wheel_id": "LW-025",
+          "type": "擦伤",
+          "axle": "第二轴左侧",
+          "axle_normalized": "2轴-左",
+          "dimensions_mm": {
+            "length_mm": 10.0,
+            "width_mm": 4.0,
+            "depth_mm": 0.5
+          },
+          "level": 1,
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月12日",
+            "phase": null,
+            "sequence": 1,
+            "reason": null
+          },
+          "evidence": "2024年3月12日第二轴左侧踏面发现擦伤，长约10mm，宽约4mm，深度约0.5mm，判定为一级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 101
+        },
+        {
+          "event_id": "WO-2024-003-D002",
+          "work_order_id": "WO-2024-003",
+          "wheel_id": "LW-025",
+          "type": "剥离",
+          "axle": "第四轴右侧",
+          "axle_normalized": "4轴-右",
+          "dimensions_mm": {
+            "length_mm": 12.0,
+            "width_mm": 5.0,
+            "depth_mm": 1.0
+          },
+          "level": 2,
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "复检时",
+            "phase": "复检时",
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 106,
+          "evidence_end": 142
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-003-A002",
+          "work_order_id": "WO-2024-003",
+          "wheel_id": "LW-025",
+          "kind": "maintenance",
+          "action": "镟修",
+          "state": "维修中",
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "次日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "次日镟修。",
+          "evidence_start": 101,
+          "evidence_end": 106,
+          "detail": {
+            "action_text": "镟修"
+          }
+        },
+        {
+          "event_id": "WO-2024-003-A003",
+          "work_order_id": "WO-2024-003",
+          "wheel_id": "LW-025",
+          "kind": "recheck",
+          "action": "复检",
+          "state": "复检待定",
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "复检时",
+            "phase": "复检时",
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 106,
+          "evidence_end": 142,
+          "detail": {
+            "action_text": "复检"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-004",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-004.txt",
+      "inspection_date": "2024-03-12",
+      "wheel_ids": [
+        "LW-026"
+      ],
+      "defects": [],
+      "actions": [],
+      "unrecognized": [
+        {
+          "work_order_id": "WO-2024-004",
+          "wheel_id": "LW-026",
+          "reason": "缺陷类型“凹坑”不在支持范围（支持擦伤、剥离、裂纹）",
+          "candidate_type": "凹坑",
+          "candidate_axle": "第一轴左侧",
+          "evidence": "第一轴左侧踏面存在一处凹坑，判定为二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 71
+        },
+        {
+          "work_order_id": "WO-2024-004",
+          "wheel_id": "LW-026",
+          "reason": "识别到缺陷类型，但未找到轴位（如“第三轴左侧”）",
+          "candidate_type": "擦伤",
+          "candidate_axle": null,
+          "evidence": "踏面发现一处擦伤，判定为一级缺陷。",
+          "evidence_start": 71,
+          "evidence_end": 88
+        }
+      ]
+    },
+    {
+      "work_order_id": "WO-2024-005",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-005.txt",
+      "inspection_date": "2024-03-15",
+      "wheel_ids": [
+        "LW-027"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-005-D001",
+          "work_order_id": "WO-2024-005",
+          "wheel_id": "LW-027",
+          "type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 20.0,
+            "width_mm": 6.0,
+            "depth_mm": 1.0
+          },
+          "level": 2,
+          "time": {
+            "date": "2024-03-16",
+            "timestamp": "2024-03-16T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月16日",
+            "phase": null,
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "2024年3月16日第三轴左侧踏面发现剥离，长20mm，宽6mm，深1mm，二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 92
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-005-A002",
+          "work_order_id": "WO-2024-005",
+          "wheel_id": "LW-027",
+          "kind": "maintenance",
+          "action": "镟修",
+          "state": "维修中",
+          "time": {
+            "date": "2024-03-16",
+            "timestamp": "2024-03-16T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 92,
+          "evidence_end": 97,
+          "detail": {
+            "action_text": "镟修"
+          }
+        },
+        {
+          "event_id": "WO-2024-005-A003",
+          "work_order_id": "WO-2024-005",
+          "wheel_id": "LW-027",
+          "kind": "recheck",
+          "action": "复测",
+          "state": "复检待定",
+          "time": {
+            "date": "2024-03-15",
+            "timestamp": "2024-03-15T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月15日",
+            "phase": null,
+            "sequence": 1,
+            "reason": null
+          },
+          "evidence": "2024年3月15日复测正常。",
+          "evidence_start": 97,
+          "evidence_end": 112,
+          "detail": {
+            "action_text": "复测"
+          }
+        },
+        {
+          "event_id": "WO-2024-005-A004",
+          "work_order_id": "WO-2024-005",
+          "wheel_id": "LW-027",
+          "kind": "recovery",
+          "action": "复检结果正常",
+          "state": "已恢复",
+          "time": {
+            "date": "2024-03-15",
+            "timestamp": "2024-03-15T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月15日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "2024年3月15日复测正常。",
+          "evidence_start": 97,
+          "evidence_end": 112,
+          "detail": {
+            "result": "正常",
+            "after_recheck": "复测"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-006",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-006.txt",
+      "inspection_date": "2024-03-18",
+      "wheel_ids": [
+        "LW-028"
+      ],
+      "defects": [],
+      "actions": [
+        {
+          "event_id": "WO-2024-006-A001",
+          "work_order_id": "WO-2024-006",
+          "wheel_id": "LW-028",
+          "kind": "normal",
+          "action": "检查结果正常",
+          "state": "正常",
+          "time": {
+            "date": "2024-03-18",
+            "timestamp": "2024-03-18T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "入段检查，第二轴右侧踏面状态正常。",
+          "evidence_start": 49,
+          "evidence_end": 66,
+          "detail": {
+            "result": "状态正常"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-007",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-007.txt",
+      "inspection_date": "2024-03-20",
+      "wheel_ids": [
+        "LW-023"
+      ],
+      "defects": [],
+      "actions": [
+        {
+          "event_id": "WO-2024-007-A001",
+          "work_order_id": "WO-2024-007",
+          "wheel_id": "LW-023",
+          "kind": "normal",
+          "action": "检查结果正常",
+          "state": "正常",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 5,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "轮对023入段检查正常。",
+          "evidence_start": 48,
+          "evidence_end": 60,
+          "detail": {
+            "result": "正常"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-008",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-008.txt",
+      "inspection_date": "2024-03-20",
+      "wheel_ids": [
+        "LW-029"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-008-D001",
+          "work_order_id": "WO-2024-008",
+          "wheel_id": "LW-029",
+          "type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 15.0,
+            "width_mm": 5.0,
+            "depth_mm": 1.0
+          },
+          "level": 2,
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现剥离，长15mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 82
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-008-A002",
+          "work_order_id": "WO-2024-008",
+          "wheel_id": "LW-029",
+          "kind": "maintenance",
+          "action": "镟修",
+          "state": "维修中",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 82,
+          "evidence_end": 87,
+          "detail": {
+            "action_text": "镟修"
+          }
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "work_order_id": "WO-2024-009",
+      "source": "/home/liang/feedback/uid42a8691e-default-640/samples/work_orders/WO-2024-009.txt",
+      "inspection_date": "2024-03-20",
+      "wheel_ids": [
+        "LW-029"
+      ],
+      "defects": [
+        {
+          "event_id": "WO-2024-009-D001",
+          "work_order_id": "WO-2024-009",
+          "wheel_id": "LW-029",
+          "type": "裂纹",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 9.0,
+            "width_mm": 1.0,
+            "depth_mm": 2.0
+          },
+          "level": 3,
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 3,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现裂纹，长9mm，宽1mm，深2mm，三级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 81
+        }
+      ],
+      "actions": [
+        {
+          "event_id": "WO-2024-009-A002",
+          "work_order_id": "WO-2024-009",
+          "wheel_id": "LW-029",
+          "kind": "maintenance",
+          "action": "镟修",
+          "state": "维修中",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 81,
+          "evidence_end": 86,
+          "detail": {
+            "action_text": "镟修"
+          }
+        }
+      ],
+      "unrecognized": []
+    }
+  ],
+  "wheels": [
+    {
+      "wheel_id": "LW-023",
+      "summary": {
+        "wheel_id": "LW-023",
+        "defect_event_count": 1,
+        "defect_type_distribution": {
+          "剥离": 1
+        },
+        "timeline_length": 5,
+        "warning_count": 0,
+        "conflict_count": 0,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": 2,
+        "final_state": "正常",
+        "conclusion": "合规",
+        "conclusion_sentence": "轮对 LW-023 审核合规：1 个缺陷事件，5 个状态节点，无非法转移。",
+        "conclusion_basis": []
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-001-D001",
+          "work_order_id": "WO-2024-001",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "剥离",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现一处剥离，长约25mm，宽约8mm，深度约1.5mm，判定为二级缺陷。",
+          "evidence_start": 64,
+          "evidence_end": 108,
+          "defect_type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 25.0,
+            "width_mm": 8.0,
+            "depth_mm": 1.5
+          },
+          "level": 2
+        },
+        {
+          "event_id": "WO-2024-001-A002",
+          "work_order_id": "WO-2024-001",
+          "state": "维修中",
+          "kind": "maintenance",
+          "description": "镟修",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "action": "镟修",
+          "action_text": "镟修"
+        },
+        {
+          "event_id": "WO-2024-001-A003",
+          "work_order_id": "WO-2024-001",
+          "state": "复检待定",
+          "kind": "recheck",
+          "description": "复测",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "处理后",
+            "phase": "处理后",
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "action": "复测",
+          "action_text": "复测"
+        },
+        {
+          "event_id": "WO-2024-001-A004",
+          "work_order_id": "WO-2024-001",
+          "state": "已恢复",
+          "kind": "recovery",
+          "description": "复检结果正常",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "处理后",
+            "phase": "处理后",
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修处理后复测正常。",
+          "evidence_start": 108,
+          "evidence_end": 120,
+          "action": "复检结果正常",
+          "result": "正常",
+          "after_recheck": "复测"
+        },
+        {
+          "event_id": "WO-2024-007-A001",
+          "work_order_id": "WO-2024-007",
+          "state": "正常",
+          "kind": "normal",
+          "description": "检查结果正常",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 5,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "轮对023入段检查正常。",
+          "evidence_start": 48,
+          "evidence_end": 60,
+          "action": "检查结果正常",
+          "result": "正常"
+        }
+      ],
+      "transitions": [
+        {
+          "wheel_id": "LW-023",
+          "source": "缺陷待处理",
+          "target": "维修中",
+          "compliant": true,
+          "rule_id": "R003",
+          "rule_line": 3,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-001-D001",
+          "target_event_id": "WO-2024-001-A002",
+          "source_work_order_id": "WO-2024-001",
+          "target_work_order_id": "WO-2024-001",
+          "evidence": "当日镟修处理后复测正常。"
+        },
+        {
+          "wheel_id": "LW-023",
+          "source": "维修中",
+          "target": "复检待定",
+          "compliant": true,
+          "rule_id": "R004",
+          "rule_line": 4,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-001-A002",
+          "target_event_id": "WO-2024-001-A003",
+          "source_work_order_id": "WO-2024-001",
+          "target_work_order_id": "WO-2024-001",
+          "evidence": "当日镟修处理后复测正常。"
+        },
+        {
+          "wheel_id": "LW-023",
+          "source": "复检待定",
+          "target": "已恢复",
+          "compliant": true,
+          "rule_id": "R005",
+          "rule_line": 5,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-001-A003",
+          "target_event_id": "WO-2024-001-A004",
+          "source_work_order_id": "WO-2024-001",
+          "target_work_order_id": "WO-2024-001",
+          "evidence": "当日镟修处理后复测正常。"
+        },
+        {
+          "wheel_id": "LW-023",
+          "source": "已恢复",
+          "target": "正常",
+          "compliant": true,
+          "rule_id": "R012",
+          "rule_line": 12,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-001-A004",
+          "target_event_id": "WO-2024-007-A001",
+          "source_work_order_id": "WO-2024-001",
+          "target_work_order_id": "WO-2024-007",
+          "evidence": "轮对023入段检查正常。"
+        }
+      ],
+      "warnings": [],
+      "conflicts": [],
+      "unrecognized": []
+    },
+    {
+      "wheel_id": "LW-024",
+      "summary": {
+        "wheel_id": "LW-024",
+        "defect_event_count": 1,
+        "defect_type_distribution": {
+          "裂纹": 1
+        },
+        "timeline_length": 2,
+        "warning_count": 1,
+        "conflict_count": 0,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": 3,
+        "final_state": "已恢复",
+        "conclusion": "不合规",
+        "conclusion_sentence": "轮对 LW-024 审核不合规：1 条非法转移/缺失环节告警，详见 W-LW024-001。",
+        "conclusion_basis": [
+          {
+            "kind": "warning",
+            "reference": "W-LW024-001",
+            "rule_id": "R007",
+            "states": [
+              "缺陷待处理",
+              "已恢复"
+            ],
+            "missing_states": [
+              "维修中"
+            ],
+            "evidence": "未做镟修，恢复为正常。"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-002-D001",
+          "work_order_id": "WO-2024-002",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "裂纹",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴右侧踏面发现裂纹，长约18mm，宽约2mm，深度约3mm，判定为三级缺陷。",
+          "evidence_start": 48,
+          "evidence_end": 88,
+          "defect_type": "裂纹",
+          "axle": "第三轴右侧",
+          "axle_normalized": "3轴-右",
+          "dimensions_mm": {
+            "length_mm": 18.0,
+            "width_mm": 2.0,
+            "depth_mm": 3.0
+          },
+          "level": 3
+        },
+        {
+          "event_id": "WO-2024-002-A002",
+          "work_order_id": "WO-2024-002",
+          "state": "已恢复",
+          "kind": "recovery",
+          "description": "恢复结果正常",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 2,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "未做镟修，恢复为正常。",
+          "evidence_start": 88,
+          "evidence_end": 99,
+          "action": "恢复结果正常",
+          "result": "恢复为正常",
+          "note": "未明确出现维修或复检动作"
+        }
+      ],
+      "transitions": [
+        {
+          "wheel_id": "LW-024",
+          "source": "缺陷待处理",
+          "target": "已恢复",
+          "compliant": false,
+          "rule_id": "R007",
+          "rule_line": 7,
+          "allowed_flag": false,
+          "reason": "规则明确禁止该状态转移",
+          "missing_states": [
+            "维修中"
+          ],
+          "source_event_id": "WO-2024-002-D001",
+          "target_event_id": "WO-2024-002-A002",
+          "source_work_order_id": "WO-2024-002",
+          "target_work_order_id": "WO-2024-002",
+          "evidence": "未做镟修，恢复为正常。"
+        }
+      ],
+      "warnings": [
+        {
+          "warning_id": "W-LW024-001",
+          "wheel_id": "LW-024",
+          "work_order_id": "WO-2024-002",
+          "rule_id": "R007",
+          "rule_line": 7,
+          "source_state": "缺陷待处理",
+          "target_state": "已恢复",
+          "type": "illegal_transition",
+          "message": "轮对 LW-024 发生非法状态转移 缺陷待处理 -> 已恢复；违反规则 R007：缺陷待处理 -> 已恢复（禁止，规则表第 7 行；条件：缺陷到已恢复必须经过维修中）",
+          "evidence": "未做镟修，恢复为正常。",
+          "source_evidence": "第三轴右侧踏面发现裂纹，长约18mm，宽约2mm，深度约3mm，判定为三级缺陷。",
+          "missing_states": [
+            "维修中"
+          ],
+          "source_event_id": "WO-2024-002-D001",
+          "target_event_id": "WO-2024-002-A002"
+        }
+      ],
+      "conflicts": [],
+      "unrecognized": []
+    },
+    {
+      "wheel_id": "LW-025",
+      "summary": {
+        "wheel_id": "LW-025",
+        "defect_event_count": 2,
+        "defect_type_distribution": {
+          "剥离": 1,
+          "擦伤": 1
+        },
+        "timeline_length": 4,
+        "warning_count": 0,
+        "conflict_count": 0,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": 2,
+        "final_state": "缺陷待处理",
+        "conclusion": "存在风险",
+        "conclusion_sentence": "轮对 LW-025 存在风险：时间线结束于“缺陷待处理”。",
+        "conclusion_basis": [
+          {
+            "kind": "open_timeline",
+            "reference": "WO-2024-003-D002",
+            "message": "时间线结束于“缺陷待处理”，未见闭环记录",
+            "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-003-D001",
+          "work_order_id": "WO-2024-003",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "擦伤",
+          "time": {
+            "date": "2024-03-12",
+            "timestamp": "2024-03-12T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月12日",
+            "phase": null,
+            "sequence": 1,
+            "reason": null
+          },
+          "evidence": "2024年3月12日第二轴左侧踏面发现擦伤，长约10mm，宽约4mm，深度约0.5mm，判定为一级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 101,
+          "defect_type": "擦伤",
+          "axle": "第二轴左侧",
+          "axle_normalized": "2轴-左",
+          "dimensions_mm": {
+            "length_mm": 10.0,
+            "width_mm": 4.0,
+            "depth_mm": 0.5
+          },
+          "level": 1
+        },
+        {
+          "event_id": "WO-2024-003-A002",
+          "work_order_id": "WO-2024-003",
+          "state": "维修中",
+          "kind": "maintenance",
+          "description": "镟修",
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "次日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "次日镟修。",
+          "evidence_start": 101,
+          "evidence_end": 106,
+          "action": "镟修",
+          "action_text": "镟修"
+        },
+        {
+          "event_id": "WO-2024-003-A003",
+          "work_order_id": "WO-2024-003",
+          "state": "复检待定",
+          "kind": "recheck",
+          "description": "复检",
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "复检时",
+            "phase": "复检时",
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 106,
+          "evidence_end": 142,
+          "action": "复检",
+          "action_text": "复检"
+        },
+        {
+          "event_id": "WO-2024-003-D002",
+          "work_order_id": "WO-2024-003",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "剥离",
+          "time": {
+            "date": "2024-03-13",
+            "timestamp": "2024-03-13T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "phase_relative",
+            "expression": "复检时",
+            "phase": "复检时",
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 106,
+          "evidence_end": 142,
+          "defect_type": "剥离",
+          "axle": "第四轴右侧",
+          "axle_normalized": "4轴-右",
+          "dimensions_mm": {
+            "length_mm": 12.0,
+            "width_mm": 5.0,
+            "depth_mm": 1.0
+          },
+          "level": 2
+        }
+      ],
+      "transitions": [
+        {
+          "wheel_id": "LW-025",
+          "source": "缺陷待处理",
+          "target": "维修中",
+          "compliant": true,
+          "rule_id": "R003",
+          "rule_line": 3,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-003-D001",
+          "target_event_id": "WO-2024-003-A002",
+          "source_work_order_id": "WO-2024-003",
+          "target_work_order_id": "WO-2024-003",
+          "evidence": "次日镟修。"
+        },
+        {
+          "wheel_id": "LW-025",
+          "source": "维修中",
+          "target": "复检待定",
+          "compliant": true,
+          "rule_id": "R004",
+          "rule_line": 4,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-003-A002",
+          "target_event_id": "WO-2024-003-A003",
+          "source_work_order_id": "WO-2024-003",
+          "target_work_order_id": "WO-2024-003",
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。"
+        },
+        {
+          "wheel_id": "LW-025",
+          "source": "复检待定",
+          "target": "缺陷待处理",
+          "compliant": true,
+          "rule_id": "R010",
+          "rule_line": 10,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-003-A003",
+          "target_event_id": "WO-2024-003-D002",
+          "source_work_order_id": "WO-2024-003",
+          "target_work_order_id": "WO-2024-003",
+          "evidence": "复检时发现第四轴右侧踏面剥离，长12mm，宽5mm，深1mm，二级缺陷。"
+        }
+      ],
+      "warnings": [],
+      "conflicts": [],
+      "unrecognized": []
+    },
+    {
+      "wheel_id": "LW-026",
+      "summary": {
+        "wheel_id": "LW-026",
+        "defect_event_count": 0,
+        "defect_type_distribution": {},
+        "timeline_length": 0,
+        "warning_count": 0,
+        "conflict_count": 0,
+        "unrecognized_count": 2,
+        "unknown_time_count": 0,
+        "max_defect_level": null,
+        "final_state": null,
+        "conclusion": "存在风险",
+        "conclusion_sentence": "轮对 LW-026 存在风险：2 个缺陷描述未能完整抽取，未形成有效时间线。",
+        "conclusion_basis": [
+          {
+            "kind": "unrecognized",
+            "reference": "WO-2024-004",
+            "message": "缺陷类型“凹坑”不在支持范围（支持擦伤、剥离、裂纹）",
+            "evidence": "第一轴左侧踏面存在一处凹坑，判定为二级缺陷。"
+          },
+          {
+            "kind": "unrecognized",
+            "reference": "WO-2024-004",
+            "message": "识别到缺陷类型，但未找到轴位（如“第三轴左侧”）",
+            "evidence": "踏面发现一处擦伤，判定为一级缺陷。"
+          }
+        ]
+      },
+      "timeline": [],
+      "transitions": [],
+      "warnings": [],
+      "conflicts": [],
+      "unrecognized": [
+        {
+          "work_order_id": "WO-2024-004",
+          "wheel_id": "LW-026",
+          "reason": "缺陷类型“凹坑”不在支持范围（支持擦伤、剥离、裂纹）",
+          "candidate_type": "凹坑",
+          "candidate_axle": "第一轴左侧",
+          "evidence": "第一轴左侧踏面存在一处凹坑，判定为二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 71
+        },
+        {
+          "work_order_id": "WO-2024-004",
+          "wheel_id": "LW-026",
+          "reason": "识别到缺陷类型，但未找到轴位（如“第三轴左侧”）",
+          "candidate_type": "擦伤",
+          "candidate_axle": null,
+          "evidence": "踏面发现一处擦伤，判定为一级缺陷。",
+          "evidence_start": 71,
+          "evidence_end": 88
+        }
+      ]
+    },
+    {
+      "wheel_id": "LW-027",
+      "summary": {
+        "wheel_id": "LW-027",
+        "defect_event_count": 1,
+        "defect_type_distribution": {
+          "剥离": 1
+        },
+        "timeline_length": 4,
+        "warning_count": 0,
+        "conflict_count": 1,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": 2,
+        "final_state": "维修中",
+        "conclusion": "存在风险",
+        "conclusion_sentence": "轮对 LW-027 存在风险：1 处时间冲突；时间线结束于“维修中”。",
+        "conclusion_basis": [
+          {
+            "kind": "time_conflict",
+            "reference": "time_reversal",
+            "message": "叙述顺序中时间从 2024-03-16 倒退到 2024-03-15，时间线次序不可靠",
+            "evidence": "2024年3月15日复测正常。"
+          },
+          {
+            "kind": "open_timeline",
+            "reference": "WO-2024-005-A002",
+            "message": "时间线结束于“维修中”，未见闭环记录",
+            "evidence": "当日镟修。"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-005-A003",
+          "work_order_id": "WO-2024-005",
+          "state": "复检待定",
+          "kind": "recheck",
+          "description": "复测",
+          "time": {
+            "date": "2024-03-15",
+            "timestamp": "2024-03-15T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月15日",
+            "phase": null,
+            "sequence": 1,
+            "reason": null
+          },
+          "evidence": "2024年3月15日复测正常。",
+          "evidence_start": 97,
+          "evidence_end": 112,
+          "action": "复测",
+          "action_text": "复测"
+        },
+        {
+          "event_id": "WO-2024-005-A004",
+          "work_order_id": "WO-2024-005",
+          "state": "已恢复",
+          "kind": "recovery",
+          "description": "复检结果正常",
+          "time": {
+            "date": "2024-03-15",
+            "timestamp": "2024-03-15T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月15日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "2024年3月15日复测正常。",
+          "evidence_start": 97,
+          "evidence_end": 112,
+          "action": "复检结果正常",
+          "result": "正常",
+          "after_recheck": "复测"
+        },
+        {
+          "event_id": "WO-2024-005-D001",
+          "work_order_id": "WO-2024-005",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "剥离",
+          "time": {
+            "date": "2024-03-16",
+            "timestamp": "2024-03-16T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "absolute",
+            "expression": "2024年3月16日",
+            "phase": null,
+            "sequence": 3,
+            "reason": null
+          },
+          "evidence": "2024年3月16日第三轴左侧踏面发现剥离，长20mm，宽6mm，深1mm，二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 92,
+          "defect_type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 20.0,
+            "width_mm": 6.0,
+            "depth_mm": 1.0
+          },
+          "level": 2
+        },
+        {
+          "event_id": "WO-2024-005-A002",
+          "work_order_id": "WO-2024-005",
+          "state": "维修中",
+          "kind": "maintenance",
+          "description": "镟修",
+          "time": {
+            "date": "2024-03-16",
+            "timestamp": "2024-03-16T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 92,
+          "evidence_end": 97,
+          "action": "镟修",
+          "action_text": "镟修"
+        }
+      ],
+      "transitions": [
+        {
+          "wheel_id": "LW-027",
+          "source": "复检待定",
+          "target": "已恢复",
+          "compliant": true,
+          "rule_id": "R005",
+          "rule_line": 5,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-005-A003",
+          "target_event_id": "WO-2024-005-A004",
+          "source_work_order_id": "WO-2024-005",
+          "target_work_order_id": "WO-2024-005",
+          "evidence": "2024年3月15日复测正常。"
+        },
+        {
+          "wheel_id": "LW-027",
+          "source": "已恢复",
+          "target": "缺陷待处理",
+          "compliant": true,
+          "rule_id": "R011",
+          "rule_line": 11,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-005-A004",
+          "target_event_id": "WO-2024-005-D001",
+          "source_work_order_id": "WO-2024-005",
+          "target_work_order_id": "WO-2024-005",
+          "evidence": "2024年3月16日第三轴左侧踏面发现剥离，长20mm，宽6mm，深1mm，二级缺陷。"
+        },
+        {
+          "wheel_id": "LW-027",
+          "source": "缺陷待处理",
+          "target": "维修中",
+          "compliant": true,
+          "rule_id": "R003",
+          "rule_line": 3,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-005-D001",
+          "target_event_id": "WO-2024-005-A002",
+          "source_work_order_id": "WO-2024-005",
+          "target_work_order_id": "WO-2024-005",
+          "evidence": "当日镟修。"
+        }
+      ],
+      "warnings": [],
+      "conflicts": [
+        {
+          "wheel_id": "LW-027",
+          "work_order_id": "WO-2024-005",
+          "type": "time_reversal",
+          "message": "叙述顺序中时间从 2024-03-16 倒退到 2024-03-15，时间线次序不可靠",
+          "evidence": "2024年3月15日复测正常。",
+          "evidence_start": 97,
+          "evidence_end": 112
+        }
+      ],
+      "unrecognized": []
+    },
+    {
+      "wheel_id": "LW-028",
+      "summary": {
+        "wheel_id": "LW-028",
+        "defect_event_count": 0,
+        "defect_type_distribution": {},
+        "timeline_length": 1,
+        "warning_count": 0,
+        "conflict_count": 0,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": null,
+        "final_state": "正常",
+        "conclusion": "合规",
+        "conclusion_sentence": "轮对 LW-028 审核合规：0 个缺陷事件，1 个状态节点，无非法转移。",
+        "conclusion_basis": []
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-006-A001",
+          "work_order_id": "WO-2024-006",
+          "state": "正常",
+          "kind": "normal",
+          "description": "检查结果正常",
+          "time": {
+            "date": "2024-03-18",
+            "timestamp": "2024-03-18T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "入段检查，第二轴右侧踏面状态正常。",
+          "evidence_start": 49,
+          "evidence_end": 66,
+          "action": "检查结果正常",
+          "result": "状态正常"
+        }
+      ],
+      "transitions": [],
+      "warnings": [],
+      "conflicts": [],
+      "unrecognized": []
+    },
+    {
+      "wheel_id": "LW-029",
+      "summary": {
+        "wheel_id": "LW-029",
+        "defect_event_count": 2,
+        "defect_type_distribution": {
+          "剥离": 1,
+          "裂纹": 1
+        },
+        "timeline_length": 4,
+        "warning_count": 0,
+        "conflict_count": 2,
+        "unrecognized_count": 0,
+        "unknown_time_count": 0,
+        "max_defect_level": 3,
+        "final_state": "维修中",
+        "conclusion": "存在风险",
+        "conclusion_sentence": "轮对 LW-029 存在风险：2 处时间冲突；时间线结束于“维修中”。",
+        "conclusion_basis": [
+          {
+            "kind": "time_conflict",
+            "reference": "time_overlap",
+            "message": "2024-03-20 的同一时间节点（序号 10）来自多个工单，涉及状态：缺陷待处理，需人工确认",
+            "evidence": "第三轴左侧踏面发现剥离，长15mm，宽5mm，深1mm，二级缺陷。"
+          },
+          {
+            "kind": "time_conflict",
+            "reference": "time_overlap",
+            "message": "2024-03-20 的同一时间节点（序号 20）来自多个工单，涉及状态：维修中，需人工确认",
+            "evidence": "当日镟修。"
+          },
+          {
+            "kind": "open_timeline",
+            "reference": "WO-2024-009-A002",
+            "message": "时间线结束于“维修中”，未见闭环记录",
+            "evidence": "当日镟修。"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "event_id": "WO-2024-008-D001",
+          "work_order_id": "WO-2024-008",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "剥离",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 1,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现剥离，长15mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 82,
+          "defect_type": "剥离",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 15.0,
+            "width_mm": 5.0,
+            "depth_mm": 1.0
+          },
+          "level": 2
+        },
+        {
+          "event_id": "WO-2024-008-A002",
+          "work_order_id": "WO-2024-008",
+          "state": "维修中",
+          "kind": "maintenance",
+          "description": "镟修",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 2,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 82,
+          "evidence_end": 87,
+          "action": "镟修",
+          "action_text": "镟修"
+        },
+        {
+          "event_id": "WO-2024-009-D001",
+          "work_order_id": "WO-2024-009",
+          "state": "缺陷待处理",
+          "kind": "defect",
+          "description": "裂纹",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "work_order_date",
+            "expression": null,
+            "phase": null,
+            "sequence": 3,
+            "reason": "叙述中未出现独立时间线索，按工单检修日期归一化"
+          },
+          "evidence": "第三轴左侧踏面发现裂纹，长9mm，宽1mm，深2mm，三级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 81,
+          "defect_type": "裂纹",
+          "axle": "第三轴左侧",
+          "axle_normalized": "3轴-左",
+          "dimensions_mm": {
+            "length_mm": 9.0,
+            "width_mm": 1.0,
+            "depth_mm": 2.0
+          },
+          "level": 3
+        },
+        {
+          "event_id": "WO-2024-009-A002",
+          "work_order_id": "WO-2024-009",
+          "state": "维修中",
+          "kind": "maintenance",
+          "description": "镟修",
+          "time": {
+            "date": "2024-03-20",
+            "timestamp": "2024-03-20T00:00:00+08:00",
+            "precision": "day",
+            "known": true,
+            "source": "relative_day",
+            "expression": "当日",
+            "phase": null,
+            "sequence": 4,
+            "reason": null
+          },
+          "evidence": "当日镟修。",
+          "evidence_start": 81,
+          "evidence_end": 86,
+          "action": "镟修",
+          "action_text": "镟修"
+        }
+      ],
+      "transitions": [
+        {
+          "wheel_id": "LW-029",
+          "source": "缺陷待处理",
+          "target": "维修中",
+          "compliant": true,
+          "rule_id": "R003",
+          "rule_line": 3,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-008-D001",
+          "target_event_id": "WO-2024-008-A002",
+          "source_work_order_id": "WO-2024-008",
+          "target_work_order_id": "WO-2024-008",
+          "evidence": "当日镟修。"
+        },
+        {
+          "wheel_id": "LW-029",
+          "source": "维修中",
+          "target": "缺陷待处理",
+          "compliant": true,
+          "rule_id": "R009",
+          "rule_line": 9,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-008-A002",
+          "target_event_id": "WO-2024-009-D001",
+          "source_work_order_id": "WO-2024-008",
+          "target_work_order_id": "WO-2024-009",
+          "evidence": "第三轴左侧踏面发现裂纹，长9mm，宽1mm，深2mm，三级缺陷。"
+        },
+        {
+          "wheel_id": "LW-029",
+          "source": "缺陷待处理",
+          "target": "维修中",
+          "compliant": true,
+          "rule_id": "R003",
+          "rule_line": 3,
+          "allowed_flag": true,
+          "reason": null,
+          "missing_states": [],
+          "source_event_id": "WO-2024-009-D001",
+          "target_event_id": "WO-2024-009-A002",
+          "source_work_order_id": "WO-2024-009",
+          "target_work_order_id": "WO-2024-009",
+          "evidence": "当日镟修。"
+        }
+      ],
+      "warnings": [],
+      "conflicts": [
+        {
+          "wheel_id": "LW-029",
+          "work_order_id": "WO-2024-008",
+          "type": "time_overlap",
+          "message": "2024-03-20 的同一时间节点（序号 10）来自多个工单，涉及状态：缺陷待处理，需人工确认",
+          "evidence": "第三轴左侧踏面发现剥离，长15mm，宽5mm，深1mm，二级缺陷。",
+          "evidence_start": 49,
+          "evidence_end": 82
+        },
+        {
+          "wheel_id": "LW-029",
+          "work_order_id": "WO-2024-008",
+          "type": "time_overlap",
+          "message": "2024-03-20 的同一时间节点（序号 20）来自多个工单，涉及状态：维修中，需人工确认",
+          "evidence": "当日镟修。",
+          "evidence_start": 82,
+          "evidence_end": 87
+        }
+      ],
+      "unrecognized": []
+    }
+  ],
+  "global_unrecognized": [],
+  "overview": {
+    "work_order_count": 9,
+    "wheel_count": 7,
+    "defect_event_count": 7,
+    "warning_count": 1,
+    "conflict_count": 3,
+    "unrecognized_count": 2,
+    "noncompliant_wheel_count": 1,
+    "risk_wheel_count": 4,
+    "compliant_wheel_count": 2
+  }
+}
