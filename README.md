@@ -17,3 +17,58 @@
 
 验收：
 用已知时钟偏差的span集核对偏差估计、校正后拓扑与关键路径，注入乱序缺失span验证增量重建与全量重建一致。
+
+---
+
+## 项目实现（sigdiag）
+
+纯标准库实现（`sqlite3` / `http.server` / `argparse`），无需第三方包，Python 3.8+。
+
+### 目录结构
+
+- `sigdiag/models.py` — span / 用印事件校验、按服务的调用标识索引、按 trace 分组（需求 1）
+- `sigdiag/skew.py` — 父子 span 往返边界交集的时钟偏差估计，点估计 + 不确定性区间，标记 `BOUND_TOO_NARROW` / `MISSING_PAIR` / `INCONSISTENT_BOUNDS` / `NO_PATH_TO_BASELINE`（需求 2）
+- `sigdiag/correct.py` — 按服务偏移校正时间戳，强制父覆盖子、结束不早于开始，修复全部落 `repairs` 记录（需求 3）
+- `sigdiag/rebuild.py` — 树形拓扑重建，`MISSING_PARENT` / `ORPHAN_SPAN` / `CYCLE_DETECTED` 诊断分类，跨服务调用边（需求 4）
+- `sigdiag/sealassoc.py` — 用印事件按请求标识 + 时间邻近度关联，输出置信度，多候选保留歧义记录（需求 5）
+- `sigdiag/critical.py` — 关键路径、节点独占耗时占比、按 核验/盖章/存证 阶段归因排序（需求 6）
+- `sigdiag/engine.py` — 版本号 + 调用链指纹 + 偏移摘要（量化滞回）判定重算范围，增量与全量一致（需求 7）
+- `sigdiag/store.py` — SQLite 快照：批次、span、事件、按版本的 trace 结果与偏差快照，支持中断恢复（需求 8）
+- `sigdiag/server.py` — 本地 HTTP 接口；`sigdiag/cli.py` — 命令行；`sigdiag/generator.py` — 固定种子（20261201）样本生成器
+- `sigdiag/verify.py` / `tests/verify.py` — 验收检查（30 项）
+
+### 快速开始
+
+```bash
+# 生成固定种子样本（含已知时钟偏差与异常注入）
+python3 -m sigdiag generate --out artifacts/sample
+
+# 依次摄入三个批次（追加批次 + 撤回 span 注入），默认增量重建
+python3 -m sigdiag rebuild --db artifacts/sigdiag.db \
+  --batch artifacts/sample/batch_001.json \
+  --batch artifacts/sample/batch_002.json \
+  --batch artifacts/sample/batch_003.json
+
+# 强制全量重建（用于与增量结果比对）
+python3 -m sigdiag rebuild --db artifacts/sigdiag.db --full
+
+# 启动本地 HTTP 服务
+python3 -m sigdiag serve --db artifacts/sigdiag.db --port 8765
+
+# 查询单条调用链诊断结果
+python3 -m sigdiag query --db artifacts/sigdiag.db --trace t-0003
+
+# 运行全部验收检查
+python3 tests/verify.py        # 或 python3 -m sigdiag verify
+```
+
+### HTTP 接口
+
+- `POST /v1/batches` — 摄入批次（`spans` / `seal_events` / `retract_span_ids`），返回偏差估计、校正后调用链树、关键路径与归因清单
+- `GET /v1/traces/{trace_id}` — 单条调用链最新诊断结果
+- `GET /v1/skew` — 最新时钟偏差估计；`GET /v1/versions` — 版本列表；`GET /v1/index` — 服务→调用标识索引；`GET /health`
+
+### 错误码与退出码
+
+非法输入返回 HTTP 400 并以整数退出码退出 CLI：
+`E_INVALID_SPAN=2`、`E_INVALID_EVENT=3`、`E_EMPTY_BATCH=4`、`E_BAD_JSON=5`、`E_DUPLICATE_SPAN=6`、`E_UNKNOWN_TRACE=7`、`E_UNKNOWN_VERSION=8`。
