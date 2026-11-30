@@ -1,3 +1,105 @@
+# 保险理赔单证流转策略编译器
+
+本项目仅使用 Python 3 标准库，在本地完成声明式分段策略到五元组流表的编译、
+遮蔽裁决、拓扑可达性验证、未覆盖分析与版本快照比对。
+
+## 运行
+
+```bash
+./run.sh
+```
+
+等价的 Python 入口：
+
+```bash
+python3 -m policy_flow_engine
+python3 run.py --input-dir inputs --output-dir output --version sample-v2
+```
+
+运行测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## 输入文件
+
+- `inputs/config.json`：默认动作、同优先级动作序和快照版本标签。
+- `inputs/policies.json`：声明式策略数组。
+- `inputs/address_groups.json`：地址组定义，支持 CIDR、IP 区间和嵌套引用。
+- `inputs/topology.json`：节点、双向链路及节点端点网段。
+- `inputs/flow_snapshot.json`：上一版本生效流表快照，用于差异核对。
+
+策略示例：
+
+```json
+{
+  "id": "P110",
+  "priority": 30,
+  "action": "allow",
+  "decision_key": "P110",
+  "src": "10.10.1.0/24",
+  "dst_group": "claim_all",
+  "protocol": "tcp",
+  "src_port": "any",
+  "dst_port": "443"
+}
+```
+
+优先级数值越小优先级越高。协议支持 `tcp`、`udp`、`sctp`、`icmp`、
+`icmpv6`、`gre`、`esp`、`ah`、`any`，也接受 `0-255` 的数字协议号。
+地址组可写成成员数组，或写成带 `members`、`refs` 的对象；嵌套引用也支持
+`group:name` 与 `@name`。
+
+## 输出文件
+
+- `output/compiled_flows.json`：全部展开流表项。
+- `output/effective_flows.json`：裁决后被淘汰项已删除的生效流表。
+- `output/conflicts.json`：完全遮蔽与部分交叠冲突，含交叠五元组。
+- `output/conflict_resolutions.json`：同优先级裁决与跨优先级遮蔽消解记录。
+- `output/reachability.json`：逐策略、逐路径探针的期望/实际动作与命中项。
+- `output/uncovered_policies.json`：未覆盖策略及缺失匹配域片段。
+- `output/pending_conflicts.json`：待人工复核的部分交叠，以及全策略分诊台账。
+- `output/errors.json`：整数业务码与条目编号，异常条目不会中断其余编译。
+- `output/snapshot_diff.json`：新增、删除、字段/动作变化及快照重建核对。
+- `output/snapshots/`：生效流表与消解记录版本快照。
+- `output/run_summary.json` 与 `output/summary.txt`：机器与终端摘要。
+
+`pending_conflicts.json` 的 `policy_triage` 与 `uncovered_policies.json`
+构成互斥分区：所有输入策略编号恰好出现在其中之一，错误跳过项标记为
+`error_skipped`。`partition_check` 会直接给出遗漏、重复和并集核对结果。
+
+## 业务错误码
+
+| 业务码 | 含义 |
+| --- | --- |
+| `1002` | 地址组引用不存在 |
+| `1003` | 地址组成员无效 |
+| `1004` | 端口区间上下界颠倒 |
+| `1005` | 端口值非法 |
+| `1006` | 协议非法 |
+| `1007` | 同优先级裁决键无法区分 |
+| `1008` | 策略编号重复 |
+| `1009` | IP/CIDR/区间非法 |
+| `1010` | 优先级非法 |
+| `1011` | 动作非法 |
+| `1012` | 地址组引用成环 |
+| `3001` | 拓扑缺少策略所需端点 |
+| `3002` | 拓扑节点非法 |
+| `3003` | 拓扑链路非法 |
+
+## 实现要点
+
+- 所有地址与端口先归一化为半开整数区间，再按全局边界切成最细原子区间。
+- 同一策略在源地址、目的地址、协议、源端口、目的端口上做笛卡尔展开，
+  并通过两两相交检查保证策略内部无重叠。
+- 同优先级交叠先按 `decision_key`、动作序、流表项编号裁决，败者整体移出生效表。
+- 跨优先级完全覆盖会删除低优先级项；部分交叠保留生效范围并进入待审清单。
+- 可达性使用拓扑最短路径；探针覆盖交叠边界，逐跳计算最终实际动作。
+- 快照差异会从旧快照应用新增、删除和变更后重建新快照，验证差异集合完整。
+
+---
+
 保险理赔单证流转网络的策略管理员手里有一批以声明式条目写成的网段访问策略：每条策略用地址组、协议、端口区间与来源网段描述意图，再给出允许或拒绝动作和优先级，而实际下发的流表条目则按五元组匹配域逐项展开，二者并不一一对应。地址组之间存在包含与交叠，同一对通信端点可能被多条策略同时覆盖，优先级相同或跨优先级的条目会在匹配域上互相遮蔽，人工展开时很难判断最终哪条生效，某批单证影像上传或核验回传因此被意外拒绝却查不到原因。管理员需要在本地把分段策略编译成流表项，按优先级和匹配范围找出遮蔽关系、确定胜出项并留下消解记录，再沿给定拓扑逐策略验证期望的允许与拒绝是否真的可达，最后整理出未被任何流表项覆盖的策略和需要人工复核的冲突清单。
 
 任务环境与准备：

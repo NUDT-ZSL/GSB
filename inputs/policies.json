@@ -1,0 +1,180 @@
+{
+  "policies": [
+    {
+      "id": "P100",
+      "priority": 10,
+      "action": "deny",
+      "decision_key": "P100",
+      "src": "10.10.1.0/24",
+      "dst_group": "claim_primary",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "443",
+      "description": "禁止理赔终端直连主上传网关的 HTTPS 端口"
+    },
+    {
+      "id": "P110",
+      "priority": 30,
+      "action": "allow",
+      "decision_key": "P110",
+      "src": "10.10.1.0/24",
+      "dst_group": "claim_all",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "443",
+      "description": "允许理赔终端访问主备影像网关的 HTTPS 端口"
+    },
+    {
+      "id": "P120",
+      "priority": 10,
+      "action": "deny",
+      "decision_key": "P120",
+      "src": "10.10.1.0/24",
+      "dst_group": "claim_hot",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "8080-8090",
+      "description": "热点区间同优先级拒绝策略"
+    },
+    {
+      "id": "P121",
+      "priority": 10,
+      "action": "allow",
+      "decision_key": "P121",
+      "src": "10.10.1.0/24",
+      "dst_group": "claim_hot",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "8080-8100",
+      "description": "热点区间同优先级允许策略，按裁决键应被淘汰"
+    },
+    {
+      "id": "P130",
+      "priority": 5,
+      "action": "deny",
+      "decision_key": "P130",
+      "src": "10.10.1.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "8050-8150",
+      "description": "高优先级核验回传端口拒绝"
+    },
+    {
+      "id": "P131",
+      "priority": 40,
+      "action": "allow",
+      "decision_key": "P131",
+      "src": "10.10.1.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "8000-8100",
+      "description": "低优先级核验回传端口允许，与 P130 部分交叠"
+    },
+    {
+      "id": "P140",
+      "priority": 15,
+      "action": "deny",
+      "decision_key": "P140",
+      "src": "10.10.1.0/24",
+      "dst_group": "archive_half",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "443",
+      "description": "高优先级归档子网拒绝"
+    },
+    {
+      "id": "P141",
+      "priority": 35,
+      "action": "allow",
+      "decision_key": "P141",
+      "src": "10.10.1.0/24",
+      "dst_group": "archive_half",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "443",
+      "description": "低优先级归档子网允许，匹配域被完全遮蔽"
+    },
+    {
+      "id": "P150",
+      "priority": 50,
+      "action": "allow",
+      "decision_key": "P150",
+      "src": "10.10.1.0/24",
+      "dst_group": "cold_store",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "9100",
+      "description": "冷备存储链路中断样例"
+    },
+    {
+      "id": "P160",
+      "priority": 60,
+      "action": "allow",
+      "decision_key": "P160",
+      "src": "10.30.0.0/24",
+      "dst_group": "claim_secondary",
+      "protocol": "tcp",
+      "src_port": "any",
+      "dst_port": "9443",
+      "description": "核验节点经分支节点访问备用上传网关的重传策略"
+    },
+    {
+      "id": "P900",
+      "priority": 70,
+      "action": "allow",
+      "decision_key": "P900",
+      "src": "10.10.1.0/24",
+      "dst_group": "group_does_not_exist",
+      "protocol": "tcp",
+      "dst_port": "443",
+      "description": "异常样例：地址组引用不存在"
+    },
+    {
+      "id": "P901",
+      "priority": 70,
+      "action": "allow",
+      "decision_key": "P901",
+      "src": "10.10.1.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "dst_port": "443-80",
+      "description": "异常样例：端口区间上下界颠倒"
+    },
+    {
+      "id": "P910",
+      "priority": 80,
+      "action": "deny",
+      "decision_key": "shared-key",
+      "src": "10.10.1.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "dst_port": "7000",
+      "description": "异常样例：重复优先级且裁决键无法区分"
+    },
+    {
+      "id": "P911",
+      "priority": 80,
+      "action": "allow",
+      "decision_key": "shared-key",
+      "src": "10.10.1.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "dst_port": "7001",
+      "description": "异常样例：同上"
+    },
+    {
+      "id": "P920",
+      "priority": 70,
+      "action": "allow",
+      "decision_key": "P920",
+      "src": "10.99.0.0/24",
+      "dst_group": "verify_callback",
+      "protocol": "tcp",
+      "dst_port": "443",
+      "description": "异常样例：拓扑缺少来源端点"
+    }
+  ]
+}
+
