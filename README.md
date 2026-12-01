@@ -16,3 +16,12 @@
 
 验收：
 用固定种子事件流与人工断线重连样本，核对续投序列与独立参考逐事件一致、重启后位点正确、报告无误。
+
+## 实现入口
+
+完整实现、运行说明和验收命令位于 [`session_recovery_kernel/`](session_recovery_kernel/README.md)。
+
+```bash
+cd session_recovery_kernel
+python3 main.py demo
+```
