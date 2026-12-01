@@ -16,3 +16,18 @@
 
 验收：
 以固定种子生成器内嵌的已知离群残片与同组稀有纹饰样本核对 LOF 方向与候选排序，验证多 k 值与分组配置下候选稳定性及参数快照回读一致。
+
+---
+
+## 交付实现（本机离线筛查内核）
+
+上述需求已实现为仅依赖 NumPy 的 Python 包 `pottery_lof/`，完整使用说明见 `USAGE.md`。
+
+- 环境准备：`bash scripts/setup_env.sh`（已验证 Python 3.14 + NumPy 2.5.5）。
+- 一键验收：`bash scripts/run_acceptance.sh`（unittest 12 项 + 端到端验收 45 项，全部通过）。
+- 生成固定种子特征表：`python3 -m pottery_lof.cli generate`（种子 `749`，含 3 个内嵌混入残片 `S0201/S0202/S0203`、4 个同组稀有样本 `S0101/S0102/S0103/S0401` 与 5 行坏数据）。
+- 单次筛查：`python3 -m pottery_lof.cli run --features data/pottery_features.csv --params config/params_default.json`。
+- 多配置稳定性：`python3 -m pottery_lof.cli stability --features data/pottery_features.csv --configs config/params_k3.json config/params_default.json config/params_k8.json config/params_group_fine.json`。
+- 复核标注 / 回读：`python3 -m pottery_lof.cli annotate ...` 与 `python3 -m pottery_lof.cli readback --batch pottery_features --verify-repro`。
+
+验收结论摘要：默认配置下 3 个已知混入残片占据候选前 3 名（LOF 2.01–2.59，稳健 z 15.8–25.4），全部判定“不同器型混入”并附盆型/豆型邻居距离证据；4 个同组稀有样本 LOF 0.99–1.30，远低于混入残片，在敏感门限配置下浮现时均正确判定“同组稀有纹饰”；3 个混入残片在 k=3/5/8 与组合分组 4 套配置下全部稳定入选；同快照重复运行候选集合、排序与分数逐项一致；k 变更后旧人工标注被标记为旧配置依据。批次记录、参数快照、密度证据与标注持久化于 `records/`。
