@@ -17,3 +17,50 @@
 
 验收：
 以独立参考核算的逐行TopK与偏移为真值，核对压缩索引写入位置与行内降序，并用空行、全丢弃行及行长度悬殊样本检查偏移衔接与越界。
+
+---
+
+## 交付实现：确定性关联构建与压缩算子组件
+
+以上述题目为需求，工作目录中新建了完整的 Python 组件（本机已验证环境：WSL2 Ubuntu 26.04、Python 3.14.4、NumPy 2.5.5、PyTorch 2.15.0+CPU）。全部数据由固定种子生成器本地产出，运行不依赖外部测绘数据或网络。
+
+### 源码结构
+- `assoc_compress/generator.py`：固定种子合成测区生成器（点云地物、定位轨迹/帧时刻/位姿、逐帧相机观测、按观测顺序散落的候选关联与置信度），并输出对配置与全部数组做 SHA-256 的可复算内容指纹。
+- `assoc_compress/builder.py`：从地物/观测/轨迹构建按地物行组织的关联，补全帧号与观测时刻，统计每行候选数；缺失地物/观测/帧引用返回 `E_REF` 并在诊断 `details` 中给出全部引用编号；无候选地物保留为空行。
+- `assoc_compress/operator.py`：PyTorch 三次稳定排序实现行内“置信度降序、同置信度观测编号升序”，按行配置 TopK；前缀归约生成 `offsets` 偏移账本（不一致返回 `E_OFFSET` 并定位首个偏离行）；用 `scatter_` 把观测编号/帧号/置信度/时刻/源位置按行偏移写入连续压缩表；写入后逐行校验降序、平局次序、区间越界/重叠与引用范围，并输出异常行清单和首个冲突位置；`check_ledger_monotonic` 单独检测 `offset_regression`、`offset_hole`、`interval_overlap`、`index_out_of_bounds`。
+- `assoc_compress/reference.py`：独立参考核算器，仅用标准库与 NumPy 且直接读取落盘文件，以独立 Python 排序/前缀和重算每行 TopK 与偏移，再与压缩 NPZ 逐行逐字段比对；不一致时输出首个差异行、字段名与两侧取值。
+- `assoc_compress/metrics.py`：行长度 min/max/分位数、截断行/空行/全丢弃行/总丢弃统计，以及原始散落布局 vs 压缩连续布局的连续段数、相邻顺序访问对比例、跨度密度等访存连续性指标。
+- `assoc_compress/report.py`、`assoc_compress/pipeline.py`、`assoc_compress/cli.py`：CSV/JSON/NPZ 产物落盘、结构化报告与端到端编排、命令行入口。
+- `tests/test_acceptance.py`：82 项断言式验收检查（可直接运行，也可被 pytest 收集为 7 个场景），覆盖空行、全丢弃行、25:0 悬殊行长、平局截断边界、`E_REF`、`E_OFFSET`、布局冲突检出、参考差异定位、种子确定性/指纹篡改检测、端到端文件核对与 8 组随机性质样本。
+- `setup_env.sh`、`requirements.txt`：WSL Ubuntu 环境准备脚本与依赖清单。
+
+### 运行方式
+```bash
+python3 run_pipeline.py                         # 默认种子 20261202，产出 data/ 与 outputs/
+python3 -m assoc_compress --seed 7              # 等价模块入口
+python3 run_pipeline.py --n-features 12 --n-frames 6 --n-obs-per-frame 6 13
+python3 tests/test_acceptance.py               # 独立验收（82 项检查）
+python3 -m pytest tests/test_acceptance.py -q   # pytest 方式（7 场景）
+bash setup_env.sh                               # 可选：创建 .venv 并安装 NumPy / CPU 版 PyTorch
+```
+
+### 数据与产物
+- `data/survey_data.npz`：地物、轨迹帧、观测、候选关联与每行 TopK 配置数组。
+- `data/generator_config.json`、`data/fingerprint.json`：生成配置与内容指纹（含逐数组 SHA-256）；`verify_data_dir()` 可异地复算比对。
+- `outputs/compressed_assoc.npz`：连续压缩关联表，列 `row/fid/oid/frame/conf/time/source_pos`；行 `r` 的区间为 `offsets[r]:offsets[r+1]`。
+- `outputs/offset_ledger.npz` 与 `outputs/row_ledger.csv`：偏移账本与逐行账本（候选数/保留数/丢弃数/起止偏移/是否截断/平局组数）。
+- `outputs/kept_associations.csv`、`outputs/dropped_candidates.csv`、`outputs/selection_records.csv`：保留集合、丢弃集合与全量选择记录（含 `rank_in_row`、`keep_cap`、`selection`、`tie_basis`）。
+- `outputs/tie_decisions.json`：每个等置信度组的平局裁决记录（置信度、平局观测编号、裁决后顺序、规则）。
+- `outputs/reference_check.json`、`outputs/continuity_metrics.json`、`outputs/row_length_distribution.json`、`outputs/build_report.json`：交叉验证、连续性与分布指标、总报告。
+
+### 默认样本结果（种子 20261202，可复现）
+- 48 个地物行、24 帧、232 条观测、532 条原始候选；保留 112 条、丢弃 420 条；截断行 41、空行 3（FEAT-0003/0017/0041）、全丢弃行 2（FEAT-0008/0029，`keep_k=0`）。
+- 行候选长度 min=0、p50=7、p90=11、max=120（密集行 FEAT-0001=120、FEAT-0022=119）。
+- 偏移账本 `offsets` 总长 112，零长度行与相邻偏移相等衔接，无空洞；布局校验 0 异常；独立参考核对 48 行/112 记录全部一致。
+- 访存连续性：行内相邻访问位置连续对比例由散落布局的 0.053 提升到压缩布局的 1.000；加权跨度密度由 0.032 提升到 1.0；重复运行（含换目录）全部数组与指纹逐位一致。
+
+### 错误码契约
+- `E_REF`：候选引用了不存在的地物/观测/帧，诊断给出缺失编号列表，不产出压缩表。
+- `E_OFFSET`：偏移长度/首偏移/前缀和/段长/总量不一致，诊断给出 `first_row` 与期望值、实际值。
+- `E_LAYOUT`：压缩表存在降序破坏、平局次序错误、越界、重叠、倒退或空洞，报告异常行清单、类型与地物编号及首个冲突位置。
+- `E_REFERENCE`：独立参考与压缩表不一致，`reference_check.first_mismatch` 给出首个差异行、`feature_id`、字段名与两侧取值。
