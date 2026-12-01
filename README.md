@@ -1,19 +1,160 @@
-法律文献整理研究员在比对同一部法规的两个修订版本时，常常拿到的是一批被切分并打乱顺序的条文片段：每个片段内部句子本身通顺，条文号、修订标记与“前条”“该款”“本条第二项”等引用缩写混杂其间，删改标记切断了原有论证链条。研究员需要判断哪一版本的句序符合法律语境下的论证关系，才能梳理条文修订脉络与引用归属。整理组同时保存有人工排定的条文句序样本、法律术语表与案例文本中的条文引述，可作为评判重排是否合理的独立参照。本题要求交付一个本地可重复运行的命令行工作台：读入条文版本片段，输出术语归一的句子表示、带证据锚点的候选衔接图、覆盖全部句子的线性句序、连贯得分、歧义复核清单与修订后的局部重算结果，并把每一处句序调整的证据可回看地保存下来。
+# 法律条文片段重排工作台
 
-任务环境与准备：
-确认在 Linux（WSL Ubuntu） 下运行，使用系统自带的 python3 与标准库 sqlite3、json、argparse，不安装第三方包。
-准备条文版本片段样本、人工标注句序样本、法律术语表与案例引述文件，均放在工作目录的 data/ 下，由程序命令行参数指定路径。
-运行入口为 python3 -m legal_reorder.cli，子命令覆盖重排、证据回看、单句修订重算与样本评估，每个子命令可从命令行参数注入异常输入以检查错误码。
+本地可重复运行的命令行工具，用于对被切分、打乱的法规修订版本片段做术语归一、
+候选衔接图构建、最大权线性重排、连贯度评分、歧义复核、证据持久化与单句修订局部重算。
 
-业务要求：
-1. 读入条文版本片段文件，按标点与句末切句后完成分词，对法律术语与“前条”“该款”“本条第二项”等引用缩写做归一化（统一到规范术语名与规范条项编号），为每句输出带词形、术语标签与引用锚点的句子表示，缺失条项编号或术语表未登录的词需按句标注并在后续步骤保留该标记。
-2. 基于归一后的句子表示识别句间指代回指、连接词与术语共享三类线索，每条线索须记录来源句、目标句、线索类型与可打印的证据片段，据此构建带权有向候选衔接图；句对权重需体现三类线索的加权贡献，并且回指先行语必须落在候选窗口内，不得把跨条项的不可靠回指直接当作强边。
-3. 在候选衔接图上求解覆盖全部句子且每句恰好访问一次的线性句序，使总权重最大；当存在多条总权重相同的路径时，须按连接词类型优先序与条项编号升序给出确定性的唯一结果，并输出重排后的句子序列与总权重，说明与原始输入顺序的差异位置。
-4. 按句间衔接类型与语篇结构计算逐句可信度与整体篇章连贯得分，连贯得分须由重排后实际选中的衔接边按可复算的解析式聚合得出，单句可信度须能追溯到支撑它的具体衔接线索；同时给出得分在重排前原始顺序下的对照值，用于说明重排带来的变化。
-5. 标记配对冲突与歧义句序：同一句存在两条总权重接近的候选前驱或后继时判定为歧义，引用锚点无明显先行语或独占某句时判定为冲突，输出人工复核清单（含涉及句号、候选次序、判定理由与建议动作），对未解决冲突的句子须给出降级标记而不是强行裁定。
-6. 持久化重排结果与证据快照到本地 SQLite，研究员可按句子编号或线索编号回看每处句序调整所依据的衔接证据与权重，快照需识别版本标识变化以便区分不同条文版本的整理结果，不得在证据缺失时写入无依据的结论。
-7. 接收研究员对单句内容的修订（可同时涉及术语归一结果与引用锚点），依据句子—线索—衔接边依赖闭包筛出受影响的句子与衔接边，仅局部重算这些部分并更新句序与连贯得分，与全量重排结果逐句比对给出局部重算一致性结论并定位首个分歧位置。
-8. 对人工标注的条文句序样本做评估：按重排序列与参照序列的一致比例、关键衔接关系标签命中情况输出逐样本对照与汇总，并对输入异常（条文片段为空、句子编号重复、术语表缺失对应条目、引用锚点越界）给出明确错误码与可读提示，不得在异常输入上输出重排结论。
+仅依赖 Python 3 标准库（`sqlite3`、`json`、`argparse`、`unittest`、`dataclasses` 等），
+无需安装任何第三方包。运行入口：
 
-验收：
-以人工标注句序样本核对重排一致比例与衔接标签，并检查单句修订后局部重算与全量重排逐句一致。
+```bash
+python3 -m legal_reorder.cli <子命令> [参数]
+```
+
+## 目录结构
+
+```
+legal_reorder/
+  config.py       权重、连接词优先序、引用模式、窗口等全部可调参数
+  errors.py       稳定错误码与异常类型
+  models.py       Token / Anchor / Sentence / Clue / Edge / ReviewItem 数据模型
+  io_utils.py     JSON 加载与输入校验
+  preprocess.py   修订标记剥离、切句、分词、术语归一、引用锚点抽取
+  graph.py        回指解析、三类线索、结构骨架、加权有向衔接图
+  reorder.py      Held-Karp 精确求解（含确定性同权裁决）与贪心回退
+  scoring.py      逐句可信度与整体连贯得分（解析式可复算）
+  review.py       歧义与冲突检测、人工复核清单、降级标记
+  persistence.py  SQLite 快照写入与证据回看
+  revision.py     单句修订、依赖闭包、局部重算、与全量逐句比对
+  evaluation.py   人工标注样本评估
+  pipeline.py     端到端编排
+  cli.py          四个子命令与异常注入
+data/             片段、术语表、案例引述、人工标注与异常输入样本
+tests/            标准库 unittest 测试（20 个用例）
+artifacts/        运行产物（SQLite 快照、JSON 结果、修订载荷示例）
+```
+
+## 数据格式
+
+- 片段文件：`{"version_id": "...", "fragments": [{"sent_id", "item_no", "text"}]}`
+- 术语表：`{"terms": [{"term": 规范名, "surfaces": [表面形式...]}]}`
+- 案例引述：`{"citations": [{"case_id", "from_sent_id", "to_sent_id", "quote"}]}`
+- 人工标注：`{"samples": [{"sample_id", "version_id", "fragments",
+  "reference_order", "key_edges": [{"from","to","label"}]}]}`
+
+## 四个子命令
+
+### 1. 重排 `reorder`
+
+```bash
+python3 -m legal_reorder.cli reorder \
+  --fragments data/fragments_v1.json \
+  --terms data/terms.json \
+  --citations data/citations.json \
+  --db artifacts/final_v1.sqlite \
+  --run-id final-v1 \
+  --output artifacts/final_v1.json
+```
+
+输出包含：归一化句子表示（词形/术语标签/引用锚点/OOV 与缺条项标记）、
+三类线索与加权边、覆盖全部句子的线性句序与总权重、与原始顺序的差异位置、
+逐句可信度、整体与基线连贯得分、人工复核清单。
+
+### 2. 证据回看 `evidence`
+
+```bash
+# 按句子编号回看
+python3 -m legal_reorder.cli evidence --db artifacts/final_v1.sqlite \
+  --run-id final-v1 --sentence-id S6
+# 按线索编号回看
+python3 -m legal_reorder.cli evidence --db artifacts/final_v1.sqlite \
+  --run-id final-v1 --clue-id C001-ANA
+# 按版本标识定位最新快照（版本不一致返回错误码 6）
+python3 -m legal_reorder.cli evidence --db artifacts/final_v1.sqlite \
+  --version-id reg-demo-v1 --sentence-id S6
+```
+
+### 3. 单句修订局部重算 `revise`
+
+修订载荷 JSON 可同时改句子文本（触发重新归一）与引用锚点：
+
+```bash
+python3 -m legal_reorder.cli revise \
+  --fragments data/fragments_v1.json \
+  --terms data/terms.json \
+  --citations data/citations.json \
+  --sentence-id S2 \
+  --revision-file artifacts/revision_s2.json \
+  --db artifacts/final_rev.sqlite \
+  --output artifacts/final_rev.json
+```
+
+输出依赖闭包（受影响句子与衔接边）、局部次序、全量重算次序、合并次序、
+是否逐句一致以及首个分歧位置。
+
+### 4. 样本评估 `evaluate`
+
+```bash
+python3 -m legal_reorder.cli evaluate \
+  --annotations data/annotations.json \
+  --terms data/terms.json \
+  --citations data/citations.json \
+  --output artifacts/final_eval.json
+```
+
+输出逐样本的位置一致比例、关键衔接关系标签命中，以及汇总均值。
+
+## 算法要点
+
+- **术语归一**：术语表最长匹配 + CJK 词串内部术语扫描；未登录多字串按句标 `oov_terms`，
+  缺失条项号标 `missing_item`，标记在后续所有步骤保留。
+- **引用锚点**：识别“前条 / 本条第X项 / 本条 / 该款 / 前述条款”等缩写，
+  中文数字转规范项次；指示回指优先在同条项窗口绑定先行语，跨条项仅作折扣弱边，
+  无先行语则进入冲突复核而非强行裁定。
+- **三类线索**：指代回指（权重 3.0 × 可靠度）、连接词（2.0，按
+  `CONNECTIVE_PRIORITY` 定优先序）、术语共享（0.5，同条项无向亲和）。
+- **结构骨架**：条项号升序、同条项句号升序、删除句沉底、未解析回指句靠后，
+  辅以全局位次弱奖励与逆序温和惩罚，保证条项块连续且不压过真实线索。
+- **求解**：句数 ≤ 16 用 Held-Karp 位掩码 DP 求最大权 Hamilton 路径；
+  同权时按“连接词类型优先序 → 条项号升序 → 句号升序”确定性裁决；
+  超过上限回退贪心启发式并在结果中标注 `greedy_fallback`。
+- **连贯得分**：
+  `coherence = 100 × (0.6 × 选中边数/(n-1) + 0.4 × 选中边折扣权重和/((n-1) × 单边上限))`，
+  完全由重排后实际选中的边解析式聚合；弱边打 0.5 折，未解析锚点句可信度再乘 0.6。
+
+## 错误码
+
+| 退出码 | 含义 | 触发示例 |
+| --- | --- | --- |
+| 2 | 条文片段为空 | `data/bad_empty.json` |
+| 3 | 句子编号重复 | `data/bad_duplicate.json` |
+| 4 | 术语表缺失对应条目 | `--strict-terms` 命中未登录词 |
+| 5 | 引用锚点越界 | `data/bad_anchor.json` |
+| 6 | 版本标识冲突 | `evidence --version-id` 与快照不符 |
+| 7 | 证据记录不存在 | 回看未知句子/线索编号 |
+| 8 | 修订目标缺失或非法 | 修订不存在的句子 |
+| 9 | 命令行注入的异常输入 | `--inject-error` |
+
+每个子命令都支持 `--inject-error {empty_input,duplicate_id,missing_term,
+anchor_out_of_range,revision_missing}` 注入异常，异常输入只输出错误 JSON 到 stderr
+并返回对应退出码，不产生任何重排结论。
+
+## 复现与测试
+
+```bash
+# 运行全部单元/端到端测试
+python3 -m unittest discover -s tests -v
+
+# 一键复现四个子命令
+python3 -m legal_reorder.cli reorder --fragments data/fragments_v1.json \
+  --terms data/terms.json --citations data/citations.json \
+  --db artifacts/demo.sqlite --run-id demo
+python3 -m legal_reorder.cli evidence --db artifacts/demo.sqlite --run-id demo --sentence-id S6
+python3 -m legal_reorder.cli revise --fragments data/fragments_v1.json \
+  --terms data/terms.json --citations data/citations.json \
+  --sentence-id S2 --revision-file artifacts/revision_s2.json --db artifacts/demo.sqlite
+python3 -m legal_reorder.cli evaluate --annotations data/annotations.json \
+  --terms data/terms.json --citations data/citations.json
+```
+
+当前随仓样本的评估结果：位置一致比例 1.0、关键衔接标签命中率 1.0；
+单句修订的局部重算与全量重算逐句一致（无分歧位置）。
