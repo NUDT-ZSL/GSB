@@ -1,0 +1,884 @@
+{
+  "tool": "handover-sim",
+  "schema_version": 1,
+  "source": "/home/liang/feedback/uid42a8691e-default-709/samples/handover_batch_20261202.json -> /home/liang/feedback/uid42a8691e-default-709/samples/manifests/ho_normal_flow.json",
+  "manifest_id": "HO-OK-02",
+  "title": "常规交接单：顺序加锁产生单次锁等待（无死锁）",
+  "workstation": "交接台-03 / 交接台-04",
+  "batch_date": "2026-12-02",
+  "config_summary": {
+    "default_isolation": "RC",
+    "victim_policy": "lowest_priority_then_txn_id",
+    "table_order": [
+      "barcode",
+      "container",
+      "record"
+    ]
+  },
+  "validation": {
+    "manifest_id": "HO-OK-02",
+    "rejections": [],
+    "valid_txn_ids": [
+      "T11",
+      "T12",
+      "R-N1",
+      "R-N2",
+      "R-N3"
+    ],
+    "invalid_txn_ids": []
+  },
+  "execution_plan": {
+    "description": "按事务声明顺序与完成状态构建的可重放并发执行计划（trace_events 即完整重放轨迹）",
+    "transaction_plans": [
+      {
+        "txn_id": "T11",
+        "terminal": "交接台-03",
+        "steps": [
+          {
+            "step": 1,
+            "kind": "lock",
+            "declared_at_ms": 0,
+            "resource": "barcode:BC-A2002",
+            "mode": "X",
+            "first_verdict": "LOCK_GRANTED",
+            "judged_at_ms": 0,
+            "opponent_txn": null
+          },
+          {
+            "step": 2,
+            "kind": "lock",
+            "declared_at_ms": 5,
+            "resource": "container:CT-C3003",
+            "mode": "X",
+            "first_verdict": "LOCK_GRANTED",
+            "judged_at_ms": 5,
+            "opponent_txn": null
+          },
+          {
+            "step": 3,
+            "kind": "completion",
+            "declared_status": "committed",
+            "declared_at_ms": 20,
+            "actual_type": "TXN_COMMITTED",
+            "actual_at_ms": 20
+          }
+        ]
+      },
+      {
+        "txn_id": "T12",
+        "terminal": "交接台-04",
+        "steps": [
+          {
+            "step": 1,
+            "kind": "lock",
+            "declared_at_ms": 10,
+            "resource": "container:CT-C3003",
+            "mode": "X",
+            "first_verdict": "LOCK_BLOCKED",
+            "judged_at_ms": 10,
+            "opponent_txn": "T11"
+          },
+          {
+            "step": 2,
+            "kind": "lock",
+            "declared_at_ms": 25,
+            "resource": "record:HR-4004",
+            "mode": "X",
+            "first_verdict": "LOCK_GRANTED",
+            "judged_at_ms": 25,
+            "opponent_txn": null
+          },
+          {
+            "step": 3,
+            "kind": "completion",
+            "declared_status": "committed",
+            "declared_at_ms": 40,
+            "actual_type": "TXN_COMMITTED",
+            "actual_at_ms": 40
+          }
+        ]
+      },
+      {
+        "txn_id": "R-N1",
+        "terminal": "查询终端-1",
+        "steps": [
+          {
+            "step": 1,
+            "kind": "read",
+            "read_id": "N1-HR",
+            "declared_at_ms": 30,
+            "resource": "record:HR-4004",
+            "isolation": "RC"
+          },
+          {
+            "step": 2,
+            "kind": "completion",
+            "declared_status": "committed",
+            "declared_at_ms": 45,
+            "actual_type": "TXN_COMMITTED",
+            "actual_at_ms": 45
+          }
+        ]
+      },
+      {
+        "txn_id": "R-N2",
+        "terminal": "查询终端-2",
+        "steps": [
+          {
+            "step": 1,
+            "kind": "read",
+            "read_id": "N2-HR",
+            "declared_at_ms": 45,
+            "resource": "record:HR-4004",
+            "isolation": "RC"
+          },
+          {
+            "step": 2,
+            "kind": "completion",
+            "declared_status": "committed",
+            "declared_at_ms": 50,
+            "actual_type": "TXN_COMMITTED",
+            "actual_at_ms": 50
+          }
+        ]
+      },
+      {
+        "txn_id": "R-N3",
+        "terminal": "核对终端-3",
+        "steps": [
+          {
+            "step": 1,
+            "kind": "read",
+            "read_id": "N3-HR",
+            "declared_at_ms": 45,
+            "resource": "record:HR-4004",
+            "isolation": "RR"
+          },
+          {
+            "step": 2,
+            "kind": "completion",
+            "declared_status": "committed",
+            "declared_at_ms": 50,
+            "actual_type": "TXN_COMMITTED",
+            "actual_at_ms": 50
+          }
+        ]
+      }
+    ],
+    "trace_events": [
+      {
+        "seq": 1,
+        "time_ms": 0,
+        "type": "LOCK_GRANTED",
+        "txn_id": "T11",
+        "resource": "barcode:BC-A2002",
+        "mode": "X",
+        "wait_ms": 0,
+        "phase": "issue"
+      },
+      {
+        "seq": 2,
+        "time_ms": 5,
+        "type": "LOCK_GRANTED",
+        "txn_id": "T11",
+        "resource": "container:CT-C3003",
+        "mode": "X",
+        "wait_ms": 0,
+        "phase": "issue"
+      },
+      {
+        "seq": 3,
+        "time_ms": 10,
+        "type": "LOCK_BLOCKED",
+        "txn_id": "T12",
+        "resource": "container:CT-C3003",
+        "mode": "X",
+        "opponent_txn": "T11",
+        "blockers": [
+          "T11"
+        ],
+        "since_ms": 10
+      },
+      {
+        "seq": 4,
+        "time_ms": 20,
+        "type": "LOCK_RELEASED",
+        "txn_id": "T11",
+        "resource": "barcode:BC-A2002",
+        "reason": "commit"
+      },
+      {
+        "seq": 5,
+        "time_ms": 20,
+        "type": "LOCK_RELEASED",
+        "txn_id": "T11",
+        "resource": "container:CT-C3003",
+        "reason": "commit"
+      },
+      {
+        "seq": 6,
+        "time_ms": 20,
+        "type": "TXN_COMMITTED",
+        "txn_id": "T11",
+        "commit_at_ms": 20,
+        "released_resources": [
+          "barcode:BC-A2002",
+          "container:CT-C3003"
+        ]
+      },
+      {
+        "seq": 7,
+        "time_ms": 20,
+        "type": "LOCK_GRANTED",
+        "txn_id": "T12",
+        "resource": "container:CT-C3003",
+        "mode": "X",
+        "wait_ms": 10
+      },
+      {
+        "seq": 8,
+        "time_ms": 25,
+        "type": "LOCK_GRANTED",
+        "txn_id": "T12",
+        "resource": "record:HR-4004",
+        "mode": "X",
+        "wait_ms": 0,
+        "phase": "issue"
+      },
+      {
+        "seq": 9,
+        "time_ms": 35,
+        "type": "DEADLOCK_SCAN",
+        "txn_id": null,
+        "cycle_count": 0,
+        "open_wait_edges": []
+      },
+      {
+        "seq": 10,
+        "time_ms": 40,
+        "type": "LOCK_RELEASED",
+        "txn_id": "T12",
+        "resource": "container:CT-C3003",
+        "reason": "commit"
+      },
+      {
+        "seq": 11,
+        "time_ms": 40,
+        "type": "LOCK_RELEASED",
+        "txn_id": "T12",
+        "resource": "record:HR-4004",
+        "reason": "commit"
+      },
+      {
+        "seq": 12,
+        "time_ms": 40,
+        "type": "TXN_COMMITTED",
+        "txn_id": "T12",
+        "commit_at_ms": 40,
+        "released_resources": [
+          "container:CT-C3003",
+          "record:HR-4004"
+        ]
+      },
+      {
+        "seq": 13,
+        "time_ms": 45,
+        "type": "TXN_COMMITTED",
+        "txn_id": "R-N1",
+        "commit_at_ms": 45,
+        "released_resources": []
+      },
+      {
+        "seq": 14,
+        "time_ms": 50,
+        "type": "TXN_COMMITTED",
+        "txn_id": "R-N2",
+        "commit_at_ms": 50,
+        "released_resources": []
+      },
+      {
+        "seq": 15,
+        "time_ms": 50,
+        "type": "TXN_COMMITTED",
+        "txn_id": "R-N3",
+        "commit_at_ms": 50,
+        "released_resources": []
+      }
+    ]
+  },
+  "lock_verdicts": [
+    {
+      "time_ms": 0,
+      "manifest_id": "HO-OK-02",
+      "txn_id": "T11",
+      "resource": "barcode:BC-A2002",
+      "mode": "X",
+      "verdict": "GRANTED",
+      "opponent_txn": null,
+      "wait_ms": 0,
+      "reason": null,
+      "phase": "issue"
+    },
+    {
+      "time_ms": 5,
+      "manifest_id": "HO-OK-02",
+      "txn_id": "T11",
+      "resource": "container:CT-C3003",
+      "mode": "X",
+      "verdict": "GRANTED",
+      "opponent_txn": null,
+      "wait_ms": 0,
+      "reason": null,
+      "phase": "issue"
+    },
+    {
+      "time_ms": 10,
+      "manifest_id": "HO-OK-02",
+      "txn_id": "T12",
+      "resource": "container:CT-C3003",
+      "mode": "X",
+      "verdict": "BLOCKED",
+      "opponent_txn": "T11",
+      "wait_ms": null,
+      "reason": "CONFLICT_WITH_HELD_LOCK",
+      "phase": "issue"
+    },
+    {
+      "time_ms": 20,
+      "manifest_id": "HO-OK-02",
+      "txn_id": "T12",
+      "resource": "container:CT-C3003",
+      "mode": "X",
+      "verdict": "GRANTED",
+      "opponent_txn": null,
+      "wait_ms": 10,
+      "reason": null,
+      "phase": "wait_resolution"
+    },
+    {
+      "time_ms": 25,
+      "manifest_id": "HO-OK-02",
+      "txn_id": "T12",
+      "resource": "record:HR-4004",
+      "mode": "X",
+      "verdict": "GRANTED",
+      "opponent_txn": null,
+      "wait_ms": 0,
+      "reason": null,
+      "phase": "issue"
+    }
+  ],
+  "wait_graph": {
+    "edges": [
+      {
+        "from_txn": "T12",
+        "to_txn": "T11",
+        "resource": "container:CT-C3003",
+        "since_ms": 10,
+        "until_ms": 20,
+        "wait_ms": 10,
+        "outcome": "GRANTED_AFTER_WAIT"
+      }
+    ],
+    "edge_count": 1
+  },
+  "deadlock": {
+    "detected": false,
+    "detected_at_ms": 35,
+    "cycles": [],
+    "rollback_plan": [],
+    "rollback_set": []
+  },
+  "txn_outcomes": [
+    {
+      "txn_id": "T11",
+      "terminal": "交接台-03",
+      "priority": 5,
+      "start_at_ms": 0,
+      "declared_status": "committed",
+      "simulated_status": "committed",
+      "committed_at_ms": 20,
+      "aborted_at_ms": null,
+      "abort_reason": null,
+      "granted_resources": [
+        "barcode:BC-A2002",
+        "container:CT-C3003"
+      ]
+    },
+    {
+      "txn_id": "T12",
+      "terminal": "交接台-04",
+      "priority": 5,
+      "start_at_ms": 0,
+      "declared_status": "committed",
+      "simulated_status": "committed",
+      "committed_at_ms": 40,
+      "aborted_at_ms": null,
+      "abort_reason": null,
+      "granted_resources": [
+        "container:CT-C3003",
+        "record:HR-4004"
+      ]
+    },
+    {
+      "txn_id": "R-N1",
+      "terminal": "查询终端-1",
+      "priority": 2,
+      "start_at_ms": 20,
+      "declared_status": "committed",
+      "simulated_status": "committed",
+      "committed_at_ms": 45,
+      "aborted_at_ms": null,
+      "abort_reason": null,
+      "granted_resources": []
+    },
+    {
+      "txn_id": "R-N2",
+      "terminal": "查询终端-2",
+      "priority": 2,
+      "start_at_ms": 40,
+      "declared_status": "committed",
+      "simulated_status": "committed",
+      "committed_at_ms": 50,
+      "aborted_at_ms": null,
+      "abort_reason": null,
+      "granted_resources": []
+    },
+    {
+      "txn_id": "R-N3",
+      "terminal": "核对终端-3",
+      "priority": 2,
+      "start_at_ms": 0,
+      "declared_status": "committed",
+      "simulated_status": "committed",
+      "committed_at_ms": 50,
+      "aborted_at_ms": null,
+      "abort_reason": null,
+      "granted_resources": []
+    }
+  ],
+  "read_observations": [
+    {
+      "read_id": "N1-HR",
+      "manifest_id": "HO-OK-02",
+      "txn_id": "R-N1",
+      "terminal": "查询终端-1",
+      "table": "record",
+      "row": "HR-4004",
+      "resource": "record:HR-4004",
+      "at_ms": 30,
+      "isolation": "RC",
+      "intended_read_kind": "snapshot",
+      "snapshot_boundary_ms": 30,
+      "snapshot_allow_dirty": false,
+      "snapshot_version": 1,
+      "snapshot_writer": "BASE",
+      "snapshot_skipped": [
+        {
+          "version": 2,
+          "reason": "COMMIT_AFTER_SNAPSHOT"
+        }
+      ],
+      "current_version": 1,
+      "current_writer": "BASE",
+      "current_skipped": [
+        {
+          "version": 2,
+          "reason": "COMMIT_AFTER_SNAPSHOT"
+        }
+      ],
+      "changed": false,
+      "diff_kind": "NO_DIFF"
+    },
+    {
+      "read_id": "N2-HR",
+      "manifest_id": "HO-OK-02",
+      "txn_id": "R-N2",
+      "terminal": "查询终端-2",
+      "table": "record",
+      "row": "HR-4004",
+      "resource": "record:HR-4004",
+      "at_ms": 45,
+      "isolation": "RC",
+      "intended_read_kind": "snapshot",
+      "snapshot_boundary_ms": 45,
+      "snapshot_allow_dirty": false,
+      "snapshot_version": 2,
+      "snapshot_writer": "T12",
+      "snapshot_skipped": [],
+      "current_version": 2,
+      "current_writer": "T12",
+      "current_skipped": [],
+      "changed": false,
+      "diff_kind": "NO_DIFF"
+    },
+    {
+      "read_id": "N3-HR",
+      "manifest_id": "HO-OK-02",
+      "txn_id": "R-N3",
+      "terminal": "核对终端-3",
+      "table": "record",
+      "row": "HR-4004",
+      "resource": "record:HR-4004",
+      "at_ms": 45,
+      "isolation": "RR",
+      "intended_read_kind": "snapshot",
+      "snapshot_boundary_ms": 0,
+      "snapshot_allow_dirty": false,
+      "snapshot_version": 1,
+      "snapshot_writer": "BASE",
+      "snapshot_skipped": [
+        {
+          "version": 2,
+          "reason": "COMMIT_AFTER_SNAPSHOT"
+        }
+      ],
+      "current_version": 2,
+      "current_writer": "T12",
+      "current_skipped": [],
+      "changed": true,
+      "diff_kind": "SNAPSHOT_OLDER_COMMITTED"
+    }
+  ],
+  "visibility_differences": [
+    {
+      "read_id": "N3-HR",
+      "manifest_id": "HO-OK-02",
+      "txn_id": "R-N3",
+      "isolation": "RR",
+      "resource": "record:HR-4004",
+      "at_ms": 45,
+      "snapshot_boundary_ms": 0,
+      "snapshot_version": 1,
+      "current_version": 2,
+      "diff_kind": "SNAPSHOT_OLDER_COMMITTED",
+      "snapshot_skipped": [
+        {
+          "version": 2,
+          "reason": "COMMIT_AFTER_SNAPSHOT"
+        }
+      ],
+      "current_skipped": []
+    }
+  ],
+  "recommendations": {
+    "canonical_order_rule": "按 table_order（barcode -> container -> record）排序，同表内按 row_id 字典序升序；所有交接台终端对同一批行使用同一顺序",
+    "sheet_canonical_resources": [
+      "barcode:BC-A2002",
+      "container:CT-C3003",
+      "record:HR-4004"
+    ],
+    "per_txn_order": [
+      {
+        "txn_id": "T11",
+        "terminal": "交接台-03",
+        "priority": 5,
+        "status": "OK",
+        "declared_order": [
+          "barcode:BC-A2002",
+          "container:CT-C3003"
+        ],
+        "recommended_order": [
+          "barcode:BC-A2002",
+          "container:CT-C3003"
+        ],
+        "changed": false
+      },
+      {
+        "txn_id": "T12",
+        "terminal": "交接台-04",
+        "priority": 5,
+        "status": "OK",
+        "declared_order": [
+          "container:CT-C3003",
+          "record:HR-4004"
+        ],
+        "recommended_order": [
+          "container:CT-C3003",
+          "record:HR-4004"
+        ],
+        "changed": false
+      },
+      {
+        "txn_id": "R-N1",
+        "terminal": "查询终端-1",
+        "priority": 2,
+        "status": "OK",
+        "declared_order": [],
+        "recommended_order": [],
+        "changed": false
+      },
+      {
+        "txn_id": "R-N2",
+        "terminal": "查询终端-2",
+        "priority": 2,
+        "status": "OK",
+        "declared_order": [],
+        "recommended_order": [],
+        "changed": false
+      },
+      {
+        "txn_id": "R-N3",
+        "terminal": "核对终端-3",
+        "priority": 2,
+        "status": "OK",
+        "declared_order": [],
+        "recommended_order": [],
+        "changed": false
+      }
+    ],
+    "cycle_fixes": [],
+    "recommended_resimulation": {
+      "canonical_rule": "table_order 升序 -> 同表 row_id 字典序升序",
+      "has_cycle": false,
+      "cycles": [],
+      "wait_edges": [
+        {
+          "from_txn": "T12",
+          "to_txn": "T11",
+          "resource": "container:CT-C3003",
+          "since_ms": 10,
+          "until_ms": 20,
+          "wait_ms": 10,
+          "outcome": "GRANTED_AFTER_WAIT"
+        }
+      ],
+      "lock_verdicts": [
+        {
+          "time_ms": 0,
+          "manifest_id": "HO-OK-02",
+          "txn_id": "T11",
+          "resource": "barcode:BC-A2002",
+          "mode": "X",
+          "verdict": "GRANTED",
+          "opponent_txn": null,
+          "wait_ms": 0,
+          "reason": null,
+          "phase": "issue"
+        },
+        {
+          "time_ms": 5,
+          "manifest_id": "HO-OK-02",
+          "txn_id": "T11",
+          "resource": "container:CT-C3003",
+          "mode": "X",
+          "verdict": "GRANTED",
+          "opponent_txn": null,
+          "wait_ms": 0,
+          "reason": null,
+          "phase": "issue"
+        },
+        {
+          "time_ms": 10,
+          "manifest_id": "HO-OK-02",
+          "txn_id": "T12",
+          "resource": "container:CT-C3003",
+          "mode": "X",
+          "verdict": "BLOCKED",
+          "opponent_txn": "T11",
+          "wait_ms": null,
+          "reason": "CONFLICT_WITH_HELD_LOCK",
+          "phase": "issue"
+        },
+        {
+          "time_ms": 20,
+          "manifest_id": "HO-OK-02",
+          "txn_id": "T12",
+          "resource": "container:CT-C3003",
+          "mode": "X",
+          "verdict": "GRANTED",
+          "opponent_txn": null,
+          "wait_ms": 10,
+          "reason": null,
+          "phase": "wait_resolution"
+        },
+        {
+          "time_ms": 25,
+          "manifest_id": "HO-OK-02",
+          "txn_id": "T12",
+          "resource": "record:HR-4004",
+          "mode": "X",
+          "verdict": "GRANTED",
+          "opponent_txn": null,
+          "wait_ms": 0,
+          "reason": null,
+          "phase": "issue"
+        }
+      ],
+      "txn_outcomes": [
+        {
+          "txn_id": "T11",
+          "terminal": "交接台-03",
+          "priority": 5,
+          "start_at_ms": 0,
+          "declared_status": "committed",
+          "simulated_status": "committed",
+          "committed_at_ms": 20,
+          "aborted_at_ms": null,
+          "abort_reason": null,
+          "granted_resources": [
+            "barcode:BC-A2002",
+            "container:CT-C3003"
+          ]
+        },
+        {
+          "txn_id": "T12",
+          "terminal": "交接台-04",
+          "priority": 5,
+          "start_at_ms": 0,
+          "declared_status": "committed",
+          "simulated_status": "committed",
+          "committed_at_ms": 40,
+          "aborted_at_ms": null,
+          "abort_reason": null,
+          "granted_resources": [
+            "container:CT-C3003",
+            "record:HR-4004"
+          ]
+        },
+        {
+          "txn_id": "R-N1",
+          "terminal": "查询终端-1",
+          "priority": 2,
+          "start_at_ms": 20,
+          "declared_status": "committed",
+          "simulated_status": "committed",
+          "committed_at_ms": 45,
+          "aborted_at_ms": null,
+          "abort_reason": null,
+          "granted_resources": []
+        },
+        {
+          "txn_id": "R-N2",
+          "terminal": "查询终端-2",
+          "priority": 2,
+          "start_at_ms": 40,
+          "declared_status": "committed",
+          "simulated_status": "committed",
+          "committed_at_ms": 50,
+          "aborted_at_ms": null,
+          "abort_reason": null,
+          "granted_resources": []
+        },
+        {
+          "txn_id": "R-N3",
+          "terminal": "核对终端-3",
+          "priority": 2,
+          "start_at_ms": 0,
+          "declared_status": "committed",
+          "simulated_status": "committed",
+          "committed_at_ms": 50,
+          "aborted_at_ms": null,
+          "abort_reason": null,
+          "granted_resources": []
+        }
+      ],
+      "cycle_free_verified": true
+    },
+    "isolation_recommendations": [
+      {
+        "level": "RU",
+        "label": "读未提交 (Read Uncommitted)",
+        "fit": "不推荐",
+        "recommended_for_handover": false,
+        "snapshot_rule": "快照读可见 read_at 之前已写入的最新版本，包括其他事务尚未提交的版本（脏读）",
+        "visibility_evidence": [],
+        "changed_read_count": 0,
+        "blocking_risk": "脏读风险：样本中 R-RU1@25 快照读到未提交的 HR v3，当前读仅见已提交 HR v2；死锁回滚的版本也可能被 RU 读到。",
+        "advice": "交接确认场景禁用 RU，至少使用 RC。"
+      },
+      {
+        "level": "RC",
+        "label": "读已提交 (Read Committed)",
+        "fit": "推荐用于高并发交接台",
+        "recommended_for_handover": true,
+        "snapshot_rule": "每条读语句在其逻辑时刻固定已提交事务集合，只可见 commit_at <= read_at 的版本",
+        "visibility_evidence": [
+          {
+            "read_id": "N1-HR",
+            "resource": "record:HR-4004",
+            "at_ms": 30,
+            "snapshot_version": 1,
+            "current_version": 1,
+            "changed": false,
+            "diff_kind": "NO_DIFF"
+          },
+          {
+            "read_id": "N2-HR",
+            "resource": "record:HR-4004",
+            "at_ms": 45,
+            "snapshot_version": 2,
+            "current_version": 2,
+            "changed": false,
+            "diff_kind": "NO_DIFF"
+          }
+        ],
+        "changed_read_count": 0,
+        "blocking_risk": "快照按语句时刻固定，版本最新且不会脏读；本单 0 个读操作存在快照/当前读差异（多为不同时刻提交所致）。X 锁等待与死锁风险仍由加锁顺序决定。",
+        "advice": "交接台高频更新场景默认 RC，并在交接确认时对记录行加 X 锁后再读。"
+      },
+      {
+        "level": "RR",
+        "label": "可重复读 (Repeatable Read)",
+        "fit": "推荐用于单张交接单的一致性核对",
+        "recommended_for_handover": true,
+        "snapshot_rule": "快照在事务 start_at 固定，只可见 commit_at <= txn_start 的版本；事务内快照读版本一致",
+        "visibility_evidence": [
+          {
+            "read_id": "N3-HR",
+            "resource": "record:HR-4004",
+            "at_ms": 45,
+            "snapshot_version": 1,
+            "current_version": 2,
+            "changed": true,
+            "diff_kind": "SNAPSHOT_OLDER_COMMITTED"
+          }
+        ],
+        "changed_read_count": 1,
+        "blocking_risk": "事务级快照保证整单核对一致，但启动早的事务会读到旧版本（R-RR1 见 HR v1、当前读见 v2；R-CT-RR 见容器 v1、当前读见 v2）；当前读与 X 锁仍可能阻塞，反向加锁照样死锁。",
+        "advice": "整张交接单三张表的核对事务使用 RR，并严格按全局规范顺序加锁、缩短事务。"
+      },
+      {
+        "level": "SERIALIZABLE",
+        "label": "可串行化 (Serializable)",
+        "fit": "关键交接单可选",
+        "recommended_for_handover": true,
+        "snapshot_rule": "RR 快照 + 范围/加锁读约束，事务效果等价于串行执行",
+        "visibility_evidence": [],
+        "changed_read_count": 0,
+        "blocking_risk": "串行化约束下锁范围最大，阻塞/回滚概率最高；必须配合规范顺序、短事务与优先级回滚重试。",
+        "advice": "仅在交接确认的强一致环节使用，冲突后按优先级回滚并重试。"
+      }
+    ],
+    "overall_advice": [
+      "所有交接台终端对三张表统一按 barcode -> container -> record、同表按 row_id 升序加锁，从根因消除反向加锁死锁环。",
+      "本单检测到 0 个死锁环，回滚集合 []；受害事务应在管理员确认后按指数退避重试，重试时使用规范顺序。",
+      "本次回放最大单次等待 10ms，阻塞关系：T12 -> T11 (container:CT-C3003)。",
+      "日常高频交接默认 RC；单张交接单三表一致性核对使用 RR；禁止 RU 用于交接确认；强一致确认环节可选 SERIALIZABLE 并启用重试。",
+      "缩短事务：先收集信息再一次性按规范顺序申请锁，提交后立即释放，避免持锁期间等待人工操作。",
+      "对声明校验拒绝的事务（见 validation.rejections）退回交接单编辑，修正逻辑时刻顺序或行标识后重跑。"
+    ],
+    "blocking_risk_summary": {
+      "max_wait_ms": 10,
+      "blocking_pairs": [
+        "T12 -> T11 (container:CT-C3003)"
+      ],
+      "canonical_order_cycle_free": true,
+      "canonical_resim_wait_edges": [
+        {
+          "from_txn": "T12",
+          "to_txn": "T11",
+          "resource": "container:CT-C3003",
+          "since_ms": 10,
+          "until_ms": 20,
+          "wait_ms": 10,
+          "outcome": "GRANTED_AFTER_WAIT"
+        }
+      ]
+    }
+  },
+  "lock_state_final": {
+    "holders": {},
+    "wait_queues": {}
+  }
+}

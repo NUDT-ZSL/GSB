@@ -1,0 +1,95 @@
+{
+  "manifest_id": "HO-BAD-03",
+  "title": "异常交接单：自相矛盾的加锁顺序与不存在的行（拒绝记录不影响其余事务）",
+  "batch_date": "2026-12-02",
+  "workstation": "交接台-05 / 06 / 07",
+  "isolation": "RC",
+  "deadlock_detect_at_ms": 20,
+  "description": "T22 声明的加锁顺序逻辑时刻逆序（先 10ms 后 5ms）且完成时刻早于最后加锁时刻；T23 引用不存在的行 BC-GHOST 与不存在的表 widget。两者产生可定位拒绝记录并被排除模拟；T21 与声明中止的 T24 仍正常回放，T21 会等待 T24 释放 HR-G3 共 7ms。",
+  "tables": {
+    "barcode": {
+      "label": "样本条码表",
+      "rows": [
+        {"row_id": "BC-G1", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"sample_code": "SMP-2026-0003", "state": "在库"}}
+      ]
+    },
+    "container": {
+      "label": "容器位置表",
+      "rows": [
+        {"row_id": "CT-G2", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"container_code": "RACK-07", "position": "G-01"}}
+      ]
+    },
+    "record": {
+      "label": "交接记录表",
+      "rows": [
+        {"row_id": "HR-G3", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"handover_no": "HO-20261202-03", "state": "待交接"}}
+      ]
+    }
+  },
+  "transactions": [
+    {
+      "txn_id": "T21",
+      "terminal": "交接台-05",
+      "priority": 5,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 15},
+      "lock_order": [
+        {"at_ms": 0, "table": "barcode", "row": "BC-G1", "mode": "X"},
+        {"at_ms": 5, "table": "record", "row": "HR-G3", "mode": "X"}
+      ],
+      "writes": [
+        {"at_ms": 3, "table": "barcode", "row": "BC-G1", "version": 2,
+         "payload": {"sample_code": "SMP-2026-0003", "state": "已扫码"}}
+      ],
+      "reads": []
+    },
+    {
+      "txn_id": "T22",
+      "terminal": "交接台-06",
+      "priority": 2,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 3},
+      "lock_order": [
+        {"at_ms": 10, "table": "barcode", "row": "BC-G1", "mode": "X"},
+        {"at_ms": 5, "table": "container", "row": "CT-G2", "mode": "X"}
+      ],
+      "writes": [],
+      "reads": []
+    },
+    {
+      "txn_id": "T23",
+      "terminal": "交接台-07",
+      "priority": 8,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 20},
+      "lock_order": [
+        {"at_ms": 0, "table": "barcode", "row": "BC-GHOST", "mode": "X"},
+        {"at_ms": 2, "table": "widget", "row": "W-X", "mode": "S"}
+      ],
+      "writes": [],
+      "reads": []
+    },
+    {
+      "txn_id": "T24",
+      "terminal": "交接台-08",
+      "priority": 1,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "aborted", "at_ms": 12, "reason": "管理员取消交接"},
+      "lock_order": [
+        {"at_ms": 0, "table": "record", "row": "HR-G3", "mode": "X"}
+      ],
+      "writes": [
+        {"at_ms": 2, "table": "record", "row": "HR-G3", "version": 2,
+         "payload": {"state": "误操作草稿"}}
+      ],
+      "reads": []
+    }
+  ]
+}

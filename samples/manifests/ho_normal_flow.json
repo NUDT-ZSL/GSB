@@ -1,0 +1,109 @@
+{
+  "manifest_id": "HO-OK-02",
+  "title": "常规交接单：顺序加锁产生单次锁等待（无死锁）",
+  "batch_date": "2026-12-02",
+  "workstation": "交接台-03 / 交接台-04",
+  "isolation": "RC",
+  "deadlock_detect_at_ms": 35,
+  "description": "T11 先锁条码再锁容器并在 t=20 提交释放；T12 于 t=10 请求同一容器行被阻塞，t=20 获得锁，等待 10ms；之后 T12 锁交接记录并提交。读者验证未提交版本跳过与提交后可见。",
+  "tables": {
+    "barcode": {
+      "label": "样本条码表",
+      "rows": [
+        {"row_id": "BC-A2002", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"sample_code": "SMP-2026-0002", "state": "在库"}}
+      ]
+    },
+    "container": {
+      "label": "容器位置表",
+      "rows": [
+        {"row_id": "CT-C3003", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"container_code": "RACK-05", "position": "C-02", "state": "已分配"}}
+      ]
+    },
+    "record": {
+      "label": "交接记录表",
+      "rows": [
+        {"row_id": "HR-4004", "initial_version": 1, "initial_committed_at_ms": 0,
+         "initial_payload": {"handover_no": "HO-20261202-02", "state": "待交接"}}
+      ]
+    }
+  },
+  "transactions": [
+    {
+      "txn_id": "T11",
+      "terminal": "交接台-03",
+      "priority": 5,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 20},
+      "lock_order": [
+        {"at_ms": 0, "table": "barcode", "row": "BC-A2002", "mode": "X"},
+        {"at_ms": 5, "table": "container", "row": "CT-C3003", "mode": "X"}
+      ],
+      "writes": [
+        {"at_ms": 2, "table": "barcode", "row": "BC-A2002", "version": 2,
+         "payload": {"sample_code": "SMP-2026-0002", "state": "已扫码"}}
+      ],
+      "reads": []
+    },
+    {
+      "txn_id": "T12",
+      "terminal": "交接台-04",
+      "priority": 5,
+      "start_at_ms": 0,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 40},
+      "lock_order": [
+        {"at_ms": 10, "table": "container", "row": "CT-C3003", "mode": "X"},
+        {"at_ms": 25, "table": "record", "row": "HR-4004", "mode": "X"}
+      ],
+      "writes": [
+        {"at_ms": 22, "table": "container", "row": "CT-C3003", "version": 2,
+         "payload": {"container_code": "RACK-05", "position": "C-07", "state": "已移位"}},
+        {"at_ms": 27, "table": "record", "row": "HR-4004", "version": 2,
+         "payload": {"handover_no": "HO-20261202-02", "state": "交接完成", "confirmer": "交接台-04"}}
+      ],
+      "reads": []
+    },
+    {
+      "txn_id": "R-N1",
+      "terminal": "查询终端-1",
+      "priority": 2,
+      "start_at_ms": 20,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 45},
+      "lock_order": [],
+      "writes": [],
+      "reads": [
+        {"id": "N1-HR", "at_ms": 30, "table": "record", "row": "HR-4004", "isolation": "RC", "intended": "snapshot"}
+      ]
+    },
+    {
+      "txn_id": "R-N2",
+      "terminal": "查询终端-2",
+      "priority": 2,
+      "start_at_ms": 40,
+      "isolation": "RC",
+      "completion": {"status": "committed", "at_ms": 50},
+      "lock_order": [],
+      "writes": [],
+      "reads": [
+        {"id": "N2-HR", "at_ms": 45, "table": "record", "row": "HR-4004", "isolation": "RC", "intended": "snapshot"}
+      ]
+    },
+    {
+      "txn_id": "R-N3",
+      "terminal": "核对终端-3",
+      "priority": 2,
+      "start_at_ms": 0,
+      "isolation": "RR",
+      "completion": {"status": "committed", "at_ms": 50},
+      "lock_order": [],
+      "writes": [],
+      "reads": [
+        {"id": "N3-HR", "at_ms": 45, "table": "record", "row": "HR-4004", "isolation": "RR", "intended": "snapshot"}
+      ]
+    }
+  ]
+}

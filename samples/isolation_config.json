@@ -1,0 +1,71 @@
+{
+  "config_version": 1,
+  "description": "实验样本交接工具的隔离级别与加锁策略配置（纯本地模拟，无需外部数据库）",
+  "default_isolation": "RC",
+  "table_order": ["barcode", "container", "record"],
+  "table_labels": {
+    "barcode": "样本条码表",
+    "container": "容器位置表",
+    "record": "交接记录表"
+  },
+  "victim_policy": "lowest_priority_then_txn_id",
+  "deadlock_detect_delay_ms": 10,
+  "wait_edge_outcomes": [
+    "OPEN",
+    "GRANTED_AFTER_WAIT",
+    "VICTIM_ABORTED",
+    "TXN_ABORTED"
+  ],
+  "isolation_levels": {
+    "RU": {
+      "label": "读未提交 (Read Uncommitted)",
+      "snapshot_boundary": "read_time",
+      "allow_dirty_read": true,
+      "snapshot_rule": "快照读可见 read_at 之前已写入的最新版本，包括其他事务尚未提交的版本（脏读）",
+      "current_read": "latest_committed",
+      "current_read_locks": "S",
+      "handover_fit": "不推荐",
+      "risk": "交接确认可能读到被回滚的中间版本（如死锁受害者 T1 的条码 v2），造成交接状态歧义；仅可用于非关键统计。",
+      "recommendation": "交接确认场景禁用 RU，至少使用 RC。"
+    },
+    "RC": {
+      "label": "读已提交 (Read Committed)",
+      "snapshot_boundary": "read_time",
+      "allow_dirty_read": false,
+      "snapshot_rule": "每条读语句在其逻辑时刻固定已提交事务集合，只可见 commit_at <= read_at 的版本",
+      "current_read": "latest_committed",
+      "current_read_locks": "S",
+      "handover_fit": "推荐用于高并发交接台",
+      "risk": "同一事务内两次读同一交接记录可能得到不同版本（不可重复读）；本样本中 R-RC1@12 读到 HR v2、R-RC3@35 读到 HR v3。",
+      "recommendation": "交接台高频更新场景默认 RC，并在交接确认时对记录行加 X 锁后再读。"
+    },
+    "RR": {
+      "label": "可重复读 (Repeatable Read)",
+      "snapshot_boundary": "txn_start",
+      "allow_dirty_read": false,
+      "snapshot_rule": "快照在事务 start_at 固定，只可见 commit_at <= txn_start 的版本；事务内快照读版本一致",
+      "current_read": "latest_committed",
+      "current_read_locks": "X",
+      "handover_fit": "推荐用于单张交接单的一致性核对",
+      "risk": "快照读可能长期停留在旧版本：R-RR1(start=2) 读到 HR v1，而当前读已见 v2；当前读/加锁读会读取最新已提交版本并可能参与锁等待。MVCC 快照不能消除 X 锁反向加锁死锁。",
+      "recommendation": "整张交接单三张表的核对事务使用 RR，并严格按全局规范顺序加锁、缩短事务。"
+    },
+    "SERIALIZABLE": {
+      "label": "可串行化 (Serializable)",
+      "snapshot_boundary": "txn_start",
+      "allow_dirty_read": false,
+      "snapshot_rule": "RR 快照 + 范围/加锁读约束，事务效果等价于串行执行",
+      "current_read": "latest_committed_with_locks",
+      "current_read_locks": "X",
+      "handover_fit": "关键交接单可选",
+      "risk": "锁范围扩大、阻塞与死锁回滚概率最高；必须配合规范加锁顺序与重试机制。",
+      "recommendation": "仅在交接确认的强一致环节使用，冲突后按优先级回滚并重试。"
+    }
+  },
+  "lock_order_policy": {
+    "canonical_rule": "按 table_order（barcode -> container -> record）排序，同表内按 row_id 字典序升序；所有交接台终端对同一批行使用同一顺序",
+    "rationale": "反向顺序（T1: barcode->container，T2: container->barcode）构成死锁环；统一规范顺序后环上事务不再反向加锁",
+    "timeout_or_detect": "逻辑死锁检测时刻由交接单 deadlock_detect_at_ms 显式声明，缺省为最晚锁时刻 + deadlock_detect_delay_ms",
+    "victim_rule": "环内 priority 数值最小者强制回滚，同优先级取 txn_id 字典序最小；回滚集合严格限定在检测到的环上事务"
+  }
+}
