@@ -16,3 +16,63 @@
 
 验收：
 用固定种子生成的解析光流与层标签核对端点误差与分层一致率，并检查手势阶段时间线与结果记录回读一致。
+
+---
+
+## 实现与运行（UVKernel 本机视觉分析内核）
+
+本仓库已按上述需求实现完整离线内核，核心代码在 `uvkernel/`，仅依赖 NumPy 与 Python 标准库（PNG 由内置 `zlib` 写出，无需 PIL/OpenCV）。
+
+**环境准备**
+
+```bash
+python3 -m pip install -r requirements.txt   # numpy>=1.24（当前环境为 2.5.5）
+```
+
+**一键全流程（在仓库根目录）**
+
+```bash
+python3 run_pipeline.py                 # 固定种子 20261202，256x192，64 帧
+# 等价入口：python3 main.py 或 python3 -m uvkernel
+```
+
+正常路径退出码为 0，标准输出末尾打印 `PIPELINE_RESULT {...}` 与 `RESULT_DIR=<绝对结果目录>`，默认结果目录为 `results/uv_run/`（`results/LATEST.txt` 记录最近一次目录）。全流程约 1 分钟（稠密光流为窗式 SSD 块匹配）。
+
+**按参数字典运行**
+
+```bash
+python3 run_pipeline.py -c params.json                 # JSON 参数（与默认值深合并）
+python3 run_pipeline.py --params-json '{"seed":7}'     # 内联参数
+python3 run_pipeline.py --seed 7 --output-dir results/run7
+python3 run_pipeline.py --aepe-threshold 1.0 --agreement-threshold 0.95
+python3 run_pipeline.py --strict-config -c full_params.json  # 配置即完整字典，不合并默认
+```
+
+主要参数：`seed/width/height/num_frames`、`camera{fx,fy,cx,cy}`（针孔相机，用于 3D 骨架投影）、`scene.particle_count`、`flow{block_radius,search_radius,...}`、`layers{...}`、`tracking{...}`、`gesture{turn_threshold_deg,switch_tolerance,...}`、`thresholds{aepe_max,layer_agreement_min}`、`output{dir,write_png_frames,write_overlays}`、`input_frames`（可选外部帧 `.npy/.npz/目录`，仅做尺寸预检）。
+
+**结果目录内容**
+
+- `frames.npy` / `frames/frame_XXXX.png`：生成的 uint8 帧序列（N,H,W,3）。
+- `flow_true.npy`：解析光流（N-1,H,W,2 float32）；`labels_true.npy`：解析三层标签（0 背景 / 1 颗粒 / 2 潜水员）；`joints_true.npy`：关节像素真值（N,16,2）；`gesture_truth.json`：手势切换帧 `[12,26,40,52]` 与五阶段真值。
+- `flow_int.npy`：整型量化稠密光流（int16）；`flow_conf.npy`：逐像素置信度（float32, [0,1]）。
+- `layers.npy`：估计三层掩码；`cluster_labels.npy`：光流+纹理 K-means 聚类证据；`layer_ratios.json`：逐帧/平均层占比。
+- `traj_points.npy`（N,10,2）、`traj_observed.npy`、`trajectories.json`：头/颈/胸/骨盆/双肩/双肘/双腕轨迹、可见段、遮挡间隔、转向分位数平滑度与相对解析轨迹漂移。
+- `gesture_timeline.json`：阶段起止帧、主导方向（up/left/right/down/hold）、阶段编号、活动事件、与真值切换帧的容差匹配。
+- `quality_report.json`、`per_frame_metrics.csv`、`over_threshold_frames.csv`：逐帧 AEPE 与分层一致率、阈值、超阈值清单。
+- `result_record.json` + `sha256`：可回读结果记录；`readback_check.json`：回读重汇总（层占比/阶段编号序列/轨迹点数）一致性；`acceptance_summary.json`：内置验收结论。
+- `visualizations/`：帧、真值/估计标签、光流色轮、轨迹骨架对照图。
+
+**业务错误码（非零退出 + stderr 的 `E_` 前缀）**
+
+- `E_CAMERA_PARAMS_MISSING`：`camera` 缺少正数 `fx/fy/cx/cy`（可用 `--strict-config` 传不完整配置复现）。
+- `E_FRAME_SIZE_MISMATCH`：输入帧 HxW 与 `width/height` 设定不符（如 `python3 run_pipeline.py --input-frames /path/wrong.npy`）。
+- `E_CONFIG_INVALID` / `E_INPUT_NOT_FOUND`：参数或输入路径非法。
+
+**自检与验收**
+
+```bash
+python3 -m pytest tests/test_kernel.py -q     # 快速契约测试（确定性/光流方向/错误码/切分）
+python3 scripts/acceptance_check.py          # 30 项端到端验收（含 CLI、指标、回读、隔离、错误路径）
+```
+
+固定种子生成器使用单一 `numpy.random.default_rng(seed)` 且消耗顺序固定，数组以无时间戳的 `.npy` 落盘：同一配置重复生成时帧像素、解析光流与标签逐字节一致（验收脚本自动比对）。当前默认种子的实测指标：平均 AEPE ≈ 0.68 px、平均分层一致率 ≈ 0.983、四个手势切换点检测为 `[10,27,40,53]`（真值 `[12,26,40,52]`，容差 ±2 内全部对应）、默认阈值下超阈值帧为 0、记录回读全部一致。
