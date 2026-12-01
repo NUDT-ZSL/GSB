@@ -17,3 +17,35 @@
 
 验收：
 用含已知天体信号与多类干扰的人工标注片段核对分类与归因，并验证重跑输出逐字段一致、异常片段被正确隔离。
+
+---
+
+## 实现与运行
+
+环境：Python 3 + NumPy，无外部服务依赖。
+
+```bash
+python3 make_data.py                 # 确定性生成 data/ 输入数据集（固定种子）
+python3 run_pipeline.py --input data --output outputs [--threshold 0.5]
+python3 verify.py                    # 验收：标注核对/重跑一致性/异常隔离/版本重算
+```
+
+### 目录结构
+
+- `data/spectra/<segment_id>.npz`：频谱片段（`freq_mhz`/`intensity`/`valid` 掩码）
+- `data/pointing.csv`：1 Hz 天线指向角（时刻、方位、俯仰）
+- `data/segments.csv`：各片段观测起止时刻
+- `data/models/model_{a,b,c}.json`：三个固定权重 logistic 模型参数
+- `data/rfi_catalog.json` / `data/antenna_pattern.json`：干扰源清单与方向图参数
+- `data/labels.csv`：人工标注（用于验收核对）
+
+### 输出（outputs/）
+
+- `model_predictions.csv`：各片段各模型概率向量与预测标签
+- `disagreement.csv`：分歧度（`LABEL_CONFLICT` 标签不同 / `PROB_DIVERGENCE` 标签相同但概率差距大 / `CONSENSUS`）
+- `features.csv`：高分歧片段形态特征（谱线宽度、窄带尖峰、连续谱斜率、带内起伏；缺失/零强度频点显式计数，不做默认填补）
+- `attribution.csv`：候选干扰源排序、匹配置信度、方位范围、增益区间与排除原因
+- `fused_results.csv`：最终标签、融合置信度与证据条目（模型共识/形态匹配/旁瓣增益）
+- `trusted_signals.csv` / `review_list.csv`：互斥且完备的可信清单与复核清单（含复核理由代码）
+- `errors.csv`：E_101 缺频点 / E_102 指向时间无法对齐 / E_103 频谱不可读 / E_201 模型与清单版本不匹配 / E_202 模型 schema 不支持
+- `report.json`：版本指纹（sha256 前 12 位）、运行指纹、统计与逐片段证据；同一输入重跑逐字段一致，版本变化自动以新版本重算
