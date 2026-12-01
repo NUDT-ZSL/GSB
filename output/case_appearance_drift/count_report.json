@@ -1,0 +1,177 @@
+{
+  "schema": "pipe-tracker.count_report/v1",
+  "sample_id": "case_appearance_drift",
+  "sample_dir": "/home/liang/feedback/uid42a8691e-default-702/data/samples/case_appearance_drift",
+  "frame_count": 24,
+  "config_used": {
+    "appearance_threshold": 0.3,
+    "position_threshold_px": 70.0,
+    "appearance_weight": 0.55,
+    "position_weight": 0.45,
+    "max_tolerated_missing_frames": 5,
+    "max_tolerated_missing_frames_occluded_by_other": 12,
+    "review_confidence_threshold": 0.8,
+    "overlap_iou_threshold": 0.3,
+    "recent_feature_frames": 5,
+    "confidence_appearance_weight": 0.35,
+    "confidence_position_weight": 0.25,
+    "confidence_occlusion_weight": 0.25,
+    "confidence_competition_weight": 0.15,
+    "competition_score": 0.85
+  },
+  "shot_boundaries": [
+    {
+      "frame": 12,
+      "shot_id": "SHOT-DRIFT",
+      "boundary_type": "cut",
+      "note": "内窥镜头切换/镜头边界"
+    }
+  ],
+  "total_defect_targets_by_trajectory": 2,
+  "segment_count": 1,
+  "defect_count_by_segment": [
+    {
+      "segment_id": "SEG-D1",
+      "track_count": 2,
+      "track_ids": [
+        "TRK-0001",
+        "TRK-0002"
+      ],
+      "truth_target_count": 1,
+      "count_match": false
+    }
+  ],
+  "defect_count_list": [
+    {
+      "track_id": "TRK-0001",
+      "segment_id": "SEG-D1",
+      "first_frame": 0,
+      "last_frame": 7,
+      "detection_count": 8,
+      "occlusion_count": 1,
+      "confidence": 0.7146,
+      "needs_review": true,
+      "occlusions": [
+        {
+          "occlusion_id": "TRK-0001-O01",
+          "start_frame": 8,
+          "end_frame": 23,
+          "open_ended": true,
+          "missing_frames": 16,
+          "reason": "occluded_by_other",
+          "reason_label": "被其他目标遮挡",
+          "status": "not_reconnected_threshold",
+          "reconnected": false,
+          "reconnect_frame": null
+        }
+      ]
+    },
+    {
+      "track_id": "TRK-0002",
+      "segment_id": "SEG-D1",
+      "first_frame": 12,
+      "last_frame": 23,
+      "detection_count": 12,
+      "occlusion_count": 0,
+      "confidence": 0.9719,
+      "needs_review": false,
+      "occlusions": []
+    }
+  ],
+  "truth_reconciliation": {
+    "available": true,
+    "mapping_basis": "生成器在每条候选中内嵌 truth_target_id，按轨迹包含候选的真值标签多数/分布映射",
+    "track_truth_matches": [
+      {
+        "track_id": "TRK-0001",
+        "majority_truth_target_id": "D1-DRIFT",
+        "labeled_detections": 8,
+        "majority_labeled_detections": 8,
+        "agreement_ratio": 1.0,
+        "label_distribution": {
+          "D1-DRIFT": 8
+        }
+      },
+      {
+        "track_id": "TRK-0002",
+        "majority_truth_target_id": "D1-DRIFT",
+        "labeled_detections": 12,
+        "majority_labeled_detections": 12,
+        "agreement_ratio": 1.0,
+        "label_distribution": {
+          "D1-DRIFT": 12
+        }
+      }
+    ],
+    "truth_to_tracks": {
+      "D1-DRIFT": [
+        {
+          "track_id": "TRK-0001",
+          "labeled_detections": 8
+        },
+        {
+          "track_id": "TRK-0002",
+          "labeled_detections": 12
+        }
+      ]
+    },
+    "duplicate_counts": [
+      {
+        "truth_target_id": "D1-DRIFT",
+        "truth_defect_type": "corrosion",
+        "duplicate_track_ids": [
+          "TRK-0001",
+          "TRK-0002"
+        ],
+        "track_count": 2,
+        "detail": "同一真值目标被恢复为多条轨迹，属于重复计数"
+      }
+    ],
+    "missing_truth_targets": [],
+    "unmatched_tracks": [],
+    "occlusion_checks": [
+      {
+        "truth_target_id": "D1-DRIFT",
+        "truth_interval": [
+          8,
+          11
+        ],
+        "truth_reason": "missed_or_no_candidate",
+        "truth_by_target_id": null,
+        "matched_tool_occlusions": [
+          {
+            "track_id": "TRK-0001",
+            "tool_occlusion_id": "TRK-0001-O01",
+            "tool_interval": [
+              8,
+              23
+            ],
+            "tool_open_ended": true,
+            "tool_reason": "occluded_by_other",
+            "status": "not_reconnected_threshold",
+            "interval_exact_match": false,
+            "reconnected_as_truth": false,
+            "recovery_attempt_at_expected_frame": true
+          }
+        ],
+        "has_match": true
+      }
+    ],
+    "segment_count_checks": [
+      {
+        "segment_id": "SEG-D1",
+        "truth_target_count": 1,
+        "trajectory_count": 2,
+        "match": false
+      }
+    ],
+    "summary": {
+      "truth_target_count": 1,
+      "trajectory_count": 2,
+      "duplicate_truth_targets": 1,
+      "missing_truth_targets": 0,
+      "segment_counts_match": false,
+      "counts_consistent": false
+    }
+  }
+}
