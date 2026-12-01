@@ -1,0 +1,41 @@
+{
+  "manifest_version": "1.0",
+  "name": "anonymous_dental_crown",
+  "description": "匿名牙模三角网格样本（6x5 参数化牙冠表面，行主序顶点排列，含四面尖与中央沟）及窗口池化工作台全部本地输入清单。",
+  "mesh": {
+    "file": "mesh/anonymous_dental_crown.npz",
+    "format": "npz-bundle",
+    "arrays": {
+      "vertices": "(N,3) float64 顶点坐标",
+      "faces": "(F,3) int64 三角面零基索引",
+      "features": "(N,D) float64 逐顶点形态特征向量",
+      "feature_names": "长度 D 的特征名数组"
+    },
+    "obj_file": "mesh/anonymous_dental_crown.obj",
+    "features_csv": "mesh/anonymous_dental_crown_features.csv",
+    "feature_dictionary": "mesh/feature_dictionary.json",
+    "feature_dim": 6
+  },
+  "config": {
+    "file": "config/pool_config.json"
+  },
+  "reference": {
+    "implementation": "dentalpool/reference.py",
+    "note": "独立逐顶点/逐窗口循环参考实现，不调用向量化主实现",
+    "acceptance_entry": "python -m dentalpool.cli verify",
+    "tests": "python -m unittest discover -s tests -v"
+  },
+  "synthetic_cases": [
+    {
+      "id": "overlap_windows",
+      "mesh": "synthetic/overlap_windows.npz",
+      "config": "config/overlap_config.json",
+      "expect": "重叠窗口 + 平局响应 + 尾块 + 右外沿夹取；正确实现守恒通过，故障注入返回 E_GRAD"
+    }
+  ],
+  "malformed_catalog": "malformed/cases.json",
+  "output": {
+    "runs_dir": "runs",
+    "latest_record": "runs/latest.json"
+  }
+}

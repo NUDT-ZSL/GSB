@@ -1,0 +1,51 @@
+{
+  "description": "E_MESH validation fixtures; paths are relative to data/.",
+  "cases": [
+    {
+      "id": "face_index_out_of_range",
+      "mesh_file": "malformed/bad_face_index.obj",
+      "features_file": "malformed/bad_face_features.csv",
+      "expect_code": "E_MESH",
+      "expect_contains": [
+        "面 #1",
+        "第 3 个顶点槽位",
+        "100",
+        "N=30"
+      ]
+    },
+    {
+      "id": "feature_row_count_mismatch",
+      "mesh_file": "mesh/anonymous_dental_crown.obj",
+      "features_file": "malformed/bad_rows_features.csv",
+      "expect_code": "E_MESH",
+      "expect_contains": [
+        "顶点数与特征行数不一致",
+        "N=30",
+        "29"
+      ]
+    },
+    {
+      "id": "feature_row_width_mismatch",
+      "mesh_file": "mesh/anonymous_dental_crown.obj",
+      "features_file": "malformed/bad_width_features.csv",
+      "expect_code": "E_MESH",
+      "expect_contains": [
+        "第 7 行",
+        "对应顶点 v5",
+        "7 个特征列",
+        "6 列"
+      ]
+    },
+    {
+      "id": "feature_dim_config_mismatch",
+      "mesh_file": "mesh/anonymous_dental_crown.npz",
+      "feature_dim": 7,
+      "expect_code": "E_MESH",
+      "expect_contains": [
+        "特征维度不符",
+        "逐顶点特征为 6 列",
+        "要求 7"
+      ]
+    }
+  ]
+}
