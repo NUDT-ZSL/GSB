@@ -1,0 +1,261 @@
+{
+  "config": {
+    "root": "/home/liang/feedback/uid42a8691e-default-729",
+    "gen": {
+      "seed": 42,
+      "n_households": 360,
+      "n_batches": 12,
+      "n_rows": 21600,
+      "skew": 0.9,
+      "n_queries": 24,
+      "year": 2024,
+      "inspection_values": [
+        "PASS",
+        "FAIL",
+        "PENDING"
+      ],
+      "inspection_weights": [
+        0.84,
+        0.1,
+        0.06
+      ]
+    },
+    "correlation": {
+      "strong_threshold": 0.6,
+      "reading_bins": 10,
+      "fetch_batch": 4096
+    },
+    "profile_v1": {
+      "name": "v1-coarse-budget-merge",
+      "numeric_bucket_count": 4,
+      "memory_budget_bytes": 14000,
+      "rare_cell_count_threshold": 3,
+      "merge_group_max_members": 12,
+      "corr_gain": 1.0
+    },
+    "profile_v2": {
+      "name": "v2-monthly-fine-exact",
+      "numeric_bucket_count": 12,
+      "memory_budget_bytes": 4000000,
+      "rare_cell_count_threshold": 0,
+      "merge_group_max_members": 12,
+      "corr_gain": 1.0
+    },
+    "dev_threshold": 0.25,
+    "audit_tol": 1e-06
+  },
+  "generation": {
+    "seed": 42,
+    "record_count": 21600,
+    "query_count": 24,
+    "db_path": "/home/liang/feedback/uid42a8691e-default-729/data/water_meters.db",
+    "readings_sha256": "2d297d07d6ec5bccf39578e9902a789965e6adf9d60fe9b946d05f502004fbd6"
+  },
+  "correlation": {
+    "threshold": 0.6,
+    "strong_pairs": [
+      {
+        "pair_id": "household_code__meter_id",
+        "column_a": "household_code",
+        "column_b": "meter_id",
+        "coefficient": 0.99861,
+        "method": "cramers_v"
+      },
+      {
+        "pair_id": "household_code__batch_no",
+        "column_a": "household_code",
+        "column_b": "batch_no",
+        "coefficient": 0.871693,
+        "method": "cramers_v (batch as ordered code)"
+      },
+      {
+        "pair_id": "meter_id__batch_no",
+        "column_a": "meter_id",
+        "column_b": "batch_no",
+        "coefficient": 0.869613,
+        "method": "cramers_v (batch as ordered code)"
+      }
+    ],
+    "top_pairs": [
+      {
+        "pair_id": "household_code__meter_id",
+        "method": "cramers_v",
+        "coefficient": 0.99861,
+        "abs_coefficient": 0.99861,
+        "strong": true
+      },
+      {
+        "pair_id": "household_code__batch_no",
+        "method": "cramers_v (batch as ordered code)",
+        "coefficient": 0.871693,
+        "abs_coefficient": 0.871693,
+        "strong": true
+      },
+      {
+        "pair_id": "meter_id__batch_no",
+        "method": "cramers_v (batch as ordered code)",
+        "coefficient": 0.869613,
+        "abs_coefficient": 0.869613,
+        "strong": true
+      },
+      {
+        "pair_id": "batch_no__reading",
+        "method": "pearson",
+        "coefficient": 0.426387,
+        "abs_coefficient": 0.426387,
+        "strong": false
+      },
+      {
+        "pair_id": "meter_id__reading",
+        "method": "cramers_v_binned + eta",
+        "coefficient": 0.325052,
+        "abs_coefficient": 0.325052,
+        "strong": false
+      },
+      {
+        "pair_id": "household_code__reading",
+        "method": "cramers_v_binned + eta",
+        "coefficient": 0.321156,
+        "abs_coefficient": 0.321156,
+        "strong": false
+      }
+    ]
+  },
+  "dev_threshold": 0.25,
+  "over_threshold_v1": [
+    "Q002",
+    "Q004",
+    "Q008",
+    "Q009",
+    "Q014",
+    "Q015",
+    "Q017",
+    "Q020",
+    "Q021",
+    "Q023"
+  ],
+  "reconciliation_v1_summary": {
+    "over_threshold_count": 10,
+    "partition_mismatch_count": 13,
+    "max_relative_deviation": 0.680936,
+    "mean_relative_deviation": 0.258671,
+    "total_naive_partition_slots": 104,
+    "total_stats_partition_slots": 96,
+    "total_true_partition_slots": 56
+  },
+  "reconciliation_final_summary": {
+    "over_threshold_count": 2,
+    "partition_mismatch_count": 0,
+    "max_relative_deviation": 0.704475,
+    "mean_relative_deviation": 0.114991,
+    "total_naive_partition_slots": 104,
+    "total_stats_partition_slots": 56,
+    "total_true_partition_slots": 56
+  },
+  "affected_pairs": [
+    "household_code__batch_no"
+  ],
+  "rebuilt": [
+    {
+      "pair_id": "household_code__batch_no",
+      "stats_id_before": "ST-household_code__batch_no-v1",
+      "stats_id_after": "ST-household_code__batch_no-v2",
+      "version_before": 1,
+      "version_after": 2,
+      "profile_before": "v1-coarse-budget-merge",
+      "profile_after": "v2-monthly-fine-exact",
+      "joint_cells_exact": 1943,
+      "approx_groups": 0,
+      "encoded_bytes": 23377
+    }
+  ],
+  "retained": [
+    {
+      "pair_id": "household_code__meter_id",
+      "stats_id": "ST-household_code__meter_id-v1",
+      "version": 1,
+      "profile": "v1-coarse-budget-merge",
+      "reason": "未出现在偏差清单的估算轨迹中，保留不变"
+    },
+    {
+      "pair_id": "meter_id__batch_no",
+      "stats_id": "ST-meter_id__batch_no-v1",
+      "version": 1,
+      "profile": "v1-coarse-budget-merge",
+      "reason": "未出现在偏差清单的估算轨迹中，保留不变"
+    }
+  ],
+  "convergence": {
+    "first_recovered_query_id": "Q002",
+    "recovered_ids": [
+      "Q002",
+      "Q004",
+      "Q008",
+      "Q009",
+      "Q014",
+      "Q015",
+      "Q020",
+      "Q021"
+    ],
+    "recovered_count": 8,
+    "still_over_threshold_ids": [
+      "Q017",
+      "Q023"
+    ],
+    "still_over_count": 2,
+    "converged": true
+  },
+  "pair_convergence": {
+    "max_pair_deviation_v1": 0.666667,
+    "max_pair_deviation_v2": 0.0,
+    "mean_pair_deviation_v1": 0.178319,
+    "mean_pair_deviation_v2": 0.0,
+    "all_pair_selectivity_exact_after_rebuild": true
+  },
+  "residual_attribution": [
+    {
+      "query_id": "Q017",
+      "stratum": "inspection_broad",
+      "query_relative_deviation_v2": 0.5477,
+      "pair_relative_deviation_v2": 0.0,
+      "attribution": "pair_stats_exact_residual_from_inspection_predicate"
+    },
+    {
+      "query_id": "Q023",
+      "stratum": "inspection_broad",
+      "query_relative_deviation_v2": 0.704475,
+      "pair_relative_deviation_v2": 0.0,
+      "attribution": "pair_stats_exact_residual_from_inspection_predicate"
+    }
+  ],
+  "audit": {
+    "stats_object_id": "ST-household_code__batch_no-v2",
+    "matched_count": 24,
+    "n_queries": 24,
+    "mismatch_count": 0,
+    "all_match": true
+  },
+  "snapshot": {
+    "snapshot_path": "/home/liang/feedback/uid42a8691e-default-729/snapshots/snapshot.json",
+    "snapshot_sha256": "aac4f9d0aca0983b84d66b02bdfe5a5bdaed12409e70ec9f8e6d00723f0fcf3b",
+    "existed_before": true,
+    "version_changes": [
+      {
+        "pair_id": "household_code__batch_no",
+        "from_version": 1,
+        "to_version": 2,
+        "stats_id": "ST-household_code__batch_no-v2"
+      }
+    ]
+  },
+  "snapshot_version_changes": [
+    {
+      "pair_id": "household_code__batch_no",
+      "from_version": 1,
+      "to_version": 2,
+      "stats_id": "ST-household_code__batch_no-v2"
+    }
+  ],
+  "embedded_truth_consistent_v1": true,
+  "embedded_truth_consistent_final": true
+}
