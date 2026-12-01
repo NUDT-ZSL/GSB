@@ -1,0 +1,54 @@
+
+==== A. 清单读取与校验 ====
+[PASS] 主样本集 41 条全部有效 -- valid=41 skipped=0
+[PASS] 空标签记录 E_LABEL 并跳过 -- {'BAD-003': 'E_LABEL', 'BAD-004': 'E_DIM', 'BAD-005': 'E_DIM', '': 'E_SAMPLE_ID'}
+[PASS] 维度不一致记录 E_DIM 并跳过 -- {'BAD-003': 'E_LABEL', 'BAD-004': 'E_DIM', 'BAD-005': 'E_DIM', '': 'E_SAMPLE_ID'}
+[PASS] 非法向量记录 E_DIM 并跳过 -- {'BAD-003': 'E_LABEL', 'BAD-004': 'E_DIM', 'BAD-005': 'E_DIM', '': 'E_SAMPLE_ID'}
+[PASS] 缺编号记录跳过且不中断 -- skipped=4
+
+==== B. 重复组划分 ====
+[PASS] 9 个重复组 + 1 个独立样本 -- dup=9 indep=1
+[PASS] 重复组规模分布为 4x6, 12, 2x2 -- [2, 2, 4, 4, 4, 4, 4, 4, 12]
+[PASS] 事故证明大组含 12 样本、3 来源、来源分布各 4 -- [{"source_doc_id": "ACC-001", "sample_count": 4}, {"source_doc_id": "ACC-002", "sample_count": 4}, {"source_doc_id": "ACC-003", "sample_count": 4}]
+[PASS] 同一来源单证编号始终落在同一组 -- 覆盖来源 12 个
+[PASS] 首张发票组为 S001-S004 且来源 INV-001 -- G001
+
+==== C. 代表样本裁定 ====
+[PASS] 6 个发票组代表均为组内最小编号（完全副本并列裁定） -- ['S001', 'S005', 'S009', 'S013', 'S017', 'S021']
+[PASS] 流程记录完全副本组代表为 S040 -- S040
+[PASS] 每个代表都在组内成员明细中且标记正确
+
+==== D. 权重上限约束 ====
+[PASS] 每组回缩后总权重 <= 同事件独立样本上限（多样本组贴紧上限） -- G001:sum=1.708333 cap=1.708333 factor=0.500000 exceeded=True; G002:sum=1.708333 cap=1.708333 factor=0.500000 exceeded=True; G003:sum=1.708333 cap=1.708333 factor=0.500000 exceeded=True; G004:sum=1.708333 cap=1.708333 factor=0.500000 exceeded=True ...
+[PASS] 去重权重归一化总和为 1 -- sum=1.000000000000
+
+==== E. 剔除清单与索引 ====
+[PASS] 去重索引恰 10 行且编号唯一
+[PASS] 冗余样本显式剔除 31 条且均给出代表编号 -- removed=31
+
+==== F. 采样方案与种子一致性 ====
+[PASS] 采样批次数/批长/频次自洽 -- draws=120 freq_sum=120
+[PASS] 所有抽中编号均来自去重索引
+[PASS] 同输入+同种子两次分析的采样方案规范化哈希一致 -- 5f5f42222f87df2c
+[PASS] 对比报告标出稀有提升与常见压缩类型
+
+==== G. 业务错误码 ====
+[PASS] config_bad_threshold.json 返回 E_THRESH -- actual=E_THRESH
+[PASS] config_missing_seed.json 返回 E_SEED -- actual=E_SEED
+
+==== H. 本地 HTTP 服务（127.0.0.1 回环） ====
+[PASS] GET /healthz 正常
+[PASS] POST /api/v1/analyze 首次 200 -- status=200
+[PASS] 同一请求重复提交响应字节完全一致 -- len=113855
+[PASS] 第二次提交命中幂等回放 -- true
+[PASS] HTTP 阈值越界返回 E_THRESH 且状态 400 -- status=400 code=E_THRESH
+[PASS] HTTP 种子缺失返回 E_SEED 且状态 400 -- status=400 code=E_SEED
+
+==== I. CLI 子进程逐字节复现 ====
+[PASS] CLI 两次运行退出码均为 0
+[PASS] CLI 两次产出 sampling_plan.json 逐字节一致
+[PASS] CLI 两次产出 result.json 逐字节一致
+[PASS] CLI 处理坏样本清单成功且记录 4 条跳过 -- rc=0 skipped=4
+
+==== 验收结论 ====
+通过 33 项，失败 0 项
