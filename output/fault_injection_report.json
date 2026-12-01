@@ -1,0 +1,103 @@
+{
+  "name": "fault_injection_localization",
+  "ok": true,
+  "checks": [
+    {
+      "name": "fault-pos: 篡改位置后定位 E_DIFF_POS(4101)/字段 position_ids/段内位置2",
+      "ok": true,
+      "detail": {
+        "field": "position_ids",
+        "code": 4101,
+        "code_name": "E_DIFF_POS",
+        "reason": "segment position id diverges from standalone reference",
+        "local_position": 2,
+        "expected": 2,
+        "actual": 99
+      }
+    },
+    {
+      "name": "fault-mask: 篡改掩码后定位 E_DIFF_MASK(4102)/字段 mask/块内(1,0)",
+      "ok": true,
+      "detail": {
+        "field": "mask",
+        "code": 4102,
+        "code_name": "E_DIFF_MASK",
+        "reason": "mask value diverges from standalone causal block",
+        "block_row": 1,
+        "block_col": 0,
+        "flat_index": 10,
+        "expected": true,
+        "actual": false
+      }
+    },
+    {
+      "name": "fault-global-pos: 全局首分歧定位 B-FI/段0/FI-1/位置2",
+      "ok": true,
+      "detail": {
+        "batch_id": "B-FI",
+        "batch_index": 0,
+        "segment_index": 0,
+        "sample_id": "FI-1",
+        "field": "position_ids",
+        "code": 4101,
+        "code_name": "E_DIFF_POS",
+        "reason": "segment position id diverges from standalone reference",
+        "local_position": 2,
+        "expected": 2,
+        "actual": 99
+      }
+    },
+    {
+      "name": "fault-global-mask: 全局首分歧定位 B-FI/段0/掩码(行1,列0)",
+      "ok": true,
+      "detail": {
+        "batch_id": "B-FI",
+        "batch_index": 0,
+        "segment_index": 0,
+        "sample_id": "FI-1",
+        "field": "mask",
+        "code": 4102,
+        "code_name": "E_DIFF_MASK",
+        "reason": "mask value diverges from standalone causal block",
+        "block_row": 1,
+        "block_col": 0,
+        "flat_index": 10,
+        "expected": true,
+        "actual": false
+      }
+    },
+    {
+      "name": "fault-baseline: 未污染的打包结果逐段全匹配",
+      "ok": true,
+      "detail": {
+        "total_segments_compared": 2,
+        "matched_segments": 2,
+        "mismatched_segments": 0,
+        "all_match": true,
+        "reference_samples_computed": 2,
+        "first_divergence": null,
+        "diff_code_counts": {}
+      }
+    }
+  ],
+  "position_fault": {
+    "field": "position_ids",
+    "code": 4101,
+    "code_name": "E_DIFF_POS",
+    "reason": "segment position id diverges from standalone reference",
+    "local_position": 2,
+    "expected": 2,
+    "actual": 99
+  },
+  "mask_fault": {
+    "field": "mask",
+    "code": 4102,
+    "code_name": "E_DIFF_MASK",
+    "reason": "mask value diverges from standalone causal block",
+    "block_row": 1,
+    "block_col": 0,
+    "flat_index": 10,
+    "expected": true,
+    "actual": false
+  }
+}

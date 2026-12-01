@@ -17,3 +17,29 @@
 
 验收：
 以真值核对每批预算不超限与重复运行一致，用恰好填满预算、单样本超长与相邻段边界样本检查位置重置和块对角掩码，再经逐样本前向比对定位首个分歧段。
+
+---
+
+## 实现与运行入口（本仓库交付物）
+
+上述任务已实现为离线 Python 项目 `loanpack/`（仅依赖 NumPy + 标准库 `sqlite3`），
+完整说明见 [`USAGE.md`](USAGE.md)。快速验证：
+
+```bash
+bash scripts/setup_env.sh          # 准备 Python 环境并安装 NumPy（已有 venv/ 可跳过）
+bash scripts/run_all.sh            # run -> verify -> 单元测试 -> versions/readback
+# 或分步：
+python3 run_pipeline.py run       # 生成样本/预算、装箱、位置、掩码、比对、写 SQLite 快照
+python3 run_pipeline.py verify    # 20 项真值/快照/确定性检查 + 7 个边界场景，全 PASS
+python3 -m unittest discover -s tests -v
+python3 run_pipeline.py readback # 按版本回读并还原丢弃原因与段编号
+```
+
+最近一次固定种子（`20261202`，版本 `v_ee70ec86a4e98494`）结果：
+16 批、61 个合法样本中 56 段入批、2 个终态丢弃（`E_OVERSIZE`）、3 个延后待续；
+56/56 打包段与独立逐样本参考前向一致；`output/acceptance_report.json` 为
+`ok=true`（20/20 检查、7/7 场景、17/17 单测），同配置重跑产物逐字节一致、
+SQLite 同版本事务整体替换且旧版本可回读。关键业务码：
+`E_OVERSIZE=3001`、`E_REMAINING_INSUFFICIENT=3002`、
+`E_BUDGET_EMPTY_CAPACITY=3003`、非法输入 `2001–2005`、
+`E_DIFF_POS=4101`、`E_DIFF_MASK=4102`。

@@ -1,0 +1,74 @@
+"""整数业务错误码与稳定的原因字符串。
+
+所有面向报告/快照的分歧与异常都使用这里的整数码，便于脚本与评测
+按码统计；``E_DIFF`` 系列专门区分位置编号分歧与掩码取值分歧。
+"""
+from __future__ import annotations
+
+# 正常
+OK = 0
+
+# ---- 装箱输入非法条目（要求 8） ----
+E_ID_MISSING = 2001          # 样本标识缺失/非字符串
+E_LENGTH_MALFORMED = 2002    # token 长度缺失/类型错误（含布尔）
+E_LEN_NON_POSITIVE = 2003    # token 长度为 0 或负数
+E_TASK_TYPE_UNKNOWN = 2004   # 任务类型不在配置集合
+E_DUPLICATE_SAMPLE_ID = 2005  # 样本标识重复
+
+# ---- 装箱/生命周期（要求 5、8） ----
+E_OVERSIZE = 3001                  # 单样本长度超过整批预算（原因类别 A）
+E_REMAINING_INSUFFICIENT = 3002    # 批次剩余预算不足（原因类别 B）
+E_BUDGET_EMPTY_CAPACITY = 3003     # 整数预算不足以容纳任何非空样本
+E_BUDGET_INVALID = 3004            # 预算不是合法整数/为负
+E_RETRY_EXHAUSTED = 3005           # 重试次数耗尽，终态丢弃（分类码）
+E_PERMANENT_OVERSIZE = 3006        # 样本长度超过计划内最大批预算，永不可装
+
+# ---- 一致性比对（要求 6） ----
+E_DIFF = 4100          # 通用一致性分歧
+E_DIFF_POS = 4101      # 位置编号序列分歧
+E_DIFF_MASK = 4102     # 可见性掩码取值分歧
+E_DIFF_OUTPUT = 4103   # 段输出数值分歧
+E_DIFF_METADATA = 4104  # 段元数据（长度/偏移/标识）分歧
+
+# ---- 快照（要求 7） ----
+E_SNAPSHOT = 5001
+
+
+CODE_NAME = {
+    OK: "OK",
+    E_ID_MISSING: "E_ID_MISSING",
+    E_LENGTH_MALFORMED: "E_LENGTH_MALFORMED",
+    E_LEN_NON_POSITIVE: "E_LEN_NON_POSITIVE",
+    E_TASK_TYPE_UNKNOWN: "E_TASK_TYPE_UNKNOWN",
+    E_DUPLICATE_SAMPLE_ID: "E_DUPLICATE_SAMPLE_ID",
+    E_OVERSIZE: "E_OVERSIZE",
+    E_REMAINING_INSUFFICIENT: "E_REMAINING_INSUFFICIENT",
+    E_BUDGET_EMPTY_CAPACITY: "E_BUDGET_EMPTY_CAPACITY",
+    E_BUDGET_INVALID: "E_BUDGET_INVALID",
+    E_RETRY_EXHAUSTED: "E_RETRY_EXHAUSTED",
+    E_PERMANENT_OVERSIZE: "E_PERMANENT_OVERSIZE",
+    E_DIFF: "E_DIFF",
+    E_DIFF_POS: "E_DIFF_POS",
+    E_DIFF_MASK: "E_DIFF_MASK",
+    E_DIFF_OUTPUT: "E_DIFF_OUTPUT",
+    E_DIFF_METADATA: "E_DIFF_METADATA",
+    E_SNAPSHOT: "E_SNAPSHOT",
+}
+
+# 稳定的原因字符串（写入事件表与报告，便于跨版本回看）
+REASON_SAMPLE_EXCEEDS_BATCH_BUDGET = "SAMPLE_EXCEEDS_BATCH_BUDGET"
+REASON_REMAINING_BUDGET_INSUFFICIENT = "REMAINING_BUDGET_INSUFFICIENT"
+REASON_BUDGET_CANNOT_FIT_ANY_SAMPLE = "BUDGET_CANNOT_FIT_ANY_NONEMPTY_SAMPLE"
+REASON_BUDGET_NEGATIVE = "BUDGET_NEGATIVE"
+REASON_RETRY_EXHAUSTED = "RETRY_LIMIT_EXCEEDED"
+REASON_PERMANENT_OVERSIZE = "EXCEEDS_MAX_PLANNED_BATCH_BUDGET"
+
+OUTCOME_DEFERRED = "DEFERRED_RETRY"
+OUTCOME_DROPPED = "TERMINAL_DROPPED"
+
+LIST_DROPPED = "DROPPED_TERMINAL"
+LIST_DEFERRED = "DEFERRED_PENDING"
+
+
+def code_name(code: int) -> str:
+    return CODE_NAME.get(int(code), f"E_UNKNOWN_{int(code)}")
