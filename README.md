@@ -17,3 +17,91 @@
 
 验收：
 用人工构造的小规模实例与穷举最优解核对目标值与约束满足；检查缺陷抽取准确率和方案持久化差异。
+
+---
+
+# 实现与运行指南（离线调度内核）
+
+本仓库已按上述任务书实现一套**仅依赖 Python 3.10+ 标准库**的轮对检修调度离线内核，
+所有人工构造数据、求解器、验收脚本均在仓库内，可直接复现全部验收结果。
+
+## 目录结构
+
+- `run_schedule.py`：命令行入口（`extract / solve / exhaustive / diff / resolve / runs`）。
+- `wheel_sched/`：内核包。
+  - `extract.py`：中文检修描述缺陷事件抽取（有序正则 + 类型跨度消解 + 等级/里程解析）。
+  - `ingest.py`：读取轮廓 CSV、描述 JSONL、里程曲线 CSV、资源 JSON，构建优化输入表与隔离表。
+  - `tendency.py`：同类型缺陷严重程度变化速率/里程间隔 → 演化倾向权重（含同类中位回退与低置信度标记）。
+  - `model.py`：窗口/工位/人员资质模型、候选工位与时段构建、计划解码器、目标函数。
+  - `optimizer.py`：优先级最佳插入构造 + 最速下降局部搜索 + 随机扰动/多策略重启的有限时间求解器，以及小规模穷举核对器。
+  - `validate.py`：独立约束校验（工位重叠、窗口超期、工位承接、人员资质/时段/独占）与目标重算。
+  - `disposition.py`：三档处置建议与按风险分排序的优先复核清单。
+  - `store.py`：SQLite schema、持久化、运行读取与两次运行差异比较。
+  - `report.py`：CSV/JSON/Markdown 产物与抽取准确率评估。
+  - `pipeline.py`：端到端编排。
+  - `cli.py`：argparse 命令行。
+- `tools/generate_data.py`：确定性构造全部验收数据（主实例、`data/small/` 穷举实例、`data_v2/` 资源变更场景），并生成人工标注 `extraction_ground_truth.json`。
+- `tests/acceptance.py`：47 项验收断言（抽取准确率、穷举核对、约束/变异检测、持久化与差异）。
+- `data/`：主实例数据（15 只轮对、3 工位、6 名人员、32 条描述记录）；`data/small/`：5 轮对 2 工位穷举实例。
+- `data_v2/`：窗口缩短、关键人员时段收紧、新增制动盘工位、S3 承接范围调整的变更场景。
+- `output/`：主实例基线方案产物与 SQLite 库（含 run 1 基线、run 2 为 `data_v2` 重求解）；`output_v2/`：变更场景的完整产物与差异报告。
+
+## 快速开始
+
+```bash
+# 0) 环境：Python 3.10+，无需安装第三方包
+python3 --version
+
+# 1) （可选）重新生成人工构造数据与标注
+python3 tools/generate_data.py
+
+# 2) 一键验收：抽取准确率 + 小实例穷举核对 + 持久化差异（约 20 秒）
+python3 tests/acceptance.py
+
+# 3) 仅做抽取与优化输入/隔离表
+python3 run_schedule.py extract --data data --output output/extract
+
+# 4) 求解主实例（时间预算可配置，默认 10 秒；超时返回当前最优并标记未达最优）
+python3 run_schedule.py solve --data data --budget 8 --label baseline-v1
+
+# 5) 小规模实例：启发式 vs 穷举最优目标值核对
+python3 run_schedule.py exhaustive --data data/small --budget 2
+
+# 6) 资源/窗口变化后重新求解并与旧方案做差异比较
+python3 run_schedule.py resolve --data data_v2 --output output_v2 \
+    --db output/wheel_schedule.db --budget 6 --compare-run 1
+python3 run_schedule.py diff --db output/wheel_schedule.db --old-run 1 --new-run 2
+python3 run_schedule.py runs --db output/wheel_schedule.db
+```
+
+## 模型与口径
+
+- 时间统一换算为相对窗口起点的**整数分钟偏移**；计划行给出 `start_iso/end_iso` 与 `wait_min`（等待=计划开始相对窗口起点）。
+- 每只轮对的综合优先级权重 `priority_weight = severity_coef(等级) × evolution_weight`，
+  等级系数取自 `resources.json` 的 `severity_weights`（1/2/3/4 → 1/2/3.5/6）；
+  演化权重 `clip(1 + 速率(级/万km) × 增益3, 0.5, 3.0)`，恒为正。
+- 目标：`min Σ_i priority_weight_i × wait_min_i + Σ_工位相邻对 switch_cost`，
+  同工位连续同类缺陷切换成本 `switch_cost_same_type=10`，异类 `switch_cost_diff_type=30`。
+- 解码器按工位串行放置，**显式保证同一工位同一时段不重叠**；作业必须落在合格人员的可用时段内且不与该人员其他作业重叠；`validate_plan` 再从结果行独立复查。
+- 求解器受 `--budget` 控制；`reached_optimum` 仅在 `--verify-exhaustive` 且小实例穷举目标一致时为真，否则报告标记“启发式当前最优、未证明全局最优”。
+- 异常轮对（缺严重程度 W13、里程矛盾 W14）进入 `quarantine` 表与 `data_anomaly` 违背；
+  无工位承接（W10 制动盘裂纹）、无资质人员（W11 车轴裂纹）记录为 blocker 违背且不进入方案；
+  产能不足时未排轮对（基线为 W12）记录 `window_capacity` 违背并给出延长时段/增配资源的修正建议。
+- 风险分 `risk_score = wait_min × priority_weight`，与目标等待分量的单轮贡献完全一致，
+  `review_list.csv` 同时给出 `risk_check` 供反推核对；清单按风险分降序，前 `review_top_n` 名标记 `priority_review`。
+- 处置规则：安全关键裂纹且等级≥3、等级 4、或轮廓超运用限度且等级≥3 → `立即更换`；
+  轮廓触限、高风险分、长等待或低置信度且中高等级 → `限速跟踪`；其余低风险 → `下次窗口复查`；
+  隔离/资源不可行轮对给出 `待数据核实` 或 `立即更换（窗口无资源兜底）`。
+
+## SQLite 表
+
+`runs`（运行与目标分量）、`defect_events`（抽取事件）、`wheels_input`（优化输入表+权重+候选工位）、
+`quarantine`（隔离表）、`plan_assignments`（计划时刻/工位/人员/风险分）、`violations`（违背清单）、
+`dispositions`（处置建议）、`review_list`（复核清单）、`diff_reports`（差异报告）。
+
+## 最近一次验收结果
+
+`python3 tests/acceptance.py`：**PASS=47 FAIL=0**。
+主实例抽取事件级 P/R/F1=1.0000（33/33 事件、32/32 记录）；
+小实例穷举 360 个方案的最优目标 492.5 与启发式完全一致；
+v1→v2 差异稳定标出新增/消失违背与 9~10 只轮对的等待时分变化。
