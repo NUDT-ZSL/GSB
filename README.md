@@ -16,3 +16,62 @@
 
 验收：
 以内嵌真值逐分片核对热点排名与失败分类，用账户守恒与独立复算验证归属链，局部重算须与全量逐分片一致。
+
+---
+
+## 交付内核使用说明
+
+本目录已实现一个仅依赖 Python 3.10+ 标准库的本地内核，不需要安装第三方包或启动外部服务。
+
+**一键运行**
+
+```bash
+./run.sh all
+# 或
+python3 main.py all
+# 不带子命令时也会执行完整流水线
+python3 main.py
+```
+
+也可以分步运行：
+
+```bash
+python3 main.py generate      # 固定种子生成 data/ 下输入与真值
+python3 main.py analyze       # 主处理链，输出 output/analysis.json 和 output/report.md
+python3 main.py audit         # 独立归属/聚合复算，输出 output/audit.json
+python3 main.py incremental   # 新增事件、容量修正、作业改派的局部/全量比对
+python3 main.py verify        # 按 data/truth.json 执行 13 项验收
+python3 -m unittest discover -s tests -v
+```
+
+环境检查：`bash scripts/check_python_env.sh`。
+
+**输入与产物**
+
+- `data/input/events.jsonl`：访问事件流水；读取时按非空记录顺序赋 `source_seq`，并保留物理行号 `source_line`。
+- `data/input/shards.json`：1200 个分片的大小、存储层、切片和批次元数据。
+- `data/input/jobs.json`：62 个读取作业及其 `cache_node_id` 归属。
+- `data/input/nodes.json`：8 个缓存节点的容量、并发、缓存容量和台账版本。
+- `data/truth.json`：固定种子真值，包含每个分片的 `is_hot`、期望排名/计数、27 个失败事件的超时/失联标签和问题清单期望数。
+- `data/updates/new_events_001.jsonl`：120 条新增事件。
+- `data/updates/mutation_capacity.json`、`data/updates/mutation_job_reassign.json`：容量修正与作业改派夹具。
+- `output/analysis.json`：归一事件、归属问题、逐分片时间窗指标、热点排名、分片—作业—节点账目、节点账目、失败证据清单和守恒检查。
+- `output/audit.json`：独立复算的逐分片计数、归属链、节点账目和比对结论。
+- `output/incremental_comparison.json`：三个变更场景的受影响分片范围、局部结果与全量逐分片比较。
+- `output/verification.json`：内嵌真值、守恒、独立审计和局部重算的验收结果。
+- `output/report.md`：面向运维阅读的 Markdown 摘要。
+
+**关键规则**
+
+- 推导命中/回源：`storage_layer=EDGE_CACHE` 且 `size_bytes <= 32 MiB` 为 `HIT`，其余为 `ORIGIN`；事件 `reported_route` 与推导结果不同即计标记冲突。
+- 热点排序：`origin_count / access_count` 精确分数降序，再按访问次数降序、分片 ID 升序；每个排名项保留 30 分钟逻辑窗区间、窗口计数和原始事件序号合并区间。
+- 归属链：事件通过 `job_id` 关联作业，再由作业的 `cache_node_id` 关联节点；缺作业、节点不在台账、重复 `event_id` 均生成一条可定位问题，且不中断聚合。
+- 记账分层：逐分片访问次数统计全部源记录，因此 `sum(shard.access_count) == 事件总数`；节点账目只统计成功归一事件，因此 `sum(node.total_access_count) == 成功归属事件数`；未归属记录数等于问题清单条数。
+- 失败归因：只处理成功归属的推导回源失败；60 秒滚动窗口内同节点事件字节量超过 `capacity_mbps` 换算容量记为过载；同节点失败按时间排序，相邻间隔不超过 120 秒且簇大小至少 2 个时判定 `NODE_UNREACHABLE`，孤立回源失败判定 `ORIGIN_TIMEOUT`，并输出负载、容量、大小、耗时、簇和相邻事件证据。
+- 局部重算：新增事件按事件分片圈定影响集；作业改派按该作业全部事件涉及分片圈定；容量修正按该节点失败事件涉及分片圈定。仅重算这些分片的指标/排名视图、归属链、相关节点账目和失败分类，同时保留节点级负载与邻接上下文，再与合并后的全量结果做逐分片深比较。
+
+**当前固定种子样本结果**
+
+- 种子 `20261202`：1200 分片、10801 条事件、12 条归属问题、162 条标记冲突。
+- 热点 Top 10 与 `data/truth.json` 完全一致；失败分类为 16 个 `ORIGIN_TIMEOUT`、11 个 `NODE_UNREACHABLE`，与真值完全一致。
+- 主流程守恒、独立审计、三个局部重算场景和 8 个单元测试均通过；`python3 main.py verify` 为 13/13 通过。
