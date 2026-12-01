@@ -16,3 +16,45 @@
 
 验收：
 用注入已知形态异常的曲线真值核对异常批次检出与归因一致性，并检验标准样已知峰位上的平滑特征偏差在阈值内。
+
+---
+
+## 实现与运行（`dairy_lab`）
+
+本仓库在上述任务要求之外新增了完整的 NumPy 实现（仅依赖 NumPy），入口为根目录 `run_pipeline.py`，样本目录为 `samples/`，产物目录为 `output/`。
+
+**环境准备**
+
+```bash
+python3 --version            # 已验证 Python 3.14
+python3 -m pip install -r requirements.txt   # 安装 numpy>=1.24（环境已自带 NumPy 2.5.5）
+```
+
+**一键运行（生成确定性样本 → 平滑/特征/距离/判定/归因/分级 → 验收）**
+
+```bash
+python3 run_pipeline.py all        # 不带子命令时等价于 all
+python3 verify_acceptance.py        # 仅重跑分析并执行 11 项验收核对
+```
+
+**分步运行与复核**
+
+```bash
+python3 run_pipeline.py generate    # 固定种子 20261202 生成 samples/（含 truth/ 注入真值）
+python3 run_pipeline.py analyze    # 读取 samples/，写出 output/ 全部档案与清单
+python3 run_pipeline.py verify     # 对 output/ 结果运行验收
+python3 run_pipeline.py read B003  # 按批号打印档案摘要与形态证据
+```
+
+**模块与需求对应**
+
+- `dairy_lab/generator.py`：固定种子确定性生成 24 个批号的采样曲线（0–30 min、步长 0.5 min、61 点）、标准样曲线与实验条件记录；按显式计划注入 3 个不对称肩峰（B003/B011/B019）、3 个基线漂移（B005/B014/B022）、3 个峰宽展宽（B007/B016/B023），另有 3 个轻度波动批（B002/B010/B018）。生成文件无时间戳、固定键序与定宽浮点，重复运行逐字节一致（验收自动比对两次临时生成与工作区样本的 SHA256）。
+- `dairy_lab/bspline.py` + `dairy_lab/smoothing.py`：所有批次与标准样共用夹紧端点三次 B 样条固定基组（节点步长 1.0 min、33 个系数），在各自原始采样点上最小二乘求解，统一在 301 点、0.1 min 网格上复算；边界处理与基组完全一致，逐批独立，验收含逆序重算系数/特征一致性检查。
+- `dairy_lab/features.py`：峰位（三点抛物线亚网格细化，单位 min）、半高全宽（线性插值穿越）、左右半宽与不对称比、半高→峰段最小二乘升降斜率、突出度峰检测、峰顶平坦段与斜率变缓点，输出带 `candidate_id` 的多候选峰记录。
+- `dairy_lab/distance.py`：以标准样平滑函数为参考，在统一网格上按标准峰幅归一化的带权重时间域 RMSE；权重区分外缘基线区（1.0）、过渡区（1.25）、峰区（2.0，并按标准斜率幅值再加权），并分解为 `baseline_channel_distance` 与 `peak_channel_distance`，同时给出基线两端偏差与边缘斜率偏差。
+- `dairy_lab/detection.py`：以四类形态证据（基线通道距离、峰形通道距离、`|log(FWHM 比值)|`、次级峰相对突出度）的稳健 z 最大值作为逐批异常分数；阈值由本批分数稳健散布围栏与 Silverman 带宽高斯 KDE 的首个显著密度谷自适应确定（本数据阈值 2.3706，方法 `kde_valley_snap`），阈值、围栏、关注带、各分量中心/尺度与 KDE 带宽/密度谷均记录在案。
+- `dairy_lab/attribution.py` + `dairy_lab/grading.py`：对异常批给出 `peak_shoulder`/`baseline_drift`/`peak_widening` 归因及结构化证据文本（肩峰位置与突出度、基线左右端偏差与斜率偏差、FWHM 比值与斜率比）；分级边界同时使用自适应分数带与 FWHM/峰位/基线/肩峰特征限，输出 合格/关注/不合格。
+- `dairy_lab/archive.py` + `dairy_lab/pipeline.py`：每批写出 `output/archives/<批号>.json`（原始曲线、B 样条系数与节点、统一网格平滑值、全部特征、距离与权重说明、逐批分数、队列阈值/密度参数、归因证据索引、分级依据、旧单点/酸度对照）；另产出 `output/grading_list.csv`、`output/batch_features.csv`、`output/anomaly_list.csv`、`output/standard_reference.json`、`output/pipeline_summary.json` 与中文 `output/形态分析报告.md`。
+- `dairy_lab/verify.py`：11 项验收，包含生成器逐字节复现、档案完整可读、标准样已知峰位偏差（实测约 0.015 min，容差 0.25 min）与 FWHM 偏差、处理顺序无关/可复算、9 个注入批全部检出且检出集合与真值完全一致、归因类别与量化证据（肩峰位置 ≤1.6 min、漂移端偏差 ≤0.20 RU、FWHM 比值误差 ≤0.15）一致、异常档案证据可定位；结果写入 `output/acceptance_report.json`。
+
+**当前数据集结果（种子 20261202）**：不合格 9 批（与注入真值一一对应：B003/B011/B019 肩峰，B005/B014/B022 基线漂移，B007/B016/B023 峰宽展宽），关注 3 批（B002/B010/B018 轻度波动），合格 12 批；9 个注入批的旧峰值单点与终点酸度均仍在合格区间，印证整条曲线形态分析的必要性。
