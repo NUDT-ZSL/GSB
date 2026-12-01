@@ -1,0 +1,160 @@
+{
+  "schema": "fusion-plan/v1",
+  "fusion_policy": "conservative_elementwise_chain; domain-sensitive and non-elementwise operators kept independent",
+  "products": [
+    {
+      "fusion_id": "F1",
+      "fused_node_id": "f_f1_chain",
+      "rule": "maximal_unary_elementwise_chain",
+      "covered_original_nodes": [
+        "n_db_scale",
+        "n_cal_bias"
+      ],
+      "input_node": "n_log",
+      "terminal_original_node": "n_cal_bias",
+      "output_shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "expression": "((x * 4.34294) + vector[6])",
+      "steps": [
+        {
+          "op": "element_scale",
+          "params": {
+            "scale": 4.3429448190325175
+          }
+        },
+        {
+          "op": "element_add_const",
+          "params": {
+            "bias": [
+              -2.0,
+              -1.5,
+              -1.0,
+              -0.5,
+              0.0,
+              0.5
+            ]
+          }
+        }
+      ],
+      "policy": "preserve_primitive_order_and_domain_guards"
+    }
+  ],
+  "mapping": [
+    {
+      "original_node_id": "n_cal_bias",
+      "original_op": "element_add_const",
+      "decision": "covered_by_fusion",
+      "fusion_id": "F1",
+      "fused_node_id": "f_f1_chain",
+      "role": "chain_terminal"
+    },
+    {
+      "original_node_id": "n_db_scale",
+      "original_op": "element_scale",
+      "decision": "covered_by_fusion",
+      "fusion_id": "F1",
+      "fused_node_id": "f_f1_chain",
+      "role": "chain_member"
+    },
+    {
+      "original_node_id": "n_floor",
+      "original_op": "element_add_const",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_floor",
+      "role": "outside_fusion",
+      "reason": "逐元素算子但未形成长度>=2 的相邻一元链（单节点或链被非融合算子隔断）"
+    },
+    {
+      "original_node_id": "n_im",
+      "original_op": "constant",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_im",
+      "role": "outside_fusion",
+      "reason": "叶子节点（静态值/可调参数），不属于可融合算子链"
+    },
+    {
+      "original_node_id": "n_log",
+      "original_op": "element_log",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_log",
+      "role": "outside_fusion",
+      "reason": "定义域敏感算子 element_log（要求严格定义域，如 log x>0 / sqrt x>=0）；跨它融合可能重排定义域守卫与求导顺序，按安全策略保持独立"
+    },
+    {
+      "original_node_id": "n_loss",
+      "original_op": "weighted_sum",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_loss",
+      "role": "outside_fusion",
+      "reason": "非逐元素/跨元素算子 weighted_sum（卷积/矩阵映射/归约/几何或 RIR 合成），不满足逐元素融合条件"
+    },
+    {
+      "original_node_id": "n_power",
+      "original_op": "power_spectrum",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_power",
+      "role": "outside_fusion",
+      "reason": "二元逐元素功率谱（Re^2+Im^2）且紧邻对数定义域边界；保留独立节点以维持功率非负语义与对数守卫"
+    },
+    {
+      "original_node_id": "n_re",
+      "original_op": "constant",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_re",
+      "role": "outside_fusion",
+      "reason": "叶子节点（静态值/可调参数），不属于可融合算子链"
+    }
+  ],
+  "kept_unfused": [
+    {
+      "node_id": "n_floor",
+      "op": "element_add_const",
+      "decision": "kept_unfused",
+      "reason": "逐元素算子但未形成长度>=2 的相邻一元链（单节点或链被非融合算子隔断）"
+    },
+    {
+      "node_id": "n_im",
+      "op": "constant",
+      "decision": "kept_unfused",
+      "reason": "叶子节点（静态值/可调参数），不属于可融合算子链"
+    },
+    {
+      "node_id": "n_log",
+      "op": "element_log",
+      "decision": "kept_unfused",
+      "reason": "定义域敏感算子 element_log（要求严格定义域，如 log x>0 / sqrt x>=0）；跨它融合可能重排定义域守卫与求导顺序，按安全策略保持独立"
+    },
+    {
+      "node_id": "n_loss",
+      "op": "weighted_sum",
+      "decision": "kept_unfused",
+      "reason": "非逐元素/跨元素算子 weighted_sum（卷积/矩阵映射/归约/几何或 RIR 合成），不满足逐元素融合条件"
+    },
+    {
+      "node_id": "n_power",
+      "op": "power_spectrum",
+      "decision": "kept_unfused",
+      "reason": "二元逐元素功率谱（Re^2+Im^2）且紧邻对数定义域边界；保留独立节点以维持功率非负语义与对数守卫"
+    },
+    {
+      "node_id": "n_re",
+      "op": "constant",
+      "decision": "kept_unfused",
+      "reason": "叶子节点（静态值/可调参数），不属于可融合算子链"
+    }
+  ],
+  "covered_node_count": 2,
+  "fused_graph_path_hint": "fused_graph.json"
+}

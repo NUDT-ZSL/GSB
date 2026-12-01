@@ -1,0 +1,99 @@
+{
+  "schema": "fusion-plan/v1",
+  "fusion_policy": "external candidate merge",
+  "products": [
+    {
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "rule": "log(power_spectrum(x)) + scale/bias -> scale * (2 * log(x)) + bias",
+      "covered_original_nodes": [
+        "n_power",
+        "n_floor",
+        "n_log",
+        "n_db_scale",
+        "n_cal_bias"
+      ],
+      "input_node": "n_re",
+      "terminal_original_node": "n_cal_bias",
+      "output_shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "expression": "log(power_spectrum(x)) + scale/bias -> scale * (2 * log(x)) + bias",
+      "steps": [],
+      "policy": "external_designer_merge_candidate"
+    }
+  ],
+  "mapping": [
+    {
+      "original_node_id": "n_power",
+      "original_op": "power_spectrum",
+      "decision": "covered_by_candidate_merge",
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "role": "candidate_chain_member"
+    },
+    {
+      "original_node_id": "n_floor",
+      "original_op": "element_add_const",
+      "decision": "covered_by_candidate_merge",
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "role": "candidate_chain_member"
+    },
+    {
+      "original_node_id": "n_log",
+      "original_op": "element_log",
+      "decision": "covered_by_candidate_merge",
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "role": "candidate_chain_member"
+    },
+    {
+      "original_node_id": "n_db_scale",
+      "original_op": "element_scale",
+      "decision": "covered_by_candidate_merge",
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "role": "candidate_chain_member"
+    },
+    {
+      "original_node_id": "n_cal_bias",
+      "original_op": "element_add_const",
+      "decision": "covered_by_candidate_merge",
+      "fusion_id": "F-CANDIDATE",
+      "fused_node_id": "n_naive_merge",
+      "role": "candidate_chain_member"
+    },
+    {
+      "original_node_id": "n_re",
+      "original_op": "constant",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_re",
+      "role": "outside_fusion"
+    },
+    {
+      "original_node_id": "n_im",
+      "original_op": "constant",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_im",
+      "role": "outside_fusion"
+    },
+    {
+      "original_node_id": "n_loss",
+      "original_op": "weighted_sum",
+      "decision": "unchanged",
+      "fusion_id": null,
+      "fused_node_id": "n_loss",
+      "role": "outside_fusion"
+    }
+  ],
+  "kept_unfused": [],
+  "covered_node_count": 5
+}

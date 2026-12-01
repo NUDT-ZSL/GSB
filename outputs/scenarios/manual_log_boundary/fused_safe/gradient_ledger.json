@@ -1,0 +1,1283 @@
+{
+  "schema": "gradient-ledger/v1",
+  "seed": 20261202,
+  "graph_description": "对数定义域边界人工样本（原始合法链：先功率后对数+地板）",
+  "sink_node": "n_loss",
+  "objective": "L = value of sink node n_loss (weighted scalar target)",
+  "node_order_topological": [
+    "n_re",
+    "n_im",
+    "n_power",
+    "n_floor",
+    "n_log",
+    "f_f1_chain",
+    "n_loss"
+  ],
+  "entries": {
+    "n_loss": {
+      "node_id": "n_loss",
+      "op": "weighted_sum",
+      "shape": [
+        1
+      ],
+      "axes": [],
+      "upstream_gradient": {
+        "shape": [
+          1
+        ],
+        "values": [
+          1.0
+        ],
+        "l2_norm": 1.0,
+        "max_abs": 1.0,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": "f_f1_chain",
+          "kind": "weight_vector",
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "propagated_gradients": [
+        {
+          "input_id": "f_f1_chain",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "contrib_sources": [],
+      "reverse_paths_to_sink": [
+        [
+          "n_loss"
+        ]
+      ],
+      "band_gradients": null
+    },
+    "f_f1_chain": {
+      "node_id": "f_f1_chain",
+      "op": "fused_chain",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        ],
+        "l2_norm": 2.449489742783178,
+        "max_abs": 1.0,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": "n_log",
+          "kind": "composed_chain",
+          "steps": [
+            "element_scale",
+            "element_add_const"
+          ],
+          "expression": "((x * 4.34294) + vector[6])"
+        }
+      ],
+      "propagated_gradients": [
+        {
+          "input_id": "n_log",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175
+            ]
+          ]
+        }
+      ],
+      "contrib_sources": [
+        {
+          "consumer_node": "n_loss",
+          "consumer_op": "weighted_sum",
+          "edge": "f_f1_chain -> n_loss",
+          "contribution": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ],
+          "contribution_l2_norm": 2.449489742783178
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              1.0,
+              1.0
+            ]
+          ],
+          "l2_norm": 1.4142135623730951,
+          "max_abs": 1.0
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              1.0,
+              1.0
+            ]
+          ],
+          "l2_norm": 1.4142135623730951,
+          "max_abs": 1.0
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              1.0,
+              1.0
+            ]
+          ],
+          "l2_norm": 1.4142135623730951,
+          "max_abs": 1.0
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              1.0
+            ]
+          ],
+          "l2_norm": 1.0,
+          "max_abs": 1.0
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              1.0
+            ]
+          ],
+          "l2_norm": 1.0,
+          "max_abs": 1.0
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              1.0
+            ]
+          ],
+          "l2_norm": 1.0,
+          "max_abs": 1.0
+        }
+      }
+    },
+    "n_log": {
+      "node_id": "n_log",
+      "op": "element_log",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            4.3429448190325175,
+            4.3429448190325175,
+            4.3429448190325175,
+            4.3429448190325175,
+            4.3429448190325175,
+            4.3429448190325175
+          ]
+        ],
+        "l2_norm": 10.637998787693498,
+        "max_abs": 4.3429448190325175,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": "n_floor",
+          "kind": "elementwise_partial",
+          "values": [
+            [
+              1000000000000.0,
+              999993750039.0623,
+              11.111111110987654,
+              5.6689342403306755,
+              3.3057851239560136,
+              2.295684113860662
+            ]
+          ]
+        }
+      ],
+      "propagated_gradients": [
+        {
+          "input_id": "n_floor",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              4342944819032.5176,
+              4342917675797.044,
+              48.25494243315847,
+              24.61986858848015,
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ]
+        }
+      ],
+      "contrib_sources": [
+        {
+          "consumer_node": "f_f1_chain",
+          "consumer_op": "fused_chain",
+          "edge": "n_log -> f_f1_chain",
+          "contribution": [
+            [
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175,
+              4.3429448190325175
+            ]
+          ],
+          "contribution_l2_norm": 10.637998787693498
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "n_log",
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              4.3429448190325175,
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 6.141851463713754,
+          "max_abs": 4.3429448190325175
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              4.3429448190325175,
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 6.141851463713754,
+          "max_abs": 4.3429448190325175
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              4.3429448190325175,
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 6.141851463713754,
+          "max_abs": 4.3429448190325175
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 4.3429448190325175,
+          "max_abs": 4.3429448190325175
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 4.3429448190325175,
+          "max_abs": 4.3429448190325175
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              4.3429448190325175
+            ]
+          ],
+          "l2_norm": 4.3429448190325175,
+          "max_abs": 4.3429448190325175
+        }
+      }
+    },
+    "n_floor": {
+      "node_id": "n_floor",
+      "op": "element_add_const",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            4342944819032.5176,
+            4342917675797.044,
+            48.25494243315847,
+            24.61986858848015,
+            14.356842376919538,
+            9.970029428426416
+          ]
+        ],
+        "l2_norm": 6141832270577.876,
+        "max_abs": 4342944819032.5176,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": "n_power",
+          "kind": "elementwise_partial",
+          "values": [
+            [
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "propagated_gradients": [
+        {
+          "input_id": "n_power",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              4342944819032.5176,
+              4342917675797.044,
+              48.25494243315847,
+              24.61986858848015,
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ]
+        }
+      ],
+      "contrib_sources": [
+        {
+          "consumer_node": "n_log",
+          "consumer_op": "element_log",
+          "edge": "n_floor -> n_log",
+          "contribution": [
+            [
+              4342944819032.5176,
+              4342917675797.044,
+              48.25494243315847,
+              24.61986858848015,
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ],
+          "contribution_l2_norm": 6141832270577.876
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "n_floor",
+          "n_log",
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              4342944819032.5176,
+              4342917675797.044
+            ]
+          ],
+          "l2_norm": 6141832270577.876,
+          "max_abs": 4342944819032.5176
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              48.25494243315847,
+              24.61986858848015
+            ]
+          ],
+          "l2_norm": 54.17266283414052,
+          "max_abs": 48.25494243315847
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ],
+          "l2_norm": 17.479142136827008,
+          "max_abs": 14.356842376919538
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              24.61986858848015
+            ]
+          ],
+          "l2_norm": 24.61986858848015,
+          "max_abs": 24.61986858848015
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              14.356842376919538
+            ]
+          ],
+          "l2_norm": 14.356842376919538,
+          "max_abs": 14.356842376919538
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              9.970029428426416
+            ]
+          ],
+          "l2_norm": 9.970029428426416,
+          "max_abs": 9.970029428426416
+        }
+      }
+    },
+    "n_power": {
+      "node_id": "n_power",
+      "op": "power_spectrum",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            4342944819032.5176,
+            4342917675797.044,
+            48.25494243315847,
+            24.61986858848015,
+            14.356842376919538,
+            9.970029428426416
+          ]
+        ],
+        "l2_norm": 6141832270577.876,
+        "max_abs": 4342944819032.5176,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": "n_re",
+          "kind": "elementwise_partial",
+          "values": [
+            [
+              0.0,
+              -5e-09,
+              0.6,
+              0.84,
+              1.1,
+              1.32
+            ]
+          ]
+        },
+        {
+          "input_edge": "n_im",
+          "kind": "elementwise_partial",
+          "values": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "propagated_gradients": [
+        {
+          "input_id": "n_re",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              0.0,
+              -21714.58837898522,
+              28.95296545989508,
+              20.680689614323324,
+              15.792526614611493,
+              13.16043884552287
+            ]
+          ]
+        },
+        {
+          "input_id": "n_im",
+          "gradient_shape": [
+            1,
+            6
+          ],
+          "values": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "contrib_sources": [
+        {
+          "consumer_node": "n_floor",
+          "consumer_op": "element_add_const",
+          "edge": "n_power -> n_floor",
+          "contribution": [
+            [
+              4342944819032.5176,
+              4342917675797.044,
+              48.25494243315847,
+              24.61986858848015,
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ],
+          "contribution_l2_norm": 6141832270577.876
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "n_power",
+          "n_floor",
+          "n_log",
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              4342944819032.5176,
+              4342917675797.044
+            ]
+          ],
+          "l2_norm": 6141832270577.876,
+          "max_abs": 4342944819032.5176
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              48.25494243315847,
+              24.61986858848015
+            ]
+          ],
+          "l2_norm": 54.17266283414052,
+          "max_abs": 48.25494243315847
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              14.356842376919538,
+              9.970029428426416
+            ]
+          ],
+          "l2_norm": 17.479142136827008,
+          "max_abs": 14.356842376919538
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              24.61986858848015
+            ]
+          ],
+          "l2_norm": 24.61986858848015,
+          "max_abs": 24.61986858848015
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              14.356842376919538
+            ]
+          ],
+          "l2_norm": 14.356842376919538,
+          "max_abs": 14.356842376919538
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              9.970029428426416
+            ]
+          ],
+          "l2_norm": 9.970029428426416,
+          "max_abs": 9.970029428426416
+        }
+      }
+    },
+    "n_im": {
+      "node_id": "n_im",
+      "op": "constant",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "l2_norm": 0.0,
+        "max_abs": 0.0,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": null,
+          "kind": "leaf_value",
+          "param_kind": null,
+          "values": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      ],
+      "propagated_gradients": [],
+      "contrib_sources": [
+        {
+          "consumer_node": "n_power",
+          "consumer_op": "power_spectrum",
+          "edge": "n_im -> n_power",
+          "contribution": [
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          ],
+          "contribution_l2_norm": 0.0
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "n_im",
+          "n_power",
+          "n_floor",
+          "n_log",
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              0.0
+            ]
+          ],
+          "l2_norm": 0.0,
+          "max_abs": 0.0
+        }
+      }
+    },
+    "n_re": {
+      "node_id": "n_re",
+      "op": "constant",
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "upstream_gradient": {
+        "shape": [
+          1,
+          6
+        ],
+        "values": [
+          [
+            0.0,
+            -21714.58837898522,
+            28.95296545989508,
+            20.680689614323324,
+            15.792526614611493,
+            13.16043884552287
+          ]
+        ],
+        "l2_norm": 21714.627259866546,
+        "max_abs": 21714.58837898522,
+        "has_nonfinite": false
+      },
+      "local_derivatives": [
+        {
+          "input_edge": null,
+          "kind": "leaf_value",
+          "param_kind": null,
+          "values": [
+            [
+              0.0,
+              -2.5e-09,
+              0.3,
+              0.42,
+              0.55,
+              0.66
+            ]
+          ]
+        }
+      ],
+      "propagated_gradients": [],
+      "contrib_sources": [
+        {
+          "consumer_node": "n_power",
+          "consumer_op": "power_spectrum",
+          "edge": "n_re -> n_power",
+          "contribution": [
+            [
+              0.0,
+              -21714.58837898522,
+              28.95296545989508,
+              20.680689614323324,
+              15.792526614611493,
+              13.16043884552287
+            ]
+          ],
+          "contribution_l2_norm": 21714.627259866546
+        }
+      ],
+      "reverse_paths_to_sink": [
+        [
+          "n_re",
+          "n_power",
+          "n_floor",
+          "n_log",
+          "f_f1_chain",
+          "n_loss"
+        ]
+      ],
+      "band_gradients": {
+        "band_0": {
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ],
+          "bin_indices": [
+            0,
+            1
+          ],
+          "values": [
+            [
+              0.0,
+              -21714.58837898522
+            ]
+          ],
+          "l2_norm": 21714.58837898522,
+          "max_abs": 21714.58837898522
+        },
+        "band_1": {
+          "label": "mid_250_500Hz",
+          "range_hz": [
+            180.0,
+            710.0
+          ],
+          "bin_indices": [
+            2,
+            3
+          ],
+          "values": [
+            [
+              28.95296545989508,
+              20.680689614323324
+            ]
+          ],
+          "l2_norm": 35.58040376170369,
+          "max_abs": 28.95296545989508
+        },
+        "band_2": {
+          "label": "high_1k_2k",
+          "range_hz": [
+            710.0,
+            2400.0
+          ],
+          "bin_indices": [
+            4,
+            5
+          ],
+          "values": [
+            [
+              15.792526614611493,
+              13.16043884552287
+            ]
+          ],
+          "l2_norm": 20.557262645594616,
+          "max_abs": 15.792526614611493
+        },
+        "band_3": {
+          "label": "band_3",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            3
+          ],
+          "values": [
+            [
+              20.680689614323324
+            ]
+          ],
+          "l2_norm": 20.680689614323324,
+          "max_abs": 20.680689614323324
+        },
+        "band_4": {
+          "label": "band_4",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            4
+          ],
+          "values": [
+            [
+              15.792526614611493
+            ]
+          ],
+          "l2_norm": 15.792526614611493,
+          "max_abs": 15.792526614611493
+        },
+        "band_5": {
+          "label": "band_5",
+          "range_hz": [
+            null,
+            null
+          ],
+          "bin_indices": [
+            5
+          ],
+          "values": [
+            [
+              13.16043884552287
+            ]
+          ],
+          "l2_norm": 13.16043884552287,
+          "max_abs": 13.16043884552287
+        }
+      }
+    }
+  }
+}

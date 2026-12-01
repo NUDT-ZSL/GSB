@@ -1,0 +1,1596 @@
+{
+  "schema": "attribution-consolidated/v1",
+  "seed": 20261202,
+  "tool_version": "1.0.0",
+  "numpy_version": "2.5.5",
+  "python_version": "3.14.4",
+  "overall_verdict": "主固定种子图梯度账本与中心差分全部在声明容差内，保守融合结构等价；对数定义域边界人工样本正确判定激进融合改变可微语义（低频 [20.0, 180.0] Hz，受影响节点 ['n_cal_bias', 'n_db_scale', 'n_floor', 'n_log', 'n_loss', 'n_power', 'n_re']）；有限精度样本正确归类。",
+  "decision": "可以推进本次调参：工具自身的逐元素融合不改变可微语义，主图低频段预测误差没有梯度账本/融合核对证据支持‘融合致因’；应依据 gradient_ledger.json 中 p_alpha（材料吸声系数）与 p_mic_pos 的梯度/敏感性开展材料参数拟合校准。若设计师实际采用的是边界样本中log(power(x))->2log(x) 式激进合并，则必须回退该融合——它在低频零穿越 bin 破坏对数定义域。",
+  "scenarios": [
+    {
+      "schema": "attribution-report/v1",
+      "scenario_id": "main_seed_room_graph",
+      "graph": "固定种子房间脉冲响应对数功率谱预测计算图（主样例）",
+      "sample_kind": null,
+      "finding_count": 2,
+      "class_counts": {
+        "finite_precision_accumulation": 0,
+        "log_domain_boundary": 2,
+        "operator_fusion_order": 0,
+        "unclassified": 0
+      },
+      "findings": [
+        {
+          "finding_id": "ATTR-DOMAIN-n_power",
+          "scope": "log_domain_scan",
+          "node_id": "n_power",
+          "op": "power_spectrum",
+          "severity": "boundary_warning",
+          "measured": {
+            "min": 6.2003400084820716e-15,
+            "nonpositive_count": 0,
+            "nonpositive_indices": [],
+            "near_zero_positive_count": 26,
+            "max_inverse_derivative": 161281477891857.38
+          },
+          "bands": [
+            {
+              "id": "band_3",
+              "index": 3,
+              "label": "mid_500Hz",
+              "center_hz": 500,
+              "range_hz": [
+                355,
+                710
+              ],
+              "bin_indices": [
+                6,
+                7
+              ],
+              "bin_hz": 355.0
+            },
+            {
+              "id": "band_4",
+              "index": 4,
+              "label": "high_1kHz",
+              "center_hz": 1000,
+              "range_hz": [
+                710,
+                1420
+              ],
+              "bin_indices": [
+                8,
+                9
+              ],
+              "bin_hz": 1130.0
+            },
+            {
+              "id": "band_5",
+              "index": 5,
+              "label": "high_2kHz",
+              "center_hz": 2000,
+              "range_hz": [
+                1420,
+                2800
+              ],
+              "bin_indices": [
+                10,
+                11
+              ],
+              "bin_hz": 2240.0
+            }
+          ],
+          "band_coords": [
+            6,
+            8,
+            9,
+            10,
+            11
+          ],
+          "candidate_classes": [
+            {
+              "class": "log_domain_boundary",
+              "confidence": "medium",
+              "evidence": {
+                "observation": {
+                  "node_id": "n_power",
+                  "op": "power_spectrum",
+                  "domain_role": "domain_input",
+                  "min": 6.2003400084820716e-15,
+                  "max": 0.0008580091533392051,
+                  "nonpositive_count": 0,
+                  "nonpositive_indices": [],
+                  "near_zero_positive_count": 26,
+                  "max_inverse_derivative_1_over_x": 161281477891857.38,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 0.0004501344200598377,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          45,
+                          90
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 50.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": 2.8810978320396047e-06,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          45,
+                          90
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 80.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 7.551151438542067e-06,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "low_125Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          90,
+                          180
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 90.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 3.641195134940125e-05,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "low_125Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          90,
+                          180
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 140.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 3.1840450790079134e-05,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "mid_250Hz",
+                        "center_hz": 250,
+                        "range_hz": [
+                          180,
+                          355
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 180.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 1.85226123265308e-05,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "mid_250Hz",
+                        "center_hz": 250,
+                        "range_hz": [
+                          180,
+                          355
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 280.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 6,
+                      "value_min": 3.550046245784747e-07,
+                      "band": {
+                        "id": "band_3",
+                        "index": 3,
+                        "label": "mid_500Hz",
+                        "center_hz": 500,
+                        "range_hz": [
+                          355,
+                          710
+                        ],
+                        "bin_indices": [
+                          6,
+                          7
+                        ],
+                        "bin_hz": 355.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 7,
+                      "value_min": 5.74739548148342e-06,
+                      "band": {
+                        "id": "band_3",
+                        "index": 3,
+                        "label": "mid_500Hz",
+                        "center_hz": 500,
+                        "range_hz": [
+                          355,
+                          710
+                        ],
+                        "bin_indices": [
+                          6,
+                          7
+                        ],
+                        "bin_hz": 560.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 8,
+                      "value_min": 1.9289885496544937e-08,
+                      "band": {
+                        "id": "band_4",
+                        "index": 4,
+                        "label": "high_1kHz",
+                        "center_hz": 1000,
+                        "range_hz": [
+                          710,
+                          1420
+                        ],
+                        "bin_indices": [
+                          8,
+                          9
+                        ],
+                        "bin_hz": 710.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 9,
+                      "value_min": 6.173228697340593e-13,
+                      "band": {
+                        "id": "band_4",
+                        "index": 4,
+                        "label": "high_1kHz",
+                        "center_hz": 1000,
+                        "range_hz": [
+                          710,
+                          1420
+                        ],
+                        "bin_indices": [
+                          8,
+                          9
+                        ],
+                        "bin_hz": 1130.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 10,
+                      "value_min": 6.2003400084820716e-15,
+                      "band": {
+                        "id": "band_5",
+                        "index": 5,
+                        "label": "high_2kHz",
+                        "center_hz": 2000,
+                        "range_hz": [
+                          1420,
+                          2800
+                        ],
+                        "bin_indices": [
+                          10,
+                          11
+                        ],
+                        "bin_hz": 1420.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 11,
+                      "value_min": 7.332444668716089e-13,
+                      "band": {
+                        "id": "band_5",
+                        "index": 5,
+                        "label": "high_2kHz",
+                        "center_hz": 2000,
+                        "range_hz": [
+                          1420,
+                          2800
+                        ],
+                        "bin_indices": [
+                          10,
+                          11
+                        ],
+                        "bin_hz": 2240.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    3,
+                    12
+                  ]
+                }
+              },
+              "decision_basis": "对数输入贴近 0，局部导数 1/x 急剧放大，属定义域边界敏感区"
+            }
+          ],
+          "primary_class": "log_domain_boundary",
+          "decision_basis": "直接中间量证据：对数参数张量 min=6.2003400084820716e-15，非正下标=[]，按频段定位到 high_1kHz, high_2kHz, mid_500Hz 对应坐标"
+        },
+        {
+          "finding_id": "ATTR-DOMAIN-n_logspec",
+          "scope": "log_domain_scan",
+          "node_id": "n_logspec",
+          "op": "element_log",
+          "severity": "boundary_warning",
+          "measured": {
+            "min": 1.0000558030600764e-10,
+            "nonpositive_count": 0,
+            "nonpositive_indices": [],
+            "near_zero_positive_count": 26,
+            "max_inverse_derivative": 9999442000.537313
+          },
+          "bands": [
+            {
+              "id": "band_3",
+              "index": 3,
+              "label": "mid_500Hz",
+              "center_hz": 500,
+              "range_hz": [
+                355,
+                710
+              ],
+              "bin_indices": [
+                6,
+                7
+              ],
+              "bin_hz": 355.0
+            },
+            {
+              "id": "band_4",
+              "index": 4,
+              "label": "high_1kHz",
+              "center_hz": 1000,
+              "range_hz": [
+                710,
+                1420
+              ],
+              "bin_indices": [
+                8,
+                9
+              ],
+              "bin_hz": 1130.0
+            },
+            {
+              "id": "band_5",
+              "index": 5,
+              "label": "high_2kHz",
+              "center_hz": 2000,
+              "range_hz": [
+                1420,
+                2800
+              ],
+              "bin_indices": [
+                10,
+                11
+              ],
+              "bin_hz": 2240.0
+            }
+          ],
+          "band_coords": [
+            6,
+            8,
+            9,
+            10,
+            11
+          ],
+          "candidate_classes": [
+            {
+              "class": "log_domain_boundary",
+              "confidence": "medium",
+              "evidence": {
+                "observation": {
+                  "node_id": "n_logspec",
+                  "op": "element_log",
+                  "domain_role": "log_input",
+                  "min": 1.0000558030600764e-10,
+                  "max": 0.0008580092533392052,
+                  "nonpositive_count": 0,
+                  "nonpositive_indices": [],
+                  "near_zero_positive_count": 26,
+                  "max_inverse_derivative_1_over_x": 9999442000.537313,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 0.0004501345200598377,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          45,
+                          90
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 50.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": 2.8811978320396045e-06,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          45,
+                          90
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 80.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 7.173693866614964e-06,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "low_125Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          90,
+                          180
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 90.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 3.823264891687131e-05,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "low_125Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          90,
+                          180
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 140.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 2.8656505711071223e-05,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "mid_250Hz",
+                        "center_hz": 250,
+                        "range_hz": [
+                          180,
+                          355
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 180.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 2.037497355918388e-05,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "mid_250Hz",
+                        "center_hz": 250,
+                        "range_hz": [
+                          180,
+                          355
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 280.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 6,
+                      "value_min": 3.551046245784747e-07,
+                      "band": {
+                        "id": "band_3",
+                        "index": 3,
+                        "label": "mid_500Hz",
+                        "center_hz": 500,
+                        "range_hz": [
+                          355,
+                          710
+                        ],
+                        "bin_indices": [
+                          6,
+                          7
+                        ],
+                        "bin_hz": 355.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 7,
+                      "value_min": 5.74749548148342e-06,
+                      "band": {
+                        "id": "band_3",
+                        "index": 3,
+                        "label": "mid_500Hz",
+                        "center_hz": 500,
+                        "range_hz": [
+                          355,
+                          710
+                        ],
+                        "bin_indices": [
+                          6,
+                          7
+                        ],
+                        "bin_hz": 560.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 8,
+                      "value_min": 1.842539122171769e-08,
+                      "band": {
+                        "id": "band_4",
+                        "index": 4,
+                        "label": "high_1kHz",
+                        "center_hz": 1000,
+                        "range_hz": [
+                          710,
+                          1420
+                        ],
+                        "bin_indices": [
+                          8,
+                          9
+                        ],
+                        "bin_hz": 710.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 9,
+                      "value_min": 1.0064818901322077e-10,
+                      "band": {
+                        "id": "band_4",
+                        "index": 4,
+                        "label": "high_1kHz",
+                        "center_hz": 1000,
+                        "range_hz": [
+                          710,
+                          1420
+                        ],
+                        "bin_indices": [
+                          8,
+                          9
+                        ],
+                        "bin_hz": 1130.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 10,
+                      "value_min": 1.0000558030600764e-10,
+                      "band": {
+                        "id": "band_5",
+                        "index": 5,
+                        "label": "high_2kHz",
+                        "center_hz": 2000,
+                        "range_hz": [
+                          1420,
+                          2800
+                        ],
+                        "bin_indices": [
+                          10,
+                          11
+                        ],
+                        "bin_hz": 1420.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 11,
+                      "value_min": 1.0073324446687162e-10,
+                      "band": {
+                        "id": "band_5",
+                        "index": 5,
+                        "label": "high_2kHz",
+                        "center_hz": 2000,
+                        "range_hz": [
+                          1420,
+                          2800
+                        ],
+                        "bin_indices": [
+                          10,
+                          11
+                        ],
+                        "bin_hz": 2240.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    3,
+                    12
+                  ]
+                }
+              },
+              "decision_basis": "对数输入贴近 0，局部导数 1/x 急剧放大，属定义域边界敏感区"
+            }
+          ],
+          "primary_class": "log_domain_boundary",
+          "decision_basis": "直接中间量证据：对数参数张量 min=1.0000558030600764e-10，非正下标=[]，按频段定位到 high_1kHz, high_2kHz, mid_500Hz 对应坐标"
+        }
+      ],
+      "classification_rules": {
+        "finite_precision_accumulation": "解析梯度稳定；中心差分偏差随 h 减小按 O(h^2) 收敛，细步长 FD 与解析一致；无域越界/融合失败证据",
+        "log_domain_boundary": "对数（或同类严格定义域算子）输入存在 <=0 元素或贴近 |x|<=1e-06 的边界，1/x 导数放大并按频段定位",
+        "operator_fusion_order": "融合/合并候选与原图在未覆盖节点或链边界的输出/梯度超出声明容差，且映射显示算子顺序/代数改写"
+      },
+      "parameter_sensitivity": {
+        "material_absorption_p_alpha": {
+          "gradient_l2_by_band": [
+            0.21345570892311422,
+            0.21345570892311422,
+            0.21345570892311422,
+            0.21345570892311422,
+            0.21345570892311422,
+            0.21345570892311422
+          ],
+          "total_l2": 0.52285756954568,
+          "most_sensitive_band_index": 0
+        },
+        "microphone_position_p_mic_pos": {
+          "gradient_l2_by_mic": [
+            72.34884916485554,
+            81.92270587473989,
+            50.8491352260824
+          ],
+          "total_l2": 120.5459259641676
+        },
+        "room_geometry_p_room_dims": {
+          "gradient_by_dim_m_L_W_H": [
+            -19.35746801063076,
+            -17.808861192733822,
+            -151.332429066665
+          ],
+          "total_l2": 153.60133850973384
+        }
+      },
+      "headline": "主固定种子图：解析账本与中心差分在声明容差内逐节点一致；保守融合前后结构与梯度等价；未发现融合致因的低频偏差证据。"
+    },
+    {
+      "schema": "attribution-report/v1",
+      "scenario_id": "manual_log_boundary",
+      "graph": "对数定义域边界人工样本（原始合法链：先功率后对数+地板）",
+      "sample_kind": "log_domain_boundary_manual",
+      "finding_count": 4,
+      "class_counts": {
+        "finite_precision_accumulation": 0,
+        "log_domain_boundary": 3,
+        "operator_fusion_order": 1,
+        "unclassified": 0
+      },
+      "findings": [
+        {
+          "finding_id": "ATTR-DOMAIN-n_power",
+          "scope": "log_domain_scan",
+          "node_id": "n_power",
+          "op": "power_spectrum",
+          "severity": "boundary_warning",
+          "measured": {
+            "min": 0.0,
+            "nonpositive_count": 2,
+            "nonpositive_indices": [
+              [
+                0,
+                0
+              ]
+            ],
+            "near_zero_positive_count": 2,
+            "max_inverse_derivative": 1.5999999999999997e+17
+          },
+          "bands": [
+            {
+              "id": "band_0",
+              "index": 0,
+              "label": "low_63_125Hz",
+              "center_hz": 63,
+              "range_hz": [
+                20.0,
+                180.0
+              ],
+              "bin_indices": [
+                0,
+                1
+              ],
+              "bin_hz": 125.0
+            }
+          ],
+          "band_coords": [
+            0,
+            1
+          ],
+          "candidate_classes": [
+            {
+              "class": "log_domain_boundary",
+              "confidence": "medium",
+              "evidence": {
+                "observation": {
+                  "node_id": "n_power",
+                  "op": "power_spectrum",
+                  "domain_role": "domain_input",
+                  "min": 0.0,
+                  "max": 0.43560000000000004,
+                  "nonpositive_count": 2,
+                  "nonpositive_indices": [
+                    [
+                      0,
+                      0
+                    ]
+                  ],
+                  "near_zero_positive_count": 2,
+                  "max_inverse_derivative_1_over_x": 1.5999999999999997e+17,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 0.0,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 63.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": 6.250000000000001e-18,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 125.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 0.09,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 250.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 0.17639999999999997,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 500.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 0.30250000000000005,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 1000.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 0.43560000000000004,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 2000.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "decision_basis": "对数输入贴近 0，局部导数 1/x 急剧放大，属定义域边界敏感区"
+            }
+          ],
+          "primary_class": "log_domain_boundary",
+          "decision_basis": "直接中间量证据：对数参数张量 min=0.0，非正下标=[[0, 0]]，按频段定位到 low_63_125Hz 对应坐标"
+        },
+        {
+          "finding_id": "ATTR-DOMAIN-n_log",
+          "scope": "log_domain_scan",
+          "node_id": "n_log",
+          "op": "element_log",
+          "severity": "boundary_warning",
+          "measured": {
+            "min": 1e-12,
+            "nonpositive_count": 0,
+            "nonpositive_indices": [],
+            "near_zero_positive_count": 4,
+            "max_inverse_derivative": 1000000000000.0
+          },
+          "bands": [
+            {
+              "id": "band_0",
+              "index": 0,
+              "label": "low_63_125Hz",
+              "center_hz": 63,
+              "range_hz": [
+                20.0,
+                180.0
+              ],
+              "bin_indices": [
+                0,
+                1
+              ],
+              "bin_hz": 125.0
+            }
+          ],
+          "band_coords": [
+            0,
+            1
+          ],
+          "candidate_classes": [
+            {
+              "class": "log_domain_boundary",
+              "confidence": "medium",
+              "evidence": {
+                "observation": {
+                  "node_id": "n_log",
+                  "op": "element_log",
+                  "domain_role": "log_input",
+                  "min": 1e-12,
+                  "max": 0.435600000001,
+                  "nonpositive_count": 0,
+                  "nonpositive_indices": [],
+                  "near_zero_positive_count": 4,
+                  "max_inverse_derivative_1_over_x": 1000000000000.0,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 1e-12,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 63.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": 1.00000625e-12,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 125.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 0.090000000001,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 250.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 0.17640000000099998,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 500.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 0.302500000001,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 1000.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 0.435600000001,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 2000.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "decision_basis": "对数输入贴近 0，局部导数 1/x 急剧放大，属定义域边界敏感区"
+            }
+          ],
+          "primary_class": "log_domain_boundary",
+          "decision_basis": "直接中间量证据：对数参数张量 min=1e-12，非正下标=[]，按频段定位到 low_63_125Hz 对应坐标"
+        },
+        {
+          "finding_id": "ATTR-DOMAIN-n_naive_merge",
+          "scope": "log_domain_scan",
+          "node_id": "n_naive_merge",
+          "op": "fused_naive_logpower",
+          "severity": "critical_domain_violation",
+          "measured": {
+            "min": -2.5e-09,
+            "nonpositive_count": 4,
+            "nonpositive_indices": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "near_zero_positive_count": 0,
+            "max_inverse_derivative": 3.3333333333333335
+          },
+          "bands": [
+            {
+              "id": "band_0",
+              "index": 0,
+              "label": "low_63_125Hz",
+              "center_hz": 63,
+              "range_hz": [
+                20.0,
+                180.0
+              ],
+              "bin_indices": [
+                0,
+                1
+              ],
+              "bin_hz": 125.0
+            }
+          ],
+          "band_coords": [
+            0,
+            1
+          ],
+          "candidate_classes": [
+            {
+              "class": "log_domain_boundary",
+              "confidence": "high",
+              "evidence": {
+                "observation": {
+                  "node_id": "n_naive_merge",
+                  "op": "fused_naive_logpower",
+                  "domain_role": "log_input",
+                  "min": -2.5e-09,
+                  "max": 0.66,
+                  "nonpositive_count": 4,
+                  "nonpositive_indices": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "near_zero_positive_count": 0,
+                  "max_inverse_derivative_1_over_x": 3.3333333333333335,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 0.0,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 63.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": -2.5e-09,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 125.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 0.3,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 250.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 0.42,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 500.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 0.55,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 1000.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 0.66,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 2000.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "decision_basis": "对数定义域要求输入严格为正；该中间量在低频坐标处到达 0/负值"
+            }
+          ],
+          "primary_class": "log_domain_boundary",
+          "decision_basis": "直接中间量证据：对数参数张量 min=-2.5e-09，非正下标=[[0, 0], [0, 1]]，按频段定位到 low_63_125Hz 对应坐标"
+        },
+        {
+          "finding_id": "ATTR-FUSION-designer_aggressive_merge",
+          "scope": "fusion_equivalence",
+          "node_id": "n_naive_merge",
+          "op": "fusion_product",
+          "severity": "semantic_change",
+          "measured": {
+            "verdict": "semantic_change_detected",
+            "failed_products": [
+              {
+                "fusion_id": "F-CANDIDATE",
+                "fused_node_id": "n_naive_merge"
+              }
+            ],
+            "conclusion": "融合改变了可微语义：候选融合在链输出/边界梯度上超出容差，受影响原始节点与频段见 affected_original_nodes / affected_bands"
+          },
+          "bands": [
+            {
+              "id": "band_0",
+              "label": "low_63_125Hz",
+              "range_hz": [
+                20.0,
+                180.0
+              ]
+            }
+          ],
+          "band_ranges_hz": [
+            20.0,
+            180.0
+          ],
+          "affected_original_nodes": [
+            "n_cal_bias",
+            "n_db_scale",
+            "n_floor",
+            "n_log",
+            "n_loss",
+            "n_power",
+            "n_re"
+          ],
+          "candidate_classes": [
+            {
+              "class": "operator_fusion_order",
+              "confidence": "high",
+              "evidence": {
+                "equivalence_report": "designer_aggressive_merge",
+                "failed_products": [
+                  {
+                    "fusion_id": "F-CANDIDATE",
+                    "fused_node_id": "n_naive_merge"
+                  }
+                ],
+                "affected_original_nodes": [
+                  "n_cal_bias",
+                  "n_db_scale",
+                  "n_floor",
+                  "n_log",
+                  "n_loss",
+                  "n_power",
+                  "n_re"
+                ]
+              },
+              "decision_basis": "等价性核对（容差 {'rtol': 1e-09, 'atol': 1e-12}）判定 designer_aggressive_merge 改变可微语义"
+            },
+            {
+              "class": "log_domain_boundary",
+              "confidence": "high",
+              "evidence": {
+                "domain_observation": {
+                  "node_id": "n_log",
+                  "op": "element_log",
+                  "domain_role": "log_input",
+                  "min": 1e-12,
+                  "max": 0.435600000001,
+                  "nonpositive_count": 0,
+                  "nonpositive_indices": [],
+                  "near_zero_positive_count": 4,
+                  "max_inverse_derivative_1_over_x": 1000000000000.0,
+                  "band_minima": [
+                    {
+                      "last_axis_coord": 0,
+                      "value_min": 1e-12,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 63.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 1,
+                      "value_min": 1.00000625e-12,
+                      "band": {
+                        "id": "band_0",
+                        "index": 0,
+                        "label": "low_63_125Hz",
+                        "center_hz": 63,
+                        "range_hz": [
+                          20.0,
+                          180.0
+                        ],
+                        "bin_indices": [
+                          0,
+                          1
+                        ],
+                        "bin_hz": 125.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 2,
+                      "value_min": 0.090000000001,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 250.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 3,
+                      "value_min": 0.17640000000099998,
+                      "band": {
+                        "id": "band_1",
+                        "index": 1,
+                        "label": "mid_250_500Hz",
+                        "center_hz": 125,
+                        "range_hz": [
+                          180.0,
+                          710.0
+                        ],
+                        "bin_indices": [
+                          2,
+                          3
+                        ],
+                        "bin_hz": 500.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 4,
+                      "value_min": 0.302500000001,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 1000.0
+                      }
+                    },
+                    {
+                      "last_axis_coord": 5,
+                      "value_min": 0.435600000001,
+                      "band": {
+                        "id": "band_2",
+                        "index": 2,
+                        "label": "high_1k_2k",
+                        "center_hz": 250,
+                        "range_hz": [
+                          710.0,
+                          2400.0
+                        ],
+                        "bin_indices": [
+                          4,
+                          5
+                        ],
+                        "bin_hz": 2000.0
+                      }
+                    }
+                  ],
+                  "shape": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "decision_basis": "融合候选内部对数的输入中间量在低频带越界/贴边，说明融合重排了幂/对数定义域顺序"
+            }
+          ],
+          "primary_class": "operator_fusion_order",
+          "decision_basis": "同一节点存在融合顺序与对数边界两类候选时，判定依据为：原始图链在相同低频坐标上保持有限且账本与中心差分一致，而融合候选的输出/边界梯度超出容差，且候选改写规则（log(power(x)) -> 2 log(x)）丢弃了平方非负守卫与地板；越界中间量定位在频段 [20.0, 180.0] Hz。故根因归类为算子融合顺序，对数定义域边界是其触发机制。"
+        }
+      ],
+      "classification_rules": {
+        "finite_precision_accumulation": "解析梯度稳定；中心差分偏差随 h 减小按 O(h^2) 收敛，细步长 FD 与解析一致；无域越界/融合失败证据",
+        "log_domain_boundary": "对数（或同类严格定义域算子）输入存在 <=0 元素或贴近 |x|<=1e-06 的边界，1/x 导数放大并按频段定位",
+        "operator_fusion_order": "融合/合并候选与原图在未覆盖节点或链边界的输出/梯度超出声明容差，且映射显示算子顺序/代数改写"
+      }
+    },
+    {
+      "schema": "attribution-report/v1",
+      "scenario_id": "manual_fp_accum",
+      "graph": "有限精度累积人工样本（三次项+16 级缩放链，粗步长 FD）",
+      "sample_kind": "finite_precision_accumulation_manual",
+      "finding_count": 1,
+      "class_counts": {
+        "finite_precision_accumulation": 1,
+        "log_domain_boundary": 0,
+        "operator_fusion_order": 0,
+        "unclassified": 0
+      },
+      "findings": [
+        {
+          "finding_id": "ATTR-LEDGER-n_x",
+          "scope": "ledger_vs_fd",
+          "node_id": "n_x",
+          "op": "constant",
+          "severity": "exceed_tolerance",
+          "measured": {
+            "status": "exceed_tolerance",
+            "max_abs_err": 8.138967601656333e-05,
+            "max_rel_err": 3.333222228777072e-05,
+            "n_over_tolerance": 4,
+            "n_nonfinite": 0,
+            "declared_tolerance": {
+              "rtol": 1e-07,
+              "atol": 1e-12,
+              "fd_step": 0.01
+            }
+          },
+          "bands": [],
+          "band_ranges_hz": [],
+          "candidate_classes": [
+            {
+              "class": "finite_precision_accumulation",
+              "confidence": "high",
+              "evidence": {
+                "h_sweep": {
+                  "node_id": "n_x",
+                  "sweep_rows": [
+                    {
+                      "h": 0.01,
+                      "max_abs_err_vs_analytic": 8.138967601656333e-05,
+                      "max_rel_err_vs_analytic": 3.333222228777072e-05,
+                      "fd_nonfinite": 0
+                    },
+                    {
+                      "h": 0.0001,
+                      "max_abs_err_vs_analytic": 8.139877216706282e-09,
+                      "max_rel_err_vs_analytic": 3.3341245710198603e-09,
+                      "fd_nonfinite": 0
+                    },
+                    {
+                      "h": 1e-06,
+                      "max_abs_err_vs_analytic": 1.9666401840368053e-10,
+                      "max_rel_err_vs_analytic": 8.260604299177117e-11,
+                      "fd_nonfinite": 0
+                    }
+                  ],
+                  "finite_precision_signature": true,
+                  "basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+                }
+              },
+              "decision_basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+            }
+          ],
+          "primary_class": "finite_precision_accumulation",
+          "decision_basis": "h 扫掠呈现有限精度收敛特征",
+          "h_sweep": {
+            "node_id": "n_x",
+            "sweep_rows": [
+              {
+                "h": 0.01,
+                "max_abs_err_vs_analytic": 8.138967601656333e-05,
+                "max_rel_err_vs_analytic": 3.333222228777072e-05,
+                "fd_nonfinite": 0
+              },
+              {
+                "h": 0.0001,
+                "max_abs_err_vs_analytic": 8.139877216706282e-09,
+                "max_rel_err_vs_analytic": 3.3341245710198603e-09,
+                "fd_nonfinite": 0
+              },
+              {
+                "h": 1e-06,
+                "max_abs_err_vs_analytic": 1.9666401840368053e-10,
+                "max_rel_err_vs_analytic": 8.260604299177117e-11,
+                "fd_nonfinite": 0
+              }
+            ],
+            "finite_precision_signature": true,
+            "basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+          }
+        }
+      ],
+      "classification_rules": {
+        "finite_precision_accumulation": "解析梯度稳定；中心差分偏差随 h 减小按 O(h^2) 收敛，细步长 FD 与解析一致；无域越界/融合失败证据",
+        "log_domain_boundary": "对数（或同类严格定义域算子）输入存在 <=0 元素或贴近 |x|<=1e-06 的边界，1/x 导数放大并按频段定位",
+        "operator_fusion_order": "融合/合并候选与原图在未覆盖节点或链边界的输出/梯度超出声明容差，且映射显示算子顺序/代数改写"
+      }
+    }
+  ]
+}

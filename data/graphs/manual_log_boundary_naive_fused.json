@@ -1,0 +1,235 @@
+{
+  "format": "acoustic-compute-graph",
+  "schema_version": "1.0",
+  "seed": 20261202,
+  "generator": "acoustic_audit.generator.build_boundary_graph",
+  "description": "设计师式激进融合候选：对数功率谱与相邻逐元素算子被合并，但错误改写了幂/对数顺序",
+  "sample_kind": "log_domain_boundary_naive_fused",
+  "check": {
+    "rtol": 1e-05,
+    "atol": 1e-09,
+    "fd_step": 1e-06
+  },
+  "room": {
+    "length_m": 7.0,
+    "width_m": 4.6,
+    "height_m": 2.8,
+    "source_pos_m": [
+      1.4,
+      2.0,
+      1.5
+    ],
+    "speed_of_sound_m_s": 343.0,
+    "units": "meter",
+    "note": "人工边界样本使用固定房间参数"
+  },
+  "materials": [
+    {
+      "id": "mat_concrete",
+      "name": "混凝土墙面",
+      "absorption_bands_hz": [
+        63,
+        125,
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "absorption_coefficient": [
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.03,
+        0.04
+      ]
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "wall_x_min",
+      "plane": "x=0",
+      "material": "mat_concrete",
+      "area_m2": 12.88
+    }
+  ],
+  "microphones": [
+    {
+      "id": "mic_0",
+      "position_m": [
+        3.2,
+        1.2,
+        1.2
+      ]
+    }
+  ],
+  "frequency_bins_hz": [
+    63.0,
+    125.0,
+    250.0,
+    500.0,
+    1000.0,
+    2000.0
+  ],
+  "bin_band_index": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    2
+  ],
+  "band_centers_hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "band_labels": [
+    "low_63_125Hz",
+    "mid_250_500Hz",
+    "high_1k_2k"
+  ],
+  "band_ranges_hz": [
+    [
+      20.0,
+      180.0
+    ],
+    [
+      180.0,
+      710.0
+    ],
+    [
+      710.0,
+      2400.0
+    ]
+  ],
+  "nodes": [
+    {
+      "id": "n_re",
+      "op": "constant",
+      "inputs": [],
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "value": [
+        [
+          0.0,
+          -2.5e-09,
+          0.3,
+          0.42,
+          0.55,
+          0.66
+        ]
+      ],
+      "note": "带符号声压实部；低频两个 bin 为零/负近零穿越点"
+    },
+    {
+      "id": "n_naive_merge",
+      "op": "fused_naive_logpower",
+      "inputs": [
+        "n_re"
+      ],
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "params": {
+        "rewrite": "log(power_spectrum(x)) + scale/bias -> scale * (2 * log(x)) + bias",
+        "covered_original_nodes": [
+          "n_power",
+          "n_floor",
+          "n_log",
+          "n_db_scale",
+          "n_cal_bias"
+        ],
+        "scale": 4.3429448190325175,
+        "bias": [
+          -2.0,
+          -1.5,
+          -1.0,
+          -0.5,
+          0.0,
+          0.5
+        ],
+        "dropped_guards": [
+          "power_spectrum square (x^2 >= 0)",
+          "additive log floor eps=1e-12"
+        ]
+      },
+      "tags": [
+        "aggressive_fusion",
+        "domain_violating_candidate"
+      ]
+    },
+    {
+      "id": "n_im",
+      "op": "constant",
+      "inputs": [],
+      "shape": [
+        1,
+        6
+      ],
+      "axes": [
+        "mic",
+        "freq_bin"
+      ],
+      "value": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "id": "n_loss",
+      "op": "weighted_sum",
+      "inputs": [
+        "n_naive_merge"
+      ],
+      "shape": [
+        1
+      ],
+      "params": {
+        "weights": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    "n_naive_merge"
+  ],
+  "sink": "n_loss",
+  "fusion_candidate": {
+    "covers": [
+      "n_power",
+      "n_floor",
+      "n_log",
+      "n_db_scale",
+      "n_cal_bias"
+    ],
+    "fused_node": "n_naive_merge",
+    "rule": "aggressive_algebraic_rewrite"
+  }
+}

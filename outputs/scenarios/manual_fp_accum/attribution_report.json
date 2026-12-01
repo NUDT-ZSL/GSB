@@ -1,0 +1,102 @@
+{
+  "schema": "attribution-report/v1",
+  "scenario_id": "manual_fp_accum",
+  "graph": "有限精度累积人工样本（三次项+16 级缩放链，粗步长 FD）",
+  "sample_kind": "finite_precision_accumulation_manual",
+  "finding_count": 1,
+  "class_counts": {
+    "finite_precision_accumulation": 1,
+    "log_domain_boundary": 0,
+    "operator_fusion_order": 0,
+    "unclassified": 0
+  },
+  "findings": [
+    {
+      "finding_id": "ATTR-LEDGER-n_x",
+      "scope": "ledger_vs_fd",
+      "node_id": "n_x",
+      "op": "constant",
+      "severity": "exceed_tolerance",
+      "measured": {
+        "status": "exceed_tolerance",
+        "max_abs_err": 8.138967601656333e-05,
+        "max_rel_err": 3.333222228777072e-05,
+        "n_over_tolerance": 4,
+        "n_nonfinite": 0,
+        "declared_tolerance": {
+          "rtol": 1e-07,
+          "atol": 1e-12,
+          "fd_step": 0.01
+        }
+      },
+      "bands": [],
+      "band_ranges_hz": [],
+      "candidate_classes": [
+        {
+          "class": "finite_precision_accumulation",
+          "confidence": "high",
+          "evidence": {
+            "h_sweep": {
+              "node_id": "n_x",
+              "sweep_rows": [
+                {
+                  "h": 0.01,
+                  "max_abs_err_vs_analytic": 8.138967601656333e-05,
+                  "max_rel_err_vs_analytic": 3.333222228777072e-05,
+                  "fd_nonfinite": 0
+                },
+                {
+                  "h": 0.0001,
+                  "max_abs_err_vs_analytic": 8.139877216706282e-09,
+                  "max_rel_err_vs_analytic": 3.3341245710198603e-09,
+                  "fd_nonfinite": 0
+                },
+                {
+                  "h": 1e-06,
+                  "max_abs_err_vs_analytic": 1.9666401840368053e-10,
+                  "max_rel_err_vs_analytic": 8.260604299177117e-11,
+                  "fd_nonfinite": 0
+                }
+              ],
+              "finite_precision_signature": true,
+              "basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+            }
+          },
+          "decision_basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+        }
+      ],
+      "primary_class": "finite_precision_accumulation",
+      "decision_basis": "h 扫掠呈现有限精度收敛特征",
+      "h_sweep": {
+        "node_id": "n_x",
+        "sweep_rows": [
+          {
+            "h": 0.01,
+            "max_abs_err_vs_analytic": 8.138967601656333e-05,
+            "max_rel_err_vs_analytic": 3.333222228777072e-05,
+            "fd_nonfinite": 0
+          },
+          {
+            "h": 0.0001,
+            "max_abs_err_vs_analytic": 8.139877216706282e-09,
+            "max_rel_err_vs_analytic": 3.3341245710198603e-09,
+            "fd_nonfinite": 0
+          },
+          {
+            "h": 1e-06,
+            "max_abs_err_vs_analytic": 1.9666401840368053e-10,
+            "max_rel_err_vs_analytic": 8.260604299177117e-11,
+            "fd_nonfinite": 0
+          }
+        ],
+        "finite_precision_signature": true,
+        "basis": "中心差分偏差随步长缩小呈二次收敛：h=0.01 时 rel_err=3.333e-05，h=1e-06 时 rel_err=8.261e-11；解析梯度与细步长 FD 一致，偏差来自有限差分截断/浮点累积而非可微语义"
+      }
+    }
+  ],
+  "classification_rules": {
+    "finite_precision_accumulation": "解析梯度稳定；中心差分偏差随 h 减小按 O(h^2) 收敛，细步长 FD 与解析一致；无域越界/融合失败证据",
+    "log_domain_boundary": "对数（或同类严格定义域算子）输入存在 <=0 元素或贴近 |x|<=1e-06 的边界，1/x 导数放大并按频段定位",
+    "operator_fusion_order": "融合/合并候选与原图在未覆盖节点或链边界的输出/梯度超出声明容差，且映射显示算子顺序/代数改写"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "schema": "audit-run-index/v1",
+  "seed": 20261202,
+  "tool_version": "1.0.0",
+  "python_version": "3.14.4",
+  "numpy_version": "2.5.5",
+  "graphs_generated": [
+    "invalid_bad_reference.json",
+    "invalid_log_domain.json",
+    "invalid_zero_shape.json",
+    "manual_fp_accum.json",
+    "manual_log_boundary.json",
+    "manual_log_boundary_naive_fused.json",
+    "room_graph_material_changed.json",
+    "room_graph_mic_changed.json",
+    "room_graph_seed.json"
+  ],
+  "validation": {
+    "graph_count": 9,
+    "invalid_files": [
+      "invalid_bad_reference.json",
+      "invalid_log_domain.json",
+      "invalid_zero_shape.json"
+    ]
+  },
+  "main_run": {
+    "graph": "room_graph_seed.json",
+    "node_count": 26,
+    "comparison_tolerance": {
+      "rtol": 1e-05,
+      "atol": 1e-07,
+      "fd_step": 1e-06
+    },
+    "comparison_all_within": true,
+    "n_over_tolerance": 0,
+    "worst_node_max_rel_err": 1.7793164876373466e-06,
+    "safe_fusion_equivalent": true,
+    "safe_fusion_products": [
+      {
+        "fusion_id": "F1",
+        "fused_node_id": "f_f1_chain",
+        "covered": [
+          "n_band_cal",
+          "n_floor"
+        ],
+        "expression": "((x * vector[12]) + 1e-10)"
+      },
+      {
+        "fusion_id": "F2",
+        "fused_node_id": "f_f2_chain",
+        "covered": [
+          "n_db_scale",
+          "n_cal_bias",
+          "n_out_gain"
+        ],
+        "expression": "(((x * 4.34294) + vector[12]) * 0.5)"
+      }
+    ]
+  },
+  "boundary_scenario": {
+    "original_graph": "manual_log_boundary.json",
+    "naive_graph": "manual_log_boundary_naive_fused.json",
+    "safe_fusion_equivalent": true,
+    "naive_merge_equivalent": false,
+    "naive_verdict": "semantic_change_detected",
+    "affected_original_nodes": [
+      "n_cal_bias",
+      "n_db_scale",
+      "n_floor",
+      "n_log",
+      "n_loss",
+      "n_power",
+      "n_re"
+    ],
+    "affected_bands": {
+      "bands": [
+        {
+          "id": "band_0",
+          "label": "low_63_125Hz",
+          "range_hz": [
+            20.0,
+            180.0
+          ]
+        }
+      ],
+      "range_hz": [
+        20.0,
+        180.0
+      ]
+    },
+    "attribution_primary_classes": [
+      "log_domain_boundary",
+      "log_domain_boundary",
+      "log_domain_boundary",
+      "operator_fusion_order"
+    ]
+  },
+  "fp_scenario": {
+    "graph": "manual_fp_accum.json",
+    "n_over_tolerance": 4,
+    "primary_classes": [
+      "finite_precision_accumulation"
+    ]
+  },
+  "incremental": {
+    "material": {
+      "label": "material_absorption_change",
+      "changes": [
+        {
+          "node_id": "p_alpha",
+          "param_kind": "material_absorption",
+          "changed_element_indices": [
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          "max_abs_delta": 0.15,
+          "change_hint": {
+            "kind": "material_absorption",
+            "target": "mat_carpet",
+            "bands": [
+              0,
+              1
+            ],
+            "delta": 0.15
+          }
+        }
+      ],
+      "recomputed_node_count": 19,
+      "reused_node_count": 7,
+      "recomputed_nodes": [
+        "n_alpha_bb",
+        "n_alpha_eff",
+        "n_band_cal",
+        "n_cal_bias",
+        "n_conv",
+        "n_db_scale",
+        "n_dft_cos",
+        "n_dft_sin",
+        "n_floor",
+        "n_logspec",
+        "n_loss",
+        "n_one_minus_alpha",
+        "n_out_gain",
+        "n_path_gain",
+        "n_power",
+        "n_rho",
+        "n_rir",
+        "n_rir_norm",
+        "p_alpha"
+      ],
+      "reuse_exact": true
+    },
+    "mic": {
+      "label": "microphone_position_change",
+      "changes": [
+        {
+          "node_id": "p_mic_pos",
+          "param_kind": "microphone_position",
+          "changed_element_indices": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "max_abs_delta": 0.30000000000000027,
+          "change_hint": {
+            "kind": "microphone_position",
+            "target": "mic_1",
+            "delta_m": [
+              0.3,
+              -0.2,
+              0.1
+            ]
+          }
+        }
+      ],
+      "recomputed_node_count": 16,
+      "reused_node_count": 10,
+      "recomputed_nodes": [
+        "n_band_cal",
+        "n_cal_bias",
+        "n_conv",
+        "n_db_scale",
+        "n_dft_cos",
+        "n_dft_sin",
+        "n_floor",
+        "n_logspec",
+        "n_loss",
+        "n_out_gain",
+        "n_path_gain",
+        "n_paths",
+        "n_power",
+        "n_rir",
+        "n_rir_norm",
+        "p_mic_pos"
+      ],
+      "reuse_exact": true
+    }
+  },
+  "artifacts": {
+    "validation_report": "validation_report.json",
+    "forward_records": "forward_records.json",
+    "gradient_ledger": "gradient_ledger.json",
+    "fd_reference": "fd_reference_gradients.json",
+    "gradient_comparison": "gradient_comparison.json",
+    "fusion_mapping": "fusion_mapping.json",
+    "fused_graph": "fused_graph.json",
+    "equivalence_report": "equivalence_report.json",
+    "attribution_report": "attribution_report.json",
+    "attribution_markdown": "attribution_report.md",
+    "incremental_report": "incremental_report.json",
+    "boundary_dir": "scenarios/manual_log_boundary/",
+    "boundary_naive_dir": "scenarios/manual_log_boundary_naive_fused/",
+    "fp_dir": "scenarios/manual_fp_accum/",
+    "incremental_dir": "incremental/"
+  }
+}

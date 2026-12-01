@@ -1,0 +1,151 @@
+{
+  "format": "acoustic-compute-graph",
+  "schema_version": "1.0",
+  "seed": 20261202,
+  "generator": "acoustic_audit.generator.build_boundary_graph",
+  "description": "非法图：对数算子直接作用于含 0/负值的常量",
+  "sample_kind": "invalid_log_domain",
+  "room": {
+    "length_m": 7.0,
+    "width_m": 4.6,
+    "height_m": 2.8,
+    "source_pos_m": [
+      1.4,
+      2.0,
+      1.5
+    ],
+    "speed_of_sound_m_s": 343.0,
+    "units": "meter",
+    "note": "人工边界样本使用固定房间参数"
+  },
+  "materials": [
+    {
+      "id": "mat_concrete",
+      "name": "混凝土墙面",
+      "absorption_bands_hz": [
+        63,
+        125,
+        250,
+        500,
+        1000,
+        2000
+      ],
+      "absorption_coefficient": [
+        0.01,
+        0.01,
+        0.02,
+        0.02,
+        0.03,
+        0.04
+      ]
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "wall_x_min",
+      "plane": "x=0",
+      "material": "mat_concrete",
+      "area_m2": 12.88
+    }
+  ],
+  "microphones": [
+    {
+      "id": "mic_0",
+      "position_m": [
+        3.2,
+        1.2,
+        1.2
+      ]
+    }
+  ],
+  "frequency_bins_hz": [
+    63.0,
+    125.0,
+    250.0,
+    500.0,
+    1000.0,
+    2000.0
+  ],
+  "bin_band_index": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    2
+  ],
+  "band_centers_hz": [
+    63,
+    125,
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "band_labels": [
+    "low_63_125Hz",
+    "mid_250_500Hz",
+    "high_1k_2k"
+  ],
+  "band_ranges_hz": [
+    [
+      20.0,
+      180.0
+    ],
+    [
+      180.0,
+      710.0
+    ],
+    [
+      710.0,
+      2400.0
+    ]
+  ],
+  "nodes": [
+    {
+      "id": "n_x_bad",
+      "op": "constant",
+      "inputs": [],
+      "shape": [
+        2
+      ],
+      "value": [
+        0.0,
+        -0.4
+      ]
+    },
+    {
+      "id": "n_log_bad",
+      "op": "element_log",
+      "inputs": [
+        "n_x_bad"
+      ],
+      "shape": [
+        2
+      ],
+      "tags": [
+        "expected_error:ACG-E-LOG-DOMAIN"
+      ]
+    },
+    {
+      "id": "n_loss_bad",
+      "op": "weighted_sum",
+      "inputs": [
+        "n_log_bad"
+      ],
+      "shape": [
+        1
+      ],
+      "params": {
+        "weights": [
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "outputs": [
+    "n_log_bad"
+  ],
+  "sink": "n_loss_bad"
+}
