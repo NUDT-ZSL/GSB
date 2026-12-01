@@ -1,0 +1,37 @@
+{
+  "policy_id": "archive-failover-thresholds-v1",
+  "policy_name": "档案馆检索故障切换决策阈值",
+  "safe_load_ratio": 0.8,
+  "critical_load_ratio": 0.95,
+  "load_comparison_tolerance": 0.000000001,
+  "decision_window_minutes": 5,
+  "expansion_fast_minutes": 20,
+  "expansion_slow_minutes": 45,
+  "observation_minutes": 5,
+  "gap_severity_qps": {
+    "moderate": 100,
+    "severe": 500
+  },
+  "plan_priority": [
+    "full_switch",
+    "read_only",
+    "east_rate_limit_overflow_west",
+    "combined_readonly_rate_limit"
+  ],
+  "routing": {
+    "primary_entry_region": "east",
+    "overflow_region": "west",
+    "overall_switch_rule": "all_failed_main_qps_to_primary_entry",
+    "spill_allocation_rule": "safe_headroom_proportional_then_fill_primary",
+    "category_route_share_rule": "same_destination_share_for_each_request_category"
+  },
+  "read_only": {
+    "enabled": true,
+    "scan_cap_rule": "max_category_read_only_scan_entries",
+    "mode_label": "只读条目查询",
+    "applies_to_regions": ["east", "west"]
+  },
+  "persistence": {
+    "default_db_path": "data/runtime/archive_failover.db"
+  }
+}
