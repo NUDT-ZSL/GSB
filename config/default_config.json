@@ -1,0 +1,49 @@
+{
+  "master_seed": 20261202,
+  "generation": {
+    "batch_id": "B2026-1202",
+    "n_wafers": 300,
+    "wafer_radius": 100.0,
+    "defect_count": { "min": 120, "max": 260 },
+    "patterns": [
+      { "name": "RANDOM",  "share": 0.40, "params": {} },
+      { "name": "RING",    "share": 0.20, "params": { "r_inner_frac": 0.55, "r_outer_frac": 0.78, "r_jitter_frac": 0.045 } },
+      { "name": "EDGE",    "share": 0.20, "params": { "inner_frac": 0.72 } },
+      { "name": "CLUSTER", "share": 0.20, "params": { "n_clusters": 4, "cluster_sigma_frac": 0.07, "center_r_min_frac": 0.30, "center_r_max_frac": 0.75 } }
+    ],
+    "transition": { "fraction": 0.12, "mix_weights": [0.5, 0.5] },
+    "defect_types": ["PARTICLE", "SCRATCH", "VOID", "CONTAM"],
+    "type_profiles": {
+      "RANDOM":  [0.85, 0.05, 0.05, 0.05],
+      "RING":    [0.05, 0.85, 0.05, 0.05],
+      "EDGE":    [0.05, 0.05, 0.85, 0.05],
+      "CLUSTER": [0.05, 0.05, 0.05, 0.85]
+    },
+    "process": {
+      "steps": ["P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10"],
+      "steps_per_wafer": [5, 8],
+      "pattern_steps": { "RANDOM": null, "RING": ["P03"], "EDGE": ["P07"], "CLUSTER": ["P05"] },
+      "include_prob": 0.85
+    }
+  },
+  "features": { "n_sectors": 6, "n_rings": 2 },
+  "scaling": { "constant_scale": 1.0, "zero_std_eps": 1e-12 },
+  "gmm": {
+    "k_min": 2,
+    "k_max": 4,
+    "n_init": 4,
+    "max_iter": 300,
+    "tol": 1e-6,
+    "reg_covar": 0.01,
+    "posterior_sum_tol": 1e-9
+  },
+  "attribution": {
+    "transition_gap": 0.15,
+    "transition_relative_quantile": 0.10,
+    "dominant_weight_floor": 0.30,
+    "minor_component_weight": 0.20,
+    "min_process_share": 0.60,
+    "min_anomaly_count": 2
+  },
+  "archive": { "dir": "artifacts/batch_archive", "float_dtype": "float64" }
+}
