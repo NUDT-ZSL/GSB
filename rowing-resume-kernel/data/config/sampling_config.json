@@ -1,0 +1,33 @@
+{
+  "schema": "rowing-kernel/sampling-config/v1",
+  "task": "rowing_stroke_rate_anomaly",
+  "generated_by": "rowing_kernel.fixtures",
+  "seed": 20261202,
+  "shuffle": true,
+  "micro_batch_size": 4,
+  "grad_accum_steps": 4,
+  "world_size": 2,
+  "rank_shards": {
+    "0": [
+      "shard-00",
+      "shard-02"
+    ],
+    "1": [
+      "shard-01",
+      "shard-03"
+    ]
+  },
+  "sampling_semantics": {
+    "global_step_samples_per_rank": 16,
+    "global_step_total_samples": 32,
+    "ordering": "rank 按 rank_shards 顺序拼接分片规范键；每全局步占用连续 B*G 步块，步块内用 seed+rank 派生 Random 做 Fisher-Yates 打乱，微批为排列上连续 B 键"
+  },
+  "anomaly": {
+    "window_seconds": 60,
+    "min_samples": 4,
+    "stroke_rate_low": 18.0,
+    "stroke_rate_high": 36.0,
+    "z_threshold": 2.5,
+    "note": "桨频单位 spm（桨/分钟）；窗口按 collected_at 对齐分桶"
+  }
+}

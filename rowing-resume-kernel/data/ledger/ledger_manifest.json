@@ -1,0 +1,65 @@
+{
+  "schema": "rowing-kernel/ledger-manifest/v1",
+  "ledgers": {
+    "preempted": {
+      "file": "ledger_preempted.jsonl",
+      "role": "before_restart",
+      "run_id": "run-rowing-20261202-a-preempted"
+    },
+    "resume_safe": {
+      "file": "ledger_resume_safe.jsonl",
+      "role": "after_restart_safe",
+      "run_id": "run-rowing-20261202-b-resume-safe"
+    },
+    "resume_naive": {
+      "file": "ledger_resume_naive.jsonl",
+      "role": "coarse_checkpoint_restart",
+      "run_id": "run-rowing-20261202-b-resume-naive"
+    },
+    "baseline": {
+      "file": "ledger_baseline.jsonl",
+      "role": "uninterrupted_reference",
+      "run_id": "run-rowing-20261121-ref-uninterrupted"
+    },
+    "backfill": {
+      "file": "ledger_backfill.jsonl",
+      "role": "late_fragment_backfill",
+      "run_id": "run-rowing-20261202-c-backfill"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "safe_resume_exactly_once",
+      "before": "preempted",
+      "after": "resume_safe",
+      "universe": "canonical_plan",
+      "expect": {
+        "kind": "disjoint_cover"
+      }
+    },
+    {
+      "name": "naive_coarse_restart_overlap",
+      "before": "preempted",
+      "after": "resume_naive",
+      "universe": "canonical_plan",
+      "expect": {
+        "kind": "has_overlap",
+        "first_overlap_at": {
+          "rank": 0,
+          "global_step": 3,
+          "mb_index": 0,
+          "shard_id": "shard-02"
+        }
+      }
+    },
+    {
+      "name": "late_backfill_disjoint",
+      "before": "preempted",
+      "after": "backfill",
+      "universe": "late_arrivals",
+      "expect": {
+        "kind": "disjoint_new_keys"
+      }
+    }
+  ]
+}

@@ -1,0 +1,767 @@
+{
+  "schema": "rowing-kernel/recovery-report/v1",
+  "config": {
+    "schema": "rowing-kernel/sampling-config/v1",
+    "task": "rowing_stroke_rate_anomaly",
+    "generated_by": "rowing_kernel.fixtures",
+    "seed": 20261202,
+    "shuffle": true,
+    "micro_batch_size": 4,
+    "grad_accum_steps": 4,
+    "world_size": 2,
+    "rank_shards": {
+      "0": [
+        "shard-00",
+        "shard-02"
+      ],
+      "1": [
+        "shard-01",
+        "shard-03"
+      ]
+    },
+    "sampling_semantics": {
+      "global_step_samples_per_rank": 16,
+      "global_step_total_samples": 32,
+      "ordering": "rank 按 rank_shards 顺序拼接分片规范键；每全局步占用连续 B*G 步块，步块内用 seed+rank 派生 Random 做 Fisher-Yates 打乱，微批为排列上连续 B 键"
+    },
+    "anomaly": {
+      "window_seconds": 60,
+      "min_samples": 4,
+      "stroke_rate_low": 18.0,
+      "stroke_rate_high": 36.0,
+      "z_threshold": 2.5,
+      "note": "桨频单位 spm（桨/分钟）；窗口按 collected_at 对齐分桶"
+    }
+  },
+  "recovery": {
+    "event_id": "PREEMPT-ROW-20261202-001",
+    "occurred_at": "2026-12-02T10:15:42+08:00",
+    "run_id": "run-rowing-20261202-a-preempted",
+    "committed_updates": 3,
+    "checkpoint_id": "ckpt-rowing-step003",
+    "active_global_step": 3,
+    "completed_microbatches_in_step": 2,
+    "grad_accum_steps": 4,
+    "micro_batch_size": 4,
+    "world_size": 2,
+    "done_mb_ordinal": 14,
+    "resume_global_step": 3,
+    "resume_mb_index_in_step": 2,
+    "total_microbatches_per_rank": 24,
+    "per_rank_lower_bound": {
+      "0": {
+        "rank": 0,
+        "shard_assignment": [
+          "shard-00",
+          "shard-02"
+        ],
+        "lower_bound_cursor": {
+          "rank": 0,
+          "stream_offset": 56,
+          "shard_id": "shard-02",
+          "shard_offset": 8,
+          "shard_stream_interval": [
+            48,
+            96
+          ]
+        },
+        "resume_global_step": 3,
+        "resume_mb_index_in_step": 2,
+        "resume_mb_ordinal": 14,
+        "target_microbatch": {
+          "rank": 0,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "perm_position_interval": [
+            8,
+            12
+          ],
+          "keys": [
+            "ROW-B03-AM-S02-0007",
+            "ROW-B03-AM-S02-0011",
+            "ROW-B03-AM-S02-0005",
+            "ROW-B03-AM-S02-0013"
+          ],
+          "key_sites": [
+            {
+              "key": "ROW-B03-AM-S02-0007",
+              "rank": 0,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 0,
+              "perm_position": 8,
+              "block_canonical_index": 6,
+              "stream_offset": 54,
+              "shard_id": "shard-02",
+              "shard_offset": 6
+            },
+            {
+              "key": "ROW-B03-AM-S02-0011",
+              "rank": 0,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 1,
+              "perm_position": 9,
+              "block_canonical_index": 10,
+              "stream_offset": 58,
+              "shard_id": "shard-02",
+              "shard_offset": 10
+            },
+            {
+              "key": "ROW-B03-AM-S02-0005",
+              "rank": 0,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 2,
+              "perm_position": 10,
+              "block_canonical_index": 4,
+              "stream_offset": 52,
+              "shard_id": "shard-02",
+              "shard_offset": 4
+            },
+            {
+              "key": "ROW-B03-AM-S02-0013",
+              "rank": 0,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 3,
+              "perm_position": 11,
+              "block_canonical_index": 12,
+              "stream_offset": 60,
+              "shard_id": "shard-02",
+              "shard_offset": 12
+            }
+          ]
+        },
+        "first_consumed_key": {
+          "key": "ROW-B03-AM-S02-0007",
+          "rank": 0,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "consumption_position": 0,
+          "perm_position": 8,
+          "block_canonical_index": 6,
+          "stream_offset": 54,
+          "shard_id": "shard-02",
+          "shard_offset": 6
+        }
+      },
+      "1": {
+        "rank": 1,
+        "shard_assignment": [
+          "shard-01",
+          "shard-03"
+        ],
+        "lower_bound_cursor": {
+          "rank": 1,
+          "stream_offset": 56,
+          "shard_id": "shard-03",
+          "shard_offset": 8,
+          "shard_stream_interval": [
+            48,
+            96
+          ]
+        },
+        "resume_global_step": 3,
+        "resume_mb_index_in_step": 2,
+        "resume_mb_ordinal": 14,
+        "target_microbatch": {
+          "rank": 1,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "perm_position_interval": [
+            8,
+            12
+          ],
+          "keys": [
+            "ROW-B04-AM-S03-0013",
+            "ROW-B04-AM-S03-0003",
+            "ROW-B04-AM-S03-0010",
+            "ROW-B04-AM-S03-0005"
+          ],
+          "key_sites": [
+            {
+              "key": "ROW-B04-AM-S03-0013",
+              "rank": 1,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 0,
+              "perm_position": 8,
+              "block_canonical_index": 12,
+              "stream_offset": 60,
+              "shard_id": "shard-03",
+              "shard_offset": 12
+            },
+            {
+              "key": "ROW-B04-AM-S03-0003",
+              "rank": 1,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 1,
+              "perm_position": 9,
+              "block_canonical_index": 2,
+              "stream_offset": 50,
+              "shard_id": "shard-03",
+              "shard_offset": 2
+            },
+            {
+              "key": "ROW-B04-AM-S03-0010",
+              "rank": 1,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 2,
+              "perm_position": 10,
+              "block_canonical_index": 9,
+              "stream_offset": 57,
+              "shard_id": "shard-03",
+              "shard_offset": 9
+            },
+            {
+              "key": "ROW-B04-AM-S03-0005",
+              "rank": 1,
+              "global_step": 3,
+              "mb_index": 2,
+              "mb_ordinal": 14,
+              "consumption_position": 3,
+              "perm_position": 11,
+              "block_canonical_index": 4,
+              "stream_offset": 52,
+              "shard_id": "shard-03",
+              "shard_offset": 4
+            }
+          ]
+        },
+        "first_consumed_key": {
+          "key": "ROW-B04-AM-S03-0013",
+          "rank": 1,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "consumption_position": 0,
+          "perm_position": 8,
+          "block_canonical_index": 12,
+          "stream_offset": 60,
+          "shard_id": "shard-03",
+          "shard_offset": 12
+        }
+      }
+    },
+    "invariants": {
+      "lower_not_before_committed_step": {
+        "passed": true,
+        "done_mb_ordinal": 14,
+        "committed_step_boundary_ordinal": 12,
+        "description": "微批下界不回退到已提交优化器步边界之前"
+      },
+      "lower_not_past_unconsumed_samples": {
+        "passed": true,
+        "done_mb_ordinal": 14,
+        "total_microbatches_per_rank": 24,
+        "next_cursor_within_pool": true,
+        "description": "微批下界不越过尚未消费的样本"
+      },
+      "alignment_consistent": {
+        "passed": true,
+        "resume_global_step": 3,
+        "resume_mb_index_in_step": 2,
+        "description": "resume_global_step = done_ordinal // G，步内下界 = done_ordinal % G"
+      }
+    },
+    "resume_segment": {
+      "mb_ordinal_range": [
+        14,
+        24
+      ],
+      "global_step_range": [
+        3,
+        5
+      ],
+      "microbatches_per_rank": 10,
+      "keys_per_rank": 40,
+      "total_keys_across_ranks": 80
+    }
+  },
+  "replay_summary": {
+    "schema": "rowing-kernel/replay-summary/v1",
+    "resume_mb_ordinal": 14,
+    "ranks": {
+      "0": {
+        "rank": 0,
+        "resume_global_step": 3,
+        "resume_mb_index_in_step": 2,
+        "seed": 20261202,
+        "rank_stream_seed": 20261202,
+        "step_permutation": [
+          0,
+          7,
+          11,
+          2,
+          8,
+          9,
+          15,
+          14,
+          6,
+          10,
+          4,
+          12,
+          1,
+          3,
+          5,
+          13
+        ],
+        "perm_fingerprint": "f8fed5ac69eb0497",
+        "replay_matches_plan": true,
+        "resume_first_microbatch_keys": [
+          "ROW-B03-AM-S02-0007",
+          "ROW-B03-AM-S02-0011",
+          "ROW-B03-AM-S02-0005",
+          "ROW-B03-AM-S02-0013"
+        ],
+        "resume_first_key_site": {
+          "key": "ROW-B03-AM-S02-0007",
+          "rank": 0,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "consumption_position": 0,
+          "perm_position": 8,
+          "block_canonical_index": 6,
+          "stream_offset": 54,
+          "shard_id": "shard-02",
+          "shard_offset": 6
+        }
+      },
+      "1": {
+        "rank": 1,
+        "resume_global_step": 3,
+        "resume_mb_index_in_step": 2,
+        "seed": 20261202,
+        "rank_stream_seed": 21261205,
+        "step_permutation": [
+          8,
+          14,
+          1,
+          7,
+          15,
+          11,
+          13,
+          6,
+          12,
+          2,
+          9,
+          4,
+          3,
+          0,
+          5,
+          10
+        ],
+        "perm_fingerprint": "3dc88f394d132ab9",
+        "replay_matches_plan": true,
+        "resume_first_microbatch_keys": [
+          "ROW-B04-AM-S03-0013",
+          "ROW-B04-AM-S03-0003",
+          "ROW-B04-AM-S03-0010",
+          "ROW-B04-AM-S03-0005"
+        ],
+        "resume_first_key_site": {
+          "key": "ROW-B04-AM-S03-0013",
+          "rank": 1,
+          "global_step": 3,
+          "mb_index": 2,
+          "mb_ordinal": 14,
+          "consumption_position": 0,
+          "perm_position": 8,
+          "block_canonical_index": 12,
+          "stream_offset": 60,
+          "shard_id": "shard-03",
+          "shard_offset": 12
+        }
+      }
+    }
+  },
+  "late_arrivals": {
+    "schema": "rowing-kernel/late-arrivals/v1",
+    "affected_shard_count": 2,
+    "affected_shard_ids": [
+      "shard-00",
+      "shard-01"
+    ],
+    "total_added_keys": 9,
+    "skipped_retransmission_keys": [
+      "ROW-B01-AM-S00-L01",
+      "ROW-B01-AM-S00-L02",
+      "ROW-B01-AM-S00-L03",
+      "ROW-B01-AM-S00-L04",
+      "ROW-B01-AM-S00-L05",
+      "ROW-B02-AM-S01-L01",
+      "ROW-B02-AM-S01-L02",
+      "ROW-B02-AM-S01-L03",
+      "ROW-B02-AM-S01-L04"
+    ],
+    "backfill_shard_ids": [
+      "shard-00",
+      "shard-01"
+    ],
+    "shards": [
+      {
+        "shard_id": "shard-00",
+        "rank": 0,
+        "pre_key_count": 48,
+        "post_key_count": 53,
+        "added_key_count": 5,
+        "earlier_collected_count": 5,
+        "backfill_required": true,
+        "added_keys": [
+          {
+            "key": "ROW-B01-AM-S00-L01",
+            "post_shard_offset": 48,
+            "collected_at": "2026-11-20T06:21:00+08:00",
+            "ingested_at": "2026-12-02T10:18:00+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 27.46,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B01-AM-S00-L02",
+            "post_shard_offset": 49,
+            "collected_at": "2026-11-20T06:21:12+08:00",
+            "ingested_at": "2026-12-02T10:18:03+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 29.5,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B01-AM-S00-L03",
+            "post_shard_offset": 50,
+            "collected_at": "2026-11-20T06:21:24+08:00",
+            "ingested_at": "2026-12-02T10:18:06+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 45.19,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B01-AM-S00-L04",
+            "post_shard_offset": 51,
+            "collected_at": "2026-11-20T06:21:36+08:00",
+            "ingested_at": "2026-12-02T10:18:09+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 30.12,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B01-AM-S00-L05",
+            "post_shard_offset": 52,
+            "collected_at": "2026-11-20T06:21:48+08:00",
+            "ingested_at": "2026-12-02T10:18:12+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 28.88,
+            "in_preempted_or_resume_ledger": false
+          }
+        ],
+        "skipped_keys": [
+          "ROW-B01-AM-S00-L01",
+          "ROW-B01-AM-S00-L02",
+          "ROW-B01-AM-S00-L03",
+          "ROW-B01-AM-S00-L04",
+          "ROW-B01-AM-S00-L05"
+        ],
+        "window_impact": {
+          "shard_id": "shard-00",
+          "pre_flagged_window_ids": [
+            "20261120T0635"
+          ],
+          "post_flagged_window_ids": [
+            "20261120T0621",
+            "20261120T0635"
+          ],
+          "changes": [
+            {
+              "window_id": "20261120T0621",
+              "kind": "new_window",
+              "added_keys": [
+                "ROW-B01-AM-S00-L01",
+                "ROW-B01-AM-S00-L02",
+                "ROW-B01-AM-S00-L03",
+                "ROW-B01-AM-S00-L04",
+                "ROW-B01-AM-S00-L05"
+              ],
+              "before": null,
+              "after": {
+                "sample_count": 5,
+                "mean_spm": 32.23,
+                "max_spm": 45.19,
+                "flagged": true,
+                "reasons": [
+                  "桨频峰值 45.2 spm >= 上限 36",
+                  "窗口均值稳健 z=4.53 超过阈值 2.5"
+                ]
+              }
+            }
+          ],
+          "newly_flagged_windows": [
+            "20261120T0621"
+          ]
+        },
+        "backfill_plan": {
+          "strategy": "append_backfill_microbatches",
+          "micro_batch_size": 4,
+          "groups": [
+            {
+              "backfill_group": 0,
+              "keys": [
+                "ROW-B01-AM-S00-L01",
+                "ROW-B01-AM-S00-L02",
+                "ROW-B01-AM-S00-L03",
+                "ROW-B01-AM-S00-L04"
+              ],
+              "size": 4,
+              "padding_required": 0
+            },
+            {
+              "backfill_group": 1,
+              "keys": [
+                "ROW-B01-AM-S00-L05"
+              ],
+              "size": 1,
+              "padding_required": 3
+            }
+          ]
+        }
+      },
+      {
+        "shard_id": "shard-01",
+        "rank": 1,
+        "pre_key_count": 48,
+        "post_key_count": 52,
+        "added_key_count": 4,
+        "earlier_collected_count": 4,
+        "backfill_required": true,
+        "added_keys": [
+          {
+            "key": "ROW-B02-AM-S01-L01",
+            "post_shard_offset": 48,
+            "collected_at": "2026-11-20T06:19:10+08:00",
+            "ingested_at": "2026-12-02T10:19:10+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 30.49,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B02-AM-S01-L02",
+            "post_shard_offset": 49,
+            "collected_at": "2026-11-20T06:19:25+08:00",
+            "ingested_at": "2026-12-02T10:19:13+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 42.68,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B02-AM-S01-L03",
+            "post_shard_offset": 50,
+            "collected_at": "2026-11-20T06:19:40+08:00",
+            "ingested_at": "2026-12-02T10:19:16+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 39.95,
+            "in_preempted_or_resume_ledger": false
+          },
+          {
+            "key": "ROW-B02-AM-S01-L04",
+            "post_shard_offset": 51,
+            "collected_at": "2026-11-20T06:19:55+08:00",
+            "ingested_at": "2026-12-02T10:19:19+08:00",
+            "retransmission": true,
+            "earlier_than_previous_min": true,
+            "stroke_rate_spm": 28.95,
+            "in_preempted_or_resume_ledger": false
+          }
+        ],
+        "skipped_keys": [
+          "ROW-B02-AM-S01-L01",
+          "ROW-B02-AM-S01-L02",
+          "ROW-B02-AM-S01-L03",
+          "ROW-B02-AM-S01-L04"
+        ],
+        "window_impact": {
+          "shard_id": "shard-01",
+          "pre_flagged_window_ids": [
+            "20261120T0637"
+          ],
+          "post_flagged_window_ids": [
+            "20261120T0619",
+            "20261120T0637"
+          ],
+          "changes": [
+            {
+              "window_id": "20261120T0619",
+              "kind": "new_window",
+              "added_keys": [
+                "ROW-B02-AM-S01-L01",
+                "ROW-B02-AM-S01-L02",
+                "ROW-B02-AM-S01-L03",
+                "ROW-B02-AM-S01-L04"
+              ],
+              "before": null,
+              "after": {
+                "sample_count": 4,
+                "mean_spm": 35.517,
+                "max_spm": 42.68,
+                "flagged": true,
+                "reasons": [
+                  "桨频峰值 42.7 spm >= 上限 36",
+                  "窗口均值稳健 z=9.29 超过阈值 2.5"
+                ]
+              }
+            }
+          ],
+          "newly_flagged_windows": [
+            "20261120T0619"
+          ]
+        },
+        "backfill_plan": {
+          "strategy": "append_backfill_microbatches",
+          "micro_batch_size": 4,
+          "groups": [
+            {
+              "backfill_group": 0,
+              "keys": [
+                "ROW-B02-AM-S01-L01",
+                "ROW-B02-AM-S01-L02",
+                "ROW-B02-AM-S01-L03",
+                "ROW-B02-AM-S01-L04"
+              ],
+              "size": 4,
+              "padding_required": 0
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "ledger_summary": {
+    "comparisons": {
+      "safe_resume_exactly_once": {
+        "overlap_key_count": 0,
+        "missing_count": 0,
+        "no_duplication": true,
+        "no_omission": true,
+        "first_divergence": null
+      },
+      "naive_coarse_restart_overlap": {
+        "overlap_key_count": 16,
+        "missing_count": 0,
+        "no_duplication": false,
+        "no_omission": true,
+        "first_divergence": {
+          "key": "ROW-B03-AM-S02-0001",
+          "coordinate": {
+            "run_id": "run-rowing-20261202-b-resume-naive",
+            "segment": "coarse_checkpoint_restart",
+            "rank": 0,
+            "global_step": 3,
+            "mb_index": 0,
+            "mb_ordinal": 12,
+            "consumption_position": 0,
+            "shard_id": "shard-02",
+            "shard_offset": 0
+          }
+        }
+      },
+      "late_backfill_disjoint": {
+        "overlap_key_count": 0,
+        "missing_count": 0,
+        "no_duplication": true,
+        "no_omission": true,
+        "first_divergence": null
+      }
+    }
+  },
+  "compare_summary": {
+    "sequence_matches": true,
+    "set_diff": {
+      "intersection": 80,
+      "resume_only": 0,
+      "baseline_only": 0
+    },
+    "metrics": {
+      "fingerprint_match": true
+    }
+  },
+  "rank_assignment": [
+    {
+      "rank": 0,
+      "shard_assignment": [
+        "shard-00",
+        "shard-02"
+      ],
+      "shard_spans": [
+        {
+          "shard_id": "shard-00",
+          "shard_key_count": 48,
+          "stream_start": 0,
+          "stream_end": 48
+        },
+        {
+          "shard_id": "shard-02",
+          "shard_key_count": 48,
+          "stream_start": 48,
+          "stream_end": 96
+        }
+      ],
+      "pool_length": 96,
+      "global_step_count": 6,
+      "microbatch_count": 24,
+      "samples_per_global_step": 16
+    },
+    {
+      "rank": 1,
+      "shard_assignment": [
+        "shard-01",
+        "shard-03"
+      ],
+      "shard_spans": [
+        {
+          "shard_id": "shard-01",
+          "shard_key_count": 48,
+          "stream_start": 0,
+          "stream_end": 48
+        },
+        {
+          "shard_id": "shard-03",
+          "shard_key_count": 48,
+          "stream_start": 48,
+          "stream_end": 96
+        }
+      ],
+      "pool_length": 96,
+      "global_step_count": 6,
+      "microbatch_count": 24,
+      "samples_per_global_step": 16
+    }
+  ],
+  "risks": [
+    "粗粒度检查点只对齐到已提交优化器步边界；若从全局步 3 重新开始，会重复消费步 3 内已完成的 2 个微批（见 naive_coarse_restart 首个重叠）。",
+    "本内核保证样本键消费账本的 exactly-once；若训练运行时未在微批粒度持久化梯度累加器，需由调度层对未完成累积窗做重算或微批级检查点，避免优化器梯度口径漂移。",
+    "晚到补传涉及分片 shard-00, shard-01，其采集时间早于分片原有范围；回填前相关桨频判定窗口缺样本或漏判，回填后必须重算窗口指标与异常标签。",
+    "打乱重放依赖主种子、rank 流派生与固定 Fisher-Yates 顺序；恢复必须使用同一 sampling_config 与同一内核版本。",
+    "恢复前应交叉核对抢占事件 completed_microbatches 与账本高水位；二者不一致时以账本位点为准并人工介入。",
+    "数据并行 rank 分片归属以配置为准；分片索引版本变化会改变偏移映射，恢复时核对 sites.json 的 index_fingerprint。"
+  ]
+}
