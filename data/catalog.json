@@ -1,0 +1,287 @@
+{
+  "canonical_codes": {
+    "CATER_REMOVE": {
+      "label": "配餐撤车",
+      "node": "CATER",
+      "phase": "REMOVE",
+      "team": "配餐"
+    },
+    "CATER_START": {
+      "label": "配餐作业开始",
+      "node": "CATER",
+      "phase": "START",
+      "team": "配餐"
+    },
+    "CLEAN_COMPLETE": {
+      "label": "保洁完成",
+      "node": "CLEAN",
+      "phase": "END",
+      "team": "保洁"
+    },
+    "CLEAN_START": {
+      "label": "保洁开始",
+      "node": "CLEAN",
+      "phase": "START",
+      "team": "保洁"
+    },
+    "CONSTRAINT_DECL": {
+      "label": "作业约束声明",
+      "node": "DECL",
+      "phase": "META",
+      "team": "调度"
+    },
+    "FUEL_COMPLETE": {
+      "label": "加油完成",
+      "node": "FUEL",
+      "phase": "END",
+      "team": "加油"
+    },
+    "FUEL_START": {
+      "label": "加油开始",
+      "node": "FUEL",
+      "phase": "START",
+      "team": "加油"
+    },
+    "SHIFT_SYNC": {
+      "label": "班次锚点对时",
+      "node": "ANCHOR",
+      "phase": "ANCHOR",
+      "team": "调度"
+    },
+    "STAND_OFF_BLOCK": {
+      "label": "撤轮挡/航空器离位",
+      "node": "STAND",
+      "phase": "OFF_BLOCK",
+      "team": "机位"
+    },
+    "STAND_ON_BLOCK": {
+      "label": "机位挡轮挡/航空器到位",
+      "node": "STAND",
+      "phase": "ON_BLOCK",
+      "team": "机位"
+    },
+    "TOW_COMPLETE": {
+      "label": "牵引完成",
+      "node": "TOW",
+      "phase": "END",
+      "team": "牵引"
+    },
+    "TOW_START": {
+      "label": "牵引开始",
+      "node": "TOW",
+      "phase": "START",
+      "team": "牵引"
+    },
+    "VEHICLE_ENTER": {
+      "label": "保障车进入机位",
+      "node": "__ROLE__",
+      "phase": "START",
+      "team": "车辆"
+    },
+    "VEHICLE_EXIT": {
+      "label": "保障车离开机位",
+      "node": "__ROLE__",
+      "phase": "END",
+      "team": "车辆"
+    }
+  },
+  "code_aliases": {
+    "*": {
+      "CATER_DONE": "CATER_REMOVE",
+      "CATER_TRUCK_OUT": "CATER_REMOVE",
+      "CLEAN_DONE": "CLEAN_COMPLETE",
+      "FUEL_BEGIN": "FUEL_START",
+      "FUEL_DONE": "FUEL_COMPLETE",
+      "STAND_BLOCK_REMOVE": "STAND_OFF_BLOCK",
+      "STAND_BLOCK_SET": "STAND_ON_BLOCK",
+      "SYNC_PULSE": "SHIFT_SYNC",
+      "TOW_BEGIN": "TOW_START",
+      "保洁完成": "CLEAN_COMPLETE",
+      "加油完成": "FUEL_COMPLETE",
+      "加油开始": "FUEL_START",
+      "牵引开始": "TOW_START",
+      "配餐撤车": "CATER_REMOVE"
+    },
+    "TERM_FUEL_A": {
+      "FUEL_FINISHED_A": "FUEL_COMPLETE"
+    }
+  },
+  "lifecycle_constraints": [
+    {
+      "desc": "航空器到位后才允许离位",
+      "from_phase": "ON_BLOCK",
+      "id": "L-STAND",
+      "node": "STAND",
+      "to_phase": "OFF_BLOCK"
+    },
+    {
+      "desc": "加油开始早于加油完成",
+      "from_phase": "START",
+      "id": "L-FUEL",
+      "node": "FUEL",
+      "to_phase": "END"
+    },
+    {
+      "desc": "配餐开始早于配餐撤车",
+      "from_phase": "START",
+      "id": "L-CATER",
+      "node": "CATER",
+      "to_phase": "REMOVE"
+    },
+    {
+      "desc": "保洁开始早于保洁完成",
+      "from_phase": "START",
+      "id": "L-CLEAN",
+      "node": "CLEAN",
+      "to_phase": "END"
+    },
+    {
+      "desc": "牵引开始早于牵引完成",
+      "from_phase": "START",
+      "id": "L-TOW",
+      "node": "TOW",
+      "to_phase": "END"
+    }
+  ],
+  "mad_k": 5.0,
+  "min_anchors": 3,
+  "object_aliases": {
+    "CATER": "CATER",
+    "CATER_TRUCK_03": "CATER",
+    "CLEAN": "CLEAN",
+    "CLEAN_TEAM_D": "CLEAN",
+    "FUEL": "FUEL",
+    "FUEL_T1": "FUEL",
+    "FUEL_T2": "FUEL",
+    "FUEL_TRUCK_07": "FUEL",
+    "STAND": "STAND",
+    "STAND_SENSOR_01": "STAND",
+    "TOW": "TOW",
+    "TOW_TRACTOR_02": "TOW",
+    "保洁作业": "CLEAN",
+    "加油作业": "FUEL",
+    "机位作业": "STAND",
+    "牵引作业": "TOW",
+    "配餐作业": "CATER"
+  },
+  "outlier_floor_ms": 2000,
+  "reference_source": "BASE_DISPATCH",
+  "schema": "gsb-catalog/1",
+  "seed": 20261202,
+  "sop_constraints": [
+    {
+      "desc": "机位到位后才能开始加油",
+      "from_node": "STAND",
+      "from_phase": "ON_BLOCK",
+      "id": "K01",
+      "to_node": "FUEL",
+      "to_phase": "START"
+    },
+    {
+      "desc": "机位到位后才能开始配餐",
+      "from_node": "STAND",
+      "from_phase": "ON_BLOCK",
+      "id": "K02",
+      "to_node": "CATER",
+      "to_phase": "START"
+    },
+    {
+      "desc": "机位到位后才能开始保洁",
+      "from_node": "STAND",
+      "from_phase": "ON_BLOCK",
+      "id": "K03",
+      "to_node": "CLEAN",
+      "to_phase": "START"
+    },
+    {
+      "desc": "加油完成后才能开始牵引",
+      "from_node": "FUEL",
+      "from_phase": "END",
+      "id": "K04",
+      "to_node": "TOW",
+      "to_phase": "START"
+    },
+    {
+      "desc": "配餐撤车后才能开始牵引",
+      "from_node": "CATER",
+      "from_phase": "REMOVE",
+      "id": "K05",
+      "to_node": "TOW",
+      "to_phase": "START"
+    },
+    {
+      "desc": "保洁完成后才能开始牵引",
+      "from_node": "CLEAN",
+      "from_phase": "END",
+      "id": "K06",
+      "to_node": "TOW",
+      "to_phase": "START"
+    },
+    {
+      "desc": "牵引完成后才允许撤轮挡离位",
+      "from_node": "TOW",
+      "from_phase": "END",
+      "id": "K07",
+      "to_node": "STAND",
+      "to_phase": "OFF_BLOCK"
+    }
+  ],
+  "source_registry": {
+    "BASE_DISPATCH": {
+      "kind": "dispatch",
+      "label": "调度基准终端",
+      "team": "调度",
+      "true_offset_ms": "0"
+    },
+    "STAND_SENSOR_01": {
+      "kind": "stand_sensor",
+      "label": "机位状态传感器",
+      "team": "机位"
+    },
+    "TERM_CATER_B": {
+      "kind": "team_terminal",
+      "label": "配餐一班终端",
+      "team": "配餐"
+    },
+    "TERM_CATER_W": {
+      "kind": "team_terminal",
+      "label": "配餐二班备用终端",
+      "team": "配餐"
+    },
+    "TERM_CLEAN_D": {
+      "kind": "team_terminal",
+      "label": "保洁班组终端",
+      "team": "保洁"
+    },
+    "TERM_FUEL_A": {
+      "kind": "team_terminal",
+      "label": "加油一班手持终端",
+      "team": "加油"
+    },
+    "TERM_TOW_C": {
+      "kind": "team_terminal",
+      "label": "牵引班组终端",
+      "team": "牵引"
+    },
+    "TERM_TOW_G": {
+      "kind": "team_terminal",
+      "label": "牵引备用终端",
+      "team": "牵引"
+    },
+    "TRUCK_CATER_03": {
+      "kind": "vehicle_terminal",
+      "label": "配餐车轨迹终端",
+      "team": "配餐"
+    },
+    "TRUCK_FUEL_07": {
+      "kind": "vehicle_terminal",
+      "label": "加油车车载终端",
+      "team": "加油"
+    },
+    "TRUCK_TOW_02": {
+      "kind": "vehicle_terminal",
+      "label": "牵引车车载轨迹终端",
+      "team": "牵引"
+    }
+  }
+}
