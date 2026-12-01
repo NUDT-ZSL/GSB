@@ -1,0 +1,34 @@
+{
+  "case_id": "b02_window_edge",
+  "description": "窗口 [100,106) 长 6 tick、速率 10：P_OVER 体积70 需 ceil(70/10)=7 tick，最早 107 完成（窗口关闭后 1 tick）=> 窗口过期；P_EXACT 体积60 需 6 tick，接收 [100,106) 恰在关闭时刻完成（半开区间合法）=> 排程成功。",
+  "verify_passed": true,
+  "summary": {
+    "packages_total": 2,
+    "packages_scheduled": 1,
+    "packages_unmatched": 1,
+    "fallback_count": 0,
+    "unmatched_by_primary": {"WINDOW_EXPIRED": 1}
+  },
+  "packages": {
+    "P_OVER": {
+      "status": "unmatched",
+      "primary_reason": "WINDOW_EXPIRED",
+      "candidate_blockers": {"E1": ["link_window_too_short"]}
+    },
+    "P_EXACT": {
+      "status": "scheduled",
+      "station_id": "E1",
+      "event_id": "EV1",
+      "recv_start": 100,
+      "recv_end": 106,
+      "tc_start": 106,
+      "tc_end": 110,
+      "unit": 0
+    }
+  },
+  "unmatched": ["P_OVER"],
+  "reasons": {"P_OVER": "WINDOW_EXPIRED"},
+  "station_totals": {
+    "E1": {"package_count": 1, "storage_capacity": 1000, "storage_ledger_used": 0, "storage_reserved_scheduled": 60, "storage_total_used": 60, "storage_remaining": 940, "transcode_unit_ticks_total": 4}
+  }
+}

@@ -17,3 +17,24 @@
 
 验收：
 以确定性样本与人工边界样本核对逐包匹配站点满足声明需求、逐站占用与已排包累加一致且不超上限、不可匹配原因与手工推导的缺失条件一致。
+
+---
+
+## 实现与运行入口（本仓库已交付）
+
+完整设计、输入 schema 与规则说明见 `SOLUTION.md`；人工边界样本的手工推导见
+`samples/boundary/HAND_DERIVATION.md`。仅依赖 Python 标准库（`json`/`argparse`/`sqlite3` 等）。
+
+```bash
+python3 cli.py gen            # 固定种子生成确定性输入到 input/rainy_season/
+python3 cli.py run            # 目录归一化 + 匹配 + 排程 + 回退 + JSON/SQLite 台账 + 回放验证
+python3 cli.py verify         # 逐窗口回放，11 项不变量 + SQLite 交叉核对
+python3 cli.py diagnose --station EDGE-06   # 逐站占用/窗口/回退诊断视图（可 --window/--package/--format json）
+python3 cli.py boundary       # 5 个人工边界样本对照 expected.json + 跨目录逐字节复现
+python3 -m unittest discover -s tests -v     # 9 项自动化测试
+bash scripts/demo.sh          # 一键全流程
+```
+
+关键产物：`output/rainy_season/catalog.json`（统一目录）、`output/rainy_season/plan.json`
+（逐包匹配/排程/回退/缺失原因）、`output/rainy_season/ledger.sqlite3`（诊断台账）、
+`output/rainy_season/verify_report.json`（回放报告）、`output/boundary_report.json`（边界核对）。

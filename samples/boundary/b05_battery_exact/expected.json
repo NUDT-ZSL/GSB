@@ -1,0 +1,33 @@
+{
+  "case_id": "b05_battery_exact",
+  "description": "终端电量预算 5、每传输 tick 耗电 1：P_A 体积40/速率10 => 4 tick 耗电4，排程成功；P_B 体积20 => 2 tick 耗电2，同终端累计 4+2=6 > 5 => 动态电量阻断，归为容量不足（电量是终端容量约束）。已提交账目电量只计 P_A=4，不超限。",
+  "verify_passed": true,
+  "summary": {
+    "packages_total": 2,
+    "packages_scheduled": 1,
+    "packages_unmatched": 1,
+    "fallback_count": 0,
+    "unmatched_by_primary": {"CAPACITY_INSUFFICIENT": 1}
+  },
+  "packages": {
+    "P_A": {
+      "status": "scheduled",
+      "station_id": "E1",
+      "event_id": "EV1",
+      "recv_start": 0,
+      "recv_end": 4,
+      "tc_start": 4,
+      "tc_end": 9,
+      "unit": 0
+    },
+    "P_B": {
+      "status": "unmatched",
+      "primary_reason": "CAPACITY_INSUFFICIENT"
+    }
+  },
+  "unmatched": ["P_B"],
+  "reasons": {"P_B": "CAPACITY_INSUFFICIENT"},
+  "station_totals": {
+    "E1": {"package_count": 1, "storage_capacity": 1000, "storage_ledger_used": 0, "storage_reserved_scheduled": 40, "storage_total_used": 40, "storage_remaining": 960, "transcode_unit_ticks_total": 5}
+  }
+}

@@ -1,0 +1,1811 @@
+{
+  "base_station_routes": {
+    "BS-01": [
+      "EDGE-01",
+      "EDGE-02"
+    ],
+    "BS-02": [
+      "EDGE-01",
+      "EDGE-03"
+    ],
+    "BS-03": [
+      "EDGE-03",
+      "EDGE-04"
+    ],
+    "BS-04": [
+      "EDGE-05"
+    ],
+    "BS-05": [
+      "EDGE-06",
+      "EDGE-07"
+    ]
+  },
+  "counts": {
+    "duplicate_events_removed": 0,
+    "events": 14,
+    "package_declaration_records": 27,
+    "packages_unique": 26,
+    "station_registration_records": 8,
+    "stations_unique": 7,
+    "terminals": 7,
+    "warnings": 0
+  },
+  "dedup_rules": {
+    "events": "按 event_id 去重（保留首次出现），随后按 (online_at, event_id) 升序排列。",
+    "packages": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。",
+    "stations": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。",
+    "terminals": "按 terminal_id 分组，采用与 packages 相同的最新快照规则（revision/declared_at/输入顺序）。"
+  },
+  "events": [
+    {
+      "base_station_id": "BS-01",
+      "event_id": "EV-T01-1",
+      "link_rate": 12,
+      "online_at": 120,
+      "terminal_id": "T-01",
+      "window_end": 136,
+      "window_len": 16
+    },
+    {
+      "base_station_id": "BS-01",
+      "event_id": "EV-T02-1",
+      "link_rate": 12,
+      "online_at": 150,
+      "terminal_id": "T-02",
+      "window_end": 162,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-02",
+      "event_id": "EV-T03-1",
+      "link_rate": 10,
+      "online_at": 180,
+      "terminal_id": "T-03",
+      "window_end": 192,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-03",
+      "event_id": "EV-T04-1",
+      "link_rate": 8,
+      "online_at": 210,
+      "terminal_id": "T-04",
+      "window_end": 220,
+      "window_len": 10
+    },
+    {
+      "base_station_id": "BS-04",
+      "event_id": "EV-T05-1",
+      "link_rate": 8,
+      "online_at": 240,
+      "terminal_id": "T-05",
+      "window_end": 252,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-04",
+      "event_id": "EV-T06-1",
+      "link_rate": 6,
+      "online_at": 260,
+      "terminal_id": "T-06",
+      "window_end": 264,
+      "window_len": 4
+    },
+    {
+      "base_station_id": "BS-05",
+      "event_id": "EV-T07-1",
+      "link_rate": 10,
+      "online_at": 300,
+      "terminal_id": "T-07",
+      "window_end": 312,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-02",
+      "event_id": "EV-T01-2",
+      "link_rate": 10,
+      "online_at": 520,
+      "terminal_id": "T-01",
+      "window_end": 532,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-05",
+      "event_id": "EV-T02-2",
+      "link_rate": 14,
+      "online_at": 560,
+      "terminal_id": "T-02",
+      "window_end": 574,
+      "window_len": 14
+    },
+    {
+      "base_station_id": "BS-03",
+      "event_id": "EV-T03-2",
+      "link_rate": 12,
+      "online_at": 600,
+      "terminal_id": "T-03",
+      "window_end": 612,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-03",
+      "event_id": "EV-T04-2",
+      "link_rate": 8,
+      "online_at": 640,
+      "terminal_id": "T-04",
+      "window_end": 652,
+      "window_len": 12
+    },
+    {
+      "base_station_id": "BS-04",
+      "event_id": "EV-T05-2",
+      "link_rate": 8,
+      "online_at": 680,
+      "terminal_id": "T-05",
+      "window_end": 690,
+      "window_len": 10
+    },
+    {
+      "base_station_id": "BS-04",
+      "event_id": "EV-T06-2",
+      "link_rate": 6,
+      "online_at": 720,
+      "terminal_id": "T-06",
+      "window_end": 725,
+      "window_len": 5
+    },
+    {
+      "base_station_id": "BS-05",
+      "event_id": "EV-T07-2",
+      "link_rate": 10,
+      "online_at": 760,
+      "terminal_id": "T-07",
+      "window_end": 772,
+      "window_len": 12
+    }
+  ],
+  "format_registry": {
+    "CSV": {
+      "default_bits": null,
+      "default_rate": null,
+      "kind": "measurement",
+      "label": "CSV 测量记录"
+    },
+    "GPX": {
+      "default_bits": null,
+      "default_rate": null,
+      "kind": "track",
+      "label": "GPX 轨迹"
+    },
+    "H264": {
+      "default_bits": null,
+      "default_rate": null,
+      "kind": "video",
+      "label": "H.264 视频"
+    },
+    "H265": {
+      "default_bits": null,
+      "default_rate": null,
+      "kind": "video",
+      "label": "H.265/HEVC 视频"
+    },
+    "HEIC": {
+      "default_bits": 12,
+      "default_rate": null,
+      "kind": "image",
+      "label": "HEIC 照片"
+    },
+    "JPEG": {
+      "default_bits": 8,
+      "default_rate": null,
+      "kind": "image",
+      "label": "JPEG 照片"
+    },
+    "PCM_S16": {
+      "default_bits": 16,
+      "default_rate": 44100,
+      "kind": "audio",
+      "label": "PCM 16bit 音频"
+    },
+    "PCM_S24": {
+      "default_bits": 24,
+      "default_rate": 48000,
+      "kind": "audio",
+      "label": "PCM 24bit 音频"
+    },
+    "PNG": {
+      "default_bits": 8,
+      "default_rate": null,
+      "kind": "image",
+      "label": "PNG 图像"
+    },
+    "RAW": {
+      "default_bits": 14,
+      "default_rate": null,
+      "kind": "image",
+      "label": "RAW 原始照片"
+    }
+  },
+  "kind": "edgeops_catalog",
+  "packages": [
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 300,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0001",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 96,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 96,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-01",
+      "title": "高优先级边坡裂缝照片A",
+      "transcode_ticks": 24
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 340,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0002",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 72,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 72,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-01",
+      "title": "高优先级边坡裂缝照片B",
+      "transcode_ticks": 18
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 620,
+      "declaration_count": 2,
+      "declared_at": 112,
+      "dedup": {
+        "declaration_count": 2,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0003",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 2,
+      "size": 48,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 48,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-01",
+      "title": "边坡裂缝照片C（修订截止时刻）",
+      "transcode_ticks": 12
+    },
+    {
+      "conversion_key": "H265|-@->H264|-@-",
+      "data_kind": "video",
+      "deadline": 480,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0004",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 180,
+      "source_format": "H265",
+      "source_format_raw": "H265",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 180,
+      "target_format": "H264",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-02",
+      "title": "步道滑坡隐患视频",
+      "transcode_ticks": 45
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "track",
+      "deadline": 520,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0005",
+      "priority": 2,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 24,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 24,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-02",
+      "title": "步道巡检轨迹GPX",
+      "transcode_ticks": 2
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "measurement",
+      "deadline": 560,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0006",
+      "priority": 2,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 64,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 64,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-03",
+      "title": "裂缝位移测量CSV",
+      "transcode_ticks": 4
+    },
+    {
+      "conversion_key": "PCM_S16|16@44100>PCM_S24|24@48000",
+      "data_kind": "audio",
+      "deadline": 620,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0007",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 36,
+      "source_format": "PCM_S16",
+      "source_format_raw": "PCM_S16",
+      "source_sample_bits": 16,
+      "source_sample_rate": 44100,
+      "staging_need": 36,
+      "target_format": "PCM_S24",
+      "target_sample_bits": 24,
+      "target_sample_rate": 48000,
+      "terminal_id": "T-03",
+      "title": "泉点流量采样音频",
+      "transcode_ticks": 6
+    },
+    {
+      "conversion_key": "RAW|14@->JPEG|8@-",
+      "data_kind": "raw_photo",
+      "deadline": 700,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0008",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 200,
+      "source_format": "RAW",
+      "source_format_raw": "RAW",
+      "source_sample_bits": 14,
+      "source_sample_rate": null,
+      "staging_need": 250,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-04",
+      "title": "危岩体RAW影像包",
+      "transcode_ticks": 40
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 900,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0009",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 120,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 120,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "北沟裂缝照片（超小站余量）",
+      "transcode_ticks": 30
+    },
+    {
+      "conversion_key": "PCM_S24|24@96000>PCM_S16|16@44100",
+      "data_kind": "audio",
+      "deadline": 800,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0010",
+      "priority": 3,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 30,
+      "source_format": "PCM_S24",
+      "source_format_raw": "PCM_S24",
+      "source_sample_bits": 24,
+      "source_sample_rate": 96000,
+      "staging_need": 30,
+      "target_format": "PCM_S16",
+      "target_sample_bits": 16,
+      "target_sample_rate": 44100,
+      "terminal_id": "T-03",
+      "title": "96kHz特殊采样转换（无站支持）",
+      "transcode_ticks": 6
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "raw_photo",
+      "deadline": 1200,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0011",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 150,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 150,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "北沟大型影像暂存包",
+      "transcode_ticks": 30
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "crack_photo",
+      "deadline": 900,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0012",
+      "priority": 1,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 60,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 60,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-06",
+      "title": "雨期弱链终端照片（窗口过短）",
+      "transcode_ticks": 3
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "crack_photo",
+      "deadline": 980,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0013",
+      "priority": 2,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 88,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 88,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "低电量终端照片（电量不足）",
+      "transcode_ticks": 10
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "track",
+      "deadline": 700,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0014",
+      "priority": 3,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 40,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 40,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "北沟常规轨迹",
+      "transcode_ticks": 2
+    },
+    {
+      "conversion_key": "JPEG|-@->JPEG|-@-",
+      "data_kind": "measurement",
+      "deadline": 760,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0015",
+      "priority": 3,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 30,
+      "source_format": "JPEG",
+      "source_format_raw": "JPEG",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 30,
+      "target_format": "JPEG",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "北沟测量记录",
+      "transcode_ticks": 2
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 820,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0016",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 25,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 25,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-05",
+      "title": "北沟照片（排程后小站耗尽）",
+      "transcode_ticks": 8
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 500,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0017",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 40,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 40,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-07",
+      "title": "西沟裂缝照片（首选站恰好填满）",
+      "transcode_ticks": 10
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 560,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0018",
+      "priority": 1,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 30,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 30,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-07",
+      "title": "西沟第二批照片（存储回退）",
+      "transcode_ticks": 8
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 640,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0019",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 50,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 50,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-07",
+      "title": "西沟第三批照片（回退累计）",
+      "transcode_ticks": 12
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 1500,
+      "declaration_count": 1,
+      "declared_at": 80,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0020",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 120,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 120,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-07",
+      "title": "西沟晚截止大包（跨窗口回退）",
+      "transcode_ticks": 20
+    },
+    {
+      "conversion_key": "GPX|-@->GPX|-@-",
+      "data_kind": "track",
+      "deadline": 795,
+      "declaration_count": 1,
+      "declared_at": 120,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0021",
+      "priority": 3,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 18,
+      "source_format": "GPX",
+      "source_format_raw": "GPX",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 18,
+      "target_format": "GPX",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-02",
+      "title": "填充track资料 PKG-0021",
+      "transcode_ticks": 1
+    },
+    {
+      "conversion_key": "GPX|-@->GPX|-@-",
+      "data_kind": "track",
+      "deadline": 1173,
+      "declaration_count": 1,
+      "declared_at": 194,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0022",
+      "priority": 3,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 34,
+      "source_format": "GPX",
+      "source_format_raw": "GPX",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 41,
+      "target_format": "GPX",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-02",
+      "title": "填充track资料 PKG-0022",
+      "transcode_ticks": 2
+    },
+    {
+      "conversion_key": "RAW|14@->JPEG|8@-",
+      "data_kind": "raw_photo",
+      "deadline": 788,
+      "declaration_count": 1,
+      "declared_at": 108,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0023",
+      "priority": 2,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 94,
+      "source_format": "RAW",
+      "source_format_raw": "RAW",
+      "source_sample_bits": 14,
+      "source_sample_rate": null,
+      "staging_need": 112,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-04",
+      "title": "填充raw_photo资料 PKG-0023",
+      "transcode_ticks": 19
+    },
+    {
+      "conversion_key": "GPX|-@->GPX|-@-",
+      "data_kind": "track",
+      "deadline": 1289,
+      "declaration_count": 1,
+      "declared_at": 102,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0024",
+      "priority": 2,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 35,
+      "source_format": "GPX",
+      "source_format_raw": "GPX",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 42,
+      "target_format": "GPX",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-02",
+      "title": "填充track资料 PKG-0024",
+      "transcode_ticks": 2
+    },
+    {
+      "conversion_key": "HEIC|12@->JPEG|8@-",
+      "data_kind": "crack_photo",
+      "deadline": 1237,
+      "declaration_count": 1,
+      "declared_at": 66,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0025",
+      "priority": 3,
+      "requires_conversion": true,
+      "revision": 1,
+      "size": 111,
+      "source_format": "HEIC",
+      "source_format_raw": "HEIC",
+      "source_sample_bits": 12,
+      "source_sample_rate": null,
+      "staging_need": 111,
+      "target_format": "JPEG",
+      "target_sample_bits": 8,
+      "target_sample_rate": null,
+      "terminal_id": "T-04",
+      "title": "填充crack_photo资料 PKG-0025",
+      "transcode_ticks": 19
+    },
+    {
+      "conversion_key": "GPX|-@->GPX|-@-",
+      "data_kind": "track",
+      "deadline": 1825,
+      "declaration_count": 1,
+      "declared_at": 86,
+      "dedup": {
+        "declaration_count": 1,
+        "rule": "按 package_id 分组：revision 最大的声明为规范条目；revision 相同取 declared_at 最大；仍相同取文件中最先出现的记录；其余重复声明计入 declaration_count。"
+      },
+      "package_id": "PKG-0026",
+      "priority": 3,
+      "requires_conversion": false,
+      "revision": 1,
+      "size": 25,
+      "source_format": "GPX",
+      "source_format_raw": "GPX",
+      "source_sample_bits": null,
+      "source_sample_rate": null,
+      "staging_need": 28,
+      "target_format": "GPX",
+      "target_sample_bits": null,
+      "target_sample_rate": null,
+      "terminal_id": "T-03",
+      "title": "填充track资料 PKG-0026",
+      "transcode_ticks": 2
+    }
+  ],
+  "schema_version": "1.0",
+  "stations": [
+    {
+      "conversion_tuples": [
+        [
+          "H264",
+          null,
+          null,
+          "H265",
+          null,
+          null
+        ],
+        [
+          "H265",
+          null,
+          null,
+          "H264",
+          null,
+          null
+        ],
+        [
+          "HEIC",
+          10,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "PCM_S16",
+          16,
+          44100,
+          "PCM_S24",
+          24,
+          48000
+        ],
+        [
+          "PCM_S24",
+          24,
+          48000,
+          "PCM_S16",
+          16,
+          44100
+        ],
+        [
+          "RAW",
+          14,
+          null,
+          "HEIC",
+          12,
+          null
+        ],
+        [
+          "RAW",
+          14,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 2,
+        "registration_count": 2,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "H265",
+        "HEIC",
+        "JPEG",
+        "PCM_S16",
+        "PCM_S24",
+        "PNG",
+        "RAW"
+      ],
+      "name": "山脊中心边缘站（全能力）",
+      "registration_count": 2,
+      "route_map": {
+        "BS-01": 1,
+        "BS-02": 1
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-01",
+          "route_rank": 1
+        },
+        {
+          "base_station_id": "BS-02",
+          "route_rank": 1
+        }
+      ],
+      "sample_precisions": [
+        8,
+        10,
+        12,
+        14,
+        16,
+        24
+      ],
+      "sample_rates": [
+        44100,
+        48000
+      ],
+      "service_windows": [
+        [
+          0,
+          2400
+        ]
+      ],
+      "station_id": "EDGE-01",
+      "storage_capacity": 1600,
+      "storage_remaining_ledger": 1280,
+      "storage_used": 320,
+      "transcode_rules": [
+        {
+          "from_format": "H264",
+          "from_sample_bits": null,
+          "from_sample_rate": null,
+          "key": "H264|-@->H265|-@-",
+          "to_format": "H265",
+          "to_sample_bits": null,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "H265",
+          "from_sample_bits": null,
+          "from_sample_rate": null,
+          "key": "H265|-@->H264|-@-",
+          "to_format": "H264",
+          "to_sample_bits": null,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 10,
+          "from_sample_rate": null,
+          "key": "HEIC|10@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "PCM_S16",
+          "from_sample_bits": 16,
+          "from_sample_rate": 44100,
+          "key": "PCM_S16|16@44100>PCM_S24|24@48000",
+          "to_format": "PCM_S24",
+          "to_sample_bits": 24,
+          "to_sample_rate": 48000
+        },
+        {
+          "from_format": "PCM_S24",
+          "from_sample_bits": 24,
+          "from_sample_rate": 48000,
+          "key": "PCM_S24|24@48000>PCM_S16|16@44100",
+          "to_format": "PCM_S16",
+          "to_sample_bits": 16,
+          "to_sample_rate": 44100
+        },
+        {
+          "from_format": "RAW",
+          "from_sample_bits": 14,
+          "from_sample_rate": null,
+          "key": "RAW|14@->HEIC|12@-",
+          "to_format": "HEIC",
+          "to_sample_bits": 12,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "RAW",
+          "from_sample_bits": 14,
+          "from_sample_rate": null,
+          "key": "RAW|14@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 2
+    },
+    {
+      "conversion_tuples": [
+        [
+          "H265",
+          null,
+          null,
+          "H264",
+          null,
+          null
+        ],
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "PCM_S16",
+          16,
+          44100,
+          "PCM_S24",
+          24,
+          48000
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "H265",
+        "HEIC",
+        "JPEG",
+        "PCM_S16"
+      ],
+      "name": "东坡基站边缘站",
+      "registration_count": 1,
+      "route_map": {
+        "BS-01": 2
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-01",
+          "route_rank": 2
+        }
+      ],
+      "sample_precisions": [
+        8,
+        12,
+        16,
+        24
+      ],
+      "sample_rates": [
+        44100,
+        48000
+      ],
+      "service_windows": [
+        [
+          0,
+          2400
+        ]
+      ],
+      "station_id": "EDGE-02",
+      "storage_capacity": 900,
+      "storage_remaining_ledger": 200,
+      "storage_used": 700,
+      "transcode_rules": [
+        {
+          "from_format": "H265",
+          "from_sample_bits": null,
+          "from_sample_rate": null,
+          "key": "H265|-@->H264|-@-",
+          "to_format": "H264",
+          "to_sample_bits": null,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "PCM_S16",
+          "from_sample_bits": 16,
+          "from_sample_rate": 44100,
+          "key": "PCM_S16|16@44100>PCM_S24|24@48000",
+          "to_format": "PCM_S24",
+          "to_sample_bits": 24,
+          "to_sample_rate": 48000
+        }
+      ],
+      "transcode_units": 1
+    },
+    {
+      "conversion_tuples": [
+        [
+          "H265",
+          null,
+          null,
+          "H264",
+          null,
+          null
+        ],
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "PCM_S16",
+          16,
+          44100,
+          "PCM_S24",
+          24,
+          48000
+        ],
+        [
+          "RAW",
+          14,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "H265",
+        "HEIC",
+        "JPEG",
+        "PCM_S16",
+        "PCM_S24",
+        "PNG",
+        "RAW"
+      ],
+      "name": "西岭边缘站",
+      "registration_count": 1,
+      "route_map": {
+        "BS-02": 2,
+        "BS-03": 1
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-02",
+          "route_rank": 2
+        },
+        {
+          "base_station_id": "BS-03",
+          "route_rank": 1
+        }
+      ],
+      "sample_precisions": [
+        8,
+        10,
+        12,
+        14,
+        16,
+        24
+      ],
+      "sample_rates": [
+        44100,
+        48000
+      ],
+      "service_windows": [
+        [
+          0,
+          2400
+        ]
+      ],
+      "station_id": "EDGE-03",
+      "storage_capacity": 1200,
+      "storage_remaining_ledger": 950,
+      "storage_used": 250,
+      "transcode_rules": [
+        {
+          "from_format": "H265",
+          "from_sample_bits": null,
+          "from_sample_rate": null,
+          "key": "H265|-@->H264|-@-",
+          "to_format": "H264",
+          "to_sample_bits": null,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "PCM_S16",
+          "from_sample_bits": 16,
+          "from_sample_rate": 44100,
+          "key": "PCM_S16|16@44100>PCM_S24|24@48000",
+          "to_format": "PCM_S24",
+          "to_sample_bits": 24,
+          "to_sample_rate": 48000
+        },
+        {
+          "from_format": "RAW",
+          "from_sample_bits": 14,
+          "from_sample_rate": null,
+          "key": "RAW|14@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 2
+    },
+    {
+      "conversion_tuples": [
+        [
+          "HEIC",
+          10,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "HEIC",
+        "JPEG"
+      ],
+      "name": "南坡部分能力转码站",
+      "registration_count": 1,
+      "route_map": {
+        "BS-03": 2
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-03",
+          "route_rank": 2
+        }
+      ],
+      "sample_precisions": [
+        8,
+        10
+      ],
+      "sample_rates": [],
+      "service_windows": [
+        [
+          0,
+          1500
+        ]
+      ],
+      "station_id": "EDGE-04",
+      "storage_capacity": 700,
+      "storage_remaining_ledger": 600,
+      "storage_used": 100,
+      "transcode_rules": [
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 10,
+          "from_sample_rate": null,
+          "key": "HEIC|10@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 1
+    },
+    {
+      "conversion_tuples": [
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "HEIC",
+        "JPEG"
+      ],
+      "name": "北沟临时小站",
+      "registration_count": 1,
+      "route_map": {
+        "BS-04": 1
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-04",
+          "route_rank": 1
+        }
+      ],
+      "sample_precisions": [
+        8,
+        12
+      ],
+      "sample_rates": [],
+      "service_windows": [
+        [
+          0,
+          2000
+        ]
+      ],
+      "station_id": "EDGE-05",
+      "storage_capacity": 520,
+      "storage_remaining_ledger": 90,
+      "storage_used": 430,
+      "transcode_rules": [
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 1
+    },
+    {
+      "conversion_tuples": [
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "HEIC",
+        "JPEG"
+      ],
+      "name": "西沟就近小容量站（首选）",
+      "registration_count": 1,
+      "route_map": {
+        "BS-05": 1
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-05",
+          "route_rank": 1
+        }
+      ],
+      "sample_precisions": [
+        8,
+        12
+      ],
+      "sample_rates": [],
+      "service_windows": [
+        [
+          0,
+          2400
+        ]
+      ],
+      "station_id": "EDGE-06",
+      "storage_capacity": 300,
+      "storage_remaining_ledger": 40,
+      "storage_used": 260,
+      "transcode_rules": [
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 1
+    },
+    {
+      "conversion_tuples": [
+        [
+          "H265",
+          null,
+          null,
+          "H264",
+          null,
+          null
+        ],
+        [
+          "HEIC",
+          10,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "HEIC",
+          12,
+          null,
+          "JPEG",
+          8,
+          null
+        ],
+        [
+          "RAW",
+          14,
+          null,
+          "JPEG",
+          8,
+          null
+        ]
+      ],
+      "dedup": {
+        "merged_from_rows": 1,
+        "registration_count": 1,
+        "rule": "按 station_id 分组：storage_capacity/storage_used/transcode_units/service_windows 等标量取 revision 最大（并列 registered_at 最大、输入最前）的最新台账快照；ingest_codecs、transcode_rules、serves_base_stations、sample_precisions、sample_rates 等能力集合跨所有重复登记规范化后取并集去重。"
+      },
+      "ingest_codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "H265",
+        "HEIC",
+        "JPEG",
+        "PCM_S16",
+        "PNG",
+        "RAW"
+      ],
+      "name": "西沟备用大站",
+      "registration_count": 1,
+      "route_map": {
+        "BS-05": 2
+      },
+      "routes": [
+        {
+          "base_station_id": "BS-05",
+          "route_rank": 2
+        }
+      ],
+      "sample_precisions": [
+        8,
+        10,
+        12,
+        14,
+        16
+      ],
+      "sample_rates": [
+        44100,
+        48000
+      ],
+      "service_windows": [
+        [
+          0,
+          2400
+        ]
+      ],
+      "station_id": "EDGE-07",
+      "storage_capacity": 1200,
+      "storage_remaining_ledger": 1100,
+      "storage_used": 100,
+      "transcode_rules": [
+        {
+          "from_format": "H265",
+          "from_sample_bits": null,
+          "from_sample_rate": null,
+          "key": "H265|-@->H264|-@-",
+          "to_format": "H264",
+          "to_sample_bits": null,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 10,
+          "from_sample_rate": null,
+          "key": "HEIC|10@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "HEIC",
+          "from_sample_bits": 12,
+          "from_sample_rate": null,
+          "key": "HEIC|12@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        },
+        {
+          "from_format": "RAW",
+          "from_sample_bits": 14,
+          "from_sample_rate": null,
+          "key": "RAW|14@->JPEG|8@-",
+          "to_format": "JPEG",
+          "to_sample_bits": 8,
+          "to_sample_rate": null
+        }
+      ],
+      "transcode_units": 2
+    }
+  ],
+  "terminals": [
+    {
+      "base_stations": [
+        "BS-01",
+        "BS-02"
+      ],
+      "battery": 120,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "CSV",
+        "GPX",
+        "H265",
+        "HEIC",
+        "JPEG",
+        "PCM_S16"
+      ],
+      "declaration_count": 1,
+      "model": "TrailTab-X1",
+      "name": "一号裂缝巡检终端",
+      "storage_free": 2048,
+      "terminal_id": "T-01"
+    },
+    {
+      "base_stations": [
+        "BS-01",
+        "BS-05"
+      ],
+      "battery": 100,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "CSV",
+        "GPX",
+        "H264",
+        "H265",
+        "JPEG"
+      ],
+      "declaration_count": 1,
+      "model": "TrailCam-V2",
+      "name": "二号步道视频终端",
+      "storage_free": 4096,
+      "terminal_id": "T-02"
+    },
+    {
+      "base_stations": [
+        "BS-02",
+        "BS-03"
+      ],
+      "battery": 90,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "CSV",
+        "GPX",
+        "JPEG",
+        "PCM_S16"
+      ],
+      "declaration_count": 1,
+      "model": "MeasurePad-M3",
+      "name": "三号测量记录终端",
+      "storage_free": 1024,
+      "terminal_id": "T-03"
+    },
+    {
+      "base_stations": [
+        "BS-03"
+      ],
+      "battery": 80,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "HEIC",
+        "JPEG",
+        "RAW"
+      ],
+      "declaration_count": 1,
+      "model": "FieldCamera-R4",
+      "name": "四号RAW影像终端",
+      "storage_free": 8192,
+      "terminal_id": "T-04"
+    },
+    {
+      "base_stations": [
+        "BS-04"
+      ],
+      "battery": 20,
+      "battery_drain_per_tick": 2,
+      "codecs": [
+        "CSV",
+        "GPX",
+        "HEIC",
+        "JPEG"
+      ],
+      "declaration_count": 1,
+      "model": "TrailTab-X1",
+      "name": "五号北沟终端（低电量）",
+      "storage_free": 512,
+      "terminal_id": "T-05"
+    },
+    {
+      "base_stations": [
+        "BS-04"
+      ],
+      "battery": 100,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "CSV",
+        "GPX",
+        "HEIC",
+        "JPEG"
+      ],
+      "declaration_count": 1,
+      "model": "TrailTab-Lite",
+      "name": "六号雨期弱链终端",
+      "storage_free": 2048,
+      "terminal_id": "T-06"
+    },
+    {
+      "base_stations": [
+        "BS-05"
+      ],
+      "battery": 80,
+      "battery_drain_per_tick": 1,
+      "codecs": [
+        "HEIC",
+        "JPEG"
+      ],
+      "declaration_count": 1,
+      "model": "TrailTab-X1",
+      "name": "七号西沟终端",
+      "storage_free": 1536,
+      "terminal_id": "T-07"
+    }
+  ],
+  "time_semantics": {
+    "completion_rule": "finish <= boundary 视为恰好按时；finish == boundary+1 视为越界",
+    "encoding": "UTF-8",
+    "interval": "half_open [start,end)",
+    "unit": "integer_logical_tick"
+  },
+  "warnings": []
+}

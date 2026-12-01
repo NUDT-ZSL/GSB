@@ -1,0 +1,133 @@
+{
+  "boundary_suite": {
+    "all_passed": true,
+    "cases": [
+      {
+        "case_id": "b01_storage_exact",
+        "description": "存储恰好耗尽：P1 把首选站 E1 填到 100/100；P2 在 E1 突破容量后回退 E2；P3 继续累计到 E2 的 80/100。三个包全部合法排程，无超限、无重复。",
+        "diffs": [],
+        "dir": "/home/liang/feedback/uid42a8691e-default-715/samples/boundary/b01_storage_exact",
+        "passed": true,
+        "summary": {
+          "fallback_count": 1,
+          "packages_scheduled": 3,
+          "packages_total": 3,
+          "packages_unmatched": 0,
+          "stations_used": 2,
+          "total_storage_reserved": 120,
+          "total_transcode_unit_ticks": 12,
+          "unmatched_by_primary": {
+            "CAPABILITY_MISSING": 0,
+            "CAPACITY_INSUFFICIENT": 0,
+            "WINDOW_EXPIRED": 0
+          },
+          "windows_used": 1
+        },
+        "verify_passed": true
+      },
+      {
+        "case_id": "b02_window_edge",
+        "description": "窗口 [100,106) 长 6 tick、速率 10：P_OVER 体积70 需 ceil(70/10)=7 tick，最早 107 完成（窗口关闭后 1 tick）=> 窗口过期；P_EXACT 体积60 需 6 tick，接收 [100,106) 恰在关闭时刻完成（半开区间合法）=> 排程成功。",
+        "diffs": [],
+        "dir": "/home/liang/feedback/uid42a8691e-default-715/samples/boundary/b02_window_edge",
+        "passed": true,
+        "summary": {
+          "fallback_count": 0,
+          "packages_scheduled": 1,
+          "packages_total": 2,
+          "packages_unmatched": 1,
+          "stations_used": 1,
+          "total_storage_reserved": 60,
+          "total_transcode_unit_ticks": 4,
+          "unmatched_by_primary": {
+            "CAPABILITY_MISSING": 0,
+            "CAPACITY_INSUFFICIENT": 0,
+            "WINDOW_EXPIRED": 1
+          },
+          "windows_used": 1
+        },
+        "verify_passed": true
+      },
+      {
+        "case_id": "b03_partial_capability",
+        "description": "首选 E_PARTIAL 能收 HEIC 但只支持 HEIC10→JPEG8，不满足 P_NEED 的 HEIC12→JPEG8（转换码+精度双阻断）；具备完整能力的 E_FULL 接住 P_NEED。P_NOCAP 需要 RAW14→JPEG8，两站都不具备 => 能力缺失。",
+        "diffs": [],
+        "dir": "/home/liang/feedback/uid42a8691e-default-715/samples/boundary/b03_partial_capability",
+        "passed": true,
+        "summary": {
+          "fallback_count": 0,
+          "packages_scheduled": 1,
+          "packages_total": 2,
+          "packages_unmatched": 1,
+          "stations_used": 1,
+          "total_storage_reserved": 40,
+          "total_transcode_unit_ticks": 10,
+          "unmatched_by_primary": {
+            "CAPABILITY_MISSING": 1,
+            "CAPACITY_INSUFFICIENT": 0,
+            "WINDOW_EXPIRED": 0
+          },
+          "windows_used": 1
+        },
+        "verify_passed": true
+      },
+      {
+        "case_id": "b04_deadline_edge",
+        "description": "窗口 [0,10)、速率10：两包传输均 1 tick，接收 [0,1)。P_LATE 转码 10 tick => 最早完成 11 > 截止 10（差 1 tick）=> 窗口过期/截止不可达；P_OK 转码 9 tick => [1,10) 恰在截止 10 完成 => 排程成功且 deadline_slack=0。",
+        "diffs": [],
+        "dir": "/home/liang/feedback/uid42a8691e-default-715/samples/boundary/b04_deadline_edge",
+        "passed": true,
+        "summary": {
+          "fallback_count": 0,
+          "packages_scheduled": 1,
+          "packages_total": 2,
+          "packages_unmatched": 1,
+          "stations_used": 1,
+          "total_storage_reserved": 10,
+          "total_transcode_unit_ticks": 9,
+          "unmatched_by_primary": {
+            "CAPABILITY_MISSING": 0,
+            "CAPACITY_INSUFFICIENT": 0,
+            "WINDOW_EXPIRED": 1
+          },
+          "windows_used": 1
+        },
+        "verify_passed": true
+      },
+      {
+        "case_id": "b05_battery_exact",
+        "description": "终端电量预算 5、每传输 tick 耗电 1：P_A 体积40/速率10 => 4 tick 耗电4，排程成功；P_B 体积20 => 2 tick 耗电2，同终端累计 4+2=6 > 5 => 动态电量阻断，归为容量不足（电量是终端容量约束）。已提交账目电量只计 P_A=4，不超限。",
+        "diffs": [],
+        "dir": "/home/liang/feedback/uid42a8691e-default-715/samples/boundary/b05_battery_exact",
+        "passed": true,
+        "summary": {
+          "fallback_count": 0,
+          "packages_scheduled": 1,
+          "packages_total": 2,
+          "packages_unmatched": 1,
+          "stations_used": 1,
+          "total_storage_reserved": 40,
+          "total_transcode_unit_ticks": 5,
+          "unmatched_by_primary": {
+            "CAPABILITY_MISSING": 0,
+            "CAPACITY_INSUFFICIENT": 1,
+            "WINDOW_EXPIRED": 0
+          },
+          "windows_used": 1
+        },
+        "verify_passed": true
+      }
+    ]
+  },
+  "reproducibility": {
+    "files_checked": [
+      "packages.json",
+      "terminals.json",
+      "stations.json",
+      "events.json",
+      "generation_manifest.json"
+    ],
+    "issues": [],
+    "passed": true
+  }
+}

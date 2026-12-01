@@ -1,0 +1,50 @@
+{
+  "case_id": "b01_storage_exact",
+  "description": "存储恰好耗尽：P1 把首选站 E1 填到 100/100；P2 在 E1 突破容量后回退 E2；P3 继续累计到 E2 的 80/100。三个包全部合法排程，无超限、无重复。",
+  "verify_passed": true,
+  "summary": {
+    "packages_total": 3,
+    "packages_scheduled": 3,
+    "packages_unmatched": 0,
+    "fallback_count": 1
+  },
+  "packages": {
+    "P1": {
+      "status": "scheduled",
+      "station_id": "E1",
+      "event_id": "EV1",
+      "recv_start": 0,
+      "recv_end": 4,
+      "tc_start": 4,
+      "tc_end": 9,
+      "unit": 0
+    },
+    "P2": {
+      "status": "scheduled",
+      "station_id": "E2",
+      "event_id": "EV1",
+      "recv_start": 4,
+      "recv_end": 7,
+      "tc_start": 7,
+      "tc_end": 10,
+      "unit": 0
+    },
+    "P3": {
+      "status": "scheduled",
+      "station_id": "E2",
+      "event_id": "EV1",
+      "recv_start": 7,
+      "recv_end": 12,
+      "tc_start": 12,
+      "tc_end": 16,
+      "unit": 0
+    }
+  },
+  "fallbacks": [
+    {"package_id": "P2", "trigger_code": "storage_overflow", "from_station": "E1", "to_station": "E2", "from_event": "EV1", "to_event": "EV1"}
+  ],
+  "station_totals": {
+    "E1": {"package_count": 1, "storage_capacity": 100, "storage_ledger_used": 60, "storage_reserved_scheduled": 40, "storage_total_used": 100, "storage_remaining": 0, "transcode_unit_ticks_total": 5},
+    "E2": {"package_count": 2, "storage_capacity": 100, "storage_ledger_used": 0, "storage_reserved_scheduled": 80, "storage_total_used": 80, "storage_remaining": 20, "transcode_unit_ticks_total": 7}
+  }
+}

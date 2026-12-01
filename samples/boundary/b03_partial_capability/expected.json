@@ -1,0 +1,41 @@
+{
+  "case_id": "b03_partial_capability",
+  "description": "首选 E_PARTIAL 能收 HEIC 但只支持 HEIC10→JPEG8，不满足 P_NEED 的 HEIC12→JPEG8（转换码+精度双阻断）；具备完整能力的 E_FULL 接住 P_NEED。P_NOCAP 需要 RAW14→JPEG8，两站都不具备 => 能力缺失。",
+  "verify_passed": true,
+  "summary": {
+    "packages_total": 2,
+    "packages_scheduled": 1,
+    "packages_unmatched": 1,
+    "fallback_count": 0,
+    "unmatched_by_primary": {"CAPABILITY_MISSING": 1}
+  },
+  "packages": {
+    "P_NEED": {
+      "status": "scheduled",
+      "station_id": "E_FULL",
+      "event_id": "EV1",
+      "recv_start": 0,
+      "recv_end": 4,
+      "tc_start": 4,
+      "tc_end": 14,
+      "unit": 0,
+      "candidate_blockers": {
+        "E_PARTIAL": ["codec_conversion_unsupported", "sample_precision_unsupported"]
+      }
+    },
+    "P_NOCAP": {
+      "status": "unmatched",
+      "primary_reason": "CAPABILITY_MISSING",
+      "candidate_blockers": {
+        "E_PARTIAL": ["codec_ingest_unsupported", "codec_conversion_unsupported"],
+        "E_FULL": ["codec_ingest_unsupported", "codec_conversion_unsupported"]
+      }
+    }
+  },
+  "unmatched": ["P_NOCAP"],
+  "reasons": {"P_NOCAP": "CAPABILITY_MISSING"},
+  "station_totals": {
+    "E_PARTIAL": {"package_count": 0, "storage_total_used": 0, "storage_remaining": 500, "transcode_unit_ticks_total": 0},
+    "E_FULL": {"package_count": 1, "storage_capacity": 500, "storage_ledger_used": 0, "storage_reserved_scheduled": 40, "storage_total_used": 40, "storage_remaining": 460, "transcode_unit_ticks_total": 10}
+  }
+}
