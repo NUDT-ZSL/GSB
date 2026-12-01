@@ -17,3 +17,137 @@
 
 验收：
 以人工标注的查询—配件相关性样本核对召回覆盖、断链类别与重排顺序，同一关系表快照重跑结果逐字段一致。
+
+## 实现说明
+
+本仓库提供一个纯离线、确定性的 Python 检索服务，图像只以颜色直方图与形状签名数组保存，不依赖图像读取库。
+
+- `gearbox_retrieval/query.py`：内置机型别名、规范部件类别与版本区间解析。
+- `gearbox_retrieval/recall.py`：外观路、文本路及按配件标识去重的两路合并。
+- `gearbox_retrieval/validation.py`：沿快照逐条核验机型、类别、版本和多重引用冲突。
+- `gearbox_retrieval/ranking.py`：完整链分层优先的融合重排与下调归因。
+- `gearbox_retrieval/diagnostics.py`：外观漏召、文本漏召、双路漏召、全断链和候选不足诊断。
+- `gearbox_retrieval/service.py`：工单编排、快照绑定与确定性结果落盘。
+- `gearbox_retrieval/sample_generator.py`：固定种子的图册、快照、工单和人工相关性标签生成器。
+
+## 安装
+
+```bash
+python3 -m pip install -r requirements.txt
+# 可选：安装为本地包并启用 gearbox-retrieval 命令
+python3 -m pip install -e .
+```
+
+## 生成样本
+
+```bash
+python3 generate_samples.py --output-dir data
+```
+
+生成结果包括：
+
+- `data/catalog.json`：机型别名、类别别名、配件元数据及外观签名。
+- `data/adaptation_snapshot_v1.json` / `data/adaptation_snapshot_v2.json`：两版固定关系表快照。
+- `data/work_orders.json`：正常、断链、冲突、双路漏召以及 `E_QUERY` 工单。
+- `data/relevance_samples.json`：人工标注的查询—配件相关性、断链类别和重排预期。
+- `data/manifest.json`：样本数量、快照版本与指纹。
+
+生成器只使用固定随机种子和 NumPy，同一环境下重复生成文件逐字节一致。
+
+## 工单处理
+
+```bash
+python3 -m gearbox_retrieval process \
+  --orders data/work_orders.json \
+  --snapshot data/adaptation_snapshot_v1.json \
+  --output-dir data/results/REL-2026.12.02-V1
+```
+
+不指定 `--output-dir` 时默认写入 `data/results/<snapshot_version>`，不同快照不会覆盖同一批次结果。每个工单结果都包含绑定快照版本、快照指纹、逐条证据和结果目录中的 `snapshot_used.json` 副本。
+
+单张工单可直接传描述；外观查询签名通过 JSON 文件补给：
+
+```json
+{
+  "color_histogram": [0.01, 0.02, 0.90, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01],
+  "shape_signature": [0.4, 0.5, 0.6, 0.5, 0.4, 0.3, 0.2, 0.3, 0.4, 0.5, 0.4, 0.3]
+}
+```
+
+```bash
+python3 -m gearbox_retrieval run \
+  --description "RV40E减速机输出端盖渗油，V2-V4批次，需更换端盖" \
+  --appearance-file query_appearance.json \
+  --snapshot data/adaptation_snapshot_v1.json
+```
+
+颜色直方图与形状签名的维度必须与 `catalog.json` 的 `appearance_dimensions` 一致。工单未提供外观签名时，外观路按未命中处理并出现在覆盖诊断中。
+
+## 复核与验收
+
+同一快照重跑并逐字段比较：
+
+```bash
+python3 -m gearbox_retrieval replay \
+  --orders data/work_orders.json \
+  --snapshot data/adaptation_snapshot_v1.json \
+  --results-dir data/results/REL-2026.12.02-V1
+```
+
+快照 V2 写入独立目录后，旧工单仍可从 V1 目录回看：
+
+```bash
+python3 -m gearbox_retrieval process \
+  --snapshot data/adaptation_snapshot_v2.json \
+  --output-dir data/results/REL-2026.12.02-V2
+
+python3 -m gearbox_retrieval review \
+  --order-id WO-001 \
+  --results-dir data/results/REL-2026.12.02-V1
+```
+
+用人工相关性样本核对：
+
+```bash
+python3 -m gearbox_retrieval verify-labels \
+  --orders data/work_orders.json \
+  --snapshot data/adaptation_snapshot_v1.json
+```
+
+运行单元测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## 判定规则
+
+- 查询条件缺失机型或部件类别时返回 `E_QUERY`，`error.missing` 列出缺失字段；图册/快照字段缺失、签名维度不一致或引用悬空时返回 `E_SCHEMA`。
+- 外观分 = `0.65 * 直方图交叠 + 0.35 * 1/(1+形状签名欧氏距离)`。
+- 文本分 = `0.45 * 机型匹配 + 0.30 * 类别匹配 + 0.25 * 加权关键词 Dice`。
+- 单路截断数为 `max(3, min(20, ceil(1.5 * sqrt(配件库规模))))`。
+- 适配链状态为 `complete`、`model_mismatch`、`category_mismatch`、`version_not_covered`、`reference_conflict`。证据逐条包含 `relation_id`、机型、类别、关系表版本区间和查询版本区间。
+- 适配可信度 = `0.80 * 链路贯通分 + 0.20 * 版本覆盖裕度`；未指定版本时按版本通配处理，覆盖裕度记为 `0.5`。
+- 融合分 = `0.65 * 外观分 + 0.35 * 适配可信度`。完整链整体排在断链链之前；同层按融合分降序、配件标识升序稳定排序。
+- `demotion` 记录候选从外观单路名次下沉到融合名次的变化，并用外观差值与适配差值判定主导路；`dropped_to_layer_end` 标记是否降到同层末尾。
+- `coverage.status` 明确区分 `covered`、`appearance_miss`、`text_miss`、`both_miss`、`all_chains_broken` 和 `insufficient`；`route_ranks` 按配件标识给出两路名次与断链类别。
+
+## Python API
+
+```python
+from gearbox_retrieval import (
+    load_catalog,
+    load_snapshot,
+    load_work_orders,
+    process_batch,
+    parse_query,
+)
+
+catalog = load_catalog("data/catalog.json")
+snapshot = load_snapshot("data/adaptation_snapshot_v1.json", catalog)
+orders = load_work_orders("data/work_orders.json")
+results = process_batch(orders, catalog, snapshot)
+
+conditions = parse_query("RV40E 输出端盖 V2-V4 渗油")
+print(conditions.to_dict())
+```
