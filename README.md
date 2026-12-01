@@ -17,3 +17,69 @@
 
 验收：
 用生成器真值逐条核对引用条文标识、版本与事件论元抽取结果，并检查歧义标注与人工判定一致。
+
+---
+
+# 工作台实现说明
+
+本目录交付了一套可运行的“跨版本法规案例引用归属工作台”，全部仅使用 Python 标准库（`re/json/argparse/difflib/datetime/random` 等），在 Python 3.10+（开发验证环境为 Python 3.14 / WSL Ubuntu）下运行。
+
+## 快速开始
+
+```bash
+# 1) 由固定种子确定性生成汇编数据与真值（默认种子 20261202，字节级可复现）
+python3 generator.py --seed 20261202 --outdir data
+#   产出 data/compile_input.json  （7 部法规、13 个版本片段、16 个案例段落）
+#   产出 data/compile_truth.json   （27 条引用真值、51 个事件真值及四类论元）
+
+# 2) 执行解析、事件抽取、版本消歧与归属，写出清单并触发核对报告
+python3 main.py --input data/compile_input.json \
+                --output data/result.json \
+                --verify data/compile_truth.json
+
+# 3) 逐条回看某个引用的上下文窗口（引用所在句及前后各一句）
+python3 main.py --input data/compile_input.json --context REF-P006-01
+python3 main.py --input data/compile_input.json --context REF-P006-01 --context-json
+
+# 4) 打印按事件 ID 汇总的被引条文集合
+python3 main.py --input data/compile_input.json --summary-by-event
+
+# 也可一条命令完成生成+流水线+核对：
+python3 main.py --generate --strict
+```
+
+核对报告同时打印到 stdout 并写入 `data/verify_report.json`；`--strict` 时存在任何不匹配则退出码为 1。
+
+## 目录结构
+
+- `generator.py`：固定种子确定性生成器。内置法规版本片段（同一条文号在不同版本内容/关键词不同）与 16 个模板化案例段落，拼接时精确记录所有引用/触发词/论元/锚点偏移，并产出真值。
+- `main.py`：命令行入口（`--input/--output/--verify/--context/--context-json/--summary-by-event/--generate/--strict`）。
+- `legal_compile/common.py`：中文数字、ISO 日期归一化、相对时间位移（次日/第N日/数月后）、切句切块、条文标识构造。
+- `legal_compile/lexicons.py`：八类事件触发词典（含动词与名词化形式、同一触发词 `申请` 由论元模式分型）、主体/回指/简称声明/版本线索/条文号正则。
+- `legal_compile/registry.py`：条文版本索引与法规名称/简称解析。
+- `legal_compile/extract_refs.py`：显式条文号（`第X条`/`第X条第Y款`/`第X条至第Z条`）偏移与规范化；简称映射（同/相邻段落声明 + 条文集简称表）；`同条第二款`/`该条`/`该条例` 锚点推断与推断路径；映射缺失时候选法规与依据。
+- `legal_compile/extract_events.py`：词典 + 帧模板抽取八类事件及主体/行为/对象/时间论元，时间归一化与相对时间锚点。
+- `legal_compile/versioning.py`：版本消歧判定记录（显式年份/修订/现行线索得分 + 条文关键词命中 + 文本相似度），冲突→`version_conflict`，无信号同分→`version_undetermined`。
+- `legal_compile/attribution.py`：归属流水线——同句法块/同句共现（共现）→ 本句近邻回指与相邻句共指链（共指）→ 省略锚点链传播 → 段落作用域评分（作用域）→ 无主导候选则 `歧义` 并给出全部候选事件与排序理由。
+- `legal_compile/context_view.py`：上下文窗口与偏移标注（引用/触发词/论元范围、边界截断标记）。
+- `legal_compile/verify.py`：按 `(段落, 偏移)` 对齐输出与真值，逐条比对条文标识、版本、归属事件/依据、事件类型与四类论元，输出准确率与不匹配原文片段。
+
+## 结果文件要点（`data/result.json`）
+
+- `article_expressions`：每个显式条文号表达的起止偏移、原文、形式、规范化标识、候选版本与版本状态。
+- `references`：引用—事件关联清单，按段落顺序与偏移升序；每条含 `ref_id/raw/start/end`、`law`（含别名来源与候选）、`article`（含 `inference_path` 与锚点）、`version`（含 `evidence` 评分与 `winner_reason`）、`attribution`（事件 ID 或 `歧义`、`basis`、候选评分与理由）。
+- `events` / `event_summary`：事件实例与按事件 ID 汇总的被引条文集合；`ambiguous_references` 单独列出歧义引用。
+
+## 种子 `20261202` 核对结果
+
+```
+引用对齐 27/27；事件对齐 51/51
+[1] 条文标识正确 27/27 = 100%
+[2] 版本消歧正确 27/27 = 100%（含 1 例版本冲突、1 例版本未定、1 例法规映射缺失）
+[3] 引用归属正确 27/27 = 100%；归属依据正确 27/27；歧义标注一致 2/2
+[4] 事件类型正确 51/51 = 100%
+[5] 四类论元逐项正确 204/204 = 100%（含绝对/相对时间与锚点偏移）
+无多余引用/事件；verify_report.all_passed = true
+```
+
+生成器场景刻意覆盖：简称声明与相邻段落简称（`《合同争议处理条例》（以下简称《条例》）`→`前述条例第3条`）、`同条第二款`/`该条`/裸`该条例` 锚点继承、区间条文、显式年份线索（`2019年修订`/`2023年修正`/`1999年版`/`现行有效`）、内容关键词消歧、线索冲突（同句 `2010年` 与 `2021年修订`）、版本未定中性句、引用先于事件、`该行为/对此/该违约行为/上述调解协议/该协议/本案/该案/该纠纷` 等跨句回指，以及 2 例不得强行指派的归属歧义（P006 中性多事件句、P010 法规映射缺失句）。
