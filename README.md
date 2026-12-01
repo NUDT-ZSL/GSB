@@ -1,18 +1,213 @@
-商业地产租赁合同审阅员手上常常是主合同搭配一到两份补充协议，例如主合同第十条写“租金每年递增5%”，补充协议却写“自第二年起租金按市场评估价调整”，终止条件则在主合同与补充协议里各写一套违约情形。审阅员需要手工翻查每份文件确定哪条表述是现行有效版本、哪几条互相抵触，条款一旦数量增多就极易遗漏失效条款。系统需要从带条款标题、签署日期和版本号的合同文本中识别条款实体、抽取条款之间的修改与替代关系，结合签署日期推断生效区间，把条款组织成可按时点查询的图谱，并列出互斥冲突及对应原文引文，供审阅员决定是否要求补充协议澄清。
+# 商业地产租赁合同条款审阅
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu） 下的 Python 运行环境，仅使用标准库 sqlite3、json、argparse 等即可运行，无需额外第三方包。
-准备合同样本目录，包含主合同与补充协议的纯文本文件、条款类型词表、关系模板库以及人工标注的条款实体关系样本。
+一个仅使用 Python 标准库的合同条款抽取与版本图谱工具。它读取主合同和补充协议，识别条款实体，抽取修改/替代/补充关系，按签署日期与版本序推断生效区间，在 SQLite 中保存可按时点检索的条款图谱，并输出租金调整、终止条件等互斥冲突及原文引文。
 
-业务要求：
-1. 读入主合同与补充协议文本，依据条款类型词表识别每条条款的实体，抽取其条款类型、租金或终止等关键要素，并把签署日期与版本号规范化为可比较的日期与序号，条款要素缺失时记录缺失原因而不是静默丢弃。
-2. 依据关系模板库中的句式模板，从条款正文的依存结构中抽取条款之间的“修改”“替代”“补充”关系三元组，关系两端必须指向已识别的条款实体标识，模板匹配不完整时标记为待复核而不作为确定关系。
-3. 结合各文档签署日期与版本号，为每条条款推断带起止时点的生效区间；当同一事项存在多条条款时，按生效区间与版本序确定现行有效版本，区间重叠无法判定时输出全部候选并标记冲突。
-4. 将被抽取的条款实体与关系落到带生效区间的合同知识图谱中，图谱节点记录条款标识、类型与区间，边记录关系类型与来源条款位置，写入 SQLite 持久化以支持按条款主题与查询时点检索。
-5. 针对租金调整、终止条件等同一事项，检测互斥条款冲突，冲突清单必须给出冲突双方条款标识、冲突类型、双方现行有效版本的判定结论，并附上各自的原文引文句子，便于审阅员直接核对。
-6. 对人工标注的条款实体与关系样本计算实体识别与关系抽取的精确率、召回率和 F1，按条款类型与关系类型分别汇总，并输出与标注不一致的具体条款位置用于复核。
-7. 提供命令行入口，接收合同目录与查询主题参数，一次运行完成抽取、版本消解、图谱写入与冲突检测，将条款实体清单、关系三元组、冲突清单与抽取评估结果写入指定的输出文件。
-8. 每次运行生成一份审阅轮次快照，记录本次图谱节点与边数量、冲突条数与各条款现行有效版本标识；再次运行同一合同版本时输出需与上一轮快照逐字段一致，合同版本变化时能指出哪些条款的现行有效版本发生变动。
+## 快速开始
 
-验收：
-以人工构造的主合同与补充协议冲突案例为基准，核对现行有效版本判定、冲突清单与引文是否与人工结论一致，并验证同版本重跑快照逐字段一致。
+要求 Python 3.10 或以上，无需安装第三方依赖。
+
+```bash
+python3 -m contract_review \
+  --contract-dir samples/lease_case \
+  --topic rent,termination \
+  --output /tmp/lease-review/review.json \
+  --db /tmp/lease-review/contract_graph.sqlite3 \
+  --snapshot-dir /tmp/lease-review/snapshots
+```
+
+示例目录的人工结论是：
+
+- 10 个条款节点、2 条确定的修改/替代关系。
+- 主合同第三条租金调整被补充协议第二条修改，现行版本为 `supplement_01:c002`。
+- 主合同第五条终止条件被补充协议第三条替代，现行版本为 `supplement_01:c003`。
+- 检出 `rent_adjustment_conflict` 和 `termination_condition_conflict` 两条互斥冲突，并附双方完整原句。
+- 人工标注样本的实体识别和关系抽取精确率、召回率、F1 均为 `1.0`。
+
+也可使用显式子命令：
+
+```bash
+python3 -m contract_review review --contract-dir samples/lease_case \
+  --topic all --output /tmp/lease-review/review.json
+```
+
+等价的轻量入口为 `python3 review_contracts.py ...`。
+
+## 输入目录
+
+```text
+samples/lease_case/
+├── contracts/
+│   ├── main_contract.txt
+│   └── supplement_01.txt
+├── clause_types.json
+├── relation_templates.json
+└── annotations.json
+```
+
+程序会递归读取合同目录下所有 `.txt` 文件。文件名、合同编号、标题和 `文档别名` 均可用于关系端点中的文档限定词。
+
+### 合同文本
+
+元数据写在条款标题之前，使用中文或英文冒号均可：
+
+```text
+标题: 商业地产租赁合同补充协议（一）
+文档类型: 补充协议
+合同编号: SUP-2024-001
+主合同编号: MAIN-2023-001
+文档别名: 补充协议一,补充协议（一）
+版本号: 1
+签署日期: 2024-05-20
+生效日期: 2024-06-01
+
+第二条 租金调整
+本补充协议第二条修改主合同第三条关于租金调整的约定。
+自第二个租赁年度起，租金按市场评估价调整。
+```
+
+支持 `第X条` 或 Markdown 标题形式。签署日期支持 `2024-05-20`、`2024年5月20日` 和 `二〇二四年五月二十日`。版本号支持 `V1`、`1.2`、`第2版`。缺失签署日期、版本号或关键条款要素时，结果中会写入 `missing_metadata` 或 `missing_elements`，不会静默丢弃实体。
+
+### 条款类型词表
+
+`clause_types.json` 的每个类型包含 `id`、`label`、`topic`、`extractor`、关键词和必需要素：
+
+```json
+{
+  "types": [
+    {
+      "id": "rent_adjustment",
+      "label": "租金调整",
+      "topic": "rent",
+      "extractor": "rent",
+      "keywords": ["租金", "递增", "市场评估价"],
+      "heading_keywords": ["租金调整", "租金"],
+      "required_elements": ["rent_amount", "adjustment_method"]
+    }
+  ]
+}
+```
+
+内置抽取器为 `rent`、`termination` 和 `generic`。标题关键词权重高于正文关键词；同分时保留候选并记录歧义。未命中任何类型时仍输出 `unclassified` 条款并记录原因。
+
+### 关系模板库
+
+模板在条款正文中按正则句式匹配，并使用命名捕获组 `source`、`relation`、`target`。捕获到的关系词通过 `relation_type_aliases` 归一化为 `modify`、`replace` 或 `supplement`。
+
+```json
+{
+  "relation_type_aliases": {
+    "修改": "modify",
+    "替代": "replace",
+    "补充": "supplement"
+  },
+  "review_cues": ["修改", "变更", "替代", "取代", "补充"],
+  "templates": [
+    {
+      "id": "self_verb_target",
+      "pattern": "(?P<source>本(?:补充)?协议(?:第[...]+条)?|本条)...(?P<relation>修改|替代|补充)...(?P<target>(?:主合同)?第[...]+条)"
+    }
+  ]
+}
+```
+
+只有源条款、目标条款和关系类型全部落实，关系才标为 `confirmed` 并写入图谱。出现关系词但缺少可落实端点、关系词无法归一化或两端指向同一条款时，输出 `needs_review`，不会作为确定边。
+
+### 人工标注与评估
+
+```json
+{
+  "entities": [
+    {
+      "document": "contracts/main_contract.txt",
+      "clause_no": "第三条",
+      "clause_type": "rent_adjustment"
+    }
+  ],
+  "relations": [
+    {
+      "source_clause_id": "supplement_01:c002",
+      "relation_type": "modify",
+      "target_clause_id": "main_contract:c003"
+    }
+  ]
+}
+```
+
+评测按 `(文档, 条款序号, 条款类型)` 比对实体，按 `(源条款, 关系类型, 目标条款)` 比对关系。输出总体及按条款类型、关系类型分组的 `precision`、`recall`、`f1`，并列出假阳性、假阴性、类型不一致和无法解析的标注位置。
+
+## 生效区间与版本消解
+
+- 日期区间采用左闭右开：`[effective_start, effective_end)`。条款默认从文档生效日（缺省时使用签署日）开始。
+- 已确认的 `modify` / `replace` 关系会用来源条款的生效日截断目标条款：目标条款的 `effective_end` 等于来源条款的 `effective_start`。
+- `supplement` 关系不截断目标条款；同一主题的补充条款在不矛盾时可以并存。
+- 同一 `topic` 有多条生效条款时，先按生效日、再按文档版本序选择最新版本。
+- 生效日与版本序仍完全相同、无法唯一判定时，`current_clause_ids` 输出全部候选，`ambiguous` 为 `true`，并生成冲突记录。
+- 默认查询时点是合同集合中最晚的生效日/签署日。可通过 `--as-of YYYY-MM-DD` 查询历史时点。
+
+## 输出
+
+结果 JSON 的主要字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `clauses` | 条款实体、类型、要素、缺失原因、生效区间、现行状态和原句 |
+| `relations` | 已确认关系三元组、模板、来源位置和引文 |
+| `relation_reviews` | 模板匹配不完整、需要人工复核的关系候选 |
+| `version_resolution` | 按主题列出生效候选和现行有效条款标识 |
+| `conflicts` | 冲突类型、判定依据、双方现行状态、原文引文和结论 |
+| `evaluation` | 实体与关系评测结果及具体不一致位置 |
+| `snapshot` | 本轮图谱节点/边数量、冲突数及各条款现行版本标识 |
+| `snapshot_comparison` | 与前一合同版本的差异；同版本重跑保持稳定 |
+
+冲突双方均包含 `current_effective_version_conclusion`。例如：
+
+```json
+{
+  "conflict_type": "rent_adjustment_conflict",
+  "side_a": {
+    "clause_id": "main_contract:c003",
+    "current_effective_version_conclusion": "非现行有效版本：已由 supplement_01:c002 替代",
+    "quote": "自第二个租赁年度起，租金每年在上一年度基础上递增5%。"
+  },
+  "side_b": {
+    "clause_id": "supplement_01:c002",
+    "current_effective_version_conclusion": "现行有效版本：supplement_01:c002",
+    "quote": "自第二个租赁年度起，租金按市场评估价调整，不再按主合同约定的固定比例递增。"
+  },
+  "current_version_conclusion": {
+    "current_clause_ids": ["supplement_01:c002"],
+    "conclusion": "现行有效版本为 supplement_01:c002，另一方不是现行版本"
+  }
+}
+```
+
+## SQLite 图谱检索
+
+SQLite 文件包含 `documents`、`clauses`、`relations`、`relation_reviews`、`conflicts` 和 `snapshots` 表，条款表按 `topic + effective_start + effective_end` 建有索引。
+
+```bash
+python3 -m contract_review query \
+  --db /tmp/lease-review/contract_graph.sqlite3 \
+  --topic rent \
+  --at 2024-05-20
+```
+
+查询结果为查询时点仍生效的条款节点、相关关系边和快照中的现行版本标识。也可加 `--fingerprint` 指定合同内容指纹，或用 `--output` 写入 JSON。
+
+## 快照复现
+
+每次运行都会写入：
+
+- `snapshots/<contract_fingerprint>.json`：该合同内容指纹对应的稳定快照。
+- `snapshots/latest.json`：最近一次快照。
+- `snapshots/state.json`：版本首次出现时的比较结果缓存。
+
+合同内容指纹由所有合同文本文件的内容哈希和相对路径计算。同一版本再次运行时，快照文件和完整审阅输出逐字节一致。新增或修改合同后，`snapshot_comparison.status` 变为 `version_changed`，`changed_current_versions` 会列出每个主题变更前后的现行条款标识及增删项。
+
+## 测试
+
+```bash
+python3 -m unittest discover -v
+```
+
+测试覆盖冲突结论与原文引文、缺失要素、SQLite 写入、同版本字节级复现、合同版本变化时现行版本差异，以及同日同版本重叠的歧义输出。
