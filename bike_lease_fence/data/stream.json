@@ -1,0 +1,1352 @@
+{
+  "seed": 20261202,
+  "meta": {
+    "generator": "bike_lease_fence.generator",
+    "seed": 20261202,
+    "site_names": {
+      "S01": "滨江站(多终端竞争)",
+      "S02": "中心站(旧主迟写争议)",
+      "S03": "东湖站(失联计数提升)",
+      "S04": "西站(同刻序号竞争)",
+      "S05": "北站(续约链与释放)",
+      "S06": "南站(种子随机背景)"
+    },
+    "coverage_tags": [
+      "multi_terminal_competition",
+      "same_tick_seq_order",
+      "lost_reconnect",
+      "narrative_stale_write",
+      "narrative_new_owner_write",
+      "first_crossing_allow",
+      "token_equals_current",
+      "counter_bumped_during_disconnect",
+      "config_update_fenced",
+      "explicit_release",
+      "continuous_renew_chain",
+      "write_without_owner",
+      "inflight_across_handover",
+      "priority_application_denied",
+      "late_renewal_denied"
+    ],
+    "used_tags": [
+      "config_update_fenced",
+      "continuous_renew_chain",
+      "counter_bumped_during_disconnect",
+      "explicit_release",
+      "first_crossing_allow",
+      "inflight_across_handover",
+      "late_renewal_denied",
+      "lost_reconnect",
+      "multi_terminal_competition",
+      "narrative_new_owner_write",
+      "narrative_stale_write",
+      "priority_application_denied",
+      "same_tick_seq_order",
+      "token_equals_current",
+      "write_without_owner"
+    ],
+    "anchors": {
+      "s01_apply_a": 1,
+      "s01_handover_a_b": 2,
+      "s01_handover_b_c": 7,
+      "s02_old_grant": 16,
+      "s02_handover_old_new": 20,
+      "s02_new_anchor_write": 21,
+      "s02_stale_write": 22,
+      "s02_handover_new_old": 25,
+      "s02_first_crossing": 26,
+      "s03_handover_m_n": 32,
+      "s03_handover_n_m": 41
+    },
+    "event_count": 79,
+    "declaration_count": 13,
+    "time_span": [
+      1,
+      22
+    ]
+  },
+  "declarations": [
+    {
+      "terminal_id": "T01-A",
+      "site_id": "S01",
+      "lease_ttl": 5,
+      "priority": 1,
+      "terminal_name": "滨江A终端(低优先级)"
+    },
+    {
+      "terminal_id": "T01-B",
+      "site_id": "S01",
+      "lease_ttl": 5,
+      "priority": 2,
+      "terminal_name": "滨江B终端(中优先级)"
+    },
+    {
+      "terminal_id": "T01-C",
+      "site_id": "S01",
+      "lease_ttl": 10,
+      "priority": 3,
+      "terminal_name": "滨江C终端(高优先级)"
+    },
+    {
+      "terminal_id": "T02-OLD",
+      "site_id": "S02",
+      "lease_ttl": 6,
+      "priority": 2,
+      "terminal_name": "中心站旧终端(失联)"
+    },
+    {
+      "terminal_id": "T02-NEW",
+      "site_id": "S02",
+      "lease_ttl": 8,
+      "priority": 3,
+      "terminal_name": "中心站新终端(接管)"
+    },
+    {
+      "terminal_id": "T03-M",
+      "site_id": "S03",
+      "lease_ttl": 3,
+      "priority": 2,
+      "terminal_name": "东湖M终端(短租约)"
+    },
+    {
+      "terminal_id": "T03-N",
+      "site_id": "S03",
+      "lease_ttl": 6,
+      "priority": 2,
+      "terminal_name": "东湖N终端(同优先级)"
+    },
+    {
+      "terminal_id": "T04-X",
+      "site_id": "S04",
+      "lease_ttl": 4,
+      "priority": 1,
+      "terminal_name": "西站X终端(低优先级)"
+    },
+    {
+      "terminal_id": "T04-Y",
+      "site_id": "S04",
+      "lease_ttl": 4,
+      "priority": 2,
+      "terminal_name": "西站Y终端(高优先级)"
+    },
+    {
+      "terminal_id": "T05-P",
+      "site_id": "S05",
+      "lease_ttl": 10,
+      "priority": 1,
+      "terminal_name": "北站P终端"
+    },
+    {
+      "terminal_id": "T05-Q",
+      "site_id": "S05",
+      "lease_ttl": 6,
+      "priority": 2,
+      "terminal_name": "北站Q终端(高优先级)"
+    },
+    {
+      "terminal_id": "T06-R1",
+      "site_id": "S06",
+      "lease_ttl": 5,
+      "priority": 1,
+      "terminal_name": "南站R1终端"
+    },
+    {
+      "terminal_id": "T06-R2",
+      "site_id": "S06",
+      "lease_ttl": 8,
+      "priority": 2,
+      "terminal_name": "南站R2终端"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "time": 1,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "A 首次申请并获授"
+    },
+    {
+      "seq": 2,
+      "time": 2,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "multi_terminal_competition"
+      ],
+      "note": "B 优先级高于在任 A，触发抢占式移交"
+    },
+    {
+      "seq": 3,
+      "time": 3,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "B 续约，租约延长至逻辑时刻 8"
+    },
+    {
+      "seq": 4,
+      "time": 4,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 20
+      },
+      "tags": [
+        "token_equals_current",
+        "narrative_new_owner_write"
+      ],
+      "note": "携带与当前主属令牌相等的值，栅栏放行"
+    },
+    {
+      "seq": 5,
+      "time": 5,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "VEHICLE_WRITE",
+      "token": 1,
+      "sent_at": 2,
+      "payload": {
+        "bike_count": 9
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": "A 被抢占前发出的旧令牌迟写，移交后到达"
+    },
+    {
+      "seq": 6,
+      "time": 6,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "CONFIG_UPDATE",
+      "token": 1,
+      "sent_at": null,
+      "payload": {
+        "battery_swap_interval_h": 24
+      },
+      "tags": [
+        "config_update_fenced"
+      ],
+      "note": "旧主配置更新同样被栅栏拒绝"
+    },
+    {
+      "seq": 7,
+      "time": 9,
+      "site_id": "S01",
+      "terminal_id": "T01-C",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "multi_terminal_competition"
+      ],
+      "note": "B 到期后 C 申请，成为新主属"
+    },
+    {
+      "seq": 8,
+      "time": 10,
+      "site_id": "S01",
+      "terminal_id": "T01-C",
+      "etype": "VEHICLE_WRITE",
+      "token": 6,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 18
+      },
+      "tags": [
+        "narrative_new_owner_write"
+      ],
+      "note": "C 新令牌下写入车辆数 18"
+    },
+    {
+      "seq": 9,
+      "time": 11,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": 8,
+      "payload": {
+        "bike_count": 6
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": "B 到期/移交窗口发出的旧令牌写入"
+    },
+    {
+      "seq": 10,
+      "time": 12,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "CONFIG_UPDATE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "station_open": true
+      },
+      "tags": [
+        "config_update_fenced"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 11,
+      "time": 13,
+      "site_id": "S01",
+      "terminal_id": "T01-C",
+      "etype": "VEHICLE_WRITE",
+      "token": 6,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 17
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": "再次携带恰等于当前令牌的值，放行"
+    },
+    {
+      "seq": 12,
+      "time": 14,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "LINK_LOST",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "A 终端巡检短暂离线"
+    },
+    {
+      "seq": 13,
+      "time": 15,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "LINK_RECONNECT",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "A 链路恢复"
+    },
+    {
+      "seq": 14,
+      "time": 16,
+      "site_id": "S01",
+      "terminal_id": "T01-A",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "priority_application_denied"
+      ],
+      "note": "A 重新申请，但优先级低于在任 C，被拒"
+    },
+    {
+      "seq": 15,
+      "time": 17,
+      "site_id": "S01",
+      "terminal_id": "T01-B",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "priority_application_denied"
+      ],
+      "note": "B 申请，优先级仍低于 C，被拒"
+    },
+    {
+      "seq": 16,
+      "time": 1,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "旧主首次获授令牌 1"
+    },
+    {
+      "seq": 17,
+      "time": 2,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "旧主续约，令牌轮换为 2，到期时刻 8"
+    },
+    {
+      "seq": 18,
+      "time": 3,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "LINK_LOST",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": "巡检中离线，续约窗口错过"
+    },
+    {
+      "seq": 19,
+      "time": 9,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "LINK_RECONNECT",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": "终端恢复连接，仍自认为主属"
+    },
+    {
+      "seq": 20,
+      "time": 10,
+      "site_id": "S02",
+      "terminal_id": "T02-NEW",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "multi_terminal_competition"
+      ],
+      "note": "调度侧将站点交给 NEW：冻结旧令牌 2，barrier 提升计数，NEW 获新令牌"
+    },
+    {
+      "seq": 21,
+      "time": 11,
+      "site_id": "S02",
+      "terminal_id": "T02-NEW",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 12
+      },
+      "tags": [
+        "narrative_new_owner_write",
+        "token_equals_current"
+      ],
+      "note": "新主在新令牌下写入权威车辆数 12"
+    },
+    {
+      "seq": 22,
+      "time": 12,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": 9,
+      "payload": {
+        "bike_count": 7
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": "旧主重连后携过期令牌 2 上报 7 辆（试图覆盖 12）"
+    },
+    {
+      "seq": 23,
+      "time": 13,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": 12,
+      "payload": {
+        "bike_count": 8
+      },
+      "tags": [
+        "narrative_stale_write"
+      ],
+      "note": "旧主重试同一张过期令牌，继续被拦"
+    },
+    {
+      "seq": 24,
+      "time": 14,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "CONFIG_UPDATE",
+      "token": 2,
+      "sent_at": null,
+      "payload": {
+        "bike_capacity": 24
+      },
+      "tags": [
+        "config_update_fenced",
+        "narrative_stale_write"
+      ],
+      "note": "旧主过期配置更新被拒"
+    },
+    {
+      "seq": 25,
+      "time": 19,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "旧主重新申请并赢回主属，获得移交后首令牌"
+    },
+    {
+      "seq": 26,
+      "time": 20,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "VEHICLE_WRITE",
+      "token": 6,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 9
+      },
+      "tags": [
+        "first_crossing_allow",
+        "narrative_new_owner_write"
+      ],
+      "note": "首个令牌不低于当前主属令牌而应放行的旧主请求"
+    },
+    {
+      "seq": 27,
+      "time": 21,
+      "site_id": "S02",
+      "terminal_id": "T02-OLD",
+      "etype": "VEHICLE_WRITE",
+      "token": 6,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 8
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": "恰等于当前令牌，边界放行"
+    },
+    {
+      "seq": 28,
+      "time": 22,
+      "site_id": "S02",
+      "terminal_id": "T02-NEW",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": 18,
+      "payload": {
+        "bike_count": 5
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": "NEW 失去主属后携旧令牌迟写，反向被栅栏拒绝"
+    },
+    {
+      "seq": 29,
+      "time": 1,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "M 获授令牌 1"
+    },
+    {
+      "seq": 30,
+      "time": 2,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "VEHICLE_WRITE",
+      "token": 1,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 30
+      },
+      "tags": [
+        "narrative_new_owner_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 31,
+      "time": 3,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "LINK_LOST",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": "M 失联"
+    },
+    {
+      "seq": 32,
+      "time": 5,
+      "site_id": "S03",
+      "terminal_id": "T03-N",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "counter_bumped_during_disconnect",
+        "multi_terminal_competition"
+      ],
+      "note": "M 失联窗口内移交：冻结令牌 1，barrier 把计数提升到 2（=最大发放值+1），N 获令牌 3"
+    },
+    {
+      "seq": 33,
+      "time": 6,
+      "site_id": "S03",
+      "terminal_id": "T03-N",
+      "etype": "CONFIG_UPDATE",
+      "token": 3,
+      "sent_at": null,
+      "payload": {
+        "max_bikes": 40,
+        "dispatch_interval_min": 5
+      },
+      "tags": [
+        "config_update_fenced",
+        "narrative_new_owner_write"
+      ],
+      "note": "新主配置更新生效"
+    },
+    {
+      "seq": 34,
+      "time": 7,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "VEHICLE_WRITE",
+      "token": 1,
+      "sent_at": 3,
+      "payload": {
+        "bike_count": 15
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover",
+        "counter_bumped_during_disconnect"
+      ],
+      "note": "M 失联前发出的写入跨过移交时刻，携令牌 1 被拒"
+    },
+    {
+      "seq": 35,
+      "time": 8,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "CONFIG_UPDATE",
+      "token": 1,
+      "sent_at": null,
+      "payload": {
+        "max_bikes": 20
+      },
+      "tags": [
+        "config_update_fenced",
+        "narrative_stale_write"
+      ],
+      "note": "旧主试图把容量配置改回 20，被拒；配置保持 40"
+    },
+    {
+      "seq": 36,
+      "time": 9,
+      "site_id": "S03",
+      "terminal_id": "T03-N",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "N 续约，令牌轮换为 4，到期 15"
+    },
+    {
+      "seq": 37,
+      "time": 10,
+      "site_id": "S03",
+      "terminal_id": "T03-N",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 28
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": "等值当前令牌 4，放行"
+    },
+    {
+      "seq": 38,
+      "time": 11,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "LINK_RECONNECT",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": "M 重连"
+    },
+    {
+      "seq": 39,
+      "time": 12,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "priority_application_denied"
+      ],
+      "note": "同优先级下在任 N 不被抢占，M 申请被拒"
+    },
+    {
+      "seq": 40,
+      "time": 13,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "VEHICLE_WRITE",
+      "token": 1,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 12
+      },
+      "tags": [
+        "narrative_stale_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 41,
+      "time": 16,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "M 到期窗口后接管回站点"
+    },
+    {
+      "seq": 42,
+      "time": 17,
+      "site_id": "S03",
+      "terminal_id": "T03-M",
+      "etype": "VEHICLE_WRITE",
+      "token": 6,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 25
+      },
+      "tags": [
+        "narrative_new_owner_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 43,
+      "time": 18,
+      "site_id": "S03",
+      "terminal_id": "T03-N",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": 15,
+      "payload": {
+        "bike_count": 10
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 44,
+      "time": 1,
+      "site_id": "S04",
+      "terminal_id": "T04-X",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "X 获授令牌 1，到期 5"
+    },
+    {
+      "seq": 45,
+      "time": 3,
+      "site_id": "S04",
+      "terminal_id": "T04-X",
+      "etype": "LINK_LOST",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 46,
+      "time": 5,
+      "site_id": "S04",
+      "terminal_id": "T04-X",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "same_tick_seq_order"
+      ],
+      "note": "时刻 5：X 旧租约到期后同刻重新申请（seq 在前），获新令牌 2"
+    },
+    {
+      "seq": 47,
+      "time": 5,
+      "site_id": "S04",
+      "terminal_id": "T04-Y",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "same_tick_seq_order",
+        "multi_terminal_competition"
+      ],
+      "note": "同一时刻 seq 在后的 Y 以更高优先级抢占：冻结令牌 2，barrier=3，Y 获令牌 4"
+    },
+    {
+      "seq": 48,
+      "time": 6,
+      "site_id": "S04",
+      "terminal_id": "T04-Y",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 15
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": "Y 等值令牌放行"
+    },
+    {
+      "seq": 49,
+      "time": 7,
+      "site_id": "S04",
+      "terminal_id": "T04-X",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": 5,
+      "payload": {
+        "bike_count": 4
+      },
+      "tags": [
+        "narrative_stale_write",
+        "same_tick_seq_order",
+        "inflight_across_handover"
+      ],
+      "note": "X 同刻刚拿到的令牌 2 随即被抢占栅栏，迟写被拒"
+    },
+    {
+      "seq": 50,
+      "time": 8,
+      "site_id": "S04",
+      "terminal_id": "T04-Y",
+      "etype": "CONFIG_UPDATE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "station_label": "西站"
+      },
+      "tags": [
+        "config_update_fenced"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 51,
+      "time": 10,
+      "site_id": "S04",
+      "terminal_id": "T04-X",
+      "etype": "VEHICLE_WRITE",
+      "token": 1,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 2
+      },
+      "tags": [
+        "narrative_stale_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 52,
+      "time": 11,
+      "site_id": "S04",
+      "terminal_id": "T04-Y",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "late_renewal_denied"
+      ],
+      "note": "Y 在租约到期后才发续约，续约被拒，不发放新令牌"
+    },
+    {
+      "seq": 53,
+      "time": 1,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "P 首次获授令牌 1"
+    },
+    {
+      "seq": 54,
+      "time": 4,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "P 连续续约，令牌 2，到期 14"
+    },
+    {
+      "seq": 55,
+      "time": 7,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "P 再次续约，令牌 3，到期 17"
+    },
+    {
+      "seq": 56,
+      "time": 9,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "VEHICLE_WRITE",
+      "token": 3,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 22
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 57,
+      "time": 10,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "LEASE_RELEASE",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "explicit_release"
+      ],
+      "note": "P 主动释放租约，归属版本关闭"
+    },
+    {
+      "seq": 58,
+      "time": 11,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "explicit_release"
+      ],
+      "note": "P 释放后重新申请，同终端新租约获令牌 4"
+    },
+    {
+      "seq": 59,
+      "time": 12,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 21
+      },
+      "tags": [
+        "narrative_new_owner_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 60,
+      "time": 13,
+      "site_id": "S05",
+      "terminal_id": "T05-Q",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "multi_terminal_competition"
+      ],
+      "note": "Q 优先级更高，抢占 P：冻结令牌 4，barrier=5，Q 获 6"
+    },
+    {
+      "seq": 61,
+      "time": 14,
+      "site_id": "S05",
+      "terminal_id": "T05-Q",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "Q 续约获令牌 7，到期 20"
+    },
+    {
+      "seq": 62,
+      "time": 15,
+      "site_id": "S05",
+      "terminal_id": "T05-Q",
+      "etype": "VEHICLE_WRITE",
+      "token": 7,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 19
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 63,
+      "time": 16,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": 12,
+      "payload": {
+        "bike_count": 11
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 64,
+      "time": 17,
+      "site_id": "S05",
+      "terminal_id": "T05-Q",
+      "etype": "CONFIG_UPDATE",
+      "token": 7,
+      "sent_at": null,
+      "payload": {
+        "night_service": true
+      },
+      "tags": [
+        "config_update_fenced"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 65,
+      "time": 18,
+      "site_id": "S05",
+      "terminal_id": "T05-P",
+      "etype": "VEHICLE_WRITE",
+      "token": 3,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 13
+      },
+      "tags": [
+        "narrative_stale_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 66,
+      "time": 1,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [],
+      "note": "R1 获授令牌 1"
+    },
+    {
+      "seq": 67,
+      "time": 3,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "R1 续约令牌 2，到期 8"
+    },
+    {
+      "seq": 68,
+      "time": 4,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 17
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 69,
+      "time": 5,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "LINK_LOST",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 70,
+      "time": 9,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 10
+      },
+      "tags": [
+        "write_without_owner",
+        "narrative_stale_write"
+      ],
+      "note": "R1 租约已到期且站点无主，写入因 NO_OWNER 被拒"
+    },
+    {
+      "seq": 71,
+      "time": 10,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "LEASE_APPLY",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "multi_terminal_competition",
+        "counter_bumped_during_disconnect"
+      ],
+      "note": "R1 到期后 R2 接管：barrier=3，R2 获令牌 4"
+    },
+    {
+      "seq": 72,
+      "time": 11,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "CONFIG_UPDATE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "max_bikes": 39,
+        "dispatch_interval_min": 5
+      },
+      "tags": [
+        "config_update_fenced"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 73,
+      "time": 12,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 14
+      },
+      "tags": [
+        "token_equals_current",
+        "narrative_new_owner_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 74,
+      "time": 13,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "VEHICLE_WRITE",
+      "token": 2,
+      "sent_at": 5,
+      "payload": {
+        "bike_count": 9
+      },
+      "tags": [
+        "narrative_stale_write",
+        "inflight_across_handover"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 75,
+      "time": 14,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "LINK_RECONNECT",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "lost_reconnect"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 76,
+      "time": 15,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "VEHICLE_WRITE",
+      "token": 4,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 17
+      },
+      "tags": [
+        "narrative_new_owner_write"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 77,
+      "time": 16,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "LEASE_RENEW",
+      "token": null,
+      "sent_at": null,
+      "payload": {},
+      "tags": [
+        "continuous_renew_chain"
+      ],
+      "note": "种子决定的额外续约"
+    },
+    {
+      "seq": 78,
+      "time": 17,
+      "site_id": "S06",
+      "terminal_id": "T06-R2",
+      "etype": "VEHICLE_WRITE",
+      "token": 5,
+      "sent_at": null,
+      "payload": {
+        "bike_count": 10
+      },
+      "tags": [
+        "token_equals_current"
+      ],
+      "note": ""
+    },
+    {
+      "seq": 79,
+      "time": 18,
+      "site_id": "S06",
+      "terminal_id": "T06-R1",
+      "etype": "CONFIG_UPDATE",
+      "token": 2,
+      "sent_at": null,
+      "payload": {
+        "max_bikes": 10
+      },
+      "tags": [
+        "config_update_fenced",
+        "narrative_stale_write"
+      ],
+      "note": ""
+    }
+  ]
+}
