@@ -1,18 +1,133 @@
-听觉实验室内，研究员在实验终端上持续记录播放事件与音频测量数据：每次播放事件携带终端号、事件类型、音频参数与逻辑时刻，测量记录随后写入。一次误操作把当天的播放事件记录整体删除，导致后续统计分析中断。研究员需要把库恢复到误删发生前一刻的状态，同时保留更早的全部合法记录，并清楚知道误删之后到目标时刻之间有哪些合法事件需要人工确认是否补回。工作区尚无任何实现，需从零构建一套本地可运行的恢复内核。
+# 听觉实验 WAL 恢复内核
 
-任务环境与准备：
-在 WSL Ubuntu 的 Linux 环境中准备 Python 3 运行环境，仅使用标准库 sqlite3 与文件读写能力，不安装其他第三方包。
-在工作区从零建立项目目录与运行入口，生成器、恢复内核与诊断视图通过统一命令执行，样本文件与快照写入工作区。
+这是一个只用 Python 3 标准库（`sqlite3`、`struct`、`hashlib`、`json` 等）实现的本地可运行恢复内核。它包含确定性实验事件生成器、页级自定义 WAL 解析与回放器、事务原子性处理、目标时刻基线核对、误删窗口清单、不可变恢复快照和诊断视图。
 
-业务要求：
-1. 实现确定性实验事件生成器，按固定种子产出播放事件流、音频测量记录、终端维表与操作日志，并为全过程构造基础备份文件与 WAL 日志段；操作日志须标注误删时刻与目标恢复时间点，生成结果写入工作区文件后可重复复现。
-2. 解析基础备份文件与各 WAL 日志段，校验页号范围、校验和与长度字段，遇到损坏或截断的日志段须标记为不可用并拒绝将其纳入回放序列，同时建立按逻辑时刻排序的 WAL 时间线索引供后续定位。
-3. 依据目标恢复时间点，从基础备份出发按索引顺序回放 WAL 记录，恰好到达或首次越过目标时刻即停止，越过目标时刻的那条记录不得被应用，输出实际回放终点与命中的日志段编号。
-4. 回放时解析事务开始、提交与回滚标记，只让完整提交的事务落地：未提交事务的页面修改须在停止回放时被整体丢弃，已被回滚标记终止的事务不得留下任何部分写入痕迹。
-5. 恢复后对播放事件、音频测量记录与终端维表逐表统计记录数与内容校验和，并与根据生成器真值推算的目标时刻基线比对，输出与每张表的偏差结论。
-6. 识别误删时刻之后、目标时刻之前写入且已合法提交的播放事件，输出误删清单，清单需含终端号、逻辑时刻与事件摘要，且不得包含目标时刻之后或未提交的记录。
-7. 支持把恢复结果快照持久化为独立的数据库文件，并为每次恢复记录源备份摘要、WAL 终点段编号与目标时刻；再次恢复同一目标点时不得污染已有快照文件。
-8. 提供恢复验证诊断视图，展示各表记录数、校验和偏差、误删清单条数以及不可用日志段列表，供研究员判断是否可继续实验分析。
+## 场景语义
 
-验收：
-以确定性实验事件流与人工构造的误删场景恢复至误删前时刻，核对各表记录数与校验和同目标时刻基线一致，误删清单与预期逐条吻合。
+生成器把误删操作建模为一个 `BEGIN ... DELETE FROM play_events ... COMMIT` 事务：
+
+- `deletion_time`：误删事务开始时刻。
+- `recovery_target_time`：恢复目标，位于误删事务开始之后、提交之前。
+- 回放严格停在目标时刻；目标时刻内已提交的事务全部落地。
+- 到目标时刻仍未提交的误删事务被整体丢弃，因此快照保留误删前的合法记录。
+- 误删开始到目标之间已提交的播放事件单独列出，供研究员人工确认是否继续用于实验分析。
+- 目标之后、提交时间为目标之后的记录均不会进入快照或误删清单。
+
+生成器同时构造一个已回滚事务和一个在目标时刻仍未提交的普通事件事务，用于验证回滚和未提交页面不会产生任何部分写入。
+
+## 快速开始
+
+```bash
+cd /home/liang/feedback/uid42a8691e-default-761
+./lab-recovery demo
+```
+
+等价的模块入口：
+
+```bash
+python3 -m recovery_kernel demo --scenario artifacts/lab-scenario
+```
+
+`demo` 依次执行生成、恢复和诊断。默认输出：
+
+```text
+artifacts/lab-scenario/
+├── base_backup.sqlite3          # 基础备份
+├── wal/
+│   ├── segment-0001.wal ...     # 页级 WAL 日志段
+│   └── wal_timeline.json        # 仅含可用段的逻辑时刻索引
+├── operation_log.json           # 误删时刻、目标时刻、误删提交时刻
+├── expected_recovery.json       # 生成器真值基线
+├── truth_target.sqlite3         # 独立真值库，供交叉验证
+├── play_events.jsonl
+├── audio_measurements.jsonl
+├── terminal_dim.csv
+├── manifest.json
+├── diagnostics.json
+├── diagnostics.txt
+└── recoveries/
+    ├── registry.jsonl           # 每次恢复的审计记录
+    ├── latest.json
+    └── run-0001/
+        ├── snapshot.sqlite3     # 独立恢复快照
+        └── recovery_report.json
+```
+
+再次执行 `recover --target 18000` 会创建 `run-0002`，不会覆盖 `run-0001` 的快照。
+
+## 独立命令
+
+```bash
+# 确定性生成；同一 seed 的产物逐字节一致
+python3 -m recovery_kernel generate --seed 20261203 --force
+
+# 恢复；target 可为 auto、逻辑毫秒 tick 或 ISO-8601 时间
+python3 -m recovery_kernel recover --target auto
+python3 -m recovery_kernel recover --target 2026-12-03T08:00:18.000Z
+
+# 诊断最近一次恢复，或指定 run
+python3 -m recovery_kernel diagnose
+python3 -m recovery_kernel diagnose --run-id run-0002
+
+# JSON 输出
+python3 -m recovery_kernel recover --json
+python3 -m recovery_kernel diagnose --json
+```
+
+## WAL 格式与校验
+
+每个 `segment-NNNN.wal` 由 88 字节段头和连续记录组成：
+
+```text
+segment header:
+  magic(8) version(2) header_size(2) segment_id(4) record_count(4)
+  payload_length(8) created_epoch(8) reserved(20) sha256(32)
+
+record:
+  magic(4) record_length(4) payload_length(4) type(1) flags(1)
+  txn_id(8) logical_time(8) page_no(4) page_size(4) sha256(32) payload
+```
+
+解析器会拒绝并在时间线索引中排除以下日志段：
+
+- 段头校验和不匹配、版本或 magic 错误。
+- 文件长度小于或大于段头声明的 payload 长度。
+- 记录 magic、记录长度、payload 长度、事务 ID 或逻辑时刻字段损坏。
+- 记录校验和不匹配。
+- 页号不在 `1..page_limit`，页大小不等于基础备份页大小。
+- 页面记录 payload 长度与页大小不一致。
+- 实际记录数、实际 payload 与段头声明不一致。
+
+生成器会故意构造一个校验和损坏段和一个截断段。它们出现在恢复目标之后，因此诊断会列出它们，但不会污染目标时刻之前的时间线。
+
+## 事务回放规则
+
+1. `BEGIN` 创建事务缓冲区，不写快照。
+2. `PAGE` 只写入缓冲区；重复页或没有活动事务的页记录会中止恢复。
+3. `COMMIT` 才把该事务的全部页面原子写入快照。
+4. `ROLLBACK` 立即丢弃该事务缓冲区。
+5. 到达目标时刻后，所有仍未提交的事务缓冲区全部丢弃。
+6. 时间线按 `(logical_time, segment_id, record_index)` 排序；目标时刻内的记录全部处理，首个 `logical_time > target` 的记录不处理。
+
+恢复报告记录实际终点逻辑时刻、终点段编号、首个越界记录、已提交事务、已回滚事务和停止时被丢弃的活动事务。
+
+## 校验和与验收
+
+`play_events`、`audio_measurements`、`terminals` 三张表分别按主键排序，对规范化 JSON 行进行长度前缀 SHA-256，得到内容校验和。恢复报告和诊断视图同时展示：
+
+- 实际记录数、目标基线记录数、差值。
+- 实际内容校验和、目标基线校验和。
+- 逐表一致/偏差结论。
+- 误删窗口事件条数及逐条终端号、逻辑时刻、事件摘要。
+- 不可用 WAL 段及具体错误。
+- 快照 SQLite `quick_check` 结果。
+
+默认样本验收结果为三表全部一致、误删窗口 6 条合法已提交事件、2 个不可用日志段、恢复判定可继续实验分析。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖确定性复现、目标边界截断、事务未提交/回滚隔离、坏段拒绝、逐表基线核对、误删清单、诊断视图以及重复恢复不覆盖旧快照。
