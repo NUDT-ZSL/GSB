@@ -17,3 +17,58 @@
 
 验收：
 以独立逐时刻全量推演为参考核对各时刻受影响服务集合与区间合并，并检查演练步骤不越窗、冲突分类与评分稳定复现。
+
+---
+
+## 交付实现：`port_drill` 演练编排内核
+
+本仓库在题面之上实现了一套**仅依赖 Python 标准库**、可在本机重复运行的编排内核，已在 Python 3.11.18 与 3.14 下验证通过。
+
+### 运行方式
+
+```bash
+# 在工作区根目录（本文件所在目录）执行
+python3 -m port_drill            # 读取 plan.json + data/ 三类输入，完整编排并写出 output/
+python3 -m port_drill run        # 同上（显式子命令）
+python3 -m port_drill generate   # 按 plan.json 的固定种子重新生成 data/ 三类输入（字节稳定）
+python3 -m port_drill selftest   # 运行 tests/ 下 15 个 unittest 真值核对用例
+```
+
+可选参数：`--plan path/to/plan.json`、`--output-dir DIR`、`--regenerate-inputs`。若 `data/` 输入缺失，主流程会调用内置确定性生成器自动补齐。
+
+### 目录与输入
+
+- `plan.json`：固定种子 `20261203`、逻辑时刻步长 `1`、事件顺序、窗口边界策略（闭区间）、传播阈值语义、求解策略、三项评分权重与公式、**两组候选序列 `alpha`/`beta` 的完整步骤**。
+- `data/dependency_registry.json`：区域、泊位几何、作业状态目录、6 个跨区服务（含业务等级与演练相位）、8 条依赖边（含 `upstream → downstream` 与 `threshold_ticks` 触发条件）。
+- `data/cable_events.json`：12 个按逻辑时刻排布的缆绳报警 / 状态切换 / 恢复事件，含 2 个不可识别引用诊断样本。
+- `data/window_constraints.json`：6 个服务的切换窗口与 3 个边界对照样本。
+- `output/`：全部产物（每次运行字节稳定，无时间戳）。
+
+### 核心语义（在 `plan.json` 中声明、代码可复算）
+
+- 事件排序：同一时刻先 `state_switch`（rank 0）后 `cable_alarm`（rank 1）再 `recovery`（rank 2），同类型按事件 id 字典序。
+- 传播：每个逻辑时刻都推进；边 `u→v` 在 `t - since(u) >= threshold_ticks` 时激活，下游在首次满足的时刻进入失能；直接故障解除且全部入边触发条件消失后逐级恢复。
+- 区间：失能片段记为 `[首次波及, 末次恢复)`，重叠或相接（`next_start <= current_end`）合并；停摆总跨度为各服务合并区间 `end-start` 之和（本样本为 49 tick）。
+- 窗口：`[start, end]` 闭区间，`t == start/end` 判定为**不越窗**并给出理由；冲突四类为 `out_of_window_start` / `out_of_window_end` / `overlap_in_window`（同服务动作区间正重叠）/ `dependency_reversed`（同服务相位先后或跨服务依赖边逆序），均带步骤编号、服务、边与逻辑时刻量。
+- 求解：Kahn 拓扑排序（就绪节点按候选步骤号稳定选取），每步以窗口中心为锚、沿声明先后约束传播下界（同服务相位间隔取前驱步骤时长，跨边间隔 0），取不低于下界且最接近中心的整数时刻；求解后四类残余冲突为 0。
+- 评分：`总分 = 0.35·停摆韧性分 + 0.35·影响范围分 + 0.30·中心命中率`；停摆分 `max(0, 1 - 49/60)`，覆盖分由受影响服务占比（权重 0.6）与带业务等级加权的依赖边下游波及率（权重 0.4）构成，成功率为求解时刻等于 `(start+end)//2` 的步骤比例。
+
+### 关键结果（固定种子复现）
+
+- 主流程与独立参考推进器核对：10 个已处理事件、22 个逻辑时刻、6 个服务的受影响集合与区间合并表**零差异**（`output/verification_report.json`）。
+- 可识别性诊断 2 条：`EVT-DIAG-01`（泊位 `B99` 不存在）、`EVT-DIAG-02`（状态 `S_GHOST_STATE` 不存在），均仅中止本事件，第二波事件照常推进。
+- 原始候选冲突：alpha 5 项（四类齐全）、beta 7 项（四类齐全）；求解后残余冲突均为 0，全部步骤落在窗口内且满足先后依赖。
+- 评分：alpha `0.6017`（中心命中 5/8）、beta `0.5642`（中心命中 4/8）；三项差值为停摆 `0.0000`、覆盖 `0.0000`、成功率 `+0.125`（权重折算总分差 `+0.0375`），推荐执行 **alpha**。
+- 区域动作优先级：泊位计划(72.0) > 缆绳张力监测(67.5) > 装卸指令(30.0) > 船舶轨迹汇总(12.0) > 岸桥调度(8.0) > 岸电协同(4.2)，同分按业务等级、服务标识稳定决出。
+
+### 输出产物
+
+`output/validation_report.json`（拒绝清单）、`identifiability_diagnostics.json`、`affected_sets.json`（逐事件/逐时刻受影响集合与不可用链）、`interval_table.json`、`verification_report.json`、`boundary_adjudications.json`、`drill_timeline.json`、`conflicts.json`、`scores.json`（含动作优先级）、`candidate_comparison.json`、`run_summary.json`、`summary.md`（调度员可读简报）、`run_manifest.json`（输入 SHA256 与产物清单）。
+
+### 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+覆盖：非法登记表拒绝清单、闭区间边界判定、阈值精确边界（`since+threshold`）、同时刻事件排序与 id 字典序、不可识别事件中止与其余推进、主/参考真值一致与首个不一致报告结构、四类冲突分类与求解消除、种子生成确定性、两次运行产物字节一致、CLI 子进程端到端。

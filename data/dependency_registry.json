@@ -1,0 +1,259 @@
+{
+  "schema": "port-drill/dependency-registry@1",
+  "seed": 20261203,
+  "generator_note": "内置确定性生成器：泊位几何、作业状态目录、服务节点与依赖边登记",
+  "geometry_seed_marker": "geometry_seed_draw=4999",
+  "region_catalog": [
+    {
+      "id": "berth",
+      "name": "泊位作业区"
+    },
+    {
+      "id": "mooring",
+      "name": "缆绳系泊区"
+    },
+    {
+      "id": "track",
+      "name": "船舶航迹区"
+    },
+    {
+      "id": "cargo",
+      "name": "装卸作业区"
+    },
+    {
+      "id": "utility",
+      "name": "岸电保障区"
+    }
+  ],
+  "berths": [
+    {
+      "id": "B01",
+      "name": "东港一号泊位",
+      "geometry": {
+        "length_m": 320.0,
+        "berth_depth_m": 16.5,
+        "beam_limit_m": 48.0,
+        "coordinate_x": 120.0,
+        "coordinate_y": 40.0
+      }
+    },
+    {
+      "id": "B02",
+      "name": "东港二号泊位",
+      "geometry": {
+        "length_m": 280.0,
+        "berth_depth_m": 14.0,
+        "beam_limit_m": 42.0,
+        "coordinate_x": 120.0,
+        "coordinate_y": 0.0
+      }
+    },
+    {
+      "id": "B03",
+      "name": "西港危险品泊位",
+      "geometry": {
+        "length_m": 240.0,
+        "berth_depth_m": 12.5,
+        "beam_limit_m": 36.0,
+        "coordinate_x": -80.0,
+        "coordinate_y": 20.0
+      }
+    }
+  ],
+  "operation_states": [
+    {
+      "id": "S_BERTHING",
+      "name": "靠泊作业"
+    },
+    {
+      "id": "S_MOORED_NIGHT",
+      "name": "夜间系泊值守"
+    },
+    {
+      "id": "S_LOADING",
+      "name": "装船作业"
+    },
+    {
+      "id": "S_UNLOADING",
+      "name": "卸船作业"
+    },
+    {
+      "id": "S_EMERGENCY_HOLD",
+      "name": "应急暂停"
+    },
+    {
+      "id": "S_DEPARTURE",
+      "name": "离泊作业"
+    }
+  ],
+  "services": [
+    {
+      "id": "cable_monitor",
+      "name": "缆绳张力监测",
+      "region": "mooring",
+      "grade": 1,
+      "criticality": "P1",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "缆绳监测班组"
+    },
+    {
+      "id": "berth_plan",
+      "name": "泊位计划",
+      "region": "berth",
+      "grade": 1,
+      "criticality": "P1",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "泊位调度班组"
+    },
+    {
+      "id": "vessel_track",
+      "name": "船舶轨迹汇总",
+      "region": "track",
+      "grade": 2,
+      "criticality": "P2",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "航迹值守班组"
+    },
+    {
+      "id": "loading_instruction",
+      "name": "装卸指令",
+      "region": "cargo",
+      "grade": 1,
+      "criticality": "P1",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "装卸指挥班组"
+    },
+    {
+      "id": "crane_dispatch",
+      "name": "岸桥调度",
+      "region": "cargo",
+      "grade": 2,
+      "criticality": "P2",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "岸桥调度班组"
+    },
+    {
+      "id": "shore_power",
+      "name": "岸电协同",
+      "region": "utility",
+      "grade": 3,
+      "criticality": "P3",
+      "drill_phases": [
+        "inject",
+        "verify",
+        "restore"
+      ],
+      "owner_team": "岸电保障班组"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_CM_BP",
+      "upstream": "cable_monitor",
+      "downstream": "berth_plan",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 2
+      },
+      "note": "缆绳监测失能持续 2 个逻辑时刻后，泊位计划失去可信系泊输入"
+    },
+    {
+      "id": "E_VT_BP",
+      "upstream": "vessel_track",
+      "downstream": "berth_plan",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 2
+      },
+      "note": "轨迹汇总失能持续 2 个逻辑时刻后，泊位计划无法校准船位"
+    },
+    {
+      "id": "E_CM_LI",
+      "upstream": "cable_monitor",
+      "downstream": "loading_instruction",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 3
+      },
+      "note": "缆绳失能持续 3 个逻辑时刻后，装卸指令暂停下发"
+    },
+    {
+      "id": "E_BP_LI",
+      "upstream": "berth_plan",
+      "downstream": "loading_instruction",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 1
+      },
+      "note": "泊位计划失能 1 个逻辑时刻后，装卸指令即失去排程依据"
+    },
+    {
+      "id": "E_LI_CD",
+      "upstream": "loading_instruction",
+      "downstream": "crane_dispatch",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 2
+      },
+      "note": "装卸指令失能持续 2 个逻辑时刻后，岸桥调度停摆"
+    },
+    {
+      "id": "E_BP_CD",
+      "upstream": "berth_plan",
+      "downstream": "crane_dispatch",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 2
+      },
+      "note": "泊位计划失能持续 2 个逻辑时刻后，岸桥作业面无法分配"
+    },
+    {
+      "id": "E_BP_SP",
+      "upstream": "berth_plan",
+      "downstream": "shore_power",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 3
+      },
+      "note": "泊位计划失能持续 3 个逻辑时刻后，岸电协同切换到应急模式"
+    },
+    {
+      "id": "E_VT_LI",
+      "upstream": "vessel_track",
+      "downstream": "loading_instruction",
+      "weight": 1.0,
+      "trigger": {
+        "type": "upstream_outage_threshold",
+        "threshold_ticks": 4
+      },
+      "note": "轨迹汇总失能持续 4 个逻辑时刻后，装卸指令停止引用船位"
+    }
+  ]
+}

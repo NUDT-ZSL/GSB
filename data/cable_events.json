@@ -1,0 +1,144 @@
+{
+  "schema": "port-drill/cable-events@1",
+  "seed": 20261203,
+  "time_unit": "logical_tick",
+  "ordering_rule": "同一时刻先 state_switch 后 recovery；同类型按事件 id 字典序",
+  "events": [
+    {
+      "id": "EVT-ST-01",
+      "time": 3,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "from_state_id": "S_LOADING",
+      "target_service": "berth_plan",
+      "effect": "none",
+      "description": "东港一号泊位装船结束，船岸作业由装船切换为夜间系泊值守"
+    },
+    {
+      "id": "EVT-ALM-01",
+      "time": 4,
+      "kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "cable_id": "C-B01-02",
+      "tension_ratio": 1.8,
+      "target_service": "cable_monitor",
+      "effect": "disable",
+      "description": "夜间缆绳张力超限报警，缆绳监测服务失能（第一波）"
+    },
+    {
+      "id": "EVT-ST-02",
+      "time": 5,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "from_state_id": "S_MOORED_NIGHT",
+      "target_service": "cable_monitor",
+      "effect": "none",
+      "description": "张力报警触发船岸作业状态切换为应急暂停"
+    },
+    {
+      "id": "EVT-ST-10",
+      "time": 10,
+      "kind": "state_switch",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE",
+      "from_state_id": "S_MOORED_NIGHT",
+      "target_service": "vessel_track",
+      "effect": "disable",
+      "description": "西港危险品泊位离泊状态切换，船舶轨迹融合链路中断，轨迹汇总失能"
+    },
+    {
+      "id": "EVT-ST-05",
+      "time": 12,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "from_state_id": "S_EMERGENCY_HOLD",
+      "target_service": "cable_monitor",
+      "effect": "none",
+      "description": "张力回落，应急暂停切回夜间系泊值守（同一时刻先于恢复事件处理）"
+    },
+    {
+      "id": "EVT-RCV-01",
+      "time": 12,
+      "kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "cable_id": "C-B01-02",
+      "tension_ratio": 0.94,
+      "target_service": "cable_monitor",
+      "effect": "recover",
+      "description": "缆绳张力恢复正常，缆绳监测解除失能"
+    },
+    {
+      "id": "EVT-RCV-02",
+      "time": 13,
+      "kind": "recovery",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE",
+      "target_service": "vessel_track",
+      "effect": "recover",
+      "description": "轨迹融合链路恢复，船舶轨迹汇总解除失能并带动下游恢复"
+    },
+    {
+      "id": "EVT-DIAG-01",
+      "time": 15,
+      "kind": "cable_alarm",
+      "berth_id": "B99",
+      "state_id": "S_MOORED_NIGHT",
+      "cable_id": "C-B99-01",
+      "tension_ratio": 1.67,
+      "target_service": "cable_monitor",
+      "effect": "disable",
+      "description": "引用了依赖图中不存在的泊位 B99，应输出可识别性诊断并中止本事件"
+    },
+    {
+      "id": "EVT-DIAG-02",
+      "time": 16,
+      "kind": "state_switch",
+      "berth_id": "B02",
+      "state_id": "S_GHOST_STATE",
+      "from_state_id": "S_MOORED_NIGHT",
+      "target_service": "berth_plan",
+      "effect": "none",
+      "description": "引用了状态目录中不存在的作业状态 S_GHOST_STATE，应诊断并中止本事件"
+    },
+    {
+      "id": "EVT-ALM-03",
+      "time": 18,
+      "kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "cable_id": "C-B01-01",
+      "tension_ratio": 1.55,
+      "target_service": "cable_monitor",
+      "effect": "disable",
+      "description": "二号缆绳张力再次超限（第二波），缆绳监测再次失能"
+    },
+    {
+      "id": "EVT-ST-20",
+      "time": 20,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "from_state_id": "S_MOORED_NIGHT",
+      "target_service": "berth_plan",
+      "effect": "none",
+      "description": "第二波报警触发应急暂停状态切换"
+    },
+    {
+      "id": "EVT-RCV-03",
+      "time": 24,
+      "kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "cable_id": "C-B01-01",
+      "tension_ratio": 0.78,
+      "target_service": "cable_monitor",
+      "effect": "recover",
+      "description": "第二波缆绳张力恢复，全链路逐级恢复"
+    }
+  ]
+}

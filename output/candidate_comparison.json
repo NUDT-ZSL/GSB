@@ -1,0 +1,203 @@
+{
+  "group_order": [
+    "alpha",
+    "beta"
+  ],
+  "scores_ranked": [
+    {
+      "group_id": "alpha",
+      "group_label": "全链路覆盖·依赖顺推",
+      "strategy": "topo_full",
+      "weights": {
+        "downtime": 0.35,
+        "coverage": 0.35,
+        "switch_success": 0.3
+      },
+      "components": {
+        "downtime": {
+          "raw_value": 49,
+          "unit": "merged_span_ticks_total",
+          "component_score": 0.183333,
+          "weighted_contribution": 0.064167,
+          "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+        },
+        "coverage": {
+          "raw_value": {
+            "affected_services": 6,
+            "total_services": 6,
+            "service_ratio": 1.0,
+            "weighted_edge_reach_ratio": 1.0
+          },
+          "component_score": 1.0,
+          "weighted_contribution": 0.35,
+          "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+        },
+        "switch_success": {
+          "raw_value": {
+            "center_hits": 5,
+            "step_count": 8
+          },
+          "component_score": 0.625,
+          "weighted_contribution": 0.1875,
+          "formula": "success_score = center_hit_steps / total_steps"
+        }
+      },
+      "total_score": 0.6017,
+      "raw_conflict_count": 5,
+      "conflict_counts": {
+        "overlap_in_window": 1,
+        "dependency_reversed": 2,
+        "out_of_window_end": 1,
+        "out_of_window_start": 1
+      },
+      "residual_conflict_count": 0,
+      "feasible": true
+    },
+    {
+      "group_id": "beta",
+      "group_label": "高等级聚焦·分级注入",
+      "strategy": "grade_focused",
+      "weights": {
+        "downtime": 0.35,
+        "coverage": 0.35,
+        "switch_success": 0.3
+      },
+      "components": {
+        "downtime": {
+          "raw_value": 49,
+          "unit": "merged_span_ticks_total",
+          "component_score": 0.183333,
+          "weighted_contribution": 0.064167,
+          "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+        },
+        "coverage": {
+          "raw_value": {
+            "affected_services": 6,
+            "total_services": 6,
+            "service_ratio": 1.0,
+            "weighted_edge_reach_ratio": 1.0
+          },
+          "component_score": 1.0,
+          "weighted_contribution": 0.35,
+          "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+        },
+        "switch_success": {
+          "raw_value": {
+            "center_hits": 4,
+            "step_count": 8
+          },
+          "component_score": 0.5,
+          "weighted_contribution": 0.15,
+          "formula": "success_score = center_hit_steps / total_steps"
+        }
+      },
+      "total_score": 0.5642,
+      "raw_conflict_count": 7,
+      "conflict_counts": {
+        "dependency_reversed": 5,
+        "out_of_window_start": 1,
+        "overlap_in_window": 1
+      },
+      "residual_conflict_count": 0,
+      "feasible": true
+    }
+  ],
+  "delta_alpha_minus_beta": {
+    "total_score": 0.0375,
+    "downtime_component": 0.0,
+    "coverage_component": 0.0,
+    "switch_success_component": 0.125,
+    "switch_success_ratio": {
+      "alpha": {
+        "center_hits": 5,
+        "step_count": 8
+      },
+      "beta": {
+        "center_hits": 4,
+        "step_count": 8
+      }
+    },
+    "downtime_ticks": {
+      "alpha": 49,
+      "beta": 49
+    },
+    "coverage_raw": {
+      "alpha": {
+        "affected_services": 6,
+        "total_services": 6,
+        "service_ratio": 1.0,
+        "weighted_edge_reach_ratio": 1.0
+      },
+      "beta": {
+        "affected_services": 6,
+        "total_services": 6,
+        "service_ratio": 1.0,
+        "weighted_edge_reach_ratio": 1.0
+      }
+    }
+  },
+  "difference_details": [
+    {
+      "component": "downtime",
+      "alpha_value": 0.183333,
+      "beta_value": 0.183333,
+      "delta_alpha_minus_beta": 0.0,
+      "explanation": "两组候选共用同一次缆绳事件推演的合并区间，停摆总跨度均为 49 个逻辑时刻，停摆得分差值为 +0.0000"
+    },
+    {
+      "component": "coverage",
+      "alpha_value": 1.0,
+      "beta_value": 1.0,
+      "delta_alpha_minus_beta": 0.0,
+      "explanation": "影响范围来自同一依赖推演：受影响服务 6/6，加权边波及率 1.0；覆盖得分差值为 +0.0000"
+    },
+    {
+      "component": "switch_success",
+      "alpha_value": 0.625,
+      "beta_value": 0.5,
+      "delta_alpha_minus_beta": 0.125,
+      "explanation": "窗口中心命中：alpha 5/8 =0.625；beta 4/8 =0.500；成功率差值 +0.125，按权重 0.30 折算总分差 +0.0375"
+    }
+  ],
+  "recommended_group": "alpha",
+  "tie_break_rule": [
+    "total_score_desc",
+    "success_score_desc",
+    "group_id_asc"
+  ],
+  "recommendation_reason": "推荐执行 alpha（全链路覆盖·依赖顺推）：总分 0.6017 高于 beta 的 0.5642，差值 +0.0375；三项构成差值为 停摆 +0.0000、影响范围 +0.0000、切换成功率 +0.125（权重折算 +0.0375）。两组求解后残余冲突均为 0；alpha 的原始冲突 5 项、调整步骤 7 个。",
+  "group_summary": {
+    "alpha": {
+      "label": "全链路覆盖·依赖顺推",
+      "total_score": 0.6017,
+      "raw_conflicts": 5,
+      "residual_conflicts": 0,
+      "center_hits": 5,
+      "steps": 8,
+      "adjustments": 7,
+      "target_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ]
+    },
+    "beta": {
+      "label": "高等级聚焦·分级注入",
+      "total_score": 0.5642,
+      "raw_conflicts": 7,
+      "residual_conflicts": 0,
+      "center_hits": 4,
+      "steps": 8,
+      "adjustments": 7,
+      "target_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction"
+      ]
+    }
+  }
+}

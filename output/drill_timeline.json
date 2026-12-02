@@ -1,0 +1,1507 @@
+{
+  "schema": "port-drill/drill-timeline@1",
+  "seed": 20261203,
+  "policy": {
+    "boundary": "closed_inclusive",
+    "interpretation": "切换时刻 t 满足 start <= t <= end 即落在窗口内；t==start/end 不算越窗",
+    "center_rule": "floor_midpoint",
+    "center_formula": "(start + end) // 2"
+  },
+  "solver": {
+    "placement": "center_anchor_then_precedence_propagate",
+    "ordering": "Kahn 拓扑排序，就绪节点按候选步骤号稳定选取",
+    "phase_gap": "predecessor_duration",
+    "cross_edge_gap_ticks": 0,
+    "target_time": "window_center"
+  },
+  "groups": [
+    {
+      "group_id": "alpha",
+      "group_label": "全链路覆盖·依赖顺推",
+      "strategy": "topo_full",
+      "feasible": true,
+      "infeasible_items": [],
+      "eligibility": {
+        "rule": "演练步骤绑定的目标服务必须处于事件推演得到的受影响集合内",
+        "all_steps_in_affected_set": true,
+        "services": {
+          "cable_monitor": true,
+          "berth_plan": true,
+          "vessel_track": true,
+          "loading_instruction": true,
+          "crane_dispatch": true,
+          "shore_power": true
+        }
+      },
+      "precedence_pairs": [
+        {
+          "pred_step_no": 1,
+          "succ_step_no": 2,
+          "pred_step_id": "ALPHA-CM-INJ",
+          "succ_step_id": "ALPHA-CM-VER",
+          "pred_service": "cable_monitor",
+          "succ_service": "cable_monitor",
+          "gap_ticks": 3,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        },
+        {
+          "pred_step_no": 1,
+          "succ_step_no": 4,
+          "pred_step_id": "ALPHA-CM-INJ",
+          "succ_step_id": "ALPHA-BP-INJ",
+          "pred_service": "cable_monitor",
+          "succ_service": "berth_plan",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_CM_BP",
+            "upstream": "cable_monitor",
+            "downstream": "berth_plan",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 1,
+          "succ_step_no": 6,
+          "pred_step_id": "ALPHA-CM-INJ",
+          "succ_step_id": "ALPHA-LI-INJ",
+          "pred_service": "cable_monitor",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_CM_LI",
+            "upstream": "cable_monitor",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 3,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 2,
+          "succ_step_no": 3,
+          "pred_step_id": "ALPHA-CM-VER",
+          "succ_step_id": "ALPHA-CM-RES",
+          "pred_service": "cable_monitor",
+          "succ_service": "cable_monitor",
+          "gap_ticks": 4,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "verify",
+            "to_phase": "restore",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        },
+        {
+          "pred_step_no": 4,
+          "succ_step_no": 6,
+          "pred_step_id": "ALPHA-BP-INJ",
+          "succ_step_id": "ALPHA-LI-INJ",
+          "pred_service": "berth_plan",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_LI",
+            "upstream": "berth_plan",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 1,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 4,
+          "succ_step_no": 7,
+          "pred_step_id": "ALPHA-BP-INJ",
+          "succ_step_id": "ALPHA-CD-INJ",
+          "pred_service": "berth_plan",
+          "succ_service": "crane_dispatch",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_CD",
+            "upstream": "berth_plan",
+            "downstream": "crane_dispatch",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 4,
+          "succ_step_no": 8,
+          "pred_step_id": "ALPHA-BP-INJ",
+          "succ_step_id": "ALPHA-SP-INJ",
+          "pred_service": "berth_plan",
+          "succ_service": "shore_power",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_SP",
+            "upstream": "berth_plan",
+            "downstream": "shore_power",
+            "threshold_ticks": 3,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 5,
+          "succ_step_no": 4,
+          "pred_step_id": "ALPHA-VT-INJ",
+          "succ_step_id": "ALPHA-BP-INJ",
+          "pred_service": "vessel_track",
+          "succ_service": "berth_plan",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_VT_BP",
+            "upstream": "vessel_track",
+            "downstream": "berth_plan",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 5,
+          "succ_step_no": 6,
+          "pred_step_id": "ALPHA-VT-INJ",
+          "succ_step_id": "ALPHA-LI-INJ",
+          "pred_service": "vessel_track",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_VT_LI",
+            "upstream": "vessel_track",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 4,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 6,
+          "succ_step_no": 7,
+          "pred_step_id": "ALPHA-LI-INJ",
+          "succ_step_id": "ALPHA-CD-INJ",
+          "pred_service": "loading_instruction",
+          "succ_service": "crane_dispatch",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_LI_CD",
+            "upstream": "loading_instruction",
+            "downstream": "crane_dispatch",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        }
+      ],
+      "suggested_order": [
+        {
+          "order_position": 1,
+          "step_no": 1,
+          "step_id": "ALPHA-CM-INJ",
+          "service": "cable_monitor",
+          "phase": "inject",
+          "scheduled_time": 15
+        },
+        {
+          "order_position": 2,
+          "step_no": 2,
+          "step_id": "ALPHA-CM-VER",
+          "service": "cable_monitor",
+          "phase": "verify",
+          "scheduled_time": 18
+        },
+        {
+          "order_position": 3,
+          "step_no": 3,
+          "step_id": "ALPHA-CM-RES",
+          "service": "cable_monitor",
+          "phase": "restore",
+          "scheduled_time": 22
+        },
+        {
+          "order_position": 4,
+          "step_no": 5,
+          "step_id": "ALPHA-VT-INJ",
+          "service": "vessel_track",
+          "phase": "inject",
+          "scheduled_time": 13
+        },
+        {
+          "order_position": 5,
+          "step_no": 4,
+          "step_id": "ALPHA-BP-INJ",
+          "service": "berth_plan",
+          "phase": "inject",
+          "scheduled_time": 18
+        },
+        {
+          "order_position": 6,
+          "step_no": 6,
+          "step_id": "ALPHA-LI-INJ",
+          "service": "loading_instruction",
+          "phase": "inject",
+          "scheduled_time": 20
+        },
+        {
+          "order_position": 7,
+          "step_no": 7,
+          "step_id": "ALPHA-CD-INJ",
+          "service": "crane_dispatch",
+          "phase": "inject",
+          "scheduled_time": 22
+        },
+        {
+          "order_position": 8,
+          "step_no": 8,
+          "step_id": "ALPHA-SP-INJ",
+          "service": "shore_power",
+          "phase": "inject",
+          "scheduled_time": 18
+        }
+      ],
+      "timeline": [
+        {
+          "chronological_index": 1,
+          "solve_order_index": 4,
+          "step_no": 5,
+          "step_id": "ALPHA-VT-INJ",
+          "service": "vessel_track",
+          "service_name": "船舶轨迹汇总",
+          "region": "track",
+          "phase": "inject",
+          "requested_time": 13,
+          "scheduled_time": 13,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            13,
+            15
+          ],
+          "window": [
+            6,
+            20
+          ],
+          "window_center": 13,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 13 落在闭区间 [6,20] 内（窗口中心 13）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "轨迹汇总注入，请求时刻恰为窗口中心 13"
+        },
+        {
+          "chronological_index": 2,
+          "solve_order_index": 1,
+          "step_no": 1,
+          "step_id": "ALPHA-CM-INJ",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "inject",
+          "requested_time": 8,
+          "scheduled_time": 15,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            15,
+            18
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 15 落在闭区间 [8,22] 内（窗口中心 15）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "锚点：请求时刻等于缆绳监测窗口起点 8（边界样本）"
+        },
+        {
+          "chronological_index": 3,
+          "solve_order_index": 2,
+          "step_no": 2,
+          "step_id": "ALPHA-CM-VER",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "verify",
+          "requested_time": 9,
+          "scheduled_time": 18,
+          "duration_ticks": 4,
+          "occupancy_interval": [
+            18,
+            22
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 18 落在闭区间 [8,22] 内（窗口中心 15）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "与 #1 同服务动作区间重叠 2 个逻辑时刻"
+        },
+        {
+          "chronological_index": 4,
+          "solve_order_index": 5,
+          "step_no": 4,
+          "step_id": "ALPHA-BP-INJ",
+          "service": "berth_plan",
+          "service_name": "泊位计划",
+          "region": "berth",
+          "phase": "inject",
+          "requested_time": 22,
+          "scheduled_time": 18,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            18,
+            21
+          ],
+          "window": [
+            10,
+            26
+          ],
+          "window_center": 18,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 18 落在闭区间 [10,26] 内（窗口中心 18）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "泊位计划注入（其时刻晚于下游 LI/SP 的请求时刻，制造依赖逆序）"
+        },
+        {
+          "chronological_index": 5,
+          "solve_order_index": 8,
+          "step_no": 8,
+          "step_id": "ALPHA-SP-INJ",
+          "service": "shore_power",
+          "service_name": "岸电协同",
+          "region": "utility",
+          "phase": "inject",
+          "requested_time": 5,
+          "scheduled_time": 18,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            18,
+            20
+          ],
+          "window": [
+            9,
+            21
+          ],
+          "window_center": 15,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 18 落在闭区间 [9,21] 内（窗口中心 15）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "请求时刻 5 早于岸电协同窗口起点 9（越窗开始 4 步），且晚于……早于上游 BP"
+        },
+        {
+          "chronological_index": 6,
+          "solve_order_index": 6,
+          "step_no": 6,
+          "step_id": "ALPHA-LI-INJ",
+          "service": "loading_instruction",
+          "service_name": "装卸指令",
+          "region": "cargo",
+          "phase": "inject",
+          "requested_time": 13,
+          "scheduled_time": 20,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            20,
+            23
+          ],
+          "window": [
+            12,
+            28
+          ],
+          "window_center": 20,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 20 落在闭区间 [12,28] 内（窗口中心 20）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "装卸指令请求时刻早于上游泊位计划 #4（E_BP_LI 逆序 9 步）"
+        },
+        {
+          "chronological_index": 7,
+          "solve_order_index": 3,
+          "step_no": 3,
+          "step_id": "ALPHA-CM-RES",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "restore",
+          "requested_time": 16,
+          "scheduled_time": 22,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            22,
+            24
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": false,
+          "boundary_position": "window_end",
+          "window_annotation": "时刻 22 恰好等于窗口结束时刻 22；按 window_policy.boundary=closed_inclusive，闭区间 [8,22] 包含端点，因此不算越窗（越窗结束要求 t > 22）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "缆绳监测注入后恢复相位"
+        },
+        {
+          "chronological_index": 8,
+          "solve_order_index": 7,
+          "step_no": 7,
+          "step_id": "ALPHA-CD-INJ",
+          "service": "crane_dispatch",
+          "service_name": "岸桥调度",
+          "region": "cargo",
+          "phase": "inject",
+          "requested_time": 33,
+          "scheduled_time": 22,
+          "duration_ticks": 4,
+          "occupancy_interval": [
+            22,
+            26
+          ],
+          "window": [
+            14,
+            30
+          ],
+          "window_center": 22,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 22 落在闭区间 [14,30] 内（窗口中心 22）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "请求时刻 33 晚于岸桥调度窗口结束 30（越窗结束 3 步）"
+        }
+      ],
+      "raw_conflicts": [
+        {
+          "type": "overlap_in_window",
+          "step_nos": [
+            1,
+            2
+          ],
+          "step_ids": [
+            "ALPHA-CM-INJ",
+            "ALPHA-CM-VER"
+          ],
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_id": null,
+          "magnitude_ticks": 2,
+          "time_label": "请求",
+          "detail": "同服务 cable_monitor 的步骤#1（ALPHA-CM-INJ，区间 [8,11)）与步骤#2（ALPHA-CM-VER，区间 [9,13)）重叠 2 个逻辑时刻",
+          "suggestion": "按登记相位先后将#2顺延到#1动作结束之后（>= 11），或缩短其中一个步骤的占用时长",
+          "suggested_action": {
+            "op": "reorder_or_shift",
+            "step_nos": [
+              1,
+              2
+            ],
+            "shift_step_no": 2,
+            "target_time_min": 11,
+            "reason": "separate_same_service_actions"
+          },
+          "conflict_id": "ALPHA-C001",
+          "type_label": "窗口内步骤重叠"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            4,
+            6
+          ],
+          "step_ids": [
+            "ALPHA-BP-INJ",
+            "ALPHA-LI-INJ"
+          ],
+          "services": [
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_id": "E_BP_LI",
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_LI",
+            "upstream": "berth_plan",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 1,
+            "declaration": "dependency_registry.edges"
+          },
+          "magnitude_ticks": 9,
+          "time_label": "请求",
+          "detail": "依赖边 E_BP_LI（berth_plan → loading_instruction，阈值 1） 要求步骤#4（ALPHA-BP-INJ，berth_plan，时刻 22）不晚于步骤#6（ALPHA-LI-INJ，loading_instruction，时刻 13），实际逆序 9 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #4 再执行 #6，并将 #6 的切换时刻顺延至 >= 22",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 4,
+            "succ_step_no": 6,
+            "pred_time": 22,
+            "succ_time": 13,
+            "required_succ_time_min": 22,
+            "reason": "dependency_edge"
+          },
+          "conflict_id": "ALPHA-C002",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            4,
+            8
+          ],
+          "step_ids": [
+            "ALPHA-BP-INJ",
+            "ALPHA-SP-INJ"
+          ],
+          "services": [
+            "berth_plan",
+            "shore_power"
+          ],
+          "edge_id": "E_BP_SP",
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_SP",
+            "upstream": "berth_plan",
+            "downstream": "shore_power",
+            "threshold_ticks": 3,
+            "declaration": "dependency_registry.edges"
+          },
+          "magnitude_ticks": 17,
+          "time_label": "请求",
+          "detail": "依赖边 E_BP_SP（berth_plan → shore_power，阈值 3） 要求步骤#4（ALPHA-BP-INJ，berth_plan，时刻 22）不晚于步骤#8（ALPHA-SP-INJ，shore_power，时刻 5），实际逆序 17 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #4 再执行 #8，并将 #8 的切换时刻顺延至 >= 22",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 4,
+            "succ_step_no": 8,
+            "pred_time": 22,
+            "succ_time": 5,
+            "required_succ_time_min": 22,
+            "reason": "dependency_edge"
+          },
+          "conflict_id": "ALPHA-C003",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "out_of_window_end",
+          "step_nos": [
+            7
+          ],
+          "step_ids": [
+            "ALPHA-CD-INJ"
+          ],
+          "services": [
+            "crane_dispatch"
+          ],
+          "edge_id": null,
+          "magnitude_ticks": 3,
+          "time_label": "请求",
+          "detail": "步骤#7（ALPHA-CD-INJ，crane_dispatch）请求时刻 33 晚于窗口终点 30，越窗结束 3 个逻辑时刻",
+          "suggestion": "将步骤#7的切换时刻左移到窗口 [14,30] 内，建议取窗口中心 22",
+          "suggested_action": {
+            "op": "move_time",
+            "step_no": 7,
+            "from_time": 33,
+            "to_time": 22,
+            "reason": "move_inside_window_center"
+          },
+          "conflict_id": "ALPHA-C004",
+          "type_label": "越窗结束"
+        },
+        {
+          "type": "out_of_window_start",
+          "step_nos": [
+            8
+          ],
+          "step_ids": [
+            "ALPHA-SP-INJ"
+          ],
+          "services": [
+            "shore_power"
+          ],
+          "edge_id": null,
+          "magnitude_ticks": 4,
+          "time_label": "请求",
+          "detail": "步骤#8（ALPHA-SP-INJ，shore_power）请求时刻 5 早于窗口起点 9，越窗开始 4 个逻辑时刻",
+          "suggestion": "将步骤#8的切换时刻右移到窗口 [9,21] 内，建议取窗口中心 15",
+          "suggested_action": {
+            "op": "move_time",
+            "step_no": 8,
+            "from_time": 5,
+            "to_time": 15,
+            "reason": "move_inside_window_center"
+          },
+          "conflict_id": "ALPHA-C005",
+          "type_label": "越窗开始"
+        }
+      ],
+      "residual_conflicts": [],
+      "adjustments": [
+        {
+          "step_no": 1,
+          "step_id": "ALPHA-CM-INJ",
+          "service": "cable_monitor",
+          "requested_time": 8,
+          "scheduled_time": 15,
+          "delta_ticks": 7,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 2,
+          "step_id": "ALPHA-CM-VER",
+          "service": "cable_monitor",
+          "requested_time": 9,
+          "scheduled_time": 18,
+          "delta_ticks": 9,
+          "placement_reason": "precedence_propagate"
+        },
+        {
+          "step_no": 3,
+          "step_id": "ALPHA-CM-RES",
+          "service": "cable_monitor",
+          "requested_time": 16,
+          "scheduled_time": 22,
+          "delta_ticks": 6,
+          "placement_reason": "precedence_propagate"
+        },
+        {
+          "step_no": 4,
+          "step_id": "ALPHA-BP-INJ",
+          "service": "berth_plan",
+          "requested_time": 22,
+          "scheduled_time": 18,
+          "delta_ticks": -4,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 6,
+          "step_id": "ALPHA-LI-INJ",
+          "service": "loading_instruction",
+          "requested_time": 13,
+          "scheduled_time": 20,
+          "delta_ticks": 7,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 7,
+          "step_id": "ALPHA-CD-INJ",
+          "service": "crane_dispatch",
+          "requested_time": 33,
+          "scheduled_time": 22,
+          "delta_ticks": -11,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 8,
+          "step_id": "ALPHA-SP-INJ",
+          "service": "shore_power",
+          "requested_time": 5,
+          "scheduled_time": 18,
+          "delta_ticks": 13,
+          "placement_reason": "precedence_propagate"
+        }
+      ],
+      "center_hits": 5,
+      "step_count": 8
+    },
+    {
+      "group_id": "beta",
+      "group_label": "高等级聚焦·分级注入",
+      "strategy": "grade_focused",
+      "feasible": true,
+      "infeasible_items": [],
+      "eligibility": {
+        "rule": "演练步骤绑定的目标服务必须处于事件推演得到的受影响集合内",
+        "all_steps_in_affected_set": true,
+        "services": {
+          "berth_plan": true,
+          "cable_monitor": true,
+          "loading_instruction": true,
+          "crane_dispatch": true
+        }
+      },
+      "precedence_pairs": [
+        {
+          "pred_step_no": 1,
+          "succ_step_no": 5,
+          "pred_step_id": "BETA-BP-INJ",
+          "succ_step_id": "BETA-LI-INJ",
+          "pred_service": "berth_plan",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_LI",
+            "upstream": "berth_plan",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 1,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 1,
+          "succ_step_no": 7,
+          "pred_step_id": "BETA-BP-INJ",
+          "succ_step_id": "BETA-CD-INJ",
+          "pred_service": "berth_plan",
+          "succ_service": "crane_dispatch",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_CD",
+            "upstream": "berth_plan",
+            "downstream": "crane_dispatch",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 2,
+          "succ_step_no": 1,
+          "pred_step_id": "BETA-CM-INJ",
+          "succ_step_id": "BETA-BP-INJ",
+          "pred_service": "cable_monitor",
+          "succ_service": "berth_plan",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_CM_BP",
+            "upstream": "cable_monitor",
+            "downstream": "berth_plan",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 2,
+          "succ_step_no": 3,
+          "pred_step_id": "BETA-CM-INJ",
+          "succ_step_id": "BETA-CM-VER",
+          "pred_service": "cable_monitor",
+          "succ_service": "cable_monitor",
+          "gap_ticks": 3,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        },
+        {
+          "pred_step_no": 2,
+          "succ_step_no": 5,
+          "pred_step_id": "BETA-CM-INJ",
+          "succ_step_id": "BETA-LI-INJ",
+          "pred_service": "cable_monitor",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_CM_LI",
+            "upstream": "cable_monitor",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 3,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 3,
+          "succ_step_no": 4,
+          "pred_step_id": "BETA-CM-VER",
+          "succ_step_id": "BETA-CM-RES",
+          "pred_service": "cable_monitor",
+          "succ_service": "cable_monitor",
+          "gap_ticks": 2,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "verify",
+            "to_phase": "restore",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        },
+        {
+          "pred_step_no": 5,
+          "succ_step_no": 6,
+          "pred_step_id": "BETA-LI-INJ",
+          "succ_step_id": "BETA-LI-VER",
+          "pred_service": "loading_instruction",
+          "succ_service": "loading_instruction",
+          "gap_ticks": 3,
+          "basis": {
+            "kind": "phase_order",
+            "service": "loading_instruction",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        },
+        {
+          "pred_step_no": 5,
+          "succ_step_no": 7,
+          "pred_step_id": "BETA-LI-INJ",
+          "succ_step_id": "BETA-CD-INJ",
+          "pred_service": "loading_instruction",
+          "succ_service": "crane_dispatch",
+          "gap_ticks": 0,
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_LI_CD",
+            "upstream": "loading_instruction",
+            "downstream": "crane_dispatch",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          }
+        },
+        {
+          "pred_step_no": 7,
+          "succ_step_no": 8,
+          "pred_step_id": "BETA-CD-INJ",
+          "succ_step_id": "BETA-CD-VER",
+          "pred_service": "crane_dispatch",
+          "succ_service": "crane_dispatch",
+          "gap_ticks": 4,
+          "basis": {
+            "kind": "phase_order",
+            "service": "crane_dispatch",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          }
+        }
+      ],
+      "suggested_order": [
+        {
+          "order_position": 1,
+          "step_no": 2,
+          "step_id": "BETA-CM-INJ",
+          "service": "cable_monitor",
+          "phase": "inject",
+          "scheduled_time": 15
+        },
+        {
+          "order_position": 2,
+          "step_no": 1,
+          "step_id": "BETA-BP-INJ",
+          "service": "berth_plan",
+          "phase": "inject",
+          "scheduled_time": 18
+        },
+        {
+          "order_position": 3,
+          "step_no": 3,
+          "step_id": "BETA-CM-VER",
+          "service": "cable_monitor",
+          "phase": "verify",
+          "scheduled_time": 18
+        },
+        {
+          "order_position": 4,
+          "step_no": 4,
+          "step_id": "BETA-CM-RES",
+          "service": "cable_monitor",
+          "phase": "restore",
+          "scheduled_time": 20
+        },
+        {
+          "order_position": 5,
+          "step_no": 5,
+          "step_id": "BETA-LI-INJ",
+          "service": "loading_instruction",
+          "phase": "inject",
+          "scheduled_time": 20
+        },
+        {
+          "order_position": 6,
+          "step_no": 6,
+          "step_id": "BETA-LI-VER",
+          "service": "loading_instruction",
+          "phase": "verify",
+          "scheduled_time": 23
+        },
+        {
+          "order_position": 7,
+          "step_no": 7,
+          "step_id": "BETA-CD-INJ",
+          "service": "crane_dispatch",
+          "phase": "inject",
+          "scheduled_time": 22
+        },
+        {
+          "order_position": 8,
+          "step_no": 8,
+          "step_id": "BETA-CD-VER",
+          "service": "crane_dispatch",
+          "phase": "verify",
+          "scheduled_time": 26
+        }
+      ],
+      "timeline": [
+        {
+          "chronological_index": 1,
+          "solve_order_index": 1,
+          "step_no": 2,
+          "step_id": "BETA-CM-INJ",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "inject",
+          "requested_time": 18,
+          "scheduled_time": 15,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            15,
+            18
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 15 落在闭区间 [8,22] 内（窗口中心 15）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "缆绳监测注入"
+        },
+        {
+          "chronological_index": 2,
+          "solve_order_index": 2,
+          "step_no": 1,
+          "step_id": "BETA-BP-INJ",
+          "service": "berth_plan",
+          "service_name": "泊位计划",
+          "region": "berth",
+          "phase": "inject",
+          "requested_time": 26,
+          "scheduled_time": 18,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            18,
+            21
+          ],
+          "window": [
+            10,
+            26
+          ],
+          "window_center": 18,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 18 落在闭区间 [10,26] 内（窗口中心 18）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "锚点：请求时刻等于泊位计划窗口结束 26（边界样本）"
+        },
+        {
+          "chronological_index": 3,
+          "solve_order_index": 3,
+          "step_no": 3,
+          "step_id": "BETA-CM-VER",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "verify",
+          "requested_time": 15,
+          "scheduled_time": 18,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            18,
+            20
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 18 落在闭区间 [8,22] 内（窗口中心 15）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "验证相位请求时刻早于注入（同服务相位逆序 3 步）"
+        },
+        {
+          "chronological_index": 4,
+          "solve_order_index": 4,
+          "step_no": 4,
+          "step_id": "BETA-CM-RES",
+          "service": "cable_monitor",
+          "service_name": "缆绳张力监测",
+          "region": "mooring",
+          "phase": "restore",
+          "requested_time": 12,
+          "scheduled_time": 20,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            20,
+            22
+          ],
+          "window": [
+            8,
+            22
+          ],
+          "window_center": 15,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 20 落在闭区间 [8,22] 内（窗口中心 15）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "恢复相位请求时刻早于验证（同服务相位逆序 3 步）"
+        },
+        {
+          "chronological_index": 5,
+          "solve_order_index": 5,
+          "step_no": 5,
+          "step_id": "BETA-LI-INJ",
+          "service": "loading_instruction",
+          "service_name": "装卸指令",
+          "region": "cargo",
+          "phase": "inject",
+          "requested_time": 20,
+          "scheduled_time": 20,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            20,
+            23
+          ],
+          "window": [
+            12,
+            28
+          ],
+          "window_center": 20,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 20 落在闭区间 [12,28] 内（窗口中心 20）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "装卸指令注入，请求时刻恰为窗口中心 20"
+        },
+        {
+          "chronological_index": 6,
+          "solve_order_index": 7,
+          "step_no": 7,
+          "step_id": "BETA-CD-INJ",
+          "service": "crane_dispatch",
+          "service_name": "岸桥调度",
+          "region": "cargo",
+          "phase": "inject",
+          "requested_time": 24,
+          "scheduled_time": 22,
+          "duration_ticks": 4,
+          "occupancy_interval": [
+            22,
+            26
+          ],
+          "window": [
+            14,
+            30
+          ],
+          "window_center": 22,
+          "center_hit": true,
+          "boundary_position": "center",
+          "window_annotation": "时刻 22 落在闭区间 [14,30] 内（窗口中心 22）",
+          "placement_reason": "center_anchor",
+          "service_in_affected_set": true,
+          "note": "岸桥调度注入，动作区间 [24,28)"
+        },
+        {
+          "chronological_index": 7,
+          "solve_order_index": 6,
+          "step_no": 6,
+          "step_id": "BETA-LI-VER",
+          "service": "loading_instruction",
+          "service_name": "装卸指令",
+          "region": "cargo",
+          "phase": "verify",
+          "requested_time": 10,
+          "scheduled_time": 23,
+          "duration_ticks": 2,
+          "occupancy_interval": [
+            23,
+            25
+          ],
+          "window": [
+            12,
+            28
+          ],
+          "window_center": 20,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 23 落在闭区间 [12,28] 内（窗口中心 20）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "验证请求时刻 10 早于窗口起点 12（越窗开始 2 步）且晚于……早于注入相位"
+        },
+        {
+          "chronological_index": 8,
+          "solve_order_index": 8,
+          "step_no": 8,
+          "step_id": "BETA-CD-VER",
+          "service": "crane_dispatch",
+          "service_name": "岸桥调度",
+          "region": "cargo",
+          "phase": "verify",
+          "requested_time": 25,
+          "scheduled_time": 26,
+          "duration_ticks": 3,
+          "occupancy_interval": [
+            26,
+            29
+          ],
+          "window": [
+            14,
+            30
+          ],
+          "window_center": 22,
+          "center_hit": false,
+          "boundary_position": "inside",
+          "window_annotation": "时刻 26 落在闭区间 [14,30] 内（窗口中心 22）",
+          "placement_reason": "precedence_propagate",
+          "service_in_affected_set": true,
+          "note": "验证动作区间 [25,28) 与 #7 重叠 3 个逻辑时刻"
+        }
+      ],
+      "raw_conflicts": [
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            1,
+            7
+          ],
+          "step_ids": [
+            "BETA-BP-INJ",
+            "BETA-CD-INJ"
+          ],
+          "services": [
+            "berth_plan",
+            "crane_dispatch"
+          ],
+          "edge_id": "E_BP_CD",
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_CD",
+            "upstream": "berth_plan",
+            "downstream": "crane_dispatch",
+            "threshold_ticks": 2,
+            "declaration": "dependency_registry.edges"
+          },
+          "magnitude_ticks": 2,
+          "time_label": "请求",
+          "detail": "依赖边 E_BP_CD（berth_plan → crane_dispatch，阈值 2） 要求步骤#1（BETA-BP-INJ，berth_plan，时刻 26）不晚于步骤#7（BETA-CD-INJ，crane_dispatch，时刻 24），实际逆序 2 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #1 再执行 #7，并将 #7 的切换时刻顺延至 >= 26",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 1,
+            "succ_step_no": 7,
+            "pred_time": 26,
+            "succ_time": 24,
+            "required_succ_time_min": 26,
+            "reason": "dependency_edge"
+          },
+          "conflict_id": "BETA-C001",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            1,
+            5
+          ],
+          "step_ids": [
+            "BETA-BP-INJ",
+            "BETA-LI-INJ"
+          ],
+          "services": [
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_id": "E_BP_LI",
+          "basis": {
+            "kind": "dependency_edge",
+            "edge_id": "E_BP_LI",
+            "upstream": "berth_plan",
+            "downstream": "loading_instruction",
+            "threshold_ticks": 1,
+            "declaration": "dependency_registry.edges"
+          },
+          "magnitude_ticks": 6,
+          "time_label": "请求",
+          "detail": "依赖边 E_BP_LI（berth_plan → loading_instruction，阈值 1） 要求步骤#1（BETA-BP-INJ，berth_plan，时刻 26）不晚于步骤#5（BETA-LI-INJ，loading_instruction，时刻 20），实际逆序 6 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #1 再执行 #5，并将 #5 的切换时刻顺延至 >= 26",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 1,
+            "succ_step_no": 5,
+            "pred_time": 26,
+            "succ_time": 20,
+            "required_succ_time_min": 26,
+            "reason": "dependency_edge"
+          },
+          "conflict_id": "BETA-C002",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            2,
+            3
+          ],
+          "step_ids": [
+            "BETA-CM-INJ",
+            "BETA-CM-VER"
+          ],
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_id": null,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          },
+          "magnitude_ticks": 3,
+          "time_label": "请求",
+          "detail": "登记表声明的同服务相位先后 cable_monitor: inject -> verify 要求步骤#2（BETA-CM-INJ，cable_monitor，时刻 18）不晚于步骤#3（BETA-CM-VER，cable_monitor，时刻 15），实际逆序 3 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #2 再执行 #3，并将 #3 的切换时刻顺延至 >= 18 + 3（相位占用间隔）",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 2,
+            "succ_step_no": 3,
+            "pred_time": 18,
+            "succ_time": 15,
+            "required_succ_time_min": 21,
+            "reason": "phase_order"
+          },
+          "conflict_id": "BETA-C003",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            3,
+            4
+          ],
+          "step_ids": [
+            "BETA-CM-VER",
+            "BETA-CM-RES"
+          ],
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_id": null,
+          "basis": {
+            "kind": "phase_order",
+            "service": "cable_monitor",
+            "from_phase": "verify",
+            "to_phase": "restore",
+            "declaration": "dependency_registry.services[].drill_phases"
+          },
+          "magnitude_ticks": 3,
+          "time_label": "请求",
+          "detail": "登记表声明的同服务相位先后 cable_monitor: verify -> restore 要求步骤#3（BETA-CM-VER，cable_monitor，时刻 15）不晚于步骤#4（BETA-CM-RES，cable_monitor，时刻 12），实际逆序 3 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #3 再执行 #4，并将 #4 的切换时刻顺延至 >= 15 + 2（相位占用间隔）",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 3,
+            "succ_step_no": 4,
+            "pred_time": 15,
+            "succ_time": 12,
+            "required_succ_time_min": 17,
+            "reason": "phase_order"
+          },
+          "conflict_id": "BETA-C004",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "dependency_reversed",
+          "step_nos": [
+            5,
+            6
+          ],
+          "step_ids": [
+            "BETA-LI-INJ",
+            "BETA-LI-VER"
+          ],
+          "services": [
+            "loading_instruction"
+          ],
+          "edge_id": null,
+          "basis": {
+            "kind": "phase_order",
+            "service": "loading_instruction",
+            "from_phase": "inject",
+            "to_phase": "verify",
+            "declaration": "dependency_registry.services[].drill_phases"
+          },
+          "magnitude_ticks": 10,
+          "time_label": "请求",
+          "detail": "登记表声明的同服务相位先后 loading_instruction: inject -> verify 要求步骤#5（BETA-LI-INJ，loading_instruction，时刻 20）不晚于步骤#6（BETA-LI-VER，loading_instruction，时刻 10），实际逆序 10 个逻辑时刻",
+          "suggestion": "按建议拓扑顺序先执行 #5 再执行 #6，并将 #6 的切换时刻顺延至 >= 20 + 3（相位占用间隔）",
+          "suggested_action": {
+            "op": "restore_precedence",
+            "pred_step_no": 5,
+            "succ_step_no": 6,
+            "pred_time": 20,
+            "succ_time": 10,
+            "required_succ_time_min": 23,
+            "reason": "phase_order"
+          },
+          "conflict_id": "BETA-C005",
+          "type_label": "依赖边逆序"
+        },
+        {
+          "type": "out_of_window_start",
+          "step_nos": [
+            6
+          ],
+          "step_ids": [
+            "BETA-LI-VER"
+          ],
+          "services": [
+            "loading_instruction"
+          ],
+          "edge_id": null,
+          "magnitude_ticks": 2,
+          "time_label": "请求",
+          "detail": "步骤#6（BETA-LI-VER，loading_instruction）请求时刻 10 早于窗口起点 12，越窗开始 2 个逻辑时刻",
+          "suggestion": "将步骤#6的切换时刻右移到窗口 [12,28] 内，建议取窗口中心 20",
+          "suggested_action": {
+            "op": "move_time",
+            "step_no": 6,
+            "from_time": 10,
+            "to_time": 20,
+            "reason": "move_inside_window_center"
+          },
+          "conflict_id": "BETA-C006",
+          "type_label": "越窗开始"
+        },
+        {
+          "type": "overlap_in_window",
+          "step_nos": [
+            7,
+            8
+          ],
+          "step_ids": [
+            "BETA-CD-INJ",
+            "BETA-CD-VER"
+          ],
+          "services": [
+            "crane_dispatch"
+          ],
+          "edge_id": null,
+          "magnitude_ticks": 3,
+          "time_label": "请求",
+          "detail": "同服务 crane_dispatch 的步骤#7（BETA-CD-INJ，区间 [24,28)）与步骤#8（BETA-CD-VER，区间 [25,28)）重叠 3 个逻辑时刻",
+          "suggestion": "按登记相位先后将#8顺延到#7动作结束之后（>= 28），或缩短其中一个步骤的占用时长",
+          "suggested_action": {
+            "op": "reorder_or_shift",
+            "step_nos": [
+              7,
+              8
+            ],
+            "shift_step_no": 8,
+            "target_time_min": 28,
+            "reason": "separate_same_service_actions"
+          },
+          "conflict_id": "BETA-C007",
+          "type_label": "窗口内步骤重叠"
+        }
+      ],
+      "residual_conflicts": [],
+      "adjustments": [
+        {
+          "step_no": 1,
+          "step_id": "BETA-BP-INJ",
+          "service": "berth_plan",
+          "requested_time": 26,
+          "scheduled_time": 18,
+          "delta_ticks": -8,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 2,
+          "step_id": "BETA-CM-INJ",
+          "service": "cable_monitor",
+          "requested_time": 18,
+          "scheduled_time": 15,
+          "delta_ticks": -3,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 3,
+          "step_id": "BETA-CM-VER",
+          "service": "cable_monitor",
+          "requested_time": 15,
+          "scheduled_time": 18,
+          "delta_ticks": 3,
+          "placement_reason": "precedence_propagate"
+        },
+        {
+          "step_no": 4,
+          "step_id": "BETA-CM-RES",
+          "service": "cable_monitor",
+          "requested_time": 12,
+          "scheduled_time": 20,
+          "delta_ticks": 8,
+          "placement_reason": "precedence_propagate"
+        },
+        {
+          "step_no": 6,
+          "step_id": "BETA-LI-VER",
+          "service": "loading_instruction",
+          "requested_time": 10,
+          "scheduled_time": 23,
+          "delta_ticks": 13,
+          "placement_reason": "precedence_propagate"
+        },
+        {
+          "step_no": 7,
+          "step_id": "BETA-CD-INJ",
+          "service": "crane_dispatch",
+          "requested_time": 24,
+          "scheduled_time": 22,
+          "delta_ticks": -2,
+          "placement_reason": "center_anchor"
+        },
+        {
+          "step_no": 8,
+          "step_id": "BETA-CD-VER",
+          "service": "crane_dispatch",
+          "requested_time": 25,
+          "scheduled_time": 26,
+          "delta_ticks": 1,
+          "placement_reason": "precedence_propagate"
+        }
+      ],
+      "center_hits": 4,
+      "step_count": 8
+    }
+  ]
+}

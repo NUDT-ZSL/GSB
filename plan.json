@@ -1,0 +1,262 @@
+{
+  "schema": "port-drill/plan@1",
+  "title": "夜间缆绳张力报警跨区作业演练编排内核",
+  "seed": 20261203,
+  "logical_step": 1,
+  "time_unit": "logical_tick",
+  "generator": {
+    "module": "port_drill.generate",
+    "algorithm": "random.Random(seed + salt)",
+    "description": "样本由内置确定性生成器按固定种子生成，不读取外部数据集或网络"
+  },
+  "paths": {
+    "dependency_registry": "data/dependency_registry.json",
+    "cable_events": "data/cable_events.json",
+    "window_constraints": "data/window_constraints.json",
+    "output_dir": "output"
+  },
+  "event_order": [
+    {
+      "kind": "state_switch",
+      "rank": 0,
+      "label": "船岸作业状态切换事件"
+    },
+    {
+      "kind": "cable_alarm",
+      "rank": 1,
+      "label": "缆绳张力报警事件"
+    },
+    {
+      "kind": "recovery",
+      "rank": 2,
+      "label": "恢复事件"
+    }
+  ],
+  "window_policy": {
+    "boundary": "closed_inclusive",
+    "interpretation": "切换时刻 t 满足 start <= t <= end 即落在窗口内；t==start/end 不算越窗",
+    "center_rule": "floor_midpoint",
+    "center_formula": "(start + end) // 2"
+  },
+  "propagation": {
+    "threshold_rule": "elapsed_ge_threshold",
+    "interpretation": "上游自本次失能起点起经过的逻辑时刻数 t - since >= threshold_ticks 时沿边传播",
+    "default_threshold_ticks": 2,
+    "recovery_rule": "当服务的直接故障解除且全部入边触发条件均不成立时恢复"
+  },
+  "solver": {
+    "placement": "center_anchor_then_precedence_propagate",
+    "ordering": "Kahn 拓扑排序，就绪节点按候选步骤号稳定选取",
+    "phase_gap": "predecessor_duration",
+    "cross_edge_gap_ticks": 0,
+    "target_time": "window_center"
+  },
+  "scoring": {
+    "weights": {
+      "downtime": 0.35,
+      "coverage": 0.35,
+      "switch_success": 0.3
+    },
+    "downtime": {
+      "reference_ticks": 60,
+      "direction": "lower_is_better",
+      "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+    },
+    "coverage": {
+      "service_weight": 0.6,
+      "edge_weight": 0.4,
+      "grade_factor": {
+        "1": 1.5,
+        "2": 1.0,
+        "3": 0.7
+      },
+      "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+    },
+    "switch_success": {
+      "center_tolerance_ticks": 0,
+      "formula": "success_score = center_hit_steps / total_steps"
+    },
+    "priority": {
+      "formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "tie_break": [
+        "priority_desc",
+        "grade_asc",
+        "service_id_asc"
+      ]
+    },
+    "group_tie_break": [
+      "total_score_desc",
+      "success_score_desc",
+      "group_id_asc"
+    ]
+  },
+  "candidate_sequences": {
+    "description": "固定种子生成的两组故障注入候选序列，plan 声明其完整步骤",
+    "groups": [
+      {
+        "id": "alpha",
+        "label": "全链路覆盖·依赖顺推",
+        "strategy": "topo_full",
+        "seed_salt": 7101,
+        "generation": "seeded_anchor_construction",
+        "coverage_note": "覆盖全部 6 个受影响服务，按依赖图顺推组织注入",
+        "steps": [
+          {
+            "step_no": 1,
+            "step_id": "ALPHA-CM-INJ",
+            "service": "cable_monitor",
+            "phase": "inject",
+            "requested_time": 8,
+            "duration_ticks": 3,
+            "note": "锚点：请求时刻等于缆绳监测窗口起点 8（边界样本）"
+          },
+          {
+            "step_no": 2,
+            "step_id": "ALPHA-CM-VER",
+            "service": "cable_monitor",
+            "phase": "verify",
+            "requested_time": 9,
+            "duration_ticks": 4,
+            "note": "与 #1 同服务动作区间重叠 2 个逻辑时刻"
+          },
+          {
+            "step_no": 3,
+            "step_id": "ALPHA-CM-RES",
+            "service": "cable_monitor",
+            "phase": "restore",
+            "requested_time": 16,
+            "duration_ticks": 2,
+            "note": "缆绳监测注入后恢复相位"
+          },
+          {
+            "step_no": 4,
+            "step_id": "ALPHA-BP-INJ",
+            "service": "berth_plan",
+            "phase": "inject",
+            "requested_time": 22,
+            "duration_ticks": 3,
+            "note": "泊位计划注入（其时刻晚于下游 LI/SP 的请求时刻，制造依赖逆序）"
+          },
+          {
+            "step_no": 5,
+            "step_id": "ALPHA-VT-INJ",
+            "service": "vessel_track",
+            "phase": "inject",
+            "requested_time": 13,
+            "duration_ticks": 2,
+            "note": "轨迹汇总注入，请求时刻恰为窗口中心 13"
+          },
+          {
+            "step_no": 6,
+            "step_id": "ALPHA-LI-INJ",
+            "service": "loading_instruction",
+            "phase": "inject",
+            "requested_time": 13,
+            "duration_ticks": 3,
+            "note": "装卸指令请求时刻早于上游泊位计划 #4（E_BP_LI 逆序 9 步）"
+          },
+          {
+            "step_no": 7,
+            "step_id": "ALPHA-CD-INJ",
+            "service": "crane_dispatch",
+            "phase": "inject",
+            "requested_time": 33,
+            "duration_ticks": 4,
+            "note": "请求时刻 33 晚于岸桥调度窗口结束 30（越窗结束 3 步）"
+          },
+          {
+            "step_no": 8,
+            "step_id": "ALPHA-SP-INJ",
+            "service": "shore_power",
+            "phase": "inject",
+            "requested_time": 5,
+            "duration_ticks": 2,
+            "note": "请求时刻 5 早于岸电协同窗口起点 9（越窗开始 4 步），且晚于……早于上游 BP"
+          }
+        ]
+      },
+      {
+        "id": "beta",
+        "label": "高等级聚焦·分级注入",
+        "strategy": "grade_focused",
+        "seed_salt": 9202,
+        "generation": "seeded_anchor_construction",
+        "coverage_note": "聚焦 P1/P2 高等级服务（4 个），按业务等级组织候选序列",
+        "steps": [
+          {
+            "step_no": 1,
+            "step_id": "BETA-BP-INJ",
+            "service": "berth_plan",
+            "phase": "inject",
+            "requested_time": 26,
+            "duration_ticks": 3,
+            "note": "锚点：请求时刻等于泊位计划窗口结束 26（边界样本）"
+          },
+          {
+            "step_no": 2,
+            "step_id": "BETA-CM-INJ",
+            "service": "cable_monitor",
+            "phase": "inject",
+            "requested_time": 18,
+            "duration_ticks": 3,
+            "note": "缆绳监测注入"
+          },
+          {
+            "step_no": 3,
+            "step_id": "BETA-CM-VER",
+            "service": "cable_monitor",
+            "phase": "verify",
+            "requested_time": 15,
+            "duration_ticks": 2,
+            "note": "验证相位请求时刻早于注入（同服务相位逆序 3 步）"
+          },
+          {
+            "step_no": 4,
+            "step_id": "BETA-CM-RES",
+            "service": "cable_monitor",
+            "phase": "restore",
+            "requested_time": 12,
+            "duration_ticks": 2,
+            "note": "恢复相位请求时刻早于验证（同服务相位逆序 3 步）"
+          },
+          {
+            "step_no": 5,
+            "step_id": "BETA-LI-INJ",
+            "service": "loading_instruction",
+            "phase": "inject",
+            "requested_time": 20,
+            "duration_ticks": 3,
+            "note": "装卸指令注入，请求时刻恰为窗口中心 20"
+          },
+          {
+            "step_no": 6,
+            "step_id": "BETA-LI-VER",
+            "service": "loading_instruction",
+            "phase": "verify",
+            "requested_time": 10,
+            "duration_ticks": 2,
+            "note": "验证请求时刻 10 早于窗口起点 12（越窗开始 2 步）且晚于……早于注入相位"
+          },
+          {
+            "step_no": 7,
+            "step_id": "BETA-CD-INJ",
+            "service": "crane_dispatch",
+            "phase": "inject",
+            "requested_time": 24,
+            "duration_ticks": 4,
+            "note": "岸桥调度注入，动作区间 [24,28)"
+          },
+          {
+            "step_no": 8,
+            "step_id": "BETA-CD-VER",
+            "service": "crane_dispatch",
+            "phase": "verify",
+            "requested_time": 25,
+            "duration_ticks": 3,
+            "note": "验证动作区间 [25,28) 与 #7 重叠 3 个逻辑时刻"
+          }
+        ]
+      }
+    ]
+  }
+}

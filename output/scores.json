@@ -1,0 +1,305 @@
+{
+  "schema": "port-drill/scores@1",
+  "scoring_declaration": {
+    "weights": {
+      "downtime": 0.35,
+      "coverage": 0.35,
+      "switch_success": 0.3
+    },
+    "downtime": {
+      "reference_ticks": 60,
+      "direction": "lower_is_better",
+      "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+    },
+    "coverage": {
+      "service_weight": 0.6,
+      "edge_weight": 0.4,
+      "grade_factor": {
+        "1": 1.5,
+        "2": 1.0,
+        "3": 0.7
+      },
+      "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+    },
+    "switch_success": {
+      "center_tolerance_ticks": 0,
+      "formula": "success_score = center_hit_steps / total_steps"
+    },
+    "priority": {
+      "formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "tie_break": [
+        "priority_desc",
+        "grade_asc",
+        "service_id_asc"
+      ]
+    },
+    "group_tie_break": [
+      "total_score_desc",
+      "success_score_desc",
+      "group_id_asc"
+    ]
+  },
+  "impact_metrics": {
+    "downtime_ticks": 49,
+    "downtime_reference_ticks": 60,
+    "downtime_score": 0.183333,
+    "affected_service_count": 6,
+    "total_service_count": 6,
+    "affected_services": [
+      "cable_monitor",
+      "berth_plan",
+      "vessel_track",
+      "loading_instruction",
+      "crane_dispatch",
+      "shore_power"
+    ],
+    "service_coverage_ratio": 1.0,
+    "weighted_edge_reach_ratio": 1.0,
+    "weighted_edge_numerator": 10.2,
+    "weighted_edge_denominator": 10.2,
+    "reachable_edges": [
+      "E_CM_BP",
+      "E_VT_BP",
+      "E_CM_LI",
+      "E_BP_LI",
+      "E_LI_CD",
+      "E_BP_CD",
+      "E_BP_SP",
+      "E_VT_LI"
+    ],
+    "coverage_score": 1.0
+  },
+  "group_scores": [
+    {
+      "group_id": "alpha",
+      "group_label": "全链路覆盖·依赖顺推",
+      "strategy": "topo_full",
+      "weights": {
+        "downtime": 0.35,
+        "coverage": 0.35,
+        "switch_success": 0.3
+      },
+      "components": {
+        "downtime": {
+          "raw_value": 49,
+          "unit": "merged_span_ticks_total",
+          "component_score": 0.183333,
+          "weighted_contribution": 0.064167,
+          "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+        },
+        "coverage": {
+          "raw_value": {
+            "affected_services": 6,
+            "total_services": 6,
+            "service_ratio": 1.0,
+            "weighted_edge_reach_ratio": 1.0
+          },
+          "component_score": 1.0,
+          "weighted_contribution": 0.35,
+          "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+        },
+        "switch_success": {
+          "raw_value": {
+            "center_hits": 5,
+            "step_count": 8
+          },
+          "component_score": 0.625,
+          "weighted_contribution": 0.1875,
+          "formula": "success_score = center_hit_steps / total_steps"
+        }
+      },
+      "total_score": 0.6017,
+      "raw_conflict_count": 5,
+      "conflict_counts": {
+        "overlap_in_window": 1,
+        "dependency_reversed": 2,
+        "out_of_window_end": 1,
+        "out_of_window_start": 1
+      },
+      "residual_conflict_count": 0,
+      "feasible": true
+    },
+    {
+      "group_id": "beta",
+      "group_label": "高等级聚焦·分级注入",
+      "strategy": "grade_focused",
+      "weights": {
+        "downtime": 0.35,
+        "coverage": 0.35,
+        "switch_success": 0.3
+      },
+      "components": {
+        "downtime": {
+          "raw_value": 49,
+          "unit": "merged_span_ticks_total",
+          "component_score": 0.183333,
+          "weighted_contribution": 0.064167,
+          "formula": "downtime_score = max(0, 1 - total_merged_span_ticks / reference_ticks)"
+        },
+        "coverage": {
+          "raw_value": {
+            "affected_services": 6,
+            "total_services": 6,
+            "service_ratio": 1.0,
+            "weighted_edge_reach_ratio": 1.0
+          },
+          "component_score": 1.0,
+          "weighted_contribution": 0.35,
+          "formula": "coverage_score = service_weight * affected_services/total_services + edge_weight * weighted_reachable_edges/weighted_all_edges"
+        },
+        "switch_success": {
+          "raw_value": {
+            "center_hits": 4,
+            "step_count": 8
+          },
+          "component_score": 0.5,
+          "weighted_contribution": 0.15,
+          "formula": "success_score = center_hit_steps / total_steps"
+        }
+      },
+      "total_score": 0.5642,
+      "raw_conflict_count": 7,
+      "conflict_counts": {
+        "dependency_reversed": 5,
+        "out_of_window_start": 1,
+        "overlap_in_window": 1
+      },
+      "residual_conflict_count": 0,
+      "feasible": true
+    }
+  ],
+  "action_priorities": [
+    {
+      "action_id": "ACT-BERTH_PLAN",
+      "service": "berth_plan",
+      "service_name": "泊位计划",
+      "region": "berth",
+      "region_name": "泊位作业区",
+      "owner_team": "泊位调度班组",
+      "business_grade": 1,
+      "criticality": "P1",
+      "merged_outage_span_ticks": 11,
+      "downstream_edge_count": 3,
+      "grade_factor": 1.5,
+      "priority_score": 72.0,
+      "window": [
+        10,
+        26
+      ],
+      "planned_switch_time": 18,
+      "action": "在窗口内对 泊位计划 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 1
+    },
+    {
+      "action_id": "ACT-CABLE_MONITOR",
+      "service": "cable_monitor",
+      "service_name": "缆绳张力监测",
+      "region": "mooring",
+      "region_name": "缆绳系泊区",
+      "owner_team": "缆绳监测班组",
+      "business_grade": 1,
+      "criticality": "P1",
+      "merged_outage_span_ticks": 14,
+      "downstream_edge_count": 2,
+      "grade_factor": 1.5,
+      "priority_score": 67.5,
+      "window": [
+        8,
+        22
+      ],
+      "planned_switch_time": 15,
+      "action": "在窗口内对 缆绳张力监测 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 2
+    },
+    {
+      "action_id": "ACT-LOADING_INSTRUCTION",
+      "service": "loading_instruction",
+      "service_name": "装卸指令",
+      "region": "cargo",
+      "region_name": "装卸作业区",
+      "owner_team": "装卸指挥班组",
+      "business_grade": 1,
+      "criticality": "P1",
+      "merged_outage_span_ticks": 9,
+      "downstream_edge_count": 1,
+      "grade_factor": 1.5,
+      "priority_score": 30.0,
+      "window": [
+        12,
+        28
+      ],
+      "planned_switch_time": 20,
+      "action": "在窗口内对 装卸指令 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 3
+    },
+    {
+      "action_id": "ACT-VESSEL_TRACK",
+      "service": "vessel_track",
+      "service_name": "船舶轨迹汇总",
+      "region": "track",
+      "region_name": "船舶航迹区",
+      "owner_team": "航迹值守班组",
+      "business_grade": 2,
+      "criticality": "P2",
+      "merged_outage_span_ticks": 3,
+      "downstream_edge_count": 2,
+      "grade_factor": 1.0,
+      "priority_score": 12.0,
+      "window": [
+        6,
+        20
+      ],
+      "planned_switch_time": 13,
+      "action": "在窗口内对 船舶轨迹汇总 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 4
+    },
+    {
+      "action_id": "ACT-CRANE_DISPATCH",
+      "service": "crane_dispatch",
+      "service_name": "岸桥调度",
+      "region": "cargo",
+      "region_name": "装卸作业区",
+      "owner_team": "岸桥调度班组",
+      "business_grade": 2,
+      "criticality": "P2",
+      "merged_outage_span_ticks": 7,
+      "downstream_edge_count": 0,
+      "grade_factor": 1.0,
+      "priority_score": 8.0,
+      "window": [
+        14,
+        30
+      ],
+      "planned_switch_time": 22,
+      "action": "在窗口内对 岸桥调度 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 5
+    },
+    {
+      "action_id": "ACT-SHORE_POWER",
+      "service": "shore_power",
+      "service_name": "岸电协同",
+      "region": "utility",
+      "region_name": "岸电保障区",
+      "owner_team": "岸电保障班组",
+      "business_grade": 3,
+      "criticality": "P3",
+      "merged_outage_span_ticks": 5,
+      "downstream_edge_count": 0,
+      "grade_factor": 0.7,
+      "priority_score": 4.2,
+      "window": [
+        9,
+        21
+      ],
+      "planned_switch_time": 18,
+      "action": "在窗口内对 岸电协同 执行故障注入与切换验证",
+      "priority_formula": "priority = grade_factor(grade) * (1 + service_merged_span_ticks) * (1 + downstream_edge_count)",
+      "priority_rank": 6
+    }
+  ]
+}

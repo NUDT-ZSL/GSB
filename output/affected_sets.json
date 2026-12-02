@@ -1,0 +1,903 @@
+{
+  "schema": "port-drill/affected-sets@1",
+  "seed": 20261203,
+  "ordering_rule": "同一时刻先 state_switch 后 recovery；同类型按事件 id 字典序",
+  "processed_event_order": [
+    {
+      "sequence_index": 1,
+      "event_id": "EVT-ST-01",
+      "time": 3,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "target_service": "berth_plan",
+      "effect": "none"
+    },
+    {
+      "sequence_index": 2,
+      "event_id": "EVT-ALM-01",
+      "time": 4,
+      "kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "target_service": "cable_monitor",
+      "effect": "disable"
+    },
+    {
+      "sequence_index": 3,
+      "event_id": "EVT-ST-02",
+      "time": 5,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "target_service": "cable_monitor",
+      "effect": "none"
+    },
+    {
+      "sequence_index": 4,
+      "event_id": "EVT-ST-10",
+      "time": 10,
+      "kind": "state_switch",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE",
+      "target_service": "vessel_track",
+      "effect": "disable"
+    },
+    {
+      "sequence_index": 5,
+      "event_id": "EVT-ST-05",
+      "time": 12,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "target_service": "cable_monitor",
+      "effect": "none"
+    },
+    {
+      "sequence_index": 6,
+      "event_id": "EVT-RCV-01",
+      "time": 12,
+      "kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "target_service": "cable_monitor",
+      "effect": "recover"
+    },
+    {
+      "sequence_index": 7,
+      "event_id": "EVT-RCV-02",
+      "time": 13,
+      "kind": "recovery",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE",
+      "target_service": "vessel_track",
+      "effect": "recover"
+    },
+    {
+      "sequence_index": 8,
+      "event_id": "EVT-ALM-03",
+      "time": 18,
+      "kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "target_service": "cable_monitor",
+      "effect": "disable"
+    },
+    {
+      "sequence_index": 9,
+      "event_id": "EVT-ST-20",
+      "time": 20,
+      "kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD",
+      "target_service": "berth_plan",
+      "effect": "none"
+    },
+    {
+      "sequence_index": 10,
+      "event_id": "EVT-RCV-03",
+      "time": 24,
+      "kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT",
+      "target_service": "cable_monitor",
+      "effect": "recover"
+    }
+  ],
+  "event_snapshots": [
+    {
+      "sequence_index": 1,
+      "time": 3,
+      "affected_services": [],
+      "affected_count": 0,
+      "chains": [],
+      "service_chain": {},
+      "event_id": "EVT-ST-01",
+      "event_kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT"
+    },
+    {
+      "sequence_index": 2,
+      "time": 4,
+      "affected_services": [
+        "cable_monitor"
+      ],
+      "affected_count": 1,
+      "chains": [
+        {
+          "chain_id": "CH-001",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        }
+      ],
+      "service_chain": {
+        "cable_monitor": [
+          "cable_monitor"
+        ]
+      },
+      "event_id": "EVT-ALM-01",
+      "event_kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT"
+    },
+    {
+      "sequence_index": 3,
+      "time": 5,
+      "affected_services": [
+        "cable_monitor"
+      ],
+      "affected_count": 1,
+      "chains": [
+        {
+          "chain_id": "CH-003",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        }
+      ],
+      "service_chain": {
+        "cable_monitor": [
+          "cable_monitor"
+        ]
+      },
+      "event_id": "EVT-ST-02",
+      "event_kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD"
+    },
+    {
+      "sequence_index": 4,
+      "time": 10,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ],
+      "affected_count": 6,
+      "chains": [
+        {
+          "chain_id": "CH-024",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-025",
+          "services": [
+            "vessel_track"
+          ],
+          "edge_ids": [],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-026",
+          "services": [
+            "cable_monitor",
+            "berth_plan"
+          ],
+          "edge_ids": [
+            "E_CM_BP"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-027",
+          "services": [
+            "cable_monitor",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_CM_LI"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-028",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_CD"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-029",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_LI"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-030",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "shore_power"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_SP"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-031",
+          "services": [
+            "cable_monitor",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-032",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "cable_monitor"
+        }
+      ],
+      "service_chain": {
+        "berth_plan": [
+          "cable_monitor",
+          "berth_plan"
+        ],
+        "cable_monitor": [
+          "cable_monitor"
+        ],
+        "crane_dispatch": [
+          "cable_monitor",
+          "berth_plan",
+          "crane_dispatch"
+        ],
+        "loading_instruction": [
+          "cable_monitor",
+          "loading_instruction"
+        ],
+        "shore_power": [
+          "cable_monitor",
+          "berth_plan",
+          "shore_power"
+        ],
+        "vessel_track": [
+          "vessel_track"
+        ]
+      },
+      "event_id": "EVT-ST-10",
+      "event_kind": "state_switch",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE"
+    },
+    {
+      "sequence_index": 5,
+      "time": 12,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ],
+      "affected_count": 6,
+      "chains": [
+        {
+          "chain_id": "CH-051",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-052",
+          "services": [
+            "vessel_track"
+          ],
+          "edge_ids": [],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-053",
+          "services": [
+            "cable_monitor",
+            "berth_plan"
+          ],
+          "edge_ids": [
+            "E_CM_BP"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-054",
+          "services": [
+            "cable_monitor",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_CM_LI"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-055",
+          "services": [
+            "vessel_track",
+            "berth_plan"
+          ],
+          "edge_ids": [
+            "E_VT_BP"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-056",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_CD"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-057",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_LI"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-058",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "shore_power"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_SP"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-059",
+          "services": [
+            "cable_monitor",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-060",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_CD"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-061",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_LI"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-062",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "shore_power"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_SP"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-063",
+          "services": [
+            "cable_monitor",
+            "berth_plan",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_CM_BP",
+            "E_BP_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-064",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "vessel_track"
+        }
+      ],
+      "service_chain": {
+        "berth_plan": [
+          "cable_monitor",
+          "berth_plan"
+        ],
+        "cable_monitor": [
+          "cable_monitor"
+        ],
+        "crane_dispatch": [
+          "cable_monitor",
+          "berth_plan",
+          "crane_dispatch"
+        ],
+        "loading_instruction": [
+          "cable_monitor",
+          "loading_instruction"
+        ],
+        "shore_power": [
+          "cable_monitor",
+          "berth_plan",
+          "shore_power"
+        ],
+        "vessel_track": [
+          "vessel_track"
+        ]
+      },
+      "event_id": "EVT-ST-05",
+      "event_kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT"
+    },
+    {
+      "sequence_index": 6,
+      "time": 12,
+      "affected_services": [
+        "berth_plan",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ],
+      "affected_count": 5,
+      "chains": [
+        {
+          "chain_id": "CH-065",
+          "services": [
+            "vessel_track"
+          ],
+          "edge_ids": [],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-066",
+          "services": [
+            "vessel_track",
+            "berth_plan"
+          ],
+          "edge_ids": [
+            "E_VT_BP"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-067",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_CD"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-068",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "loading_instruction"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_LI"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-069",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "shore_power"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_SP"
+          ],
+          "root_service": "vessel_track"
+        },
+        {
+          "chain_id": "CH-070",
+          "services": [
+            "vessel_track",
+            "berth_plan",
+            "loading_instruction",
+            "crane_dispatch"
+          ],
+          "edge_ids": [
+            "E_VT_BP",
+            "E_BP_LI",
+            "E_LI_CD"
+          ],
+          "root_service": "vessel_track"
+        }
+      ],
+      "service_chain": {
+        "berth_plan": [
+          "vessel_track",
+          "berth_plan"
+        ],
+        "crane_dispatch": [
+          "vessel_track",
+          "berth_plan",
+          "crane_dispatch"
+        ],
+        "loading_instruction": [
+          "vessel_track",
+          "berth_plan",
+          "loading_instruction"
+        ],
+        "shore_power": [
+          "vessel_track",
+          "berth_plan",
+          "shore_power"
+        ],
+        "vessel_track": [
+          "vessel_track"
+        ]
+      },
+      "event_id": "EVT-RCV-01",
+      "event_kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT"
+    },
+    {
+      "sequence_index": 7,
+      "time": 13,
+      "affected_services": [],
+      "affected_count": 0,
+      "chains": [],
+      "service_chain": {},
+      "event_id": "EVT-RCV-02",
+      "event_kind": "recovery",
+      "berth_id": "B03",
+      "state_id": "S_DEPARTURE"
+    },
+    {
+      "sequence_index": 8,
+      "time": 18,
+      "affected_services": [
+        "cable_monitor"
+      ],
+      "affected_count": 1,
+      "chains": [
+        {
+          "chain_id": "CH-077",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        }
+      ],
+      "service_chain": {
+        "cable_monitor": [
+          "cable_monitor"
+        ]
+      },
+      "event_id": "EVT-ALM-03",
+      "event_kind": "cable_alarm",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD"
+    },
+    {
+      "sequence_index": 9,
+      "time": 20,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor"
+      ],
+      "affected_count": 2,
+      "chains": [
+        {
+          "chain_id": "CH-080",
+          "services": [
+            "cable_monitor"
+          ],
+          "edge_ids": [],
+          "root_service": "cable_monitor"
+        },
+        {
+          "chain_id": "CH-081",
+          "services": [
+            "cable_monitor",
+            "berth_plan"
+          ],
+          "edge_ids": [
+            "E_CM_BP"
+          ],
+          "root_service": "cable_monitor"
+        }
+      ],
+      "service_chain": {
+        "berth_plan": [
+          "cable_monitor",
+          "berth_plan"
+        ],
+        "cable_monitor": [
+          "cable_monitor"
+        ]
+      },
+      "event_id": "EVT-ST-20",
+      "event_kind": "state_switch",
+      "berth_id": "B01",
+      "state_id": "S_EMERGENCY_HOLD"
+    },
+    {
+      "sequence_index": 10,
+      "time": 24,
+      "affected_services": [],
+      "affected_count": 0,
+      "chains": [],
+      "service_chain": {},
+      "event_id": "EVT-RCV-03",
+      "event_kind": "recovery",
+      "berth_id": "B01",
+      "state_id": "S_MOORED_NIGHT"
+    }
+  ],
+  "moment_affected": [
+    {
+      "time": 3,
+      "affected_services": []
+    },
+    {
+      "time": 4,
+      "affected_services": [
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 5,
+      "affected_services": [
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 6,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 7,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "loading_instruction"
+      ]
+    },
+    {
+      "time": 8,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction"
+      ]
+    },
+    {
+      "time": 9,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power"
+      ]
+    },
+    {
+      "time": 10,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ]
+    },
+    {
+      "time": 11,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ]
+    },
+    {
+      "time": 12,
+      "affected_services": [
+        "berth_plan",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power",
+        "vessel_track"
+      ]
+    },
+    {
+      "time": 13,
+      "affected_services": []
+    },
+    {
+      "time": 14,
+      "affected_services": []
+    },
+    {
+      "time": 15,
+      "affected_services": []
+    },
+    {
+      "time": 16,
+      "affected_services": []
+    },
+    {
+      "time": 17,
+      "affected_services": []
+    },
+    {
+      "time": 18,
+      "affected_services": [
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 19,
+      "affected_services": [
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 20,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor"
+      ]
+    },
+    {
+      "time": 21,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "loading_instruction"
+      ]
+    },
+    {
+      "time": 22,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction"
+      ]
+    },
+    {
+      "time": 23,
+      "affected_services": [
+        "berth_plan",
+        "cable_monitor",
+        "crane_dispatch",
+        "loading_instruction",
+        "shore_power"
+      ]
+    },
+    {
+      "time": 24,
+      "affected_services": []
+    }
+  ]
+}
