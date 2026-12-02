@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>闸站时间轮诊断</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #607080;
+      --paper: #f4f7f8;
+      --panel: #ffffff;
+      --line: #dbe3e7;
+      --accent: #00796b;
+      --accent-soft: #d9f0ec;
+      --warn: #a34a16;
+      --warn-soft: #fff0e5;
+      --bad: #a3262e;
+      --bad-soft: #fde9eb;
+      --good: #236c3a;
+      --good-soft: #e6f4ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(0,121,107,.08), transparent 30rem),
+        var(--paper);
+      font: 14px/1.55 "IBM Plex Sans", "Noto Sans SC", "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 28px clamp(18px, 4vw, 52px) 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(10px);
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 34px); letter-spacing: -.02em; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    h3 { margin: 18px 0 8px; font-size: 15px; }
+    p { margin: 6px 0; }
+    code, .mono { font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace; }
+    main { padding: 24px clamp(18px, 4vw, 52px) 64px; max-width: 1500px; margin: 0 auto; }
+    .muted { color: var(--muted); }
+    .grid { display: grid; gap: 16px; }
+    .cards { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+    .card, section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 8px 26px rgba(23,33,43,.045);
+    }
+    .card { padding: 16px 18px; }
+    .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .card .value { font-size: 28px; font-weight: 700; margin-top: 5px; }
+    section { padding: 20px; margin-top: 18px; overflow: hidden; }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafb; position: sticky; top: 0; }
+    tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: .02em;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .pill.delivered { background: var(--good-soft); color: var(--good); }
+    .pill.canceled { background: var(--bad-soft); color: var(--bad); }
+    .pill.rounds { background: var(--warn-soft); color: var(--warn); }
+    .timeline { display: grid; gap: 10px; }
+    .step { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .step-head {
+      display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+      padding: 11px 14px; background: #f9fbfb;
+    }
+    .step-body { padding: 12px 14px; display: grid; gap: 8px; }
+    .tick { border-left: 3px solid var(--accent); padding: 3px 0 3px 12px; }
+    .candidates { color: var(--muted); font-size: 12px; }
+    .ok { color: var(--good); font-weight: 700; }
+    .fail { color: var(--bad); font-weight: 700; }
+    .formula { padding: 12px 14px; background: #f7f9fa; border: 1px dashed var(--line); border-radius: 10px; overflow-x: auto; }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
+    .notice {
+      padding: 16px 18px; border-radius: 12px; background: var(--bad-soft);
+      color: var(--bad); border: 1px solid #f3c3c8;
+    }
+    details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    @media (max-width: 760px) {
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 720px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>闸站遥测延迟投递 · 时间轮诊断</h1>
+  <p class="muted">按逻辑时刻逐槽回放挂入、圈数、取消过滤与投递判定。</p>
+</header>
+<main>
+{% if error %}
+  <div class="notice">
+    <strong>无法读取状态库</strong>
+    <p>{{ error }}</p>
+    <p>请先执行 <code>gate-wheel run --workspace ...</code>。</p>
+  </div>
+{% else %}
+  <div class="grid cards">
+    <div class="card"><div class="label">当前逻辑时刻</div><div class="value mono">{{ trace.final_state.current_minute }}</div></div>
+    <div class="card"><div class="label">指针位置</div><div class="value mono">{{ trace.final_state.pointer }} / {{ trace.config.slots }}</div></div>
+    <div class="card"><div class="label">投递</div><div class="value">{{ trace.summary.deliveries }}</div></div>
+    <div class="card"><div class="label">取消</div><div class="value">{{ trace.summary.cancellations }}</div></div>
+    <div class="card"><div class="label">槽内活动消息</div><div class="value">{{ trace.summary.active_slot_messages }}</div></div>
+    <div class="card"><div class="label">核验</div><div class="value {% if trace.verification.ok %}ok{% else %}fail{% endif %}">{% if trace.verification.ok %}PASS{% else %}FAIL{% endif %}</div></div>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <h2>规格与折算公式</h2>
+      <span class="muted mono">slots={{ trace.config.slots }} · tick={{ trace.config.tick_minutes }}m</span>
+    </div>
+    <div class="formula mono">{{ trace.formula }}</div>
+    <details>
+      <summary>核验明细</summary>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+          {% for key, value in trace.verification.items() %}
+            {% if key != "ok" %}
+            <tr><td class="mono">{{ key }}</td><td class="{% if value %}ok{% else %}fail{% endif %}">{{ value }}</td></tr>
+            {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>挂入记录</h2>
+      <span class="muted">{{ trace.insertions|length }} 条</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>告警</th><th>闸站 / 测点</th><th>逻辑时刻</th>
+            <th>延迟</th><th>到期</th><th>槽位</th><th>圈数</th><th>公式</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for item in trace.insertions %}
+          <tr>
+            <td class="mono">{{ item.alarm_id }}</td>
+            <td>{{ item.station_id }} / {{ item.sensor_id }}</td>
+            <td class="mono">{{ item.created_minute }}</td>
+            <td class="mono">{{ item.delay_minutes }}m</td>
+            <td class="mono">{{ item.due_minute }}</td>
+            <td class="mono">{{ item.slot }}</td>
+            <td class="mono">{{ item.rounds }}</td>
+            <td class="mono muted">{{ item.formula }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">尚无挂入记录</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>推进轨迹</h2>
+      <span class="muted">{{ trace.steps|length }} 步</span>
+    </div>
+    <div class="timeline">
+    {% for step in trace.steps %}
+      <div class="step">
+        <div class="step-head">
+          <strong class="mono">#{{ step.seq }}</strong>
+          <span class="mono">{{ step.from_minute }} → {{ step.to_minute }} 分钟</span>
+          <span>指针 <code>{{ step.pointer_before }} → {{ step.pointer_after }}</code></span>
+          <span class="muted">经过槽位 <code>{{ step.traversed_slots|join(" → ") }}</code></span>
+        </div>
+        <div class="step-body">
+        {% for tick in step.ticks %}
+          <div class="tick">
+            <div>
+              <code>t={{ tick.scan_minute }}</code> 扫描槽位 <code>{{ tick.slot }}</code>
+              {% if tick.candidates %}
+                <span class="candidates">候选: {% for candidate in tick.candidates %}{{ candidate.alarm_id }}{% if not loop.last %}, {% endif %}{% endfor %}</span>
+              {% else %}
+                <span class="candidates">候选: 无</span>
+              {% endif %}
+            </div>
+            {% for judgment in tick.judgments %}
+              <div class="candidates">
+                <span class="pill {% if judgment.outcome == 'DELIVERED' %}delivered{% elif judgment.outcome == 'CANCELED_FILTERED' %}canceled{% elif judgment.outcome == 'ROUNDS_REMAIN' %}rounds{% endif %}">{{ judgment.outcome }}</span>
+                <code>{{ judgment.alarm_id }}</code>
+                圈数 {{ judgment.rounds_before }} → {{ judgment.rounds_after }};
+                {{ judgment.basis }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="empty">尚无推进步骤</div>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>投递序列</h2>
+      <span class="muted">{{ trace.deliveries|length }} 条</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>顺序</th><th>告警</th><th>投递时刻</th><th>固定到期</th><th>槽位</th><th>挂入序号</th><th>判定依据</th></tr>
+        </thead>
+        <tbody>
+        {% for item in trace.deliveries %}
+          <tr>
+            <td class="mono">{{ item.seq }}</td>
+            <td class="mono">{{ item.alarm_id }}</td>
+            <td class="mono">{{ item.delivery_minute }}</td>
+            <td class="mono">{{ item.due_minute }}</td>
+            <td class="mono">{{ item.slot }}</td>
+            <td class="mono">{{ item.insert_seq }}</td>
+            <td>{{ item.basis }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="empty">尚无投递</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>取消清单与最终槽位</h2>
+      <span class="muted">{{ trace.cancellations|length }} 条取消</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>告警</th><th>闸站 / 测点</th><th>取消时刻</th><th>到期</th><th>槽位</th><th>取消时圈数</th><th>依据</th></tr>
+        </thead>
+        <tbody>
+        {% for item in trace.cancellations %}
+          <tr>
+            <td class="mono">{{ item.alarm_id }}</td>
+            <td>{{ item.station_id }} / {{ item.sensor_id }}</td>
+            <td class="mono">{{ item.canceled_minute }}</td>
+            <td class="mono">{{ item.due_minute }}</td>
+            <td class="mono">{{ item.slot }}</td>
+            <td class="mono">{{ item.rounds }}</td>
+            <td>{{ item.basis }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="empty">尚无取消</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <h3>最终槽位挂载</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>槽位</th><th>活动消息</th></tr></thead>
+        <tbody>
+        {% for slot, messages in trace.slots.items() %}
+          <tr>
+            <td class="mono">{{ slot }}</td>
+            <td>
+              {% if messages %}
+                {% for message in messages %}
+                  <code>{{ message.alarm_id }}</code> / 到期 {{ message.due_minute }} / 圈数 {{ message.rounds }} / {{ message.status }}{% if not loop.last %}<br>{% endif %}
+                {% endfor %}
+              {% else %}<span class="muted">空</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>重启接续说明</h2>
+      <span class="muted mono">resumed={{ trace.resume.resumed|default(false) }}</span>
+    </div>
+    {% if trace.resume %}
+      <p class="mono">从逻辑时刻 {{ trace.resume.from_logical_minute }} / 指针 {{ trace.resume.from_pointer }} 接续</p>
+      <p>{{ trace.resume.continuation_rule }}</p>
+      <p class="mono muted">{{ trace.resume.slot_basis }}</p>
+      {% if trace.resume.first_step %}
+        <p>接续后首步：<code>{{ trace.resume.first_step.from_minute }} → {{ trace.resume.first_step.to_minute }}</code>，槽位 <code>{{ trace.resume.first_step.traversed_slots|join(", ") }}</code></p>
+      {% endif %}
+      {% if trace.resume.first_event_application %}
+        <p>当前时刻先应用事件：<code>{{ trace.resume.first_event_application.event_ids|join(", ") }}</code></p>
+      {% endif %}
+    {% else %}
+      <p class="muted">尚无接续记录。</p>
+    {% endif %}
+  </section>
+{% endif %}
+</main>
+</body>
+</html>
+

@@ -17,3 +17,67 @@
 
 验收：
 用手工推导的小型时间轮逐条核对槽位、圈数与到期时刻，并验证同槽多消息、跨圈与取消样本的投递序列及重启续算一致。
+
+---
+
+## 本机实现
+
+本仓库已实现 `gate_wheel` 延迟投递内核、确定性样本生成器、SQLite 断点续算、Flask 本机诊断视图与验收测试。详细公式和手工核对表见 `docs/DESIGN.md`。
+
+### 快速开始
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m gate_wheel generate --workspace workspace --seed 20261203 --reset-state
+python3 -m gate_wheel validate --workspace workspace
+python3 -m gate_wheel run --workspace workspace
+python3 -m gate_wheel status --workspace workspace
+pytest -q
+```
+
+诊断视图：
+
+```bash
+python3 -m gate_wheel serve --workspace workspace --host 127.0.0.1 --port 5000
+# 浏览器打开 http://127.0.0.1:5000/
+```
+
+也可直接使用 Flask 入口：
+
+```bash
+flask --app app run --host 127.0.0.1 --port 5000
+```
+
+也可以安装命令行入口后使用 `gate-wheel`：
+
+```bash
+python3 -m pip install -e .
+gate-wheel run --workspace workspace
+```
+
+### 关键产物
+
+- `workspace/wheel_spec.json`：8 槽、5 分钟刻度的确定性规格。
+- `workspace/event_stream.json`：固定种子生成的 8 条超限和 2 条恢复取消事件。
+- `workspace/manifest.json`：规格与事件流的 SHA-256，用于逐位复现核验。
+- `workspace/state.db`：SQLite 指针、槽状态、事件游标和全量判定轨迹。
+- `workspace/run_trace.json`：挂入、逐槽推进、逐消息判定、投递、取消与重启接续说明。
+
+### 核心公式
+
+```text
+target_step = (logical_minute - start_minute) / tick_minutes
+            + delay_minutes / tick_minutes
+slot        = target_step % slots
+rounds      = floor((delay_minutes / tick_minutes - 1) / slots)
+due_minute  = logical_minute + delay_minutes
+```
+
+`rounds` 表示挂入后到到期扫描前还会提前经过同槽的次数。每次提前经过时递减，圈数归零的首次扫描必然在固定到期时刻，因此投递不会因同槽竞争提前或延后。
+
+### 业务码
+
+- `E_CONFIG`：时间轮槽数、刻度、起始时刻、指针或 SQLite 规格冲突。
+- `E_EVENT`：事件时刻、延迟、引用、重复 ID、已处理事件指纹等冲突。
+
+错误会同时输出到 stderr 与 `workspace/diagnostics.json`，并携带冲突字段和事件标识。
