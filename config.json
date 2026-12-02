@@ -1,0 +1,261 @@
+{
+  "seed": 20261203,
+  "sampling": {
+    "grid_step_seconds": 30,
+    "timeline_start_seconds": 0,
+    "timeline_end_seconds": 3600,
+    "holdout_start_seconds": 2760,
+    "alignment": "nearest"
+  },
+  "paths": {
+    "measurements": "data/measurements.json",
+    "raw_csv": "data/raw_measurements.csv",
+    "truth": "data/truth.json",
+    "output_dir": "reports"
+  },
+  "generator": {
+    "base_online_users": 64,
+    "peak_online_users": 260,
+    "offline_drop_probability": 0.4,
+    "duplicate_probability": 0.055,
+    "profile": {
+      "base_load": 0.3,
+      "plateau_load": 0.58,
+      "peak_load": 1.0
+    },
+    "noise": {
+      "utilization_sigma": 0.0035,
+      "throughput_cv": 0.018,
+      "latency_cv": 0.02
+    },
+    "terminals": [
+      {
+        "id": "T-01",
+        "sample_seconds": 30,
+        "jitter_seconds": 2.0,
+        "offline_windows": [[660, 900]]
+      },
+      {
+        "id": "T-02",
+        "sample_seconds": 30,
+        "jitter_seconds": 2.5,
+        "offline_windows": [[1260, 1530]]
+      },
+      {
+        "id": "T-03",
+        "sample_seconds": 30,
+        "jitter_seconds": 1.5,
+        "offline_windows": [[1980, 2310]]
+      },
+      {
+        "id": "T-04",
+        "sample_seconds": 30,
+        "jitter_seconds": 2.0,
+        "offline_windows": [[2580, 2820]]
+      },
+      {
+        "id": "T-05",
+        "sample_seconds": 30,
+        "jitter_seconds": 2.8,
+        "offline_windows": [[3060, 3300]]
+      }
+    ],
+    "resource_disturbances": {
+      "action_scoring": [
+        {
+          "terminal_id": "T-03",
+          "window_seconds": [1500, 2430],
+          "drop_probability": 0.55
+        },
+        {
+          "terminal_id": "T-05",
+          "window_seconds": [2100, 2520],
+          "drop_probability": 0.35
+        }
+      ]
+    }
+  },
+  "resources": [
+    {
+      "id": "gpu_inference",
+      "name": "GPU 推理",
+      "quota": {
+        "capacity_rps": 420.0,
+        "description": "当前 GPU 推理配额"
+      },
+      "bucket": {
+        "min_utilization": 0.1,
+        "max_utilization": 1.0,
+        "width": 0.05,
+        "min_samples": 8
+      },
+      "truth": {
+        "knee_utilization": 0.72,
+        "throughput_linear_slope_rps": 380.0,
+        "throughput_asymptote_rps": 420.0,
+        "exponential_rate": 8.5,
+        "idle_utilization": 0.2,
+        "peak_utilization": 0.94,
+        "latency_base_ms": 22.0,
+        "latency_slow_slope_ms": 22.0,
+        "latency_break_utilization": 0.78,
+        "latency_extra_slope_ms": 760.0
+      },
+      "gap": {
+        "max_fraction": 0.055,
+        "sensitivity_strengths": [0.0, 0.25, 0.5, 1.0],
+        "sensitivity_levels": {
+          "low_knee_span": 0.02,
+          "low_asymptote_relative_span": 0.05,
+          "high_knee_span": 0.06,
+          "high_asymptote_relative_span": 0.12
+        }
+      },
+      "validation": {
+        "min_samples_per_bucket": 2,
+        "throughput_relative_tolerance": 0.08,
+        "latency_relative_tolerance": 0.2,
+        "truth_tolerance": {
+          "knee_absolute": 0.08,
+          "asymptote_relative": 0.15,
+          "backpressure_absolute": 0.10
+        }
+      }
+    },
+    {
+      "id": "session_access",
+      "name": "会话接入",
+      "quota": {
+        "capacity_rps": 320.0,
+        "description": "当前会话接入配额"
+      },
+      "bucket": {
+        "min_utilization": 0.1,
+        "max_utilization": 1.0,
+        "width": 0.05,
+        "min_samples": 8
+      },
+      "truth": {
+        "knee_utilization": 0.67,
+        "throughput_linear_slope_rps": 310.0,
+        "throughput_asymptote_rps": 320.0,
+        "exponential_rate": 9.5,
+        "idle_utilization": 0.18,
+        "peak_utilization": 0.86,
+        "latency_base_ms": 16.0,
+        "latency_slow_slope_ms": 18.0,
+        "latency_break_utilization": 0.73,
+        "latency_extra_slope_ms": 620.0
+      },
+      "gap": {
+        "max_fraction": 0.055,
+        "sensitivity_strengths": [0.0, 0.25, 0.5, 1.0],
+        "sensitivity_levels": {
+          "low_knee_span": 0.02,
+          "low_asymptote_relative_span": 0.05,
+          "high_knee_span": 0.06,
+          "high_asymptote_relative_span": 0.12
+        }
+      },
+      "validation": {
+        "min_samples_per_bucket": 2,
+        "throughput_relative_tolerance": 0.08,
+        "latency_relative_tolerance": 0.2,
+        "truth_tolerance": {
+          "knee_absolute": 0.08,
+          "asymptote_relative": 0.15,
+          "backpressure_absolute": 0.10
+        }
+      }
+    },
+    {
+      "id": "action_scoring",
+      "name": "动作评分",
+      "quota": {
+        "capacity_rps": 390.0,
+        "description": "当前动作评分配额"
+      },
+      "bucket": {
+        "min_utilization": 0.1,
+        "max_utilization": 1.0,
+        "width": 0.05,
+        "min_samples": 8
+      },
+      "truth": {
+        "knee_utilization": 0.75,
+        "throughput_linear_slope_rps": 330.0,
+        "throughput_asymptote_rps": 390.0,
+        "exponential_rate": 10.0,
+        "idle_utilization": 0.22,
+        "peak_utilization": 0.96,
+        "latency_base_ms": 28.0,
+        "latency_slow_slope_ms": 24.0,
+        "latency_break_utilization": 0.79,
+        "latency_extra_slope_ms": 880.0
+      },
+      "gap": {
+        "max_fraction": 0.055,
+        "sensitivity_strengths": [0.0, 0.25, 0.5, 1.0],
+        "sensitivity_levels": {
+          "low_knee_span": 0.02,
+          "low_asymptote_relative_span": 0.05,
+          "high_knee_span": 0.06,
+          "high_asymptote_relative_span": 0.12
+        }
+      },
+      "validation": {
+        "min_samples_per_bucket": 2,
+        "throughput_relative_tolerance": 0.08,
+        "latency_relative_tolerance": 0.2,
+        "truth_tolerance": {
+          "knee_absolute": 0.08,
+          "asymptote_relative": 0.15,
+          "backpressure_absolute": 0.10
+        }
+      }
+    }
+  ],
+  "safety": {
+    "rule": "min",
+    "no_expansion_headroom_ratio": 0.5
+  },
+  "capacity_tiers": [
+    {
+      "id": "C0",
+      "name": "当前配额",
+      "capacity_factor": 1.0
+    },
+    {
+      "id": "C1",
+      "name": "1.15 倍",
+      "capacity_factor": 1.15
+    },
+    {
+      "id": "C2",
+      "name": "1.30 倍",
+      "capacity_factor": 1.3
+    },
+    {
+      "id": "C3",
+      "name": "1.50 倍",
+      "capacity_factor": 1.5
+    },
+    {
+      "id": "C4",
+      "name": "2.00 倍",
+      "capacity_factor": 2.0
+    }
+  ],
+  "fitting": {
+    "knee_grid_step": 0.005,
+    "min_points_per_segment": [3, 2],
+    "latency_min_points_per_side": 3,
+    "latency_min_slope_increase": 0.00001,
+    "exponential_rate_min": 0.05,
+    "exponential_rate_max": 40.0,
+    "exponential_rate_steps": 360,
+    "stability_bucket_width_factors": [0.8, 1.25],
+    "knee_stability_tolerance": 0.035,
+    "asymptote_stability_relative_tolerance": 0.15
+  }
+}

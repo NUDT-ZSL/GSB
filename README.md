@@ -16,3 +16,89 @@
 
 验收：
 以生成器已知饱和参数与留出时段数据核验拐点、渐近上限及吞吐与P95时延误差，并检查拒绝桶、低置信与失配标注是否正确。
+
+## 实现与运行
+
+项目只暴露一个命令入口 `capacity_eval.py`，依赖 Python 3 与 NumPy。所有种子、
+网格参数、资源配置、配额、档位表、缺口阈值与拟合参数都从根目录 `config.json`
+读取。
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 capacity_eval.py run
+```
+
+其他命令：
+
+```bash
+# 只生成确定性上报序列
+python3 capacity_eval.py generate
+
+# 分析已有测量 JSON
+python3 capacity_eval.py analyze --input data/measurements.json
+
+# 在临时目录执行完整自检，不污染正式产物
+python3 capacity_eval.py selfcheck
+
+# 端到端单元测试
+python3 -m unittest discover -s tests -v
+```
+
+`run` 默认生成 `data/measurements.json`、`data/raw_measurements.csv`、
+`data/truth.json`，并把报告写到 `reports/`。
+
+## 处理逻辑
+
+- 对每条上报按最近网格点对齐；键为终端、资源和逻辑时刻。同键按到达序号保留
+  最大者，其他到达进入补传乱序清单，覆盖条数单独统计。
+- 缺口按“预期网格槽位减实际对齐槽位”计算，保留逐终端/资源区间，同时汇总为
+  资源级缺口比例和缺口时段。
+- 分桶统计桶内吞吐中位数、P95 时延和有效样本数。低于 `min_samples` 的桶仍保留
+  在 `bucket_points.csv`，但标记拒绝且不参与拟合。
+- 吞吐曲线为连续分段模型：拐点前是加权线性段，拐点后是
+  `A - (A - f(knee)) * exp(-rate * (u - knee))`。拟合在固定细网格上枚举拐点，
+  并要求左右分段有足够桶数；另用邻近桶宽重拟合输出桶数稳定性诊断。
+- 时延采用连续 hinge 分段线性模型独立估计斜率突变点，作为背压阈值。最终安全
+  水位按 `safety.rule`（默认 `min`）与吞吐拐点保守合并。
+- 扩容档位取能让 `peak_utilization / capacity_factor < safe_watermark` 的最小档。
+  安全水位余量超过 `no_expansion_headroom_ratio` 时直接给出不扩容结论。
+- 缺口敏感性用样本所在时刻的缺口比例对分桶样本降权，重算拐点与渐近上限。缺口
+  比例超过资源声明的 `max_fraction` 时，结论为低置信并列出主要缺口时段，档位为
+  `null`。
+- 留出时段从 `sampling.holdout_start_seconds` 开始，不参与任何拟合。逐桶比较
+  预测吞吐、预测 P95 时延与实测值，按 `validation.mismatch_mode`（默认 `mape`）
+  判断模型失配，并保留所有残差行。
+
+## 主要产物
+
+- `reports/report.json`：完整审计与结论，包含输入摘要、对齐审计、每类资源的分桶、
+  拟合、安全水位、扩容、缺口敏感性、留出校验和真值对照。
+- `reports/summary.md`：面向运维员的单页摘要。
+- `reports/aligned_samples.csv`：去重后的对齐样本表。
+- `reports/gaps.csv`、`reports/late_arrivals.csv`：缺口区间与补传乱序清单。
+- `reports/bucket_points.csv`：含拒绝桶和拒绝原因的分桶采样点表。
+- `reports/fit_points.csv`、`reports/latency_fit_points.csv`：拟合残差明细。
+- `reports/watermarks.csv`、`reports/capacity_recommendations.csv`：安全水位与
+  扩容结论。
+- `reports/gap_sensitivity.csv`：各扰动强度下的拐点/渐近上限。
+- `reports/holdout_buckets.csv`、`reports/holdout_residuals.csv`：留出时段逐桶
+  预测与误差。
+- `reports/truth_comparison.csv`：拟合结果与生成器内置真值的对照。
+
+## 配置要点
+
+每个 `resources[]` 声明自己的 `bucket`、`quota`、`truth`、`gap` 和 `validation`。
+`truth` 仅用于生成器和验收对照；真实现场数据可以不提供该字段。`capacity_tiers`
+支持 `capacity_factor`、`multiplier`、`factor`，也可按资源给出
+`resource_capacity`，其相对当前 `quota.capacity_rps` 自动换算倍率。
+
+测量 JSON 至少需要 `measurements` 数组，每行包含 `terminal_id`、`resource_id`、
+`sample_time_seconds`、`arrival_seq`、`utilization`、`throughput_rps`、
+`p95_latency_ms` 和 `online_users`。接入层也兼容常见的 `timestamp_seconds`、
+`request_rate_rps`、`latency_p95_ms`、`online_trainers` 等别名；缺失
+`arrival_seq` 时按输入文件顺序兜底。
+
+默认数据包含五类终端、峰值与平台期、每台终端不同离线窗口、恢复补传、重复到达，
+以及动作评分资源的额外上报扰动。因此默认报告中 `action_scoring` 会因缺口
+6.33% 超过 5.5% 上限而标为低置信，不给出档位；GPU 推理最先饱和，建议扩到
+`C3` 档。结果由固定种子 `20261203` 可重复生成。
