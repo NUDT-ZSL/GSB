@@ -16,3 +16,17 @@
 
 验收：
 用全量解压顺序扫描逐条核对随机回读结果，并以手算索引偏移、块压缩与解压长度核算和损坏块回退标记判定内核行为。
+
+---
+
+## 使用说明
+
+仅依赖 Python 3 标准库，运行过程不访问网络。
+
+- `config.json`：固定种子样本生成器配置（种子、温区、时间窗口、重复度 `duplication`、时间戳聚集度 `timestamp_clustering`、报警混排方式 `alarm_mix`、块字节上限 `block_max_bytes`、压缩编码 `codec`）。
+- `python3 main.py generate`：生成样本并建块存储到 `data/`（`blocks/*.bin` 压缩块、`meta.json` 块元数据与块内键偏移索引、`samples.jsonl` 样本）。
+- `python3 main.py meta`：不读块内容，仅列出各块编码名、压缩/解压字节数、记录数。
+- `python3 main.py read <测点号> <整数时间戳>`：随机回读，只解压目标块，输出命中块、偏移长度、读入压缩字节与解压字节、是否回退及与全量扫描的比对结论，并追加到账目 `data/ledger.jsonl`。
+- `python3 main.py scan`：独立的全量解压顺序扫描基准路径。
+- `python3 main.py verify`：随机回读与全量扫描按键逐条对照，列出不一致键。
+- `python3 selfcheck.py`：验收自检（确定性复跑、手算索引偏移、字节核算、混合块边界、嵌入分隔字段切分、损坏块/未知编码/索引越界回退、账目字段齐全）。
