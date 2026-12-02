@@ -1,0 +1,145 @@
+{
+  "title": "旧快照仍引用通道数据的防误删验证（需求 7）",
+  "scenario_description": "旧存活快照 v10 独占引用 SAL blk-000004 的防误删验证样本",
+  "focus": {
+    "key": "SAL",
+    "snapshot_version": 10,
+    "expected_value": 3012,
+    "expected_block_id": "blk-000004"
+  },
+  "focus_read": {
+    "request_id": "REQ-SAL-V10",
+    "baseline_value": 3012,
+    "pruned_value": 3012,
+    "pruned_block_id": "blk-000004",
+    "layers_before": 5,
+    "layers_after": 2,
+    "hops": [
+      {
+        "step": 1,
+        "node_id": "LATEST-HEAD",
+        "node_kind": "head",
+        "node_version": null,
+        "segment_lo": 30,
+        "segment_hi": 30,
+        "entry_block_id": null,
+        "entry_seq": null,
+        "decision": "jump_newer_group",
+        "basis": "裁剪跳跃：LATEST-HEAD 段 (30, 30] 整体晚于目标快照 v10 的 cutoff=10，按段元数据直接跳过，不读取候选块。"
+      },
+      {
+        "step": 2,
+        "node_id": "M-0003",
+        "node_kind": "merged",
+        "node_version": null,
+        "segment_lo": 0,
+        "segment_hi": 30,
+        "entry_block_id": "MB-0003-SAL",
+        "entry_seq": 29,
+        "decision": "redirect_hit",
+        "basis": "目标版本 v10 的原始层已并入 M-0003；经合并归属/版本重定向 v10.SAL -> 保留块 blk-000004（块值=3012），直接读取保留块。"
+      }
+    ],
+    "matched": true
+  },
+  "pinned_block_refcount": {
+    "block_id": "blk-000004",
+    "refcount": 1,
+    "live_snapshot_count": 1,
+    "live_versions": [
+      10
+    ],
+    "deleted_versions": [
+      15
+    ],
+    "alignment_check": {
+      "block_id": "blk-000004",
+      "key": "SAL",
+      "refcount": 1,
+      "expected_live_references": 1,
+      "live_snapshot_count": 1,
+      "latest_anchor": 0,
+      "matches": true
+    },
+    "refcount_matches_live_snapshot_count": true
+  },
+  "all_live_reference_verification": {
+    "ok": true,
+    "checked_reference_count": 16,
+    "all_refcount_alignments_ok": true
+  },
+  "boundary_eligibility": [
+    {
+      "boundary_id": "B-0001",
+      "older_version": 10,
+      "newer_version": 15,
+      "eligible_before_reclaim": false,
+      "decision": "defer_pending_reclamation",
+      "deleted_exclusive_blocks": [
+        {
+          "block_id": "blk-000013",
+          "key": "PH",
+          "seq": 13,
+          "value": 755,
+          "deleted_versions": [
+            15
+          ]
+        },
+        {
+          "block_id": "blk-000014",
+          "key": "DO",
+          "seq": 14,
+          "value": 825,
+          "deleted_versions": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "boundary_id": "B-0002",
+      "older_version": 15,
+      "newer_version": 20,
+      "eligible_before_reclaim": false,
+      "decision": "defer_pending_reclamation",
+      "deleted_exclusive_blocks": [
+        {
+          "block_id": "blk-000013",
+          "key": "PH",
+          "seq": 13,
+          "value": 755,
+          "deleted_versions": [
+            15
+          ]
+        },
+        {
+          "block_id": "blk-000014",
+          "key": "DO",
+          "seq": 14,
+          "value": 825,
+          "deleted_versions": [
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "boundary_id": "B-0003",
+      "older_version": 20,
+      "newer_version": 30,
+      "eligible_before_reclaim": true,
+      "decision": "merge_allowed",
+      "deleted_exclusive_blocks": []
+    }
+  ],
+  "fault_injection_probe": {
+    "detected": true,
+    "error_code": "E_BLOCK_MISSING",
+    "status": "error",
+    "message": "数据块 blk-000004 在当前合并视图中不存在（可能已被误回收）",
+    "missing_block_id": "blk-000004",
+    "expected_missing_block_id": "blk-000004",
+    "expected_snapshot_version": 10
+  },
+  "requirement_7_pass": true
+}

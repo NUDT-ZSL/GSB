@@ -1,0 +1,59 @@
+{
+  "title": "比对差异按块归属归因报告（需求 5）",
+  "clean_chain_comparison": {
+    "total_requests": 16,
+    "matched_count": 16,
+    "mismatched_count": 0,
+    "all_match": true,
+    "attribution_summary": {
+      "MERGE_DELETED_BLOCK": 0,
+      "PATH_PRUNING_ERROR": 0,
+      "VERSION_MAPPING_ERROR": 0,
+      "UNRESOLVED": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "attribution_classes": {
+    "MERGE_DELETED_BLOCK": "合并误删：裁剪路径访问的块被合并/回收逻辑错误移除",
+    "PATH_PRUNING_ERROR": "读路径裁剪错误：跳跃计划命中错误层或仍引用已合并层",
+    "VERSION_MAPPING_ERROR": "快照版本映射错误：合并归属/版本重定向指向错误保留块"
+  },
+  "controlled_fault_injections": [
+    {
+      "case": "merge_deleted_block",
+      "expected_class": "MERGE_DELETED_BLOCK",
+      "injected_fault": "从合并视图移除旧存活快照 v10 引用的 blk-000004（模拟合并误删）",
+      "request_id": "REQ-SAL-V10",
+      "attributed_class": "MERGE_DELETED_BLOCK",
+      "class_label": "合并误删",
+      "block_id": "blk-000004",
+      "snapshot_version": 10,
+      "detected_as_expected": true
+    },
+    {
+      "case": "version_mapping_error",
+      "expected_class": "VERSION_MAPPING_ERROR",
+      "injected_fault": "把 v10/SAL 的版本重定向从保留块 blk-000004 改写到 v20 的 blk-000017",
+      "request_id": "REQ-SAL-V10",
+      "attributed_class": "VERSION_MAPPING_ERROR",
+      "class_label": "快照版本映射错误",
+      "block_id": "blk-000017",
+      "expected_block_id": "blk-000004",
+      "snapshot_version": 10,
+      "detected_as_expected": true
+    },
+    {
+      "case": "path_pruning_error",
+      "expected_class": "PATH_PRUNING_ERROR",
+      "injected_fault": "把最终合并层的 DO 入口改指向旧块 blk-000010（模拟裁剪命中错误层）",
+      "request_id": "REQ-DO-LATEST",
+      "attributed_class": "PATH_PRUNING_ERROR",
+      "class_label": "读路径裁剪错误",
+      "block_id": "blk-000010",
+      "expected_block_id": null,
+      "snapshot_version": "latest",
+      "detected_as_expected": true
+    }
+  ],
+  "all_classes_demonstrated": true
+}
