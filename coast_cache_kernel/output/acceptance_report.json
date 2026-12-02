@@ -1,0 +1,159 @@
+{
+  "all_passed": true,
+  "check_count": 29,
+  "passed_count": 29,
+  "checks": [
+    {
+      "check": "生成器同种子逐字节一致",
+      "passed": true,
+      "detail": "比对 7 个文件"
+    },
+    {
+      "check": "键稳定性与版本区分性",
+      "passed": true,
+      "detail": "{\"stable_same_region_version_key\": true, \"different_versions_different_keys\": true, \"distinct_key_count\": 15, \"region_version_pair_count\": 15}"
+    },
+    {
+      "check": "请求键与事件重放独立一致",
+      "passed": true,
+      "detail": "不一致请求: []"
+    },
+    {
+      "check": "每条键首现终端与时刻记录正确",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "键分布摘要区域数/版本数合理",
+      "passed": true,
+      "detail": "distinct_keys=15"
+    },
+    {
+      "check": "驱逐次序从 1 严格递增且连续",
+      "passed": true,
+      "detail": "共 84 次驱逐"
+    },
+    {
+      "check": "驱逐原因仅为 capacity/ttl",
+      "passed": true,
+      "detail": "原因集合={'ttl', 'capacity'}"
+    },
+    {
+      "check": "容量 LRU 驱逐真实发生",
+      "passed": true,
+      "detail": "capacity=74"
+    },
+    {
+      "check": "TTL 到期驱逐真实发生",
+      "passed": true,
+      "detail": "ttl=10"
+    },
+    {
+      "check": "命中判定发生在任何驱逐动作之前（命中键不被同轮驱逐）",
+      "passed": true,
+      "detail": "违规请求=[]"
+    },
+    {
+      "check": "每次版本更新都使对应区域旧版本条目失效且清单准确",
+      "passed": true,
+      "detail": "失效条目 9 / 更新事件 9"
+    },
+    {
+      "check": "失效后同区域请求走直接推理并正确归因计数",
+      "passed": true,
+      "detail": "重推理请求 9 / 失效条目 9"
+    },
+    {
+      "check": "运行结束时缓存无旧版本归属残留",
+      "passed": true,
+      "detail": "residual=0"
+    },
+    {
+      "check": "存在被保留的 E_DIVERGE 差异条目",
+      "passed": true,
+      "detail": "差异条目数=18"
+    },
+    {
+      "check": "差异记录字段完整、业务码 E_DIVERGE 且保留",
+      "passed": true,
+      "detail": "字段完整=True, 码正确=True"
+    },
+    {
+      "check": "逐请求比对与差异日志交叉一致（不静默覆盖）",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "区域真值等级与直接推理基准一致",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "每条键首条缓存结论对齐区域真值等级",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "全部请求的直接推理结果可独立复算",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "诊断视图覆盖全部差异键并给出处置判定",
+      "passed": true,
+      "detail": "差异键 9 / 视图键 15 / scope=TARGETED_REGION_CLEAR"
+    },
+    {
+      "check": "独立进程重启后按事件序列指纹恢复 SQLite 归属",
+      "passed": true,
+      "detail": "status=RESTORED, restored=4, resident=4"
+    },
+    {
+      "check": "快照被替换时识别版本序列变化并丢弃旧归属记录",
+      "passed": true,
+      "detail": "{\"mismatch_detected\": true, \"ownership_entries_before_discard\": 4, \"discarded_ownership_entries\": 4, \"remaining_entries_after_discard\": 0}"
+    },
+    {
+      "check": "SQLite 条目数/版本归属/事件序列与运行终态一致",
+      "passed": true,
+      "detail": "db_entries=4, events=10, ownership_ok=True"
+    },
+    {
+      "check": "运行时累加值与请求日志独立复算逐项相等",
+      "passed": true,
+      "detail": "total_requests:True; hits:True; misses:True; ever_resident_entry_instances:True; capacity_evictions:True; ttl_evictions:True; evicted_entries_total:True; reinfer_requests_due_to_invalidation:True; divergence_count:True; hit_rate:True; eviction_rate:True; reinfer_ratio:True"
+    },
+    {
+      "check": "三项核心指标口径数值合理",
+      "passed": true,
+      "detail": "hit=0.615079365079, evict=0.865979381443, reinfer=0.035714285714"
+    },
+    {
+      "check": "并发场景：版本事件立即失效该区域旧条目",
+      "passed": true,
+      "detail": "失效=['shoreline|R1|mv-1']"
+    },
+    {
+      "check": "并发场景：容量超限时 LRU 逐出最久未用的旧版本条目，新版本条目保留",
+      "passed": true,
+      "detail": "容量逐出=['shoreline|R2|mv-1']; 驻留=['shoreline|R3|mv-1', 'shoreline|R4|mv-1', 'shoreline|R1|mv-2']"
+    },
+    {
+      "check": "并发场景：最终驻留条目全部匹配当前版本归属",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "重复运行统计与逐请求日志逐项相等",
+      "passed": true,
+      "detail": "metrics_same=True; 差异文件=[]"
+    }
+  ],
+  "acceptance_focus": [
+    "区域真值等级与直接推理基准核对缓存返回一致性",
+    "版本更新与容量满并发时旧条目被逐出/失效",
+    "重复运行统计逐项相等",
+    "同种子生成逐字节一致",
+    "SQLite 重启恢复与事件序列匹配/快照替换丢弃"
+  ]
+}
