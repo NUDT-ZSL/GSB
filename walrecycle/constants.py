@@ -1,0 +1,85 @@
+"""原因码、错误码与规则编号常量。"""
+
+DECISION_RECLAIM = "reclaim"
+DECISION_RETAIN = "retain"
+
+REASON_ARCHIVE_MISSING = "ARCHIVE_MISSING"
+REASON_REPLICA_LAG = "REPLICA_LAG"
+REASON_WINDOW_NOT_COVERED = "WINDOW_NOT_COVERED"
+REASON_CHECKPOINT_REDO = "CHECKPOINT_REDO"
+
+# AR-1 主阻断原因优先级（索引越小优先级越高）
+REASON_PRIORITY = (
+    REASON_ARCHIVE_MISSING,
+    REASON_REPLICA_LAG,
+    REASON_WINDOW_NOT_COVERED,
+    REASON_CHECKPOINT_REDO,
+)
+
+REASON_DESCRIPTIONS = {
+    REASON_ARCHIVE_MISSING: "归档缺失：该段尚未完成归档，不能回收",
+    REASON_REPLICA_LAG: "副本未确认回放越过该段末尾（BR-4 等号不算越过）",
+    REASON_WINDOW_NOT_COVERED: "恢复窗口下界未覆盖该段末尾（BR-5 等号不算覆盖）",
+    REASON_CHECKPOINT_REDO: "段末尾不早于最新检查点 redo LSN（BR-1/BR-2）",
+}
+
+# 结构校验错误码 -> 进程退出码（见 RULEBOOK.md 第 6 节）
+ERROR_SCHEMA = "E1099"
+ERROR_DUPLICATE_SEGNO = "E1005"
+ERROR_START_GT_END = "E1001"
+ERROR_INVALID_LSN = "E1010"
+ERROR_OVERLAP = "E1002"
+ERROR_CHECKPOINT_SEGNO_MISMATCH = "E1007"
+ERROR_CHECKPOINT_OUTSIDE = "E1003"
+ERROR_WINDOW_BELOW_EARLIEST = "E1004"
+ERROR_CROSS_CHECK = "E2001"
+ERROR_INCREMENT_STABILITY = "E2002"
+
+EXIT_CODES = {
+    ERROR_SCHEMA: 2,
+    ERROR_START_GT_END: 11,
+    ERROR_OVERLAP: 12,
+    ERROR_CHECKPOINT_OUTSIDE: 13,
+    ERROR_WINDOW_BELOW_EARLIEST: 14,
+    ERROR_DUPLICATE_SEGNO: 15,
+    ERROR_INVALID_LSN: 16,
+    ERROR_CHECKPOINT_SEGNO_MISMATCH: 17,
+    ERROR_CROSS_CHECK: 21,
+    ERROR_INCREMENT_STABILITY: 22,
+}
+
+# 多错误同时命中时，报告全部，退出码取本顺序的第一项
+ERROR_REPORT_ORDER = (
+    ERROR_SCHEMA,
+    ERROR_INVALID_LSN,
+    ERROR_DUPLICATE_SEGNO,
+    ERROR_START_GT_END,
+    ERROR_OVERLAP,
+    ERROR_CHECKPOINT_SEGNO_MISMATCH,
+    ERROR_CHECKPOINT_OUTSIDE,
+    ERROR_WINDOW_BELOW_EARLIEST,
+)
+
+RP_PARTICIPATING = "participating"
+RP_EXCLUDED = "excluded"
+
+REPLICA_RULE_REPLAY = "RP-1"
+REPLICA_RULE_SLOT = "RP-2"
+REPLICA_RULE_SLOT_FLOOR = "RP-3"
+REPLICA_RULE_EXCLUDED = "RP-4"
+
+
+class ValidationError(Exception):
+    """携带一个或多个业务错误码的结构校验失败。"""
+
+    def __init__(self, errors):
+        self.errors = list(errors)
+        codes = ",".join(err["code"] for err in self.errors)
+        super().__init__(f"结构校验失败: {codes}")
+
+    @property
+    def exit_code(self):
+        for code in ERROR_REPORT_ORDER:
+            if any(err["code"] == code for err in self.errors):
+                return EXIT_CODES[code]
+        return 1
