@@ -1,18 +1,196 @@
-山地救援通信平台把每条救援终端消息登记为集群资源对象，消息依赖传输任务，传输任务又依赖终端会话，离线终端在弱链路窗口内接力上传，运维人员在资源退役时需要安全删除。当前直接在存储里抹掉对象，导致消息还没送达就被清走，终端会话仍被引用却已消失。运维人员需要在本地一套可反复运行的内核里，按 Kubernetes 风格的终结器语义处理删除请求，让依赖资源先被清理、被引用资源不提前消失。
+# 山地救援资源删除内核
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）上的 Python 3 运行环境，仅使用标准库 json、pathlib、heapq 与 dataclasses，不需要安装第三方包或配置外部服务。
-在工作目录下放置 resources 清单目录、events 事件流文件与 state 状态目录，运行内核入口脚本读取这些本地文件并生成事件日志与最终状态报告。
+这是一个只用 Python 3 标准库实现的本地删除内核。它把消息、传输任务和终端
+会话统一建模为带终结器的资源，按依赖逆序安全推进删除，并通过原子状态快照
+支持失败后续算。
 
-业务要求：
-1. 解析资源清单目录中的 JSON 声明文件，为消息、传输任务、终端会话三类对象建立统一对象模型，记录对象标识、类型、终结器列表、引用其上游对象的依赖边与期望清理序号；标识必须全库唯一，依赖边只能指向已声明对象，出现悬空引用、重复标识或依赖环时输出对象标识与 E_DEP_UNKNOWN、E_DUP_ID、E_DEP_CYCLE 业务码，并按清单文件名字典序与出现顺序稳定排序。
-2. 对每条删除请求为其目标对象写入删除时间戳并把对象保留在存储中，尚未完成的终结器按依赖关系逆序逐个调用清理回调，每个终结器执行前先确认其下游被引用对象都已不在存活状态或已无引用者，任一终结器执行成功后仅从该对象的终结器列表移除对应条目，清理进度写入本地状态文件。
-3. 维护每个对象的删除状态机，区分正常、待删除、被终结器阻塞与已移除四种状态，阻塞对象需记录仍阻碍其完成的终结器名称与依赖链，在写入删除时间戳后若对象还有未完成终结器则不得物理删除，只有终结器列表清空后的下一次推进才把对象移出存储并从状态文件移除。
-4. 处理多条删除请求与更新请求作用于同一对象的并发场景，用对象级版本号做乐观并发控制，删除推进时若版本号已被其他请求改动则放弃本次推进并按退避序号重试，保证同一终结器在任意时刻只被执行一次且成功记录不重复写入状态文件，不同对象之间不互相阻塞。
-5. 在终结器清理步骤之间支持注入模拟失败点，失败后对象与执行进度保持已持久化的中间状态，重启内核并再次收到同一删除请求后从失败终结器处续算，已移除的终结器不再执行，已完成步骤的回调调用次数保持不变，续算结果与不中断执行逐对象状态与执行轨迹一致。
-6. 为每次删除推进输出按逻辑时刻递增的有序事件日志，每条记录对象标识、触发请求号、当前终结器、执行结果、阻塞原因与剩余终结器数量；同时输出最终状态报告，给出每个对象的最终状态、被删除对象按依赖逆序的物理移除次序以及仍被阻塞对象的依赖链。
-7. 给定一批按逻辑时刻到达的删除与引用撤销事件流，在推进前按依赖图做一次前置校验，若某对象在同一时刻既要被删除又被新增反向依赖则判定为删除冲突，冲突对象不进入推进队列并输出 E_DEL_CONFLICT 与涉及的两个对象标识，其余对象照常推进，保证引入更晚依赖的批次不会提前清走被复用对象。
-8. 在资源规模从小样例增长到数百对象、依赖层级加深、终结器数量增多时，删除推进每轮只遍历受本轮事件影响的阻塞对象集合与其直接下游，不得每轮重扫全图；提供同规模输入下推进回调总调用次数与全量重算结果完全一致的对照，证明局部推进未漏掉依赖逆序约束。
+## 快速运行
 
-验收：
-依据手工推导的依赖逆序、终结器执行次数与状态快照，核验删除顺序、阻塞保留、并发去重与中断续算一致。
+```bash
+python3 main.py --reset
+python3 -m unittest discover -s tests -v
+python3 benchmark.py
+```
+
+默认输入：
+
+- `resources/`：JSON 资源清单目录，按文件相对路径字典序读取。
+- `events.json`：删除、更新和引用变化事件流。
+- `state/`：内核状态和全部输出。
+
+默认输出：
+
+- `state/kernel_state.json`：原子提交的完整检查点。
+- `state/wal.jsonl`：两次完整检查点之间的单步追加日志；正常压缩后不存在。
+- `state/objects.json`：仍在存储中的存活对象（已移除对象不在其中）。
+- `state/tombstones.json`：已物理移除对象的历史快照。
+- `state/progress.json`：终结器完成记录、回调次数、请求和处理进度。
+- `state/events.jsonl`：按逻辑时刻和推进顺序追加的删除推进日志。
+- `state/events.json`：同一日志的 JSON 数组形式。
+- `state/errors.json`：清单校验、事件校验与删除冲突诊断。
+- `state/report.json`：最终状态报告。
+- `state/failure.json`：仅在注入失败后存在；续算完成后自动删除。
+- `state/benchmark.json`：使用 `--compare-full` 时的局部/全量对照。
+
+命令行参数：
+
+```text
+--resources PATH       清单目录
+--events PATH          事件文件
+--state PATH           状态与输出目录
+--reset                清除旧检查点后重跑
+--compare-full         额外跑一次全量扫描参考实现并比较
+--full-scan            当前本次运行使用全量扫描模式
+--fail-before OID:FIN  在指定终结器回调前注入失败
+--fail-after N         本次运行成功执行 N 个回调后注入失败
+--quiet                不打印 stdout 摘要
+```
+
+## 清单格式
+
+每个 JSON 文件可以是一个对象、对象数组，或 `{"resources": [...]}`。示例：
+
+```json
+{
+  "id": "msg-001",
+  "type": "message",
+  "finalizers": ["message-deliver", "message-audit"],
+  "depends_on": ["task-uplink"],
+  "expected_cleanup_seq": 2
+}
+```
+
+字段别名：
+
+- 标识：`id`、`object_id`、`uid`、`name`、`resource_id`。
+- 类型：`type`、`kind`、`resource_type`、`object_type`。类型会归一化为
+  `message`、`transfer_task`、`terminal_session`。
+- 终结器：`finalizers`。元素可以是名称，也可以是
+  `{"name": "...", "cleanup_seq": 0}`。
+- 上游依赖：`depends_on`、`dependencies`、`references`、`upstream`。
+- 期望清理序号：`expected_cleanup_seq`、`cleanup_seq`、`cleanup_order`。
+  未提供时按最长上游依赖链深度计算，依赖越深越先推进。
+- 兼容 Kubernetes 风格结构：文件可使用 `{"items": [...]}`，资源可使用
+  `metadata.name`、`metadata.finalizers` 和 `spec.depends_on`。
+
+清单校验失败时内核不推进事件，并在 `errors.json` 中按
+`(清单文件名字典序, 文件内出现序号)` 稳定输出：
+
+- `E_DEP_UNKNOWN`：依赖或事件引用未声明/已移除对象。
+- `E_DUP_ID`：对象标识重复，保留第一次声明。
+- `E_DEP_CYCLE`：清单或动态新增依赖形成环。
+
+## 事件格式
+
+`events.json` 可以是数组，或 `{"events": [...]}`。同一逻辑时刻的事件先做
+删除冲突校验，再应用引用/版本变化，最后推进删除。
+
+```json
+[
+  {
+    "logical_time": 1,
+    "action": "delete",
+    "object_id": "session-hq",
+    "request_id": "req-delete-1",
+    "expected_version": 0
+  },
+  {
+    "logical_time": 2,
+    "action": "revoke_reference",
+    "object_id": "task-uplink",
+    "reference": "session-hq",
+    "request_id": "req-update-1"
+  },
+  {
+    "logical_time": 3,
+    "action": "add_dependency",
+    "object_id": "msg-new",
+    "reference": "session-hq",
+    "request_id": "req-add-1"
+  },
+  {
+    "logical_time": 4,
+    "action": "update",
+    "object_id": "msg-new",
+    "request_id": "req-update-2"
+  }
+]
+```
+
+支持的事件动作：
+
+- 删除：`delete`、`delete_request`、`request_delete`、`remove_request`。
+- 新增上游依赖：`add_dependency`、`add_reference`、`depend`。
+- 撤销上游依赖：`revoke_reference`、`remove_dependency`、`unref`。
+- 并发更新：`update`、`update_request`、`version_update`。
+
+同一时刻对象 `X` 被删除，同时另一对象新增到 `X` 的反向依赖时，删除请求
+不进入推进队列，输出 `E_DEL_CONFLICT` 和两个对象标识。新增依赖仍然生效，
+从而保护被复用对象不会被提前清走。
+
+## 删除与状态机
+
+对象状态：
+
+- `NORMAL`：正常存活。
+- `PENDING_DELETION`：已写入逻辑删除时间戳，等待下一次推进。
+- `BLOCKED`：仍有存活的下游引用者，或仍有未完成终结器等待依赖清理。
+- `REMOVED`：已从存活存储 `objects.json` 删除，只保留墓碑和最终报告。
+
+推进规则：
+
+1. 删除请求只写 `deleted_at`，绝不立即物理删除。
+2. 执行终结器前，检查所有直接下游引用者都已移除或已撤销该引用。
+3. 每个对象每轮只执行一个终结器回调；成功后才从 `finalizers` 移除该项，
+   同时提升对象版本号并原子持久化。
+4. 最后一个终结器成功后对象仍是 `PENDING_DELETION`；下一次推进才物理移除。
+5. 物理移除时同步移除对象级状态、更新常驻反向邻接索引，并通知直接上游。
+6. 正常推进使用受影响集合和直接邻居唤醒，不扫描全图。报告中的
+   `advance_metrics.full_graph_scans` 在增量模式应为 `0`。
+
+对象版本用于乐观并发控制。同一逻辑时刻的更新先于删除推进生效，删除推进
+携带的旧版本会触发一次 `VERSION_CONFLICT` 日志，随后使用新版本重试；同一
+终结器的成功回调仍只执行和记录一次。
+
+## 日志、报告与续算
+
+每条推进日志包含：
+
+```text
+seq, logical_time, object_id, request_id, finalizer, result,
+blocking_reason, remaining_finalizers, state, version, backoff_seq,
+completed_finalizers, blocking_dependencies, dependency_chains
+```
+
+最终报告包含每个对象的最终状态、物理移除顺序、仍被阻塞对象的剩余终结器
+与依赖链，以及 `removal_order_reverse_dependency_valid` 校验结果。
+
+失败注入示例：
+
+```bash
+# 第一次运行在指定回调之前中断
+python3 main.py --reset --fail-before task-uplink:task-ack
+
+# 不清理 state，再次运行同一输入；会从 task-ack 继续
+python3 main.py
+```
+
+每次回调成功后的资源、终结点列表、回调次数和日志先追加到 `wal.jsonl`，
+批次结束时压缩进 `kernel_state.json`；进程在批次中途停止时可从两者恢复。
+重放同一删除请求不会重复写接受记录，也不会重跑已经移除的终结器。测试
+`test_failure_resume_matches_uninterrupted_trace` 会逐条比较中断续算与不
+中断执行的完成轨迹、日志、移除顺序和每对象回调次数。
+
+## 规模对照
+
+`benchmark.py` 默认生成 270 个对象（90 个会话、90 个传输任务、90 条消息），
+任务之间形成深链，每个对象 2 个终结器，共 540 次回调。它会分别运行增量
+推进和全量重算参考实现，并输出：
+
+```bash
+python3 benchmark.py
+python3 benchmark.py --groups 120
+```
+
+比较字段包括总回调数、每对象回调数、最终状态、物理移除顺序和完整回调轨迹。
+`all_equal: true` 表示局部唤醒没有漏掉依赖逆序约束。
