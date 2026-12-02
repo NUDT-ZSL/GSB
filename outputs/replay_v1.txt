@@ -1,0 +1,122 @@
+# 射箭训练复盘 - 参数版本 1
+版本: 1  种子: 42  参数指纹: ba647e78ff1754b4...
+汇总: 出手=10 取消=1 并列=5 溢出记录=2 队列差异=2
+
+## 参数装载错误
+无（E_PARAM 0 条）
+
+## 初始行动队列与行动值来源
+队列键: 行动值, 声明时刻, 抢射优先级, 队员优先级, 动作编号, 出手序号
+ Z01 ACT-Z01-PRE          av=   1 rel=   1 decl=  0+prep  0+aim  1+def   0 | init  0+rec  0=>   0/fold  0 | 可打断
+ A02 ACT-A02-TIE          av=   6 rel=   6 decl=  2+prep  3+aim  1+def   0 | init  6+rec  4=>  10/fold 10 | 可打断
+ A01 ACT-A01-TIE          av=   6 rel=   6 decl=  2+prep  3+aim  1+def   0 | init  6+rec  4=>  10/fold 10 | 可打断
+ A02 ACT-A02-CRITICAL     av=   9 rel=   9 decl=  5+prep  3+aim  1+def   0 | init  6+rec  4=>  10/fold 10 | 可打断
+ B02 ACT-B02-LOCKED       av=  18 rel=  18 decl= 10+prep  6+aim  2+def   0 | init  5+rec  7=>  12/fold 12 | 不可打断
+ C01 ACT-C01-OVERFLOW     av=  35 rel=  35 decl=  7+prep  3+aim  1+def  24 | init 10+rec 21=>  31/fold  7 | 可打断
+     ^ O-002 触发溢出折算；队列键=[35, 7, 999, 5, 'ACT-C01-OVERFLOW', 1]
+ B01 ACT-B01-OVERFLOW     av=  36 rel=  36 decl=  6+prep  4+aim  2+def  24 | init  9+rec 20=>  29/fold  5 | 可打断
+     ^ O-001 触发溢出折算；队列键=[36, 6, 999, 3, 'ACT-B01-OVERFLOW', 1]
+
+## 行动值溢出折算
+O-001 队员=B01 动作=ACT-B01-OVERFLOW 折算前=29 折算后=5 阈值=12 额外出手权=2 折算次数=2
+     公式: while before > threshold: before = before - threshold; extra_rights += 1
+     第1次: 29 - 12 = 17
+     第2次: 17 - 12 = 5
+O-002 队员=C01 动作=ACT-C01-OVERFLOW 折算前=31 折算后=7 阈值=12 额外出手权=2 折算次数=2
+     公式: while before > threshold: before = before - threshold; extra_rights += 1
+     第1次: 31 - 12 = 19
+     第2次: 19 - 12 = 7
+
+## 并列抢射裁决
+T-001 t=6 胜者=A02/ACT-A02-TIE 依据=抢射声明优先 抢射事件=EV-RUSH-A02
+     并列落败=A01/ACT-A01-TIE 保留行动值=6 进入下一比较
+T-002 t=36 胜者=B01/ACT-B01-OVERFLOW 依据=声明时刻较早者优先 抢射事件=-
+     并列落败=C01/ACT-C01-OVERFLOW 保留行动值=36 进入下一比较
+T-003 t=37 胜者=C01/ACT-C01-OVERFLOW 依据=保留行动值较小者优先 抢射事件=-
+     并列落败=B01/ACT-B01-OVERFLOW 保留行动值=37 进入下一比较
+T-004 t=38 胜者=B01/ACT-B01-OVERFLOW 依据=保留行动值较小者优先 抢射事件=-
+     并列落败=C01/ACT-C01-OVERFLOW 保留行动值=38 进入下一比较
+T-005 t=39 胜者=C01/ACT-C01-OVERFLOW 依据=保留行动值较小者优先 抢射事件=-
+     并列落败=B01/ACT-B01-OVERFLOW 保留行动值=39 进入下一比较
+
+## 实际出手顺序
+轮次 时刻 队员 动作                     行动值 锁定时刻 类型           出手序号 依据
+   1    1  Z01 ACT-Z01-PRE                   1        1 main                  1 F-001
+   2    6  A02 ACT-A02-TIE                   6        6 main                  1 F-002+T-001
+   3    7  A01 ACT-A01-TIE                   6        6 main                  1 F-003
+   4   18  B02 ACT-B02-LOCKED               18       10 main                  1 F-004
+   5   35  C01 ACT-C01-OVERFLOW             35       35 main                  1 F-005
+   6   36  B01 ACT-B01-OVERFLOW             36       36 main                  1 F-006+T-002
+   7   37  C01 ACT-C01-OVERFLOW             36       36 overflow_extra        2 F-007+T-003
+   8   38  B01 ACT-B01-OVERFLOW             37       37 overflow_extra        2 F-008+T-004
+   9   39  C01 ACT-C01-OVERFLOW             38       38 overflow_extra        3 F-009+T-005
+  10   40  B01 ACT-B01-OVERFLOW             39       39 overflow_extra        3 F-010
+
+## 教练叫停裁决与重排前后队列差异
+S-001 t=8 事件=EV-STOP-CRITICAL 队员=A02 动作=ACT-A02-CRITICAL 状态=瞄准 结果=取消 行动值=9 剩余=1
+     依据: 可打断动作在拉弓/瞄准阶段被教练叫停
+S-002 t=17 事件=EV-STOP-LOCKED 队员=B02 动作=ACT-B02-LOCKED 状态=瞄准 结果=保留 行动值=18 剩余=1
+     依据: 动作处于不可打断帧，保留原出手结果
+取消动作清单:
+  t=8 S-001 A02/ACT-A02-CRITICAL 打断前=瞄准 剩余行动值=1
+Q-001 t=8 事件=EV-STOP-CRITICAL 移除=ACT-A02-CRITICAL#1 其余重排=否 （保留原行动值）
+     重排前: A02/ACT-A02-CRITICAL@9 | C01/ACT-C01-OVERFLOW@35 | B01/ACT-B01-OVERFLOW@36
+     重排后: C01/ACT-C01-OVERFLOW@35 | B01/ACT-B01-OVERFLOW@36
+Q-002 t=17 事件=EV-STOP-LOCKED 移除=- 其余重排=否 （保留原行动值）
+     重排前: B02/ACT-B02-LOCKED@18 | C01/ACT-C01-OVERFLOW@35 | B01/ACT-B01-OVERFLOW@36
+     重排后: B02/ACT-B02-LOCKED@18 | C01/ACT-C01-OVERFLOW@35 | B01/ACT-B01-OVERFLOW@36
+
+## 复盘诊断时间轴
+时刻 轮次 队员 动作                     当前行动值 剩余 状态 依据 备注
+   0    1  Z01 ACT-Z01-PRE                       1    1 准备   D-007     按行动值公式入队
+   1    1  Z01 ACT-Z01-PRE                       1    0 出手   F-001     
+   2    2  A01 ACT-A01-TIE                       6    4 准备   D-001     按行动值公式入队
+   2    2  A02 ACT-A02-TIE                       6    4 准备   D-003     按行动值公式入队
+   3    2  A01 ACT-A01-TIE                       6    3 拉弓   P-ACT-A01-TIE 
+   3    2  A02 ACT-A02-TIE                       6    3 拉弓   P-ACT-A02-TIE 
+   5    2  A01 ACT-A01-TIE                       6    1 瞄准   P-ACT-A01-TIE 
+   5    2  A02 ACT-A02-CRITICAL                  9    4 准备   D-002     按行动值公式入队
+   5    2  A02 ACT-A02-TIE                       6    1 瞄准   P-ACT-A02-TIE 
+   6    2  A01 ACT-A01-TIE                       6    0 瞄准   T-001     抢射声明优先
+   6    3  A02 ACT-A02-CRITICAL                  9    3 拉弓   P-ACT-A02-CRITICAL 
+   6    2  A02 ACT-A02-TIE                       6    0 出手   T-001     
+   6    3  B01 ACT-B01-OVERFLOW                 36   30 准备   D-004     O-001 溢出折算
+   7    3  A01 ACT-A01-TIE                       6    0 出手   F-003     
+   7    4  B01 ACT-B01-OVERFLOW                 36   29 拉弓   P-ACT-B01-OVERFLOW 
+   7    4  C01 ACT-C01-OVERFLOW                 35   28 准备   D-006     O-002 溢出折算
+   8    4  A02 ACT-A02-CRITICAL                  9    1 取消   S-001     可打断动作在拉弓/瞄准阶段被教练叫停
+   8    4  C01 ACT-C01-OVERFLOW                 35   27 拉弓   P-ACT-C01-OVERFLOW 
+  10    4  B01 ACT-B01-OVERFLOW                 36   26 瞄准   P-ACT-B01-OVERFLOW 
+  10    4  B02 ACT-B02-LOCKED                   18    8 准备   D-005     按行动值公式入队
+  10    4  C01 ACT-C01-OVERFLOW                 35   25 瞄准   P-ACT-C01-OVERFLOW 
+  11    4  B02 ACT-B02-LOCKED                   18    7 拉弓   P-ACT-B02-LOCKED 
+  16    4  B02 ACT-B02-LOCKED                   18    2 瞄准   P-ACT-B02-LOCKED 
+  17    4  B02 ACT-B02-LOCKED                   18    1 瞄准   S-002     动作处于不可打断帧，保留原出手结果
+  18    4  B02 ACT-B02-LOCKED                   18    0 出手   F-004     
+  35    5  C01 ACT-C01-OVERFLOW                 35    0 出手   F-005     
+  35    6  C01 ACT-C01-OVERFLOW                 36    1 准备   P-ACT-C01-OVERFLOW 
+  36    6  B01 ACT-B01-OVERFLOW                 36    0 出手   T-002     
+  36    7  B01 ACT-B01-OVERFLOW                 37    1 准备   P-ACT-B01-OVERFLOW 
+  36    7  C01 ACT-C01-OVERFLOW                 36    0 瞄准   P-ACT-C01-OVERFLOW 
+  36    6  C01 ACT-C01-OVERFLOW                 36    0 瞄准   T-002     声明时刻较早者优先
+  37    8  B01 ACT-B01-OVERFLOW                 37    0 瞄准   P-ACT-B01-OVERFLOW 
+  37    7  B01 ACT-B01-OVERFLOW                 37    0 瞄准   T-003     保留行动值较小者优先
+  37    7  C01 ACT-C01-OVERFLOW                 36    0 出手   T-003     超额出手权
+  37    8  C01 ACT-C01-OVERFLOW                 38    1 准备   P-ACT-C01-OVERFLOW 
+  38    8  B01 ACT-B01-OVERFLOW                 37    0 出手   T-004     超额出手权
+  38    9  B01 ACT-B01-OVERFLOW                 39    1 准备   P-ACT-B01-OVERFLOW 
+  38    9  C01 ACT-C01-OVERFLOW                 38    0 瞄准   P-ACT-C01-OVERFLOW 
+  38    8  C01 ACT-C01-OVERFLOW                 38    0 瞄准   T-004     保留行动值较小者优先
+  39   10  B01 ACT-B01-OVERFLOW                 39    0 瞄准   P-ACT-B01-OVERFLOW 
+  39    9  B01 ACT-B01-OVERFLOW                 39    0 瞄准   T-005     保留行动值较小者优先
+  39    9  C01 ACT-C01-OVERFLOW                 38    0 出手   T-005     超额出手权
+  40   10  B01 ACT-B01-OVERFLOW                 39    0 出手   F-010     超额出手权
+
+## 队员统计汇总
+队员 出手次数 取消次数 并列落败次数 溢出额外出手权 被打断平均行动值
+ A01        1        0            1              0                 0.00
+ A02        1        1            0              0                 1.00
+ B01        3        0            2              2                 0.00
+ B02        1        0            0              0                 0.00
+ C01        3        0            2              2                 0.00
+ Z01        1        0            0              0                 0.00
