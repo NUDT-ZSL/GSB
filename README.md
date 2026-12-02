@@ -16,3 +16,22 @@
 
 验收：
 用生成器内嵌偏序与期望值逐字段核对合并结果，并验证乱序重放一致、同字段冲突进入人工清单。
+
+## 交付入口
+
+完整实现位于 `forest_canopy_reconciler/`，包含确定性生成器、裁决内核、CLI、SQLite/JSON 输出和 `unittest` 用例。
+
+```bash
+cd forest_canopy_reconciler
+bash scripts/run_acceptance.sh
+```
+
+也可以单独运行：
+
+```bash
+cd forest_canopy_reconciler
+python3 -m canopy_kernel.cli generate -o samples
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+python3 scripts/verify_acceptance.py
+python3 -m canopy_kernel.cli reconcile -b samples/baseline_snapshot.json -l samples/transaction_log.json -o output/run
+```
