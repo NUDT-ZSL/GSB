@@ -16,3 +16,37 @@
 
 验收：
 构造小型景观网格核对分区布局的入口连通、阻断边归属与逐月受光判定，并确认快照续算与连续推演结果一致。
+
+---
+
+## 内核使用说明（已实现）
+
+纯 Python 3 标准库实现，无第三方依赖。
+
+### 目录结构
+
+- `garden_kernel.py` — 内核入口脚本（CLI）
+- `kernel/` — 内核包：装载器、布局、季节推进、连通求解、光照、诊断、快照、生成器
+- `samples/` — 固定种子生成的场景样本（`small` / `autumn_block` / `large`）
+- `outputs/` — 推演结论与快照输出目录
+- `tests/acceptance.py` — 验收测试
+
+### 常用命令
+
+```bash
+python3 garden_kernel.py generate                 # 生成全部确定性样本到 samples/
+python3 garden_kernel.py run --scene samples/autumn_block.json --version v1
+python3 garden_kernel.py diagnose --scene samples/autumn_block.json --month-index 7
+python3 garden_kernel.py resume --scene samples/autumn_block.json \
+    --snapshot outputs/snapshot_autumn_block_v1.json --version v1
+python3 tests/acceptance.py                       # 验收测试
+```
+
+### 错误码
+
+- `E_INPUT` 输入非法（越界坐标 / 重复编号 / 非法坡向 / 非正生长率），stderr 输出涉事区块编号与字段名
+- `E_LAYOUT` 景点被禁建带与坡向规则隔离，列出被隔离景点与全部阻塞禁建区块
+- `E_SEASON` 月相植被生长参数缺失
+- `E_LIGHT` 太阳高度角序列缺失（不按零值兜底）
+- `E_VERSION` 快照版本或内容哈希不符，拒绝加载旧版本结论
+- `E_DIFF` 快照续算与连续推演不一致，列出首个差异景点编号与字段名
