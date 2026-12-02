@@ -1,0 +1,214 @@
+[
+  {
+    "sample_id": "B1-deep-hidden",
+    "title": "深层隐藏与继承来源",
+    "baseline": "隐藏中层祖先 B1-A 后，深层 B1-D 一律不可见且来源标注 B1-A；透明度乘法继承；剖切目标因此返回 target_hidden 并给出展开路径建议。",
+    "ops": [
+      {
+        "op": "opacity",
+        "id": "B1-R",
+        "value": 0.5
+      },
+      {
+        "op": "hide",
+        "id": "B1-A"
+      },
+      {
+        "op": "clip",
+        "target": "B1-D",
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "offset": 0.0
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B1b-root-source",
+    "title": "根节点隐藏的来源标注",
+    "baseline": "隐藏根 B1-R 时，深层器官的继承来源直接标注根编号，并给出根优先的展开路径。",
+    "ops": [
+      {
+        "op": "hide",
+        "id": "B1-R"
+      },
+      {
+        "op": "clip",
+        "target": "B1-D",
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "offset": 0.0
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B2-clip-offset",
+    "title": "剖切平面整体偏出包围盒",
+    "baseline": "平面 z=10 与 z=-3 均不与 [0,2]^3 包围盒相交，分类 plane_outside_bbox；重定位建议把偏移拉到中心 1.0，执行后命中。",
+    "ops": [
+      {
+        "op": "clip",
+        "target": "B2-O",
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "offset": 10.0
+      },
+      {
+        "op": "clip",
+        "target": "B2-O",
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "offset": -3.0
+      },
+      {
+        "op": "clip",
+        "target": "B2-O",
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "offset": 1.0
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B3-clip-graze",
+    "title": "剖切仅擦到边界",
+    "baseline": "斜平面过立方体角点得到零面积截面；平面与顶面共面时未形成内部截面；二者分类 grazing_boundary，中心平面正对照命中。",
+    "ops": [
+      {
+        "op": "clip",
+        "target": "B3-O",
+        "normal": [
+          1,
+          1,
+          1
+        ],
+        "offset": 6.0
+      },
+      {
+        "op": "clip",
+        "target": "B3-O",
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "offset": 2.0
+      },
+      {
+        "op": "clip",
+        "target": "B3-O",
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "offset": 1.0
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B4-overlap-full",
+    "title": "器官完全重叠（投影全覆盖）",
+    "baseline": "前后两个同投影盒体，步长 0.5 采样 16 点全部被挡，遮挡比 1.0 并记冲突；隐藏建议可解除，透明度建议可执行。",
+    "ops": [
+      {
+        "op": "select",
+        "id": "B4-T"
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B5-overlap-partial",
+    "title": "器官部分重叠与阈值边界",
+    "baseline": "遮挡盒只覆盖一半采样列，遮挡比恰为 0.5；阈值 0.4 记冲突、阈值 0.5 按严格超过不记冲突。",
+    "ops": [
+      {
+        "op": "select",
+        "id": "B5-T"
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "B6-same-name",
+    "title": "父子同名但编号不同",
+    "baseline": "父 B6-P 与子 B6-C 同名“同名器官”，装载与状态表以编号为准，隐藏传播来源标注 B6-P。",
+    "ops": [
+      {
+        "op": "select",
+        "id": "B6-C"
+      },
+      {
+        "op": "hide",
+        "id": "B6-P"
+      }
+    ],
+    "expected": "由 anatomy_kernel.validate 逐项断言并写入 validation_summary.json"
+  },
+  {
+    "sample_id": "E1-duplicate-id",
+    "title": "层级错误基准 E_HIER",
+    "baseline": "装载应拒绝并返回 E_HIER，冲突节点 DUP",
+    "ops": [],
+    "expected_error_code": "E_HIER",
+    "expected_node": "DUP"
+  },
+  {
+    "sample_id": "E2-parent-cycle",
+    "title": "层级错误基准 E_HIER",
+    "baseline": "装载应拒绝并返回 E_HIER，冲突节点 CYA",
+    "ops": [],
+    "expected_error_code": "E_HIER",
+    "expected_node": "CYA"
+  },
+  {
+    "sample_id": "E3-dangling-parent",
+    "title": "层级错误基准 E_HIER",
+    "baseline": "装载应拒绝并返回 E_HIER，冲突节点 DAN",
+    "ops": [],
+    "expected_error_code": "E_HIER",
+    "expected_node": "DAN"
+  },
+  {
+    "sample_id": "E4-op-rejection",
+    "title": "未知操作码与透明度越界",
+    "baseline": "E_OP 拒绝该操作且已提交状态不变；坏操作夹具见 data/bad_ops.jsonl",
+    "ops": [
+      {
+        "op": "unknown-code",
+        "id": "O01"
+      },
+      {
+        "op": "opacity",
+        "id": "O01",
+        "value": 1.7
+      }
+    ],
+    "expected_error_code": "E_OP"
+  },
+  {
+    "sample_id": "E5-snapshot-version",
+    "title": "快照层级版本不符",
+    "baseline": "用其它层级定义的快照启动回退加载应被拒绝并返回 E_SNAPSHOT 指明版本差异",
+    "expected_error_code": "E_SNAPSHOT"
+  }
+]
