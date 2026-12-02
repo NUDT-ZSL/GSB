@@ -16,3 +16,97 @@
 
 验收：
 以固定种子到达序列与发言事件核验水位不跌破连续播放最小水位、追赶倍率不超上限且音调偏移在容差内，并核对欠载归因与双讲同步告警一致。
+
+---
+
+## 实现与运行
+
+本目录已实现一个本地可反复运行的确定性内核。运行环境为 Python 3 + NumPy +
+matplotlib：
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 run.py
+```
+
+指定种子或配置：
+
+```bash
+python3 run.py --seed 20261203 --config config/default.json
+python3 -m streamguard --seed 20261203
+```
+
+运行测试：
+
+```bash
+python3 -m unittest discover -v
+```
+
+默认输出位于 `artifacts/latest/`，带版本号的不可变快照位于
+`artifacts/snapshots/vNNNN.json`。每次运行会自动读取上一版快照，并将当前双讲区间
+的水位、欠载次数、末态累积延迟和同步告警与上一版逐项对比。
+
+## 决策口径
+
+- 抖动：对同一时段内相邻接收包的到达间隔，计算
+  `abs(到达间隔 - 名义发包间隔)`。只在序号连续的接收包之间取样，避免把丢包缺口
+  重复计入抖动；丢包由 `loss_rate`、`max_loss_run` 单独统计。段内采用递增线性
+  权重的加权平均值，并另外输出 P95。
+- 连续播放最小水位：
+  `base + jitter_factor * weighted_jitter + loss_guard`，其中
+  `loss_guard = max(2, max_consecutive_losses) * nominal_audio_interval +
+  loss_rate_guard * loss_rate`。抖动幅度提高时，该时段最小水位单调抬升。
+- 水位上下限：
+  `lower = max(minimum_buffer, aec_required)`；双讲时
+  `aec_required = aec_delay + aec_margin`。
+  `upper = max(0, max_cumulative_delay - cumulative_delay_at_slot_start)`。
+  可行时 `target = clip(lower + target_headroom, lower, upper)`。
+  若 `lower > upper`，该时段标记为 `infeasible`，说明网络最小水位、AEC 下限和
+  延迟预算的冲突来源；此时保持 `target = lower`，不放宽任一侧约束。
+- 追赶倍率：有效上限取 `min(max_speedup_rate, 2^(pitch_tolerance/1200))`。
+  倍率以 `rate_num / rate_den` 表达，并按
+  `source_samples = (accumulator + chunk_samples * rate_num) // rate_den`
+  做整数采样步进。累计计划/实际变速时间均不得超过配置上限。
+- 重放账目：水位低于 `lower` 时进入欠载/重新缓冲。每次欠载只归入
+  `packet_loss_exceeded`、`catchup_rate_too_high`、`insufficient_buffer` 之一，
+  优先级按该顺序。每个时段满足
+  `end_delay = start_delay + stall - catchup`，并与倍率曲线、欠载清单逐时段对应。
+- 双讲同步：对每个双讲事件从事件起点重算音画偏移。每个时段的偏移增量由
+  `(rate - 1) * overlap_duration * (1 - video_speedup_follow_ratio)` 得到；
+  偏移超过 `av_sync_tolerance_ms`，或水位下限不满足 AEC 要求时，写入
+  `sync_warnings.csv`，并记录变速引起的增量。
+
+## 产物
+
+| 文件 | 内容 |
+| --- | --- |
+| `scenario.json` / `packets.csv` | 固定种子包到达、抖动/丢包标记、发言与双讲事件 |
+| `scenario_summary.json` | 场景摘要、事件签名和场景指纹 |
+| `network_stats.csv` | 音视频逐时段加权抖动、P95、丢包率、最大连续丢包 |
+| `decision_table.csv` | 最小/下/上/目标水位、AEC 约束、状态、冲突原因、倍率与音调偏移 |
+| `rate_curve.csv` | 有理倍率、整数步进实际倍率、计划/实际变速累计量 |
+| `latency_ledger.csv` | 起止水位、停播、追赶、累积延迟积分和逐时段欠载数 |
+| `underruns.csv` | 逐次欠载时刻、单一归因、触发时水位/倍率/丢包情况 |
+| `sync_checks.csv` / `sync_warnings.csv` | 双讲区全部同步复核与超容差告警 |
+| `validation.json` | 确定性、约束、倍率、账目和同步告警一致性验收结果 |
+| `comparison.json` / `comparison.csv` | 与上一版快照的双讲区间及水位决策变化 |
+| `decision_changes.json` / `decision_changes.csv` | 发言事件未变但水位决策改变的时段 |
+| `timeline.png` | 水位、倍率、累积延迟、欠载与双讲区间统一时间轴 |
+| `artifacts/snapshots/vNNNN.json` | 不可变、带版本号的决策与账目快照 |
+
+`timeline.png` 上半部分同时绘制最小、下界、目标、上界和实际观测最低水位；中部
+绘制计划/实际倍率、倍率上限与音调偏移；下半部分绘制累积延迟、末态水位、延迟
+预算和三类欠载标记。所有子图共享时间轴，双讲与发言事件以底色和事件编号标注。
+
+## 验收语义
+
+- `target_buffer_ms >= minimum_buffer_ms` 对所有时段成立；不可满足时段仍保持
+  `target = lower`。
+- `rate_num/rate_den <= effective_max_rate`，且
+  `abs(1200 * log2(rate)) <= pitch_tolerance_cents`。
+- 欠载原因只能是三类之一；`latency_ledger.csv` 的逐时段欠载计数之和等于
+  `underruns.csv` 行数。
+- 每个时段的延迟账目按 `start_delay + stall - catchup` 精确积分。
+- `sync_warnings.csv` 与每个双讲时段重算后的超容差/AEC 冲突结果完全一致。
+- 同一组配置和种子重复生成 `scenario.json` 内容完全一致；快照版本号递增，
+  决策内容保持确定性。
