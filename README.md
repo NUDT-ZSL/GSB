@@ -1,19 +1,202 @@
-光谱实验平台把多台光谱采集仪回传的谱段整理成训练样本，交由若干训练成员分工消费以拟合一条谱线基线分析模型。每个成员在声明中写明所需采集仪类型、单步样本量与显存配额，采集仪在实验期间可能随时离线，离线设备上挂载的成员随之失效。运维工程师此前只能整任务重启，重启后无法说明哪些样本被重复读过、哪些谱段被漏掉，也无法判断重组后的成员分配是否仍落在剩余设备配额之内。现在需要一套本地可运行的编排内核，按逻辑时刻接收设备故障与候选设备加入事件，在不重放不丢样本的前提下完成成员重组，并从最近检查点续训，输出每次重组后的分配结果与续训有效性报告。
+# GSB 光谱训练编排内核
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）Python 运行环境，并安装 NumPy 与 FastAPI，同时安装能启动 FastAPI 服务的 ASGI 运行依赖。
-在工作区新建项目目录，由样本生成器按固定种子生成成员声明、设备台账、故障与加入事件及伪样本索引流文件，全部输入落在本地目录。
-本地使用 SQLite 文件保存检查点，通过 FastAPI 在本地回环地址提供服务端口，不依赖外部集群、真实采集仪或远程服务。
+本项目是一个本地可运行的事件驱动编排内核。它把成员声明、采集设备台账、设备故障/加入事件和伪样本索引流装载到内存，使用 SQLite 原子检查点保存重组后的成员分配、样本位点、报告历史与检查点版本，并通过 FastAPI 在回环地址提供推进和查询接口。
 
-业务要求：
-1. 从成员声明文件和设备台账文件装载训练成员与采集设备，校验每个成员声明的采集仪类型、单步样本量与显存配额是否与台账中的设备能力相容，对类型不匹配、配额超过同类设备上限或成员标识重复的条目给出带业务码的拒绝记录，并保留其余合法成员继续处理。
-2. 按成员规模与设备显存能力完成初始分配，使每个设备上挂载成员的显存配额之和不超过该设备上限，并在分配结果中逐成员记录其消费的样本位点区间与当前所属设备标识，作为后续故障重组和续训比对的基线。
-3. 按逻辑时刻顺序处理设备故障事件，定位挂载在故障设备上的失效成员，将其从有效成员集合中剔除，并在剩余设备与已加入的候选设备上重新挂载成员；重组后每个设备上的新增成员必须满足配额约束，无法容纳的成员进入等待队列而不是被静默丢弃。
-4. 从成员最近一次提交的检查点恢复训练，续训从检查点记录的样本位点之后继续消费，必须先确认检查点记录的成员集合与当前重组后有效成员集合的对应关系，再推进样本位点，使整条训练链路不重复读取已消费样本也不跳过任何待消费样本。
-5. 当同一台设备在短时间内反复故障时，记录每次重组的触发时刻、被剔除成员、迁入设备与等待成员，统计有效训练步数与样本消费总量，并输出续训有效性报告，报告中每个统计量须能由事件序列与检查点记录逐项复算得出。
-6. 提供由固定种子驱动的样本生成器，产出成员声明、设备台账、按逻辑时刻排列的故障与加入事件以及配套的伪样本索引流，同一份种子与配置必须生成逐字节相同的输入文件，供重组与续训的反复比对使用。
-7. 把每次重组后的成员分配、样本位点与检查点版本写入 SQLite，进程在撰写检查点途中被强制终止后重启时只接受版本完整匹配的检查点并整体恢复，版本不匹配或记录残缺时回退到上一个已提交检查点，且回退不得造成样本重复消费。
-8. 提供 FastAPI 接口，支持提交一次事件推进请求、查询当前成员分配与各设备剩余配额、导出续训有效性报告，业务失败以 JSON 中的整数错误码返回，成功响应须带上本次推进的序号以便与事件序列逐项核对。
+## 环境
 
-验收：
-以固定种子输入逐事件核对失效成员被剔除且配额不越界，续训样本位点连续，报告统计与手算有效步数一致。
+- Linux / WSL Ubuntu
+- Python 3.11+
+- NumPy、FastAPI、Uvicorn
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+开发测试：
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m pytest
+```
+
+## 快速开始
+
+在工作区根目录生成固定种子的输入：
+
+```bash
+python3 -m spectral_orchestrator generate --seed 20261203 --out data
+```
+
+生成文件：
+
+- `data/members.json`：成员声明
+- `data/devices.json`：初始设备台账
+- `data/events.json`：按 `logical_time` 排序的设备故障/加入事件
+- `data/sample_stream.jsonl`：连续、唯一的伪样本索引流
+- `data/config.json`：本次生成实际使用的配置
+- `data/manifest.json`：每个输入文件的 SHA-256
+
+同一 `seed` 和全部生成参数会产出逐字节相同的文件。可用 `cmp` 对两个输出目录做验证。
+
+初始化基线并查看分配：
+
+```bash
+python3 -m spectral_orchestrator init --data-dir data
+```
+
+逐个事件推进：
+
+```bash
+python3 -m spectral_orchestrator advance --data-dir data
+```
+
+一次跑完并输出续训有效性报告：
+
+```bash
+python3 -m spectral_orchestrator simulate --data-dir data
+```
+
+启动本地 FastAPI 服务：
+
+```bash
+python3 -m spectral_orchestrator serve --data-dir data --host 127.0.0.1 --port 8000
+```
+
+SQLite 默认写入 `data/orchestrator.db`，可用 `--db` 或环境变量 `GSB_DB_PATH` 指定。
+
+## 事件语义
+
+每个事件包含：
+
+```json
+{
+  "event_id": "evt-0001",
+  "logical_time": 14,
+  "type": "device_join",
+  "device_id": "spec-candidate-01",
+  "instrument_type": "vis-nir",
+  "gpu_capacity_mb": 6144,
+  "max_step_samples": 160,
+  "steps_after_event": 1
+}
+```
+
+故障事件使用 `type=device_failure`，只需 `device_id`。一次推进严格按以下顺序执行：
+
+1. 校验请求对应的是下一条事件，记录推进序号。
+2. 应用设备故障或候选设备加入。故障设备上的已挂载成员标记为 `failed`，从有效成员集合剔除。
+3. 在全部在线设备上按“显存大者优先、最佳适配、稳定 ID 排序”重新分配所有仍有效的成员；放不下的成员进入等待队列。
+4. 校验每个在线设备的配额总和不越界。
+5. 对账检查点成员集合与重组后有效/活跃/等待成员集合，并校验历史样本区间覆盖到检查点游标。
+6. 对账通过后，活跃成员按 `member_id` 顺序消费样本，每个成员每轮消费其 `step_samples` 个连续位点。
+7. 新状态、分配、样本区间、报告事件和 SQLite 检查点在同一事务提交。
+
+`steps_after_event` 表示完成本次重组后要执行的训练轮数，缺省为 1。故障成员不参与后续消费；等待成员不参与消费。
+
+## 校验与业务码
+
+所有输入条目都保留合法条目。成员 ID 重复时所有同 ID 条目均拒绝，避免歧义挂载。
+
+| 业务码 | 含义 |
+| --- | --- |
+| `2001` | 成员 ID 重复 |
+| `2002` | 成员采集仪类型不在有效设备台账 |
+| `2003` | 成员显存配额超过同类设备最大容量 |
+| `2004` | 成员显存配额非正数 |
+| `2005` | 成员单步样本量非正数 |
+| `2006` | 成员单步样本量超过同类设备最大单步能力 |
+| `2007` | 成员 ID 为空或条目格式错误 |
+| `2101` | 设备 ID 为空或条目格式错误 |
+| `2102` | 设备 ID 重复 |
+| `2103` | 设备显存容量无效 |
+| `2104` | 设备单步上限无效 |
+| `2105` | 设备采集仪类型无效 |
+| `3001` | 推进序号或事件 ID 与下一条事件不匹配 |
+| `3002` | 事件类型不受支持 |
+| `3003` | 故障事件引用未知设备 |
+| `3004` | 加入事件对应设备已在线 |
+| `3005` | 加入事件缺少设备类型、容量或单步上限 |
+| `3006` | 样本流不足以完成本次推进 |
+| `3007` | 没有待处理事件 |
+| `3008` | 检查点成员集合/样本连续性与重组结果不一致 |
+| `4001` | 检查点格式版本不支持 |
+| `4002` | 检查点完整性校验失败 |
+| `5001` | 输入文件在检查点生成后发生变化 |
+| `6001` | HTTP 请求格式错误 |
+
+API 的业务失败返回 HTTP 200，响应体包含整数 `error_code` 和符号名 `error_name`。
+
+## API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `POST` | `/api/v1/advance` | 推进一条事件；请求体可为空、`{"event_id":"evt-0001"}` 或 `{"expected_sequence":1}` |
+| `GET` | `/api/v1/assignments` | 当前成员挂载、样本区间、等待/失效成员、设备剩余配额 |
+| `GET` | `/api/v1/validation` | 合法成员与带业务码的拒绝记录 |
+| `GET` | `/api/v1/events` | 全部事件及已处理状态 |
+| `GET` | `/api/v1/report` | 续训有效性报告 |
+| `GET` | `/api/v1/report/export` | 下载 JSON 报告 |
+| `GET` | `/api/v1/checkpoints` | 检查点链、校验状态与恢复审计 |
+| `GET` | `/api/v1/state` | 分配状态别名 |
+| `GET` | `/health` | 服务、当前序号与恢复状态 |
+
+成功推进响应一定包含 `sequence`（与事件列表中的 1-based 序号一致）、`checkpoint` 版本/校验和、分配结果、等待成员和本次训练统计。
+
+示例：
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/advance \
+  -H 'content-type: application/json' -d '{}'
+
+curl -s http://127.0.0.1:8000/api/v1/assignments
+curl -s http://127.0.0.1:8000/api/v1/report
+```
+
+## 样本连续性
+
+- 伪样本流的位置从 `0` 开始严格连续。
+- 全局游标只前进不后退；每个成员的消费区间互不重叠。
+- 报告中每个事件的 `training.position_start` 必须等于上一事件的 `position_end_exclusive`。
+- 所有成员的全部区间排序后必须无缝覆盖 `[0, cursor)`。
+- 故障成员保留已消费区间，便于审计，但不再产生新区间。
+
+## 检查点与恢复
+
+SQLite 中包含：
+
+- `checkpoints`：完整快照 JSON、版本、父检查点、SHA-256 和字节数
+- `checkpoint_members`：每个检查点的成员状态与样本区间
+- `checkpoint_sample_ranges`：逐成员样本区间
+- `checkpoint_devices`：逐设备已用和剩余配额
+- `checkpoint_reorgs`：每次重组后的成员变化、等待队列和训练统计
+- `checkpoint_audit`：恢复时拒绝残缺/不匹配检查点的审计记录
+
+检查点第 `0` 版是初始基线，此后每个事件提交一个递增版本。启动时按版本和父链逐项验签；只有父链、格式版本、payload 字节数、SHA-256 和内部版本全部匹配才接受。最新检查点残缺时整体回退到上一个完整版本，删除其后的不可达版本并重建投影表；回退后的游标来自完整快照，因此不会重复消费已提交样本。
+
+故障注入用于验证事务边界：
+
+```bash
+GSB_FAILPOINT=checkpoint_before_commit \
+python3 -m spectral_orchestrator advance --data-dir data
+```
+
+- `before_checkpoint_write`：写检查点前退出
+- `checkpoint_before_commit`：检查点行和投影已写入事务但未提交时退出，重启后回滚
+- `checkpoint_after_commit`：事务已提交后退出，重启后接受新检查点
+
+这些故障点使用 `os._exit(86)` 强制终止进程。SQLite 使用 WAL 和 `synchronous=FULL`。
+
+## 报告复算
+
+报告中的 `stats` 可由 `events` 逐项复算：
+
+- `effective_training_steps = sum(event.training.member_steps)`
+- `training_rounds = sum(event.training.rounds_completed)`
+- `samples_consumed_total = sum(event.training.samples_consumed)`
+- `final_cursor = sum(event.training.position_end_exclusive - position_start)`
+- `removed_members_total = sum(len(event.removed_members))`
+- `migrated_members_total = sum(kind=device_migration)`
+- `remounted_members_total = sum(kind=waiting_to_assigned)`
+- `event_count = len(events)`
+
+报告顶层 `continuation_valid` 与 `verification.all_passed` 表示全部复算和连续性检查通过。`verification.checks` 同时验证事件游标链、样本区间全量覆盖、逐设备配额安全和每个事件均有对应检查点版本。
