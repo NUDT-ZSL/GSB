@@ -1,0 +1,2717 @@
+{
+  "overview": {
+    "threshold": 0.35,
+    "job_count": 12,
+    "switched_count": 4,
+    "consistency_all_identical": true,
+    "persistence_all_identical": true,
+    "underestimated_jobs": 6,
+    "underestimated_switched": 4,
+    "underestimated_lower_cost": 4,
+    "underestimated_check_passed": true
+  },
+  "summaries": [
+    {
+      "job_id": "job_00",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.001898,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 2091,
+        "box_tile_rows": 600,
+        "matched_rows": 522,
+        "actual_spatial_selectivity": 0.249641
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 6,
+            "cache_row_count": 2091,
+            "tile_id_filter_range": [
+              1234,
+              2638
+            ],
+            "x_range": [
+              34,
+              58
+            ],
+            "y_range": [
+              20,
+              43
+            ]
+          },
+          "est_scan_rows": 2091,
+          "est_intermediate_rows": 4,
+          "est_cost": 565.37
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1234,
+              2638
+            ],
+            "x_range": [
+              34,
+              58
+            ],
+            "y_range": [
+              20,
+              43
+            ],
+            "version_index_probe": 6
+          },
+          "est_scan_rows": 600,
+          "est_intermediate_rows": 171,
+          "est_cost": 792.0
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 1125,
+        "cost": 1229.4,
+        "row_count": 522
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 1125,
+        "cost": 1229.4,
+        "row_count": 522
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_00",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 244,
+          "cum_candidate_rows": 244,
+          "cum_matched_rows": 109,
+          "actual_spatial_selectivity": 0.446721,
+          "static_spatial_selectivity": 0.001898,
+          "threshold": 0.35,
+          "relative_deviation": 234.364232,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 493,
+          "cum_candidate_rows": 493,
+          "cum_matched_rows": 223,
+          "actual_spatial_selectivity": 0.452333,
+          "static_spatial_selectivity": 0.001898,
+          "threshold": 0.35,
+          "relative_deviation": 237.320683,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 737,
+          "cum_candidate_rows": 737,
+          "cum_matched_rows": 334,
+          "actual_spatial_selectivity": 0.453189,
+          "static_spatial_selectivity": 0.001898,
+          "threshold": 0.35,
+          "relative_deviation": 237.771656,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 973,
+          "cum_candidate_rows": 973,
+          "cum_matched_rows": 442,
+          "actual_spatial_selectivity": 0.454265,
+          "static_spatial_selectivity": 0.001898,
+          "threshold": 0.35,
+          "relative_deviation": 238.338862,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 1125,
+          "cum_candidate_rows": 1125,
+          "cum_matched_rows": 522,
+          "actual_spatial_selectivity": 0.464,
+          "static_spatial_selectivity": 0.001898,
+          "threshold": 0.35,
+          "relative_deviation": 243.467861,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_00",
+          "batch_no": 0,
+          "restored_rows": 109,
+          "direct_rows": 109,
+          "dedup_keys": 109,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 1,
+          "restored_rows": 114,
+          "direct_rows": 114,
+          "dedup_keys": 114,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 2,
+          "restored_rows": 111,
+          "direct_rows": 111,
+          "dedup_keys": 111,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 3,
+          "restored_rows": 108,
+          "direct_rows": 108,
+          "dedup_keys": 108,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_00",
+          "batch_no": 4,
+          "restored_rows": 80,
+          "direct_rows": 80,
+          "dedup_keys": 80,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_01",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.001341,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 2091,
+        "box_tile_rows": 462,
+        "matched_rows": 461,
+        "actual_spatial_selectivity": 0.220469
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 6,
+            "cache_row_count": 2091,
+            "tile_id_filter_range": [
+              500,
+              1780
+            ],
+            "x_range": [
+              20,
+              40
+            ],
+            "y_range": [
+              8,
+              29
+            ]
+          },
+          "est_scan_rows": 2091,
+          "est_intermediate_rows": 3,
+          "est_cost": 565.17
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              500,
+              1780
+            ],
+            "x_range": [
+              20,
+              40
+            ],
+            "y_range": [
+              8,
+              29
+            ],
+            "version_index_probe": 6
+          },
+          "est_scan_rows": 462,
+          "est_intermediate_rows": 131,
+          "est_cost": 609.84
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 949,
+        "cost": 1041.2,
+        "row_count": 461
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first",
+          "spatial_first"
+        ],
+        "switched": true,
+        "switch_batch": 0,
+        "scan_rows": 536,
+        "cost": 671.04,
+        "row_count": 461
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_01",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 179,
+          "cum_candidate_rows": 179,
+          "cum_matched_rows": 104,
+          "actual_spatial_selectivity": 0.581006,
+          "static_spatial_selectivity": 0.001341,
+          "threshold": 0.35,
+          "relative_deviation": 432.262928,
+          "decision": "switch",
+          "reason": "实际空间选择率相对静态假定偏离 43226.29%，超过阈值 35%，且候选计划动态代价更低"
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 1,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 284,
+          "cum_candidate_rows": 105,
+          "cum_matched_rows": 105,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001341,
+          "threshold": 0.35,
+          "relative_deviation": 744.712155,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 2,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 389,
+          "cum_candidate_rows": 210,
+          "cum_matched_rows": 210,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001341,
+          "threshold": 0.35,
+          "relative_deviation": 744.712155,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 3,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 494,
+          "cum_candidate_rows": 315,
+          "cum_matched_rows": 315,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001341,
+          "threshold": 0.35,
+          "relative_deviation": 744.712155,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 4,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 536,
+          "cum_candidate_rows": 357,
+          "cum_matched_rows": 357,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001341,
+          "threshold": 0.35,
+          "relative_deviation": 744.712155,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [
+        {
+          "job_id": "job_01",
+          "batch_no": 0,
+          "block_range": [
+            500,
+            799
+          ],
+          "producing_plan": "version_first",
+          "carried_rows": 104,
+          "dedup_keys": 104,
+          "target_plan": "spatial_first",
+          "action": "dedup_by_(version_id,tile_id)_then_resume"
+        }
+      ],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_01",
+          "batch_no": 0,
+          "restored_rows": 104,
+          "direct_rows": 104,
+          "dedup_keys": 104,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 1,
+          "restored_rows": 105,
+          "direct_rows": 105,
+          "dedup_keys": 105,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 2,
+          "restored_rows": 105,
+          "direct_rows": 105,
+          "dedup_keys": 105,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 3,
+          "restored_rows": 105,
+          "direct_rows": 105,
+          "dedup_keys": 105,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_01",
+          "batch_no": 4,
+          "restored_rows": 42,
+          "direct_rows": 42,
+          "dedup_keys": 42,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_02",
+      "bias": "ok",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.034703,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 809,
+        "box_tile_rows": 608,
+        "matched_rows": 29,
+        "actual_spatial_selectivity": 0.035847
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 0,
+            "cache_row_count": 809,
+            "tile_id_filter_range": [
+              310,
+              1421
+            ],
+            "x_range": [
+              10,
+              41
+            ],
+            "y_range": [
+              5,
+              23
+            ]
+          },
+          "est_scan_rows": 809,
+          "est_intermediate_rows": 28,
+          "est_cost": 224.03
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              310,
+              1421
+            ],
+            "x_range": [
+              10,
+              41
+            ],
+            "y_range": [
+              5,
+              23
+            ],
+            "version_index_probe": 0
+          },
+          "est_scan_rows": 608,
+          "est_intermediate_rows": 173,
+          "est_cost": 802.56
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 54,
+        "cost": 59.8,
+        "row_count": 29
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 54,
+        "cost": 59.8,
+        "row_count": 29
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_02",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 13,
+          "cum_candidate_rows": 13,
+          "cum_matched_rows": 4,
+          "actual_spatial_selectivity": 0.307692,
+          "static_spatial_selectivity": 0.034703,
+          "threshold": 0.35,
+          "relative_deviation": 7.866447,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 27,
+          "cum_candidate_rows": 27,
+          "cum_matched_rows": 12,
+          "actual_spatial_selectivity": 0.444444,
+          "static_spatial_selectivity": 0.034703,
+          "threshold": 0.35,
+          "relative_deviation": 11.80709,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 39,
+          "cum_candidate_rows": 39,
+          "cum_matched_rows": 20,
+          "actual_spatial_selectivity": 0.512821,
+          "static_spatial_selectivity": 0.034703,
+          "threshold": 0.35,
+          "relative_deviation": 13.777412,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 54,
+          "cum_candidate_rows": 54,
+          "cum_matched_rows": 29,
+          "actual_spatial_selectivity": 0.537037,
+          "static_spatial_selectivity": 0.034703,
+          "threshold": 0.35,
+          "relative_deviation": 14.475234,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_02",
+          "batch_no": 0,
+          "restored_rows": 4,
+          "direct_rows": 4,
+          "dedup_keys": 4,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 1,
+          "restored_rows": 8,
+          "direct_rows": 8,
+          "dedup_keys": 8,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 2,
+          "restored_rows": 8,
+          "direct_rows": 8,
+          "dedup_keys": 8,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_02",
+          "batch_no": 3,
+          "restored_rows": 9,
+          "direct_rows": 9,
+          "dedup_keys": 9,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_03",
+      "bias": "over",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.156696,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 495,
+        "box_tile_rows": 1054,
+        "matched_rows": 32,
+        "actual_spatial_selectivity": 0.064646
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 7,
+            "cache_row_count": 495,
+            "tile_id_filter_range": [
+              735,
+              2568
+            ],
+            "x_range": [
+              15,
+              48
+            ],
+            "y_range": [
+              12,
+              42
+            ]
+          },
+          "est_scan_rows": 495,
+          "est_intermediate_rows": 78,
+          "est_cost": 149.25
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              735,
+              2568
+            ],
+            "x_range": [
+              15,
+              48
+            ],
+            "y_range": [
+              12,
+              42
+            ],
+            "version_index_probe": 7
+          },
+          "est_scan_rows": 1054,
+          "est_intermediate_rows": 300,
+          "est_cost": 1391.28
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 51,
+        "cost": 57.4,
+        "row_count": 32
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 51,
+        "cost": 57.4,
+        "row_count": 32
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_03",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 7,
+          "cum_candidate_rows": 7,
+          "cum_matched_rows": 5,
+          "actual_spatial_selectivity": 0.714286,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 3.558417,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 16,
+          "cum_candidate_rows": 16,
+          "cum_matched_rows": 10,
+          "actual_spatial_selectivity": 0.625,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 2.988615,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 23,
+          "cum_candidate_rows": 23,
+          "cum_matched_rows": 13,
+          "actual_spatial_selectivity": 0.565217,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 2.607095,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 26,
+          "cum_candidate_rows": 26,
+          "cum_matched_rows": 15,
+          "actual_spatial_selectivity": 0.576923,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 2.681798,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 36,
+          "cum_candidate_rows": 36,
+          "cum_matched_rows": 23,
+          "actual_spatial_selectivity": 0.638889,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 3.077251,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 5,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 49,
+          "cum_candidate_rows": 49,
+          "cum_matched_rows": 30,
+          "actual_spatial_selectivity": 0.612245,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 2.907215,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 6,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 51,
+          "cum_candidate_rows": 51,
+          "cum_matched_rows": 32,
+          "actual_spatial_selectivity": 0.627451,
+          "static_spatial_selectivity": 0.156696,
+          "threshold": 0.35,
+          "relative_deviation": 3.004257,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_03",
+          "batch_no": 0,
+          "restored_rows": 5,
+          "direct_rows": 5,
+          "dedup_keys": 5,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 1,
+          "restored_rows": 5,
+          "direct_rows": 5,
+          "dedup_keys": 5,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 2,
+          "restored_rows": 3,
+          "direct_rows": 3,
+          "dedup_keys": 3,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 3,
+          "restored_rows": 2,
+          "direct_rows": 2,
+          "dedup_keys": 2,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 4,
+          "restored_rows": 8,
+          "direct_rows": 8,
+          "dedup_keys": 8,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 5,
+          "restored_rows": 7,
+          "direct_rows": 7,
+          "dedup_keys": 7,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_03",
+          "batch_no": 6,
+          "restored_rows": 2,
+          "direct_rows": 2,
+          "dedup_keys": 2,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_04",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.002027,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 2091,
+        "box_tile_rows": 580,
+        "matched_rows": 564,
+        "actual_spatial_selectivity": 0.269727
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 6,
+            "cache_row_count": 2091,
+            "tile_id_filter_range": [
+              1937,
+              3105
+            ],
+            "x_range": [
+              17,
+              45
+            ],
+            "y_range": [
+              32,
+              51
+            ]
+          },
+          "est_scan_rows": 2091,
+          "est_intermediate_rows": 4,
+          "est_cost": 565.37
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1937,
+              3105
+            ],
+            "x_range": [
+              17,
+              45
+            ],
+            "y_range": [
+              32,
+              51
+            ],
+            "version_index_probe": 6
+          },
+          "est_scan_rows": 580,
+          "est_intermediate_rows": 165,
+          "est_cost": 765.6
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 826,
+        "cost": 938.8,
+        "row_count": 564
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first",
+          "spatial_first"
+        ],
+        "switched": true,
+        "switch_batch": 0,
+        "scan_rows": 677,
+        "cost": 845.2,
+        "row_count": 564
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_04",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 242,
+          "cum_candidate_rows": 242,
+          "cum_matched_rows": 145,
+          "actual_spatial_selectivity": 0.599174,
+          "static_spatial_selectivity": 0.002027,
+          "threshold": 0.35,
+          "relative_deviation": 294.596228,
+          "decision": "switch",
+          "reason": "实际空间选择率相对静态假定偏离 29459.62%，超过阈值 35%，且候选计划动态代价更低"
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 1,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 387,
+          "cum_candidate_rows": 145,
+          "cum_matched_rows": 145,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.002027,
+          "threshold": 0.35,
+          "relative_deviation": 492.339911,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 2,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 532,
+          "cum_candidate_rows": 290,
+          "cum_matched_rows": 290,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.002027,
+          "threshold": 0.35,
+          "relative_deviation": 492.339911,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 3,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 677,
+          "cum_candidate_rows": 435,
+          "cum_matched_rows": 419,
+          "actual_spatial_selectivity": 0.963218,
+          "static_spatial_selectivity": 0.002027,
+          "threshold": 0.35,
+          "relative_deviation": 474.194075,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [
+        {
+          "job_id": "job_04",
+          "batch_no": 0,
+          "block_range": [
+            1937,
+            2236
+          ],
+          "producing_plan": "version_first",
+          "carried_rows": 145,
+          "dedup_keys": 145,
+          "target_plan": "spatial_first",
+          "action": "dedup_by_(version_id,tile_id)_then_resume"
+        }
+      ],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_04",
+          "batch_no": 0,
+          "restored_rows": 145,
+          "direct_rows": 145,
+          "dedup_keys": 145,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 1,
+          "restored_rows": 145,
+          "direct_rows": 145,
+          "dedup_keys": 145,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 2,
+          "restored_rows": 145,
+          "direct_rows": 145,
+          "dedup_keys": 145,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_04",
+          "batch_no": 3,
+          "restored_rows": 129,
+          "direct_rows": 129,
+          "dedup_keys": 129,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_05",
+      "bias": "ok",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.12521,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 809,
+        "box_tile_rows": 777,
+        "matched_rows": 106,
+        "actual_spatial_selectivity": 0.131026
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 0,
+            "cache_row_count": 809,
+            "tile_id_filter_range": [
+              1805,
+              3041
+            ],
+            "x_range": [
+              5,
+              41
+            ],
+            "y_range": [
+              30,
+              50
+            ]
+          },
+          "est_scan_rows": 809,
+          "est_intermediate_rows": 101,
+          "est_cost": 238.63
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1805,
+              3041
+            ],
+            "x_range": [
+              5,
+              41
+            ],
+            "y_range": [
+              30,
+              50
+            ],
+            "version_index_probe": 0
+          },
+          "est_scan_rows": 777,
+          "est_intermediate_rows": 221,
+          "est_cost": 1025.64
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 459,
+        "cost": 480.2,
+        "row_count": 106
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 459,
+        "cost": 480.2,
+        "row_count": 106
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_05",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 90,
+          "cum_candidate_rows": 90,
+          "cum_matched_rows": 11,
+          "actual_spatial_selectivity": 0.122222,
+          "static_spatial_selectivity": 0.12521,
+          "threshold": 0.35,
+          "relative_deviation": -0.023862,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 198,
+          "cum_candidate_rows": 198,
+          "cum_matched_rows": 26,
+          "actual_spatial_selectivity": 0.131313,
+          "static_spatial_selectivity": 0.12521,
+          "threshold": 0.35,
+          "relative_deviation": 0.048743,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 317,
+          "cum_candidate_rows": 317,
+          "cum_matched_rows": 55,
+          "actual_spatial_selectivity": 0.173502,
+          "static_spatial_selectivity": 0.12521,
+          "threshold": 0.35,
+          "relative_deviation": 0.385685,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 451,
+          "cum_candidate_rows": 451,
+          "cum_matched_rows": 98,
+          "actual_spatial_selectivity": 0.217295,
+          "static_spatial_selectivity": 0.12521,
+          "threshold": 0.35,
+          "relative_deviation": 0.735444,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 459,
+          "cum_candidate_rows": 459,
+          "cum_matched_rows": 106,
+          "actual_spatial_selectivity": 0.230937,
+          "static_spatial_selectivity": 0.12521,
+          "threshold": 0.35,
+          "relative_deviation": 0.844396,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_05",
+          "batch_no": 0,
+          "restored_rows": 11,
+          "direct_rows": 11,
+          "dedup_keys": 11,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 1,
+          "restored_rows": 15,
+          "direct_rows": 15,
+          "dedup_keys": 15,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 2,
+          "restored_rows": 29,
+          "direct_rows": 29,
+          "dedup_keys": 29,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 3,
+          "restored_rows": 43,
+          "direct_rows": 43,
+          "dedup_keys": 43,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_05",
+          "batch_no": 4,
+          "restored_rows": 8,
+          "direct_rows": 8,
+          "dedup_keys": 8,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_06",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.000707,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 2091,
+        "box_tile_rows": 480,
+        "matched_rows": 480,
+        "actual_spatial_selectivity": 0.229555
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 6,
+            "cache_row_count": 2091,
+            "tile_id_filter_range": [
+              1104,
+              2267
+            ],
+            "x_range": [
+              24,
+              47
+            ],
+            "y_range": [
+              18,
+              37
+            ]
+          },
+          "est_scan_rows": 2091,
+          "est_intermediate_rows": 1,
+          "est_cost": 564.77
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1104,
+              2267
+            ],
+            "x_range": [
+              24,
+              47
+            ],
+            "y_range": [
+              18,
+              37
+            ],
+            "version_index_probe": 6
+          },
+          "est_scan_rows": 480,
+          "est_intermediate_rows": 137,
+          "est_cost": 633.6
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 946,
+        "cost": 1042.0,
+        "row_count": 480
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first",
+          "spatial_first"
+        ],
+        "switched": true,
+        "switch_batch": 0,
+        "scan_rows": 594,
+        "cost": 733.2,
+        "row_count": 480
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_06",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 234,
+          "cum_candidate_rows": 234,
+          "cum_matched_rows": 120,
+          "actual_spatial_selectivity": 0.512821,
+          "static_spatial_selectivity": 0.000707,
+          "threshold": 0.35,
+          "relative_deviation": 724.34726,
+          "decision": "switch",
+          "reason": "实际空间选择率相对静态假定偏离 72434.73%，超过阈值 35%，且候选计划动态代价更低"
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 1,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 354,
+          "cum_candidate_rows": 120,
+          "cum_matched_rows": 120,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.000707,
+          "threshold": 0.35,
+          "relative_deviation": 1413.427157,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 2,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 474,
+          "cum_candidate_rows": 240,
+          "cum_matched_rows": 240,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.000707,
+          "threshold": 0.35,
+          "relative_deviation": 1413.427157,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 3,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 594,
+          "cum_candidate_rows": 360,
+          "cum_matched_rows": 360,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.000707,
+          "threshold": 0.35,
+          "relative_deviation": 1413.427157,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [
+        {
+          "job_id": "job_06",
+          "batch_no": 0,
+          "block_range": [
+            1104,
+            1403
+          ],
+          "producing_plan": "version_first",
+          "carried_rows": 120,
+          "dedup_keys": 120,
+          "target_plan": "spatial_first",
+          "action": "dedup_by_(version_id,tile_id)_then_resume"
+        }
+      ],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_06",
+          "batch_no": 0,
+          "restored_rows": 120,
+          "direct_rows": 120,
+          "dedup_keys": 120,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 1,
+          "restored_rows": 120,
+          "direct_rows": 120,
+          "dedup_keys": 120,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 2,
+          "restored_rows": 120,
+          "direct_rows": 120,
+          "dedup_keys": 120,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_06",
+          "batch_no": 3,
+          "restored_rows": 120,
+          "direct_rows": 120,
+          "dedup_keys": 120,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_07",
+      "bias": "over",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.831888,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 740,
+        "box_tile_rows": 432,
+        "matched_rows": 184,
+        "actual_spatial_selectivity": 0.248649
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 8,
+            "cache_row_count": 740,
+            "tile_id_filter_range": [
+              1053,
+              2450
+            ],
+            "x_range": [
+              33,
+              50
+            ],
+            "y_range": [
+              17,
+              40
+            ]
+          },
+          "est_scan_rows": 740,
+          "est_intermediate_rows": 616,
+          "est_cost": 323.0
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1053,
+              2450
+            ],
+            "x_range": [
+              33,
+              50
+            ],
+            "y_range": [
+              17,
+              40
+            ],
+            "version_index_probe": 8
+          },
+          "est_scan_rows": 432,
+          "est_intermediate_rows": 123,
+          "est_cost": 570.24
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 366,
+        "cost": 402.8,
+        "row_count": 184
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 366,
+        "cost": 402.8,
+        "row_count": 184
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_07",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 16,
+          "cum_candidate_rows": 16,
+          "cum_matched_rows": 3,
+          "actual_spatial_selectivity": 0.1875,
+          "static_spatial_selectivity": 0.831888,
+          "threshold": 0.35,
+          "relative_deviation": -0.774609,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 50,
+          "cum_candidate_rows": 50,
+          "cum_matched_rows": 15,
+          "actual_spatial_selectivity": 0.3,
+          "static_spatial_selectivity": 0.831888,
+          "threshold": 0.35,
+          "relative_deviation": -0.639375,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 152,
+          "cum_candidate_rows": 152,
+          "cum_matched_rows": 64,
+          "actual_spatial_selectivity": 0.421053,
+          "static_spatial_selectivity": 0.831888,
+          "threshold": 0.35,
+          "relative_deviation": -0.493859,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 276,
+          "cum_candidate_rows": 276,
+          "cum_matched_rows": 130,
+          "actual_spatial_selectivity": 0.471014,
+          "static_spatial_selectivity": 0.831888,
+          "threshold": 0.35,
+          "relative_deviation": -0.433801,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 366,
+          "cum_candidate_rows": 366,
+          "cum_matched_rows": 184,
+          "actual_spatial_selectivity": 0.502732,
+          "static_spatial_selectivity": 0.831888,
+          "threshold": 0.35,
+          "relative_deviation": -0.395673,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_07",
+          "batch_no": 0,
+          "restored_rows": 3,
+          "direct_rows": 3,
+          "dedup_keys": 3,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 1,
+          "restored_rows": 12,
+          "direct_rows": 12,
+          "dedup_keys": 12,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 2,
+          "restored_rows": 49,
+          "direct_rows": 49,
+          "dedup_keys": 49,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 3,
+          "restored_rows": 66,
+          "direct_rows": 66,
+          "dedup_keys": 66,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_07",
+          "batch_no": 4,
+          "restored_rows": 54,
+          "direct_rows": 54,
+          "dedup_keys": 54,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_08",
+      "bias": "ok",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.053568,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 959,
+        "box_tile_rows": 625,
+        "matched_rows": 49,
+        "actual_spatial_selectivity": 0.051095
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 2,
+            "cache_row_count": 959,
+            "tile_id_filter_range": [
+              693,
+              2157
+            ],
+            "x_range": [
+              33,
+              57
+            ],
+            "y_range": [
+              11,
+              35
+            ]
+          },
+          "est_scan_rows": 959,
+          "est_intermediate_rows": 51,
+          "est_cost": 269.13
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              693,
+              2157
+            ],
+            "x_range": [
+              33,
+              57
+            ],
+            "y_range": [
+              11,
+              35
+            ],
+            "version_index_probe": 2
+          },
+          "est_scan_rows": 625,
+          "est_intermediate_rows": 178,
+          "est_cost": 825.0
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 539,
+        "cost": 548.8,
+        "row_count": 49
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 539,
+        "cost": 548.8,
+        "row_count": 49
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_08",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 138,
+          "cum_candidate_rows": 138,
+          "cum_matched_rows": 5,
+          "actual_spatial_selectivity": 0.036232,
+          "static_spatial_selectivity": 0.053568,
+          "threshold": 0.35,
+          "relative_deviation": -0.323628,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 283,
+          "cum_candidate_rows": 283,
+          "cum_matched_rows": 21,
+          "actual_spatial_selectivity": 0.074205,
+          "static_spatial_selectivity": 0.053568,
+          "threshold": 0.35,
+          "relative_deviation": 0.385248,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 405,
+          "cum_candidate_rows": 405,
+          "cum_matched_rows": 27,
+          "actual_spatial_selectivity": 0.066667,
+          "static_spatial_selectivity": 0.053568,
+          "threshold": 0.35,
+          "relative_deviation": 0.244524,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 513,
+          "cum_candidate_rows": 513,
+          "cum_matched_rows": 40,
+          "actual_spatial_selectivity": 0.077973,
+          "static_spatial_selectivity": 0.053568,
+          "threshold": 0.35,
+          "relative_deviation": 0.455584,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 539,
+          "cum_candidate_rows": 539,
+          "cum_matched_rows": 49,
+          "actual_spatial_selectivity": 0.090909,
+          "static_spatial_selectivity": 0.053568,
+          "threshold": 0.35,
+          "relative_deviation": 0.697078,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_08",
+          "batch_no": 0,
+          "restored_rows": 5,
+          "direct_rows": 5,
+          "dedup_keys": 5,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 1,
+          "restored_rows": 16,
+          "direct_rows": 16,
+          "dedup_keys": 16,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 2,
+          "restored_rows": 6,
+          "direct_rows": 6,
+          "dedup_keys": 6,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 3,
+          "restored_rows": 13,
+          "direct_rows": 13,
+          "dedup_keys": 13,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_08",
+          "batch_no": 4,
+          "restored_rows": 9,
+          "direct_rows": 9,
+          "dedup_keys": 9,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_09",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.001678,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 2091,
+        "box_tile_rows": 620,
+        "matched_rows": 527,
+        "actual_spatial_selectivity": 0.252033
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 6,
+            "cache_row_count": 2091,
+            "tile_id_filter_range": [
+              335,
+              2154
+            ],
+            "x_range": [
+              35,
+              54
+            ],
+            "y_range": [
+              5,
+              35
+            ]
+          },
+          "est_scan_rows": 2091,
+          "est_intermediate_rows": 4,
+          "est_cost": 565.37
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              335,
+              2154
+            ],
+            "x_range": [
+              35,
+              54
+            ],
+            "y_range": [
+              5,
+              35
+            ],
+            "version_index_probe": 6
+          },
+          "est_scan_rows": 620,
+          "est_intermediate_rows": 176,
+          "est_cost": 818.4
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 1306,
+        "cost": 1411.4,
+        "row_count": 527
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 1306,
+        "cost": 1411.4,
+        "row_count": 527
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_09",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 128,
+          "cum_candidate_rows": 128,
+          "cum_matched_rows": 38,
+          "actual_spatial_selectivity": 0.296875,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 175.921931,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 326,
+          "cum_candidate_rows": 326,
+          "cum_matched_rows": 114,
+          "actual_spatial_selectivity": 0.349693,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 207.398839,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 549,
+          "cum_candidate_rows": 549,
+          "cum_matched_rows": 207,
+          "actual_spatial_selectivity": 0.377049,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 223.701538,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 793,
+          "cum_candidate_rows": 793,
+          "cum_matched_rows": 307,
+          "actual_spatial_selectivity": 0.387137,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 229.713619,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 1042,
+          "cum_candidate_rows": 1042,
+          "cum_matched_rows": 407,
+          "actual_spatial_selectivity": 0.390595,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 231.774142,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 5,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 1286,
+          "cum_candidate_rows": 1286,
+          "cum_matched_rows": 507,
+          "actual_spatial_selectivity": 0.394246,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 233.949775,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 6,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 1306,
+          "cum_candidate_rows": 1306,
+          "cum_matched_rows": 527,
+          "actual_spatial_selectivity": 0.403522,
+          "static_spatial_selectivity": 0.001678,
+          "threshold": 0.35,
+          "relative_deviation": 239.478072,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_09",
+          "batch_no": 0,
+          "restored_rows": 38,
+          "direct_rows": 38,
+          "dedup_keys": 38,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 1,
+          "restored_rows": 76,
+          "direct_rows": 76,
+          "dedup_keys": 76,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 2,
+          "restored_rows": 93,
+          "direct_rows": 93,
+          "dedup_keys": 93,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 3,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 4,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 5,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_09",
+          "batch_no": 6,
+          "restored_rows": 20,
+          "direct_rows": 20,
+          "dedup_keys": 20,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_10",
+      "bias": "over",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.936593,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 796,
+        "box_tile_rows": 986,
+        "matched_rows": 285,
+        "actual_spatial_selectivity": 0.35804
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 9,
+            "cache_row_count": 796,
+            "tile_id_filter_range": [
+              1207,
+              2920
+            ],
+            "x_range": [
+              7,
+              40
+            ],
+            "y_range": [
+              20,
+              48
+            ]
+          },
+          "est_scan_rows": 796,
+          "est_intermediate_rows": 746,
+          "est_cost": 364.12
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1207,
+              2920
+            ],
+            "x_range": [
+              7,
+              40
+            ],
+            "y_range": [
+              20,
+              48
+            ],
+            "version_index_probe": 9
+          },
+          "est_scan_rows": 986,
+          "est_intermediate_rows": 281,
+          "est_cost": 1301.52
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 438,
+        "cost": 495.0,
+        "row_count": 285
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first"
+        ],
+        "switched": false,
+        "switch_batch": null,
+        "scan_rows": 438,
+        "cost": 495.0,
+        "row_count": 285
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_10",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 13,
+          "cum_candidate_rows": 13,
+          "cum_matched_rows": 9,
+          "actual_spatial_selectivity": 0.692308,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.260823,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 1,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 27,
+          "cum_candidate_rows": 27,
+          "cum_matched_rows": 15,
+          "actual_spatial_selectivity": 0.555556,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.406834,
+          "decision": "continue",
+          "reason": "偏离超阈值但候选计划动态代价不占优，保持当前计划"
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 2,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 63,
+          "cum_candidate_rows": 63,
+          "cum_matched_rows": 42,
+          "actual_spatial_selectivity": 0.666667,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.2882,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 3,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 183,
+          "cum_candidate_rows": 183,
+          "cum_matched_rows": 119,
+          "actual_spatial_selectivity": 0.650273,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.305704,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 4,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 327,
+          "cum_candidate_rows": 327,
+          "cum_matched_rows": 209,
+          "actual_spatial_selectivity": 0.639144,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.317586,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 5,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 438,
+          "cum_candidate_rows": 438,
+          "cum_matched_rows": 285,
+          "actual_spatial_selectivity": 0.650685,
+          "static_spatial_selectivity": 0.936593,
+          "threshold": 0.35,
+          "relative_deviation": -0.305264,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_10",
+          "batch_no": 0,
+          "restored_rows": 9,
+          "direct_rows": 9,
+          "dedup_keys": 9,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 1,
+          "restored_rows": 6,
+          "direct_rows": 6,
+          "dedup_keys": 6,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 2,
+          "restored_rows": 27,
+          "direct_rows": 27,
+          "dedup_keys": 27,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 3,
+          "restored_rows": 77,
+          "direct_rows": 77,
+          "dedup_keys": 77,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 4,
+          "restored_rows": 90,
+          "direct_rows": 90,
+          "dedup_keys": 90,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_10",
+          "batch_no": 5,
+          "restored_rows": 76,
+          "direct_rows": 76,
+          "dedup_keys": 76,
+          "row_identical": true
+        }
+      ]
+    },
+    {
+      "job_id": "job_11",
+      "bias": "under",
+      "static_assumptions": {
+        "static_spatial_selectivity": 0.001151,
+        "static_version_selectivity": 0.284583
+      },
+      "actual_hint": {
+        "version_cache_rows": 1656,
+        "box_tile_rows": 440,
+        "matched_rows": 440,
+        "actual_spatial_selectivity": 0.2657
+      },
+      "candidate_plans": [
+        {
+          "name": "version_first",
+          "description": "先按版本键聚簇裁剪 version_cache，再做空间范围过滤",
+          "scan_bounds": {
+            "driving_table": "version_cache",
+            "version_id": 3,
+            "cache_row_count": 1656,
+            "tile_id_filter_range": [
+              1822,
+              3101
+            ],
+            "x_range": [
+              22,
+              41
+            ],
+            "y_range": [
+              30,
+              51
+            ]
+          },
+          "est_scan_rows": 1656,
+          "est_intermediate_rows": 2,
+          "est_cost": 447.52
+        },
+        {
+          "name": "spatial_first",
+          "description": "先按空间范围裁剪 tiles，再以版本键探测 version_cache",
+          "scan_bounds": {
+            "driving_table": "tiles",
+            "tile_id_range": [
+              1822,
+              3101
+            ],
+            "x_range": [
+              22,
+              41
+            ],
+            "y_range": [
+              30,
+              51
+            ],
+            "version_index_probe": 3
+          },
+          "est_scan_rows": 440,
+          "est_intermediate_rows": 125,
+          "est_cost": 580.8
+        }
+      ],
+      "baseline": {
+        "plan": "version_first",
+        "scan_rows": 991,
+        "cost": 1079.0,
+        "row_count": 440
+      },
+      "adaptive": {
+        "first_plan": "version_first",
+        "plan_path": [
+          "version_first",
+          "spatial_first"
+        ],
+        "switched": true,
+        "switch_batch": 0,
+        "scan_rows": 534,
+        "cost": 662.8,
+        "row_count": 440
+      },
+      "switch_trace": [
+        {
+          "job_id": "job_11",
+          "batch_no": 0,
+          "plan_at_point": "version_first",
+          "cum_scan_rows": 194,
+          "cum_candidate_rows": 194,
+          "cum_matched_rows": 100,
+          "actual_spatial_selectivity": 0.515464,
+          "static_spatial_selectivity": 0.001151,
+          "threshold": 0.35,
+          "relative_deviation": 446.840067,
+          "decision": "switch",
+          "reason": "实际空间选择率相对静态假定偏离 44684.01%，超过阈值 35%，且候选计划动态代价更低"
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 1,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 294,
+          "cum_candidate_rows": 100,
+          "cum_matched_rows": 100,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001151,
+          "threshold": 0.35,
+          "relative_deviation": 867.809731,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 2,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 394,
+          "cum_candidate_rows": 200,
+          "cum_matched_rows": 200,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001151,
+          "threshold": 0.35,
+          "relative_deviation": 867.809731,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 3,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 494,
+          "cum_candidate_rows": 300,
+          "cum_matched_rows": 300,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001151,
+          "threshold": 0.35,
+          "relative_deviation": 867.809731,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 4,
+          "plan_at_point": "spatial_first",
+          "cum_scan_rows": 534,
+          "cum_candidate_rows": 340,
+          "cum_matched_rows": 340,
+          "actual_spatial_selectivity": 1.0,
+          "static_spatial_selectivity": 0.001151,
+          "threshold": 0.35,
+          "relative_deviation": 867.809731,
+          "decision": "continue",
+          "reason": "偏离未超过阈值"
+        }
+      ],
+      "reuse_records": [
+        {
+          "job_id": "job_11",
+          "batch_no": 0,
+          "block_range": [
+            1822,
+            2121
+          ],
+          "producing_plan": "version_first",
+          "carried_rows": 100,
+          "dedup_keys": 100,
+          "target_plan": "spatial_first",
+          "action": "dedup_by_(version_id,tile_id)_then_resume"
+        }
+      ],
+      "consistency": {
+        "identical": true,
+        "mismatches": []
+      },
+      "persistence_checks": [
+        {
+          "job_id": "job_11",
+          "batch_no": 0,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 1,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 2,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 3,
+          "restored_rows": 100,
+          "direct_rows": 100,
+          "dedup_keys": 100,
+          "row_identical": true
+        },
+        {
+          "job_id": "job_11",
+          "batch_no": 4,
+          "restored_rows": 40,
+          "direct_rows": 40,
+          "dedup_keys": 40,
+          "row_identical": true
+        }
+      ]
+    }
+  ],
+  "cost_comparison": [
+    {
+      "job_id": "job_00",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 1125,
+      "adaptive_scan_rows": 1125,
+      "scan_row_delta": 0,
+      "baseline_cost": 1229.4,
+      "adaptive_cost": 1229.4,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_01",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first",
+        "spatial_first"
+      ],
+      "switched": true,
+      "baseline_scan_rows": 949,
+      "adaptive_scan_rows": 536,
+      "scan_row_delta": -413,
+      "baseline_cost": 1041.2,
+      "adaptive_cost": 671.04,
+      "cost_delta": -370.16,
+      "adaptive_lower_cost": true,
+      "reason_if_not_lower": ""
+    },
+    {
+      "job_id": "job_02",
+      "bias": "ok",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 54,
+      "adaptive_scan_rows": 54,
+      "scan_row_delta": 0,
+      "baseline_cost": 59.8,
+      "adaptive_cost": 59.8,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_03",
+      "bias": "over",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 51,
+      "adaptive_scan_rows": 51,
+      "scan_row_delta": 0,
+      "baseline_cost": 57.4,
+      "adaptive_cost": 57.4,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_04",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first",
+        "spatial_first"
+      ],
+      "switched": true,
+      "baseline_scan_rows": 826,
+      "adaptive_scan_rows": 677,
+      "scan_row_delta": -149,
+      "baseline_cost": 938.8,
+      "adaptive_cost": 845.2,
+      "cost_delta": -93.6,
+      "adaptive_lower_cost": true,
+      "reason_if_not_lower": ""
+    },
+    {
+      "job_id": "job_05",
+      "bias": "ok",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 459,
+      "adaptive_scan_rows": 459,
+      "scan_row_delta": 0,
+      "baseline_cost": 480.2,
+      "adaptive_cost": 480.2,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_06",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first",
+        "spatial_first"
+      ],
+      "switched": true,
+      "baseline_scan_rows": 946,
+      "adaptive_scan_rows": 594,
+      "scan_row_delta": -352,
+      "baseline_cost": 1042.0,
+      "adaptive_cost": 733.2,
+      "cost_delta": -308.8,
+      "adaptive_lower_cost": true,
+      "reason_if_not_lower": ""
+    },
+    {
+      "job_id": "job_07",
+      "bias": "over",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 366,
+      "adaptive_scan_rows": 366,
+      "scan_row_delta": 0,
+      "baseline_cost": 402.8,
+      "adaptive_cost": 402.8,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_08",
+      "bias": "ok",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 539,
+      "adaptive_scan_rows": 539,
+      "scan_row_delta": 0,
+      "baseline_cost": 548.8,
+      "adaptive_cost": 548.8,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_09",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 1306,
+      "adaptive_scan_rows": 1306,
+      "scan_row_delta": 0,
+      "baseline_cost": 1411.4,
+      "adaptive_cost": 1411.4,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_10",
+      "bias": "over",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first"
+      ],
+      "switched": false,
+      "baseline_scan_rows": 438,
+      "adaptive_scan_rows": 438,
+      "scan_row_delta": 0,
+      "baseline_cost": 495.0,
+      "adaptive_cost": 495.0,
+      "cost_delta": 0.0,
+      "adaptive_lower_cost": false,
+      "reason_if_not_lower": "偏离超过阈值，但候选计划在批次边界的动态代价不占优，保持当前计划"
+    },
+    {
+      "job_id": "job_11",
+      "bias": "under",
+      "baseline_plan": "version_first",
+      "adaptive_path": [
+        "version_first",
+        "spatial_first"
+      ],
+      "switched": true,
+      "baseline_scan_rows": 991,
+      "adaptive_scan_rows": 534,
+      "scan_row_delta": -457,
+      "baseline_cost": 1079.0,
+      "adaptive_cost": 662.8,
+      "cost_delta": -416.2,
+      "adaptive_lower_cost": true,
+      "reason_if_not_lower": ""
+    }
+  ]
+}
