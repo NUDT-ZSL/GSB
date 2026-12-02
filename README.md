@@ -17,3 +17,73 @@
 
 验收：
 用已知真值矩阵与干净图核对估算误差、相关系数下降和噪声放大比，并确认泄漏阶梯样本分级随泄漏升级且重复运行逐项一致。
+
+---
+
+## 交付实现：隧道多通道扫描串扰解混核验系统
+
+本工作区已按上述任务书实现一套**本地、确定性、仅依赖 NumPy 与 Python 标准库**的流水线；可执行入口为 `run_pipeline.py`，读取 JSON 配置后生成固定种子样本并完成解混、统计、分级与报告。
+
+### 运行方式
+
+```bash
+# 依赖（当前容器 python3 已安装 NumPy 2.5.5；全新 WSL Ubuntu 可执行 bash setup_env.sh）
+pip install -r requirements.txt
+
+./run_pipeline.py                                   # 默认场景 configs/default.json
+./run_pipeline.py --config configs/leak_ladder.json # 泄漏强度阶梯（分级单调升级）
+./run_pipeline.py --inspect outputs/default/sample  # 仅读取并校验样本声明
+./verify.py                                         # 29 项验收测试
+python3 -m unittest discover -s tests -v           # 等价测试入口
+```
+
+### 目录结构
+
+- `run_pipeline.py`：可执行入口，支持 `--config/--out/--seed/--inspect`。
+- `tunnel_unmix/config.py`：默认配置、JSON 深度合并与配置校验。
+- `tunnel_unmix/sample_generator.py`：固定种子样本生成器（≥4 谱段整数矩阵、同视场色卡影像、暗场读数、逐通道增益、非对称串扰矩阵、干净图/裂缝/水渍掩码、平坦区与边缘片段坐标）。
+- `tunnel_unmix/imaging.py`：纯 NumPy 高斯模糊、Sobel、连通域、线段距离与 16 位 PGM 写入。
+- `tunnel_unmix/validation.py`：装载与声明校验，并用边缘模板配准独立实测色卡-扫描偏移。
+- `tunnel_unmix/estimate.py`：暗场扣除 + 色卡补丁均值的 NNLS 非负最小二乘，行和归一拆分增益 `g` 与矩阵 `M`，条件数闸门，与真值逐元素比对。
+- `tunnel_unmix/unmix.py`：增益归一化 + 岭正则逆解混、位深限幅/过冲截断计数、正则强度取舍表、区域残余泄漏指标。
+- `tunnel_unmix/metrics.py`：按区域×通道对的相关系数（含干净真值对照）、高通噪声放大比、边缘梯度/局部对比度及对干净真值的细节保持率。
+- `tunnel_unmix/grading.py`：按泄漏/噪声/边缘阈值输出 L0–L3 分级清单。
+- `tunnel_unmix/report.py`：结构化 `report.json` 构建、字段与取值范围校验、`report.md` 渲染；失败时写 `report.partial.json`。
+- `tunnel_unmix/artifacts.py`：各通道校正图像（`.pgm`+`.npy`）、掩码 PGM 与全部 CSV 统计表。
+- `tunnel_unmix/pipeline.py`：端到端编排、同种子双跑逐项一致性、泄漏阶梯模式。
+- `configs/default.json`、`configs/leak_ladder.json`：场景与阈值配置（阈值均可按验收标准调整）。
+- `tests/test_pipeline.py`：29 项 unittest，覆盖全部业务要求与错误路径；`verify.py` 为验收运行器。
+
+### 模型口径
+
+生成与估计严格同构：`y_c = dark_c + Σ_k (gain_c · T[c,k]) · x_k + n_c`，其中真值 `T` 非负、行和为 1、对角占优且相邻谱段非对称泄漏。色卡补丁参考值 `R` 与实测补丁均值 `Y` 满足 `Y = R · Aᵀ`（`A = diag(gain)·T`）；逐通道 NNLS 得 `A` 后，`g_est = rowSum(A)`、`M_est = A / g_est`，再在增益归一化空间做岭逆 `x̂ = (MᵀM + λI)⁻¹Mᵀ · (y−dark)/g`，`λ = strength · trace(MᵀM)/C`。
+
+### 错误码与退出码
+
+| 错误码 | 触发条件 | 退出码 |
+|---|---|---|
+| `E_CHAN` | 通道标识缺失/重复、数量或暗场读数不一致 | 2 |
+| `E_DEPTH` | 位深声明与像素取值范围不符（指明通道与实测区间） | 2 |
+| `E_ALIGN` | 色卡-扫描偏移实测超容差、声明与配准不一致、尺寸不符 | 2 |
+| `E_EST` | NNLS 求解失败/行和退化/条件数超 `estimation.condition_limit`（附实测条件数） | 3 |
+| `E_REPORT` | 报告缺字段或数值超出声明范围（保留 `report.partial.json` 与已写图像/表格） | 4 |
+| `E_CONFIG` / `E_IO` / `E_LADDER` | 配置非法 / 样本包缺失 / 阶梯分级未严格升级 | 5 / 6 / 7 |
+
+### 本次验收实测（seed=20261203）
+
+- 矩阵估计：最大逐元素误差 `0.0041`（验收红线 0.02），均值 `0.0014`；增益最大误差 `0.00043`；条件数 `1.76`（上限 25）。
+- 平坦区 3 个区域 × 6 通道对（共 18 对）：校正后 `|r|` 全部下降，平均降幅 `0.212`（`|r|` 均值 0.664→0.452），且贴近未串扰干净图相关水平。
+- 噪声放大比：平坦区最大 `1.34`（验收上限 1.5），均值约 `1.20`。
+- 裂缝边缘带：对干净真值的细节保持率梯度 `0.981`、局部对比度均值 `0.977`（最差片段 `0.970`）；校正前后最大对比度下降 `13.2%`，低于配置限度 `15%`，区域不标记；下降最大片段 `edge_E03 / CH3_B850`（bbox `[120,184,183,205]`，对比度 `718.6→623.5`）已在报告中给出前后数值。
+- 默认场景分级清单：9 条 `L1`（集中在 `CH2_B635` 平坦区残余泄漏+噪声、`CH0_B450/CH3_B850` 噪声抬升），最高 `L1`。
+- 泄漏阶梯（同一固定种子、仅加大泄漏预算 0.16→0.30→0.46）：最高级别 `L1`(3 条) → `L2`(44 条) → `L3`(44 条，含 4 条 L3)，严格升级，见 `outputs/ladder/ladder_report.json`。
+- 可复现性：同一进程两次运行的 8 个对照项（矩阵、增益、校正图像字节、相关/边缘/分级统计、截断计数）全部一致；两次独立 CLI 运行的 `report.json` 字节级相同。
+- `./verify.py`：`Ran 29 tests ... OK`。
+
+### 输出产物（`outputs/default/`）
+
+- `report.json` / `report.md`：结构化核验报告（矩阵误差与条件数、逐元素比对、相关/噪声按区域×通道对、边缘片段、分级清单、双跑对照、产物清单）。
+- `sample/`：生成的样本包 `sample.npz` 与 `manifest.json`（全部声明与真值）。
+- `images/`：每通道 `observed_*`、`corrected_*`（`.pgm` 可直接查看 + `.npy` 精确整数矩阵）、`clean_truth_*` 与四张掩码 PGM。
+- `tables/`：真值/估计矩阵、逐元素误差、增益、`correlation_pairs.csv`、`noise_stats.csv`、`edge_segments.csv`、`grading_list.csv`、`regularization_tradeoff.csv`。
+- `outputs/ladder/`：三档阶梯各自完整报告与 `ladder_report.json/.md` 对照。
