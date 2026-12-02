@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>浮标姿态诊断台</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+<body data-batch-id="{{ batch_id or '' }}">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">◉</span>
+      <div>
+        <h1>浮标姿态诊断台</h1>
+        <p>反光 / 雨雾 / 畸变条件下的逐帧姿态与海况趋势</p>
+      </div>
+    </div>
+    <div class="batch-switcher">
+      <label for="batch-select">观测批次</label>
+      <select id="batch-select">
+        {% for item in batches %}
+        <option value="{{ item.batch_id }}" {% if item.batch_id == batch_id %}selected{% endif %}>
+          {{ item.batch_id }} · {{ item.buoy_id }} · {{ item.scenario }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </header>
+
+  <main id="app">
+    {% if batches %}
+    <section class="empty-state" id="loading-state">
+      <div class="spinner"></div>
+      <p>正在加载 {{ batch_id }} 的诊断结果…</p>
+    </section>
+    {% else %}
+    <section class="empty-state">
+      <span class="empty-icon">⌁</span>
+      <h2>尚无已处理批次</h2>
+      <p>先运行固定种子样本生成器并处理批次，再启动本服务：</p>
+      <pre>python3 -m buoy_diag.cli demo
+python3 -m buoy_diag.cli serve</pre>
+    </section>
+    {% endif %}
+  </main>
+  {% if batches %}
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+  {% endif %}
+</body>
+</html>
