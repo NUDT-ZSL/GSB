@@ -16,3 +16,68 @@
 
 验收：
 用拓扑真值与人工构造的单一代理节点突发丢弃样本核对逐段时延、丢弃计数与瓶颈段及方向，并验证中断局部重建与全量重算逐请求逐段一致。
+
+---
+
+## 实现与运行说明
+
+本仓库已实现一个仅依赖 Python 3 标准库的离线归因内核，包代码位于 `attribution_kernel/`，根目录入口为 `run_attribution.py`。已生成的固定种子样本位于 `data/`，完整运行产物位于 `output/`。
+
+**快速开始**
+
+```bash
+python3 run_attribution.py generate --output-dir data --seed 20261203 --requests 32 --teachers 6
+python3 run_attribution.py validate-topology --topology data/topology.json
+python3 run_attribution.py validate-topology --topology fixtures/topology_invalid.json --format json > output/topology_validation_report.json
+python3 run_attribution.py run --data-dir data --output-dir output
+python3 run_attribution.py query --output-dir output --request-id REQ-0006
+python3 run_attribution.py query --output-dir output --edge-id e-up-fp-rp --format json
+python3 run_attribution.py recover --data-dir data --output-dir output
+python3 run_attribution.py history --output-dir output --request-id REQ-0005
+python3 run_attribution.py acceptance --output-dir output/acceptance
+python3 -m unittest discover -s tests -v
+python3 scripts/acceptance_check.py
+```
+
+也可以使用模块入口：`python3 -m attribution_kernel --help`。
+
+**目录与产物**
+
+- `data/topology.json`：节点（教师端、正向代理、反向代理、作业队列）与有向链路段；包含地址、端口、方向和基准时延。
+- `data/policy.json`：固定种子、滑动窗口长度、健康阈值、归因权重和历史保留策略。
+- `data/requests.jsonl`：请求标识、教师端、文件大小、应答大小和逻辑到达时刻。
+- `data/connection_events.jsonl`：每条链路段的建连开始、建连完成、转发开始、转发完成、关闭和连接中断事件；`seq` 用于同一逻辑时刻定序。
+- `data/health_samples.jsonl`：各链路段逐逻辑时刻的健康值与丢包率。
+- `data/interruptions.jsonl`：从事件流筛选出的中断记录。
+- `fixtures/topology_invalid.json`：人工构造的非法拓扑夹具，覆盖重复节点、非法地址、非法端口、自环、悬空边、被拒源节点和非法方向。
+- `output/topology_validation_report.json`：非法拓扑夹具的逐条拒绝原因报告。
+- `output/analysis_result.json`：唯一规范处理结果，包含拓扑校验、路径映射、状态轨迹、逐段核算、劣化区间、归因排序、快照标识和汇总不变量。
+- `output/report.md`：面向运维的中文报告。
+- `output/recovery_result.json` 与 `output/recovery_comparison.json`：快照局部重建结果及与全量重算的逐请求逐段差异。
+- `output/snapshots/segment_snapshot.json`：最新整体替换快照；`output/snapshots/runs/<snapshot_id>.json` 为按运行保存的不可变快照。
+- `output/attribution_history.jsonl`：只追加的历史归因记录；`output/history_retention.json` 说明保留和追溯策略。
+- `output/version_conflict.json`：旧快照与新拓扑版本/指纹不一致时生成的冲突报告。
+- `output/acceptance/acceptance_report.json`：内置真值与重建验收结果。
+
+**核算与归因口径**
+
+- 事件按 `(time_ms, seq)` 排序；请求遇到第一个 `link_interrupted` 后只处理其前缀，中断后的事件不会进入该请求核算。
+- 上行段时延为 `connection_established - connect_begin` 与 `forward_complete - forward_start`（中断时为中断时刻）之和；下行段时延只累加应答传输区间。
+- 段丢弃字节由健康采样的 `loss_rate/drop_rate` 在实际传输区间上做确定性分段积分并取整；结果同时保存加权丢包率和积分明细。
+- 滑动窗口从每个采样时刻开始，窗口长度取自策略；窗口平均健康严格低于阈值时记为低健康窗口，重叠/相接的低健康窗口合并为劣化区间。
+- 归因候选只来自实际存在劣化区间的链路段。得分使用归一化端到端重叠时长和段丢弃比例：`score = w_overlap * overlap_ms / request_duration + w_drop * dropped_bytes / payload_bytes`；按得分、重叠时长、丢弃字节、时延和路径序确定性排序，唯一主因携带边方向。
+- 无重叠劣化区间的请求在查询和报告中均标记为 `unattributed`；建连阶段中断标记为 `setup_failed`，不输出分段核算。
+
+**恢复与版本策略**
+
+- `run` 先全量分析并原子写入快照，再从该快照重建受中断影响请求，同时用原始输入做一次全量重算并比对。
+- `recover` 对未受影响请求沿用 `output/analysis_result.json`，对受影响请求从快照中的 `path_edge_ids` 恢复链路段序列并重算。
+- 快照包含 `topology_version` 和拓扑文件 SHA256；恢复前强制兼容检查，版本或内容指纹不一致时退出码为 `2` 并写出 `output/version_conflict.json`。
+- 历史归因 JSONL 采用 append-only 策略，不覆盖旧结论；每个中断请求的中断前逐段状态保存在快照 `requests.<request_id>.pre_interruption_state`，历史记录中也保存逐段状态摘要。
+
+**已验证验收**
+
+- `python3 run_attribution.py acceptance` 的 17 项检查全部通过，其中人工单一代理突发样本精确核对六段时延 `[30, 210, 60, 30, 20, 10]ms`、目标段丢弃 `250` 字节、主因 `e-fp-rp-up/uplink`。
+- 中断局部重建与全量重算在 12 个请求、66 个已核算段上零差异；32 请求标准样本的 4 个中断请求（含 1 个建连失败）也完成零差异比对。
+- 固定种子重复生成的 7 个数据文件 SHA256 逐字节一致；打乱事件行顺序后规范分析结果一致。
+- `python3 -m unittest discover -s tests -v` 的 6 个测试全部通过。

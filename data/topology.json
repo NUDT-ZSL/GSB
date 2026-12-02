@@ -1,0 +1,222 @@
+{
+  "description": "确定性朗读上传两级代理与作业队列拓扑",
+  "edges": [
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 6,
+      "direction": "uplink",
+      "id": "e-up-T01-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T01",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 9,
+      "direction": "downlink",
+      "id": "e-down-fp-T01",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T01"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 13,
+      "direction": "uplink",
+      "id": "e-up-T02-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T02",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 13,
+      "direction": "downlink",
+      "id": "e-down-fp-T02",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T02"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 9,
+      "direction": "uplink",
+      "id": "e-up-T03-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T03",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 13,
+      "direction": "downlink",
+      "id": "e-down-fp-T03",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T03"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 6,
+      "direction": "uplink",
+      "id": "e-up-T04-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T04",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 14,
+      "direction": "downlink",
+      "id": "e-down-fp-T04",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T04"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 12,
+      "direction": "uplink",
+      "id": "e-up-T05-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T05",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 10,
+      "direction": "downlink",
+      "id": "e-down-fp-T05",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T05"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 13,
+      "direction": "uplink",
+      "id": "e-up-T06-fp",
+      "segment_role": "teacher_to_forward_proxy",
+      "source": "teacher-T06",
+      "target": "forward-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 9,
+      "direction": "downlink",
+      "id": "e-down-fp-T06",
+      "segment_role": "forward_proxy_to_teacher",
+      "source": "forward-proxy-a",
+      "target": "teacher-T06"
+    },
+    {
+      "bandwidth_mbps": 200,
+      "base_latency_ms": 12,
+      "direction": "uplink",
+      "id": "e-up-fp-rp",
+      "operational_name": "正向代理出口→反向代理入口",
+      "segment_role": "forward_proxy_egress",
+      "source": "forward-proxy-a",
+      "target": "reverse-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 18,
+      "direction": "uplink",
+      "id": "e-up-rp-q",
+      "operational_name": "反向代理→作业队列写入段",
+      "segment_role": "reverse_proxy_to_queue_write",
+      "source": "reverse-proxy-a",
+      "target": "job-queue-primary"
+    },
+    {
+      "bandwidth_mbps": 100,
+      "base_latency_ms": 18,
+      "direction": "downlink",
+      "id": "e-down-q-rp",
+      "operational_name": "作业队列应答→反向代理",
+      "segment_role": "queue_answer_to_reverse_proxy",
+      "source": "job-queue-primary",
+      "target": "reverse-proxy-a"
+    },
+    {
+      "bandwidth_mbps": 200,
+      "base_latency_ms": 12,
+      "direction": "downlink",
+      "id": "e-down-rp-fp",
+      "operational_name": "反向代理应答→正向代理",
+      "segment_role": "reverse_proxy_answer_egress",
+      "source": "reverse-proxy-a",
+      "target": "forward-proxy-a"
+    }
+  ],
+  "generator": "reading-upload-attribution-kernel.generator/v1",
+  "nodes": [
+    {
+      "address": "10.20.1.10",
+      "id": "forward-proxy-a",
+      "name": "正向代理 A（晚间主出口）",
+      "port": 8080,
+      "role": "forward_proxy"
+    },
+    {
+      "address": "10.20.2.20",
+      "id": "reverse-proxy-a",
+      "name": "反向代理 A（服务入口）",
+      "port": 8443,
+      "role": "reverse_proxy"
+    },
+    {
+      "address": "10.20.3.30",
+      "id": "job-queue-primary",
+      "name": "朗读作业队列主节点",
+      "port": 6379,
+      "role": "job_queue"
+    },
+    {
+      "address": "10.20.0.11",
+      "id": "teacher-T01",
+      "name": "教师端 T01",
+      "port": 40013,
+      "role": "teacher"
+    },
+    {
+      "address": "10.20.0.12",
+      "id": "teacher-T02",
+      "name": "教师端 T02",
+      "port": 40026,
+      "role": "teacher"
+    },
+    {
+      "address": "10.20.0.13",
+      "id": "teacher-T03",
+      "name": "教师端 T03",
+      "port": 40039,
+      "role": "teacher"
+    },
+    {
+      "address": "10.20.0.14",
+      "id": "teacher-T04",
+      "name": "教师端 T04",
+      "port": 40052,
+      "role": "teacher"
+    },
+    {
+      "address": "10.20.0.15",
+      "id": "teacher-T05",
+      "name": "教师端 T05",
+      "port": 40065,
+      "role": "teacher"
+    },
+    {
+      "address": "10.20.0.16",
+      "id": "teacher-T06",
+      "name": "教师端 T06",
+      "port": 40078,
+      "role": "teacher"
+    }
+  ],
+  "schema": "reading-platform-topology/v1",
+  "seed": 20261203,
+  "topology_version": "GSB-TOPO-20261203-v1"
+}

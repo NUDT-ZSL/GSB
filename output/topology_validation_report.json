@@ -1,0 +1,119 @@
+{
+  "file_sha256": "27632796175aa27aaa96c8c44116b0f6b3f5e6c4dd8bdb47096c86d086f6ed71",
+  "rejection_count": 8,
+  "rejections": [
+    {
+      "message": "duplicate node id 'fp-main'; later record skipped",
+      "raw": {
+        "address": "10.0.1.11",
+        "id": "fp-main",
+        "name": "重复节点标识-应拒绝",
+        "port": 8443,
+        "role": "reverse_proxy"
+      },
+      "reason_code": "duplicate_node_id",
+      "record_id": "fp-main",
+      "record_type": "node"
+    },
+    {
+      "message": "address 'not-an-ip-address' is not a valid IPv4/IPv6 address",
+      "raw": {
+        "address": "not-an-ip-address",
+        "id": "teacher-bad-address",
+        "name": "地址格式非法",
+        "port": 50001,
+        "role": "teacher"
+      },
+      "reason_code": "invalid_address",
+      "record_id": "teacher-bad-address",
+      "record_type": "node"
+    },
+    {
+      "message": "port 70000 must be an integer in [1, 65535]",
+      "raw": {
+        "address": "10.0.2.21",
+        "id": "rp-bad-port-high",
+        "name": "端口超出取值区间",
+        "port": 70000,
+        "role": "reverse_proxy"
+      },
+      "reason_code": "invalid_port",
+      "record_id": "rp-bad-port-high",
+      "record_type": "node"
+    },
+    {
+      "message": "port 0 must be an integer in [1, 65535]",
+      "raw": {
+        "address": "10.0.2.22",
+        "id": "rp-bad-port-zero",
+        "name": "端口为0",
+        "port": 0,
+        "role": "reverse_proxy"
+      },
+      "reason_code": "invalid_port",
+      "record_id": "rp-bad-port-zero",
+      "record_type": "node"
+    },
+    {
+      "message": "edge 'edge-self-loop' is a self-loop on 'fp-main'",
+      "raw": {
+        "base_latency_ms": 1,
+        "direction": "uplink",
+        "id": "edge-self-loop",
+        "source": "fp-main",
+        "target": "fp-main"
+      },
+      "reason_code": "self_loop",
+      "record_id": "edge-self-loop",
+      "record_type": "edge"
+    },
+    {
+      "message": "target node 'ghost-node' does not exist or was rejected",
+      "raw": {
+        "base_latency_ms": 2,
+        "direction": "uplink",
+        "id": "edge-missing-target",
+        "source": "rp-main",
+        "target": "ghost-node"
+      },
+      "reason_code": "missing_target_node",
+      "record_id": "edge-missing-target",
+      "record_type": "edge"
+    },
+    {
+      "message": "source node 'rp-bad-port-high' does not exist or was rejected",
+      "raw": {
+        "base_latency_ms": 2,
+        "direction": "uplink",
+        "id": "edge-rejected-source",
+        "source": "rp-bad-port-high",
+        "target": "q-main"
+      },
+      "reason_code": "missing_source_node",
+      "record_id": "edge-rejected-source",
+      "record_type": "edge"
+    },
+    {
+      "message": "direction 'sideways' must be 'uplink' or 'downlink'",
+      "raw": {
+        "base_latency_ms": 2,
+        "direction": "sideways",
+        "id": "edge-invalid-direction",
+        "source": "rp-main",
+        "target": "q-main"
+      },
+      "reason_code": "invalid_direction",
+      "record_id": "edge-invalid-direction",
+      "record_type": "edge"
+    }
+  ],
+  "required_roles_present": {
+    "forward_proxy": true,
+    "job_queue": true,
+    "reverse_proxy": true
+  },
+  "topology_path": "/home/liang/feedback/uid42a8691e-default-765/fixtures/topology_invalid.json",
+  "topology_version": "fixture-invalid-validation-v1",
+  "valid_edge_count": 2,
+  "valid_node_count": 3
+}

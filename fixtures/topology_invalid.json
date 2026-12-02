@@ -1,0 +1,100 @@
+{
+  "schema": "reading-platform-topology/v1",
+  "topology_version": "fixture-invalid-validation-v1",
+  "description": "人工构造的拓扑校验夹具：包含重复节点、非法地址、非法端口、自环、悬空边和非法方向",
+  "nodes": [
+    {
+      "id": "fp-main",
+      "role": "forward_proxy",
+      "name": "正向代理-合法",
+      "address": "10.0.1.10",
+      "port": 8080
+    },
+    {
+      "id": "fp-main",
+      "role": "reverse_proxy",
+      "name": "重复节点标识-应拒绝",
+      "address": "10.0.1.11",
+      "port": 8443
+    },
+    {
+      "id": "rp-main",
+      "role": "reverse_proxy",
+      "name": "反向代理-合法",
+      "address": "10.0.2.20",
+      "port": 8443
+    },
+    {
+      "id": "q-main",
+      "role": "job_queue",
+      "name": "作业队列-合法",
+      "address": "10.0.3.30",
+      "port": 6379
+    },
+    {
+      "id": "teacher-bad-address",
+      "role": "teacher",
+      "name": "地址格式非法",
+      "address": "not-an-ip-address",
+      "port": 50001
+    },
+    {
+      "id": "rp-bad-port-high",
+      "role": "reverse_proxy",
+      "name": "端口超出取值区间",
+      "address": "10.0.2.21",
+      "port": 70000
+    },
+    {
+      "id": "rp-bad-port-zero",
+      "role": "reverse_proxy",
+      "name": "端口为0",
+      "address": "10.0.2.22",
+      "port": 0
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-fp-rp",
+      "source": "fp-main",
+      "target": "rp-main",
+      "direction": "uplink",
+      "base_latency_ms": 12
+    },
+    {
+      "id": "edge-rp-q",
+      "source": "rp-main",
+      "target": "q-main",
+      "direction": "uplink",
+      "base_latency_ms": 18
+    },
+    {
+      "id": "edge-self-loop",
+      "source": "fp-main",
+      "target": "fp-main",
+      "direction": "uplink",
+      "base_latency_ms": 1
+    },
+    {
+      "id": "edge-missing-target",
+      "source": "rp-main",
+      "target": "ghost-node",
+      "direction": "uplink",
+      "base_latency_ms": 2
+    },
+    {
+      "id": "edge-rejected-source",
+      "source": "rp-bad-port-high",
+      "target": "q-main",
+      "direction": "uplink",
+      "base_latency_ms": 2
+    },
+    {
+      "id": "edge-invalid-direction",
+      "source": "rp-main",
+      "target": "q-main",
+      "direction": "sideways",
+      "base_latency_ms": 2
+    }
+  ]
+}
