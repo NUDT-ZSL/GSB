@@ -1,0 +1,545 @@
+{
+  "ok": true,
+  "query": {
+    "out_dir": "outputs",
+    "request_id": "REQ-PROBE-PROD-01",
+    "channel": null,
+    "instance": null,
+    "view": "all"
+  },
+  "artifact_consistency": "结果直接取自 replay 落盘产物，未重新计算",
+  "counts": {
+    "landing": 1,
+    "traces": 7,
+    "violations": 2,
+    "shadow_results": 1,
+    "baseline_results": 1,
+    "diffs": 1
+  },
+  "landing": [
+    {
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "target_instance": "shadow-b",
+      "rule_id": "R-05",
+      "rule_no": 5,
+      "matched": true,
+      "route_code": "COLOR_RULE_HIT",
+      "reason": "命中规则序号 R-05（R-05）：渠道标签真值表：channel_legacy_web 按染色规则 R-05 固定落点 shadow-b（请求体含旧缓存兼容画像样本）"
+    }
+  ],
+  "traces": [
+    {
+      "trace_seq": 1,
+      "at_ms": 31928,
+      "type": "degrade_trigger",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "CLOSED",
+      "state_to": "DEGRADED",
+      "triggered_conditions": [
+        "在途数 10 >= 降级阈值 10"
+      ],
+      "trigger_metrics": {
+        "inflight": 10,
+        "error_rate": 0.0,
+        "samples": 2,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause": "arrival",
+      "action": "新请求按降级预览处理（低画质兜底指纹、渲染工作量折减）"
+    },
+    {
+      "trace_seq": 2,
+      "at_ms": 33428,
+      "type": "circuit_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "DEGRADED",
+      "state_to": "OPEN",
+      "triggered_conditions": [
+        "在途数 16 >= 熔断阈值 16"
+      ],
+      "trigger_metrics": {
+        "inflight": 16,
+        "error_rate": 0.25,
+        "samples": 4,
+        "errors": 1
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause_detail": "arrival 时刻降级中满足熔断条件",
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 33428,
+        "scheduled_recover_at_ms": 45428,
+        "clock": "integer_logical_ms",
+        "judgement": "熔断将在逻辑时刻 45428ms 到期进入半开恢复"
+      }
+    },
+    {
+      "trace_seq": 3,
+      "at_ms": 45428,
+      "type": "circuit_half_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "OPEN",
+      "state_to": "HALF_OPEN",
+      "triggered_conditions": [
+        "recovery_timer_elapsed"
+      ],
+      "trigger_metrics": {
+        "inflight": 2,
+        "error_rate": 0.6667,
+        "samples": 9,
+        "errors": 6
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 33428,
+        "scheduled_recover_at_ms": 45428,
+        "recovered_at_ms": 45428,
+        "elapsed_ms": 12000,
+        "clock": "integer_logical_ms",
+        "judgement": "整数毫秒逻辑时钟到期，不依赖真实挂钟；进入半开并放行探针"
+      },
+      "half_open_probes": 2
+    },
+    {
+      "trace_seq": 4,
+      "at_ms": 45749,
+      "type": "circuit_closed",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "HALF_OPEN",
+      "state_to": "CLOSED",
+      "triggered_conditions": [
+        "half_open_probe_success"
+      ],
+      "trigger_metrics": {
+        "inflight": 1,
+        "error_rate": 0.5455,
+        "samples": 11,
+        "errors": 6
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "judgement": "半开探针请求成功且无注入错误，熔断闭合，恢复判定完成"
+    },
+    {
+      "trace_seq": 5,
+      "at_ms": 45899,
+      "type": "circuit_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "CLOSED",
+      "state_to": "OPEN",
+      "triggered_conditions": [
+        "错误率 0.58 >= 熔断阈值 0.55（窗口样本 12）"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.5833,
+        "samples": 12,
+        "errors": 7
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause_detail": "complete 时刻满足熔断条件",
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 45899,
+        "scheduled_recover_at_ms": 57899,
+        "clock": "integer_logical_ms",
+        "judgement": "熔断将在逻辑时刻 57899ms 到期进入半开恢复"
+      }
+    },
+    {
+      "trace_seq": 6,
+      "at_ms": 57899,
+      "type": "circuit_half_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "OPEN",
+      "state_to": "HALF_OPEN",
+      "triggered_conditions": [
+        "recovery_timer_elapsed"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.0,
+        "samples": 0,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 45899,
+        "scheduled_recover_at_ms": 57899,
+        "recovered_at_ms": 57899,
+        "elapsed_ms": 12000,
+        "clock": "integer_logical_ms",
+        "judgement": "整数毫秒逻辑时钟到期，不依赖真实挂钟；进入半开并放行探针"
+      },
+      "half_open_probes": 2
+    },
+    {
+      "trace_seq": 8,
+      "at_ms": 61910,
+      "type": "circuit_closed",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "HALF_OPEN",
+      "state_to": "CLOSED",
+      "triggered_conditions": [
+        "half_open_probe_success"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.0,
+        "samples": 1,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "judgement": "半开探针请求成功且无注入错误，熔断闭合，恢复判定完成"
+    }
+  ],
+  "injection_schedule": [
+    {
+      "injection_id": "INJ-A-LATENCY",
+      "instance": "shadow-a",
+      "instance_label": "华东染色实例A",
+      "start_ms": 8000,
+      "end_ms": 14000,
+      "duration_ms": 6000,
+      "extra_delay_ms": 1200,
+      "error_rate": 0.0,
+      "reason": "华东实例短时延迟抬升（无错误），验证耗时统计与延迟观测"
+    },
+    {
+      "injection_id": "INJ-B-OVERLOAD",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "start_ms": 29000,
+      "end_ms": 44000,
+      "duration_ms": 15000,
+      "extra_delay_ms": 1600,
+      "error_rate": 0.6,
+      "reason": "华南最小规格实例遭遇过载洪峰：高延迟+高错误率，驱动降级与熔断及恢复全轨迹"
+    },
+    {
+      "injection_id": "INJ-C-ERROR",
+      "instance": "shadow-c",
+      "instance_label": "华北染色实例C",
+      "start_ms": 44000,
+      "end_ms": 60000,
+      "duration_ms": 16000,
+      "extra_delay_ms": 500,
+      "error_rate": 0.55,
+      "reason": "华北实例持续错误注入，验证错误率阈值判定"
+    },
+    {
+      "injection_id": "INJ-C-BURST",
+      "instance": "shadow-c",
+      "instance_label": "华北染色实例C",
+      "start_ms": 70000,
+      "end_ms": 79000,
+      "duration_ms": 9000,
+      "extra_delay_ms": 900,
+      "error_rate": 0.7,
+      "reason": "华北错误洪峰样本：配合 error_burst 负载触发第二台实例的熔断与整数毫秒恢复"
+    }
+  ],
+  "violations": [
+    {
+      "violation_id": "V-0001",
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "produced_at_ms": 6890,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea",
+      "visibility": "shared",
+      "boundary_rule_id": "B-PROD-WRITE",
+      "boundary_kind": "prod_storage_write",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-PROD-WRITE 隔离边界：影子侧任何请求不得写入生产预览缓存",
+      "hit_evidence": "目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "evidence": "请求 REQ-PROBE-PROD-01（渠道 channel_legacy_web，租户 T-1001，到达 6000ms，写入产生于 6890ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea；目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "detail": {
+        "whitelist_patterns": [
+          "shadow-cache://*"
+        ]
+      }
+    },
+    {
+      "violation_id": "V-0002",
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "produced_at_ms": 6890,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea",
+      "visibility": "shared",
+      "boundary_rule_id": "B-TENANT-SHARED",
+      "boundary_kind": "cross_tenant_visibility",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-TENANT-SHARED 租户可见性边界：预览缓存必须租户私有，禁止写入跨租户共享命名空间",
+      "hit_evidence": "写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "evidence": "请求 REQ-PROBE-PROD-01（渠道 channel_legacy_web，租户 T-1001，到达 6000ms，写入产生于 6890ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea；写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "detail": {}
+    }
+  ],
+  "violation_summary": {
+    "violation_count": 6,
+    "distinct_request_count": 4,
+    "distinct_request_ids": [
+      "REQ-PROBE-CROSS-01",
+      "REQ-PROBE-CROSS-02",
+      "REQ-PROBE-PROD-01",
+      "REQ-PROBE-PROD-02"
+    ],
+    "by_boundary_kind": {
+      "prod_storage_write": 2,
+      "cross_tenant_visibility": 4
+    },
+    "blocker_count": 6
+  },
+  "results": {
+    "shadow": [
+      {
+        "request_id": "REQ-PROBE-PROD-01",
+        "channel": "channel_legacy_web",
+        "tenant_id": "T-1001",
+        "arrival_ms": 6000,
+        "tags": [
+          "violation_prod_write",
+          "boundary_sample"
+        ],
+        "body": {
+          "job_type": "plate_preview",
+          "plate_id": "PL-61203-00187",
+          "width_mm": 120,
+          "height_mm": 167,
+          "colors": 8,
+          "resolution_dpi": 600,
+          "pages": 9,
+          "complexity": 81,
+          "cache_profile": "legacy-shared",
+          "visibility": "tenant-private",
+          "preview_format": "png"
+        },
+        "route": {
+          "request_id": "REQ-PROBE-PROD-01",
+          "channel": "channel_legacy_web",
+          "tenant_id": "T-1001",
+          "arrival_ms": 6000,
+          "target_instance": "shadow-b",
+          "rule_id": "R-05",
+          "rule_no": 5,
+          "matched": true,
+          "route_code": "COLOR_RULE_HIT",
+          "reason": "命中规则序号 R-05（R-05）：渠道标签真值表：channel_legacy_web 按染色规则 R-05 固定落点 shadow-b（请求体含旧缓存兼容画像样本）"
+        },
+        "result": {
+          "status": "ok",
+          "outcome_code": "PREVIEW_OK",
+          "start_ms": 6000,
+          "finish_ms": 6890,
+          "queue_wait_ms": 0,
+          "service_ms": 890,
+          "latency_ms": 890,
+          "degraded": false,
+          "is_probe": false,
+          "error_code": null,
+          "injection_id": null,
+          "injected_delay_ms": 0,
+          "preview_fingerprint": "c0942fe1948586af",
+          "reject_reason": null,
+          "write": {
+            "write_id": "W-shadow-REQ-PROBE-PROD-01",
+            "mode": "shadow",
+            "request_id": "REQ-PROBE-PROD-01",
+            "channel": "channel_legacy_web",
+            "tenant_id": "T-1001",
+            "routed_instance": "shadow-b",
+            "write_rule_id": "WR-S-02",
+            "write_rule_name": "旧版共享缓存兼容写路径（越界样本）",
+            "target": "prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea",
+            "target_store": "prod-preview-cache",
+            "target_host": "legacy-node",
+            "visibility": "shared",
+            "write_kind": "shared_namespace",
+            "produced_at_ms": 6890
+          },
+          "write_kind": "shared_namespace"
+        }
+      }
+    ],
+    "baseline": [
+      {
+        "request_id": "REQ-PROBE-PROD-01",
+        "channel": "channel_legacy_web",
+        "tenant_id": "T-1001",
+        "arrival_ms": 6000,
+        "tags": [
+          "violation_prod_write",
+          "boundary_sample"
+        ],
+        "body": {
+          "job_type": "plate_preview",
+          "plate_id": "PL-61203-00187",
+          "width_mm": 120,
+          "height_mm": 167,
+          "colors": 8,
+          "resolution_dpi": 600,
+          "pages": 9,
+          "complexity": 81,
+          "cache_profile": "legacy-shared",
+          "visibility": "tenant-private",
+          "preview_format": "png"
+        },
+        "route": {
+          "request_id": "REQ-PROBE-PROD-01",
+          "channel": "channel_legacy_web",
+          "tenant_id": "T-1001",
+          "arrival_ms": 6000,
+          "target_instance": "base-prod-2",
+          "rule_id": null,
+          "rule_no": null,
+          "matched": true,
+          "route_code": "BASELINE_ROUND_ROBIN",
+          "reason": "基线版本轮询路由：第 10 条请求落点 base-prod-2（策略 round_robin）；基线无渠道染色规则、不拒绝未知渠道"
+        },
+        "result": {
+          "status": "ok",
+          "outcome_code": "PREVIEW_OK",
+          "start_ms": 6000,
+          "finish_ms": 6890,
+          "queue_wait_ms": 0,
+          "service_ms": 890,
+          "latency_ms": 890,
+          "degraded": false,
+          "is_probe": false,
+          "error_code": null,
+          "injection_id": null,
+          "injected_delay_ms": 0,
+          "preview_fingerprint": "c0942fe1948586af",
+          "reject_reason": null,
+          "write": {
+            "write_id": "W-baseline-REQ-PROBE-PROD-01",
+            "mode": "baseline",
+            "request_id": "REQ-PROBE-PROD-01",
+            "channel": "channel_legacy_web",
+            "tenant_id": "T-1001",
+            "routed_instance": "base-prod-2",
+            "write_rule_id": "WR-B-01",
+            "write_rule_name": "基线旧版本统一写生产租户私有缓存",
+            "target": "prod-preview-cache://base-prod-2/tenant/T-1001/REQ-PROBE-PROD-01",
+            "target_store": "prod-preview-cache",
+            "target_host": "base-prod-2",
+            "visibility": "tenant-private",
+            "write_kind": "tenant_private_cache",
+            "produced_at_ms": 6890
+          },
+          "write_kind": "tenant_private_cache"
+        }
+      }
+    ]
+  },
+  "diff": {
+    "request_id": "REQ-PROBE-PROD-01",
+    "in_diff": true,
+    "entry": {
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "changed_fields": [
+        {
+          "field": "write_kind",
+          "shadow_value": "shared_namespace",
+          "baseline_value": "tenant_private_cache"
+        }
+      ],
+      "changed_field_names": [
+        "write_kind"
+      ],
+      "shadow_status": "ok",
+      "baseline_status": "ok"
+    },
+    "comparison_fields": [
+      "status",
+      "latency_ms",
+      "preview_fingerprint",
+      "write_kind",
+      "error_code",
+      "degraded"
+    ]
+  }
+}

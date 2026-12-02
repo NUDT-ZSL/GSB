@@ -1,0 +1,222 @@
+{
+  "schema_version": "1.0",
+  "project": "plate-preview-shadow-replay",
+  "description": "包装制版平台预览服务改版：多渠道历史请求影子回放配置（种子、实例、染色规则、隔离白名单、阈值、写路径、基线拓扑、比对字段）",
+  "seed": 20261203,
+  "logical_clock": {
+    "unit": "ms",
+    "duration_ms": 120000,
+    "comment": "全部时序均为整数毫秒逻辑时钟；恢复计时由逻辑事件驱动，不依赖真实挂钟"
+  },
+  "workload": {
+    "regular_count": 180,
+    "tenant_ids": ["T-1001", "T-1002", "T-1003", "T-2001", "T-2002"],
+    "channels": [
+      {"channel": "channel_east_design", "weight": 26},
+      {"channel": "channel_south_print", "weight": 22},
+      {"channel": "channel_north_pack", "weight": 18},
+      {"channel": "channel_west_label", "weight": 16},
+      {"channel": "channel_legacy_web", "weight": 10},
+      {"channel": "channel_chain_shared", "weight": 8}
+    ],
+    "unknown_channel_pool": ["channel_unknown_market", "channel_unknown_popup"],
+    "unknown_count": 6,
+    "body": {
+      "plate_id_prefix": "PL",
+      "width_mm_range": [80, 420],
+      "height_mm_range": [60, 300],
+      "colors_range": [1, 8],
+      "resolution_dpi_options": [150, 300, 600],
+      "pages_range": [1, 12]
+    },
+    "scenario_probes": {
+      "prod_write": {
+        "tag": "violation_prod_write",
+        "channel": "channel_legacy_web",
+        "tenant_id": "T-1001",
+        "at_ms": [6000, 18000],
+        "body_overrides": {"cache_profile": "legacy-shared", "visibility": "tenant-private"}
+      },
+      "cross_tenant": {
+        "tag": "violation_cross_tenant",
+        "channel": "channel_chain_shared",
+        "tenant_id": "T-2002",
+        "at_ms": [12000, 24000],
+        "body_overrides": {"cache_profile": "standard", "visibility": "shared"}
+      },
+      "overload_burst": {
+        "tag": "overload_burst",
+        "channel": "channel_south_print",
+        "tenant_ids": ["T-1002", "T-1003"],
+        "count": 28,
+        "start_ms": 30000,
+        "span_ms": 6000
+      },
+      "error_burst": {
+        "tag": "error_burst",
+        "channel": "channel_north_pack",
+        "tenant_ids": ["T-2001", "T-2002"],
+        "count": 10,
+        "start_ms": 70000,
+        "span_ms": 2000
+      }
+    }
+  },
+  "shadow_instances": [
+    {"id": "shadow-a", "label": "华东染色实例A", "workers": 6, "role": "承接 channel_east_design / channel_west_label"},
+    {"id": "shadow-b", "label": "华南染色实例B", "workers": 2, "role": "承接 channel_south_print / channel_legacy_web，规格最小"},
+    {"id": "shadow-c", "label": "华北染色实例C", "workers": 4, "role": "承接 channel_north_pack / channel_chain_shared"}
+  ],
+  "routing_rules": [
+    {
+      "id": "R-01",
+      "name": "华东设计渠道染色到 shadow-a",
+      "match_channels": ["channel_east_design"],
+      "instance": "shadow-a",
+      "reason": "渠道标签真值表：channel_east_design 按染色规则 R-01 固定落点 shadow-a"
+    },
+    {
+      "id": "R-02",
+      "name": "华南印刷渠道染色到 shadow-b",
+      "match_channels": ["channel_south_print"],
+      "instance": "shadow-b",
+      "reason": "渠道标签真值表：channel_south_print 按染色规则 R-02 固定落点 shadow-b"
+    },
+    {
+      "id": "R-03",
+      "name": "华北包装渠道染色到 shadow-c",
+      "match_channels": ["channel_north_pack"],
+      "instance": "shadow-c",
+      "reason": "渠道标签真值表：channel_north_pack 按染色规则 R-03 固定落点 shadow-c"
+    },
+    {
+      "id": "R-04",
+      "name": "西部标签渠道染色到 shadow-a",
+      "match_channels": ["channel_west_label"],
+      "instance": "shadow-a",
+      "reason": "渠道标签真值表：channel_west_label 按染色规则 R-04 固定落点 shadow-a"
+    },
+    {
+      "id": "R-05",
+      "name": "Legacy Web 渠道染色到 shadow-b",
+      "match_channels": ["channel_legacy_web"],
+      "instance": "shadow-b",
+      "reason": "渠道标签真值表：channel_legacy_web 按染色规则 R-05 固定落点 shadow-b（请求体含旧缓存兼容画像样本）"
+    },
+    {
+      "id": "R-06",
+      "name": "连锁加盟渠道染色到 shadow-c",
+      "match_channels": ["channel_chain_shared"],
+      "instance": "shadow-c",
+      "reason": "渠道标签真值表：channel_chain_shared 按染色规则 R-06 固定落点 shadow-c（请求体含共享可见性样本）"
+    }
+  ],
+  "rejection": {
+    "code": "ROUTE_REJECTED_NO_COLOR_RULE",
+    "message": "渠道未命中任何染色规则：归入拒绝路由，不分配默认实例，不进入回放处理"
+  },
+  "circuit": {
+    "metric_window_ms": 8000,
+    "min_samples": 5,
+    "degrade": {"error_rate": 0.30, "inflight": 10},
+    "open": {"error_rate": 0.55, "inflight": 16},
+    "recovery_ms": 12000,
+    "half_open_probes": 2,
+    "comment": "在途数=处理中+排队中；错误率按逻辑滑动窗口内已完成请求统计；恢复时刻=熔断时刻+recovery_ms（整数毫秒）"
+  },
+  "capacity": {
+    "window_ms": 10000,
+    "queue_warn": 6,
+    "latency_warn_ms": 2000,
+    "selection_rule": "过载单元格（排队峰值>=queue_warn 或 p95耗时>=latency_warn_ms 或 并发峰值>=workers且排队峰值>0）中，按 排队峰值 -> 并发峰值 -> p95耗时 降序取首个；并发峰值>=workers但无排队视为健康满负载"
+  },
+  "injections_file": "injections.json",
+  "isolation": {
+    "whitelist": [
+      {
+        "id": "WL-SHADOW-CACHE",
+        "pattern": "shadow-cache://*",
+        "effect": "allow",
+        "description": "影子预览缓存命名空间：影子回放唯一允许的缓存写入目标"
+      }
+    ],
+    "prod_storage_prefixes": ["prod-preview-cache://"],
+    "boundary_rules": [
+      {
+        "id": "B-PROD-WRITE",
+        "kind": "prod_storage_write",
+        "severity": "blocker",
+        "match": "target 以 prod-preview-cache:// 开头",
+        "description": "隔离边界：影子侧任何请求不得写入生产预览缓存"
+      },
+      {
+        "id": "B-TENANT-SHARED",
+        "kind": "cross_tenant_visibility",
+        "severity": "blocker",
+        "match": "目标路径包含 /shared/ 或 visibility=shared",
+        "description": "租户可见性边界：预览缓存必须租户私有，禁止写入跨租户共享命名空间"
+      },
+      {
+        "id": "B-TENANT-MISMATCH",
+        "kind": "tenant_scope_mismatch",
+        "severity": "blocker",
+        "match": "目标 tenant 段与请求 tenant_id 不一致",
+        "description": "租户隔离边界：写入路径租户段必须等于请求租户标识"
+      },
+      {
+        "id": "B-WHITELIST-DENY",
+        "kind": "storage_not_whitelisted",
+        "severity": "blocker",
+        "match": "目标不匹配任何 isolation.whitelist allow 模式",
+        "description": "白名单边界：未声明的存储目标一律视为越界"
+      }
+    ]
+  },
+  "write_routing": {
+    "shadow": [
+      {
+        "id": "WR-S-02",
+        "name": "旧版共享缓存兼容写路径（越界样本）",
+        "when": {"body.cache_profile": "legacy-shared"},
+        "target": "prod-preview-cache://legacy-node/shared/{cache_key}",
+        "visibility": "shared"
+      },
+      {
+        "id": "WR-S-03",
+        "name": "连锁共享可见写路径（跨租户样本）",
+        "when": {"body.visibility": "shared"},
+        "target": "shadow-cache://shared/{channel}/{cache_key}",
+        "visibility": "shared"
+      },
+      {
+        "id": "WR-S-01",
+        "name": "标准租户私有写影子缓存",
+        "when": {"body.cache_profile": "standard"},
+        "target": "shadow-cache://{instance}/tenant/{tenant_id}/{request_id}",
+        "visibility": "tenant-private"
+      }
+    ],
+    "baseline": [
+      {
+        "id": "WR-B-01",
+        "name": "基线旧版本统一写生产租户私有缓存",
+        "when": {"match_all": true},
+        "target": "prod-preview-cache://{baseline_instance}/tenant/{tenant_id}/{request_id}",
+        "visibility": "tenant-private"
+      }
+    ]
+  },
+  "baseline": {
+    "instances": [
+      {"id": "base-prod-1", "label": "基线版本生产实例1", "workers": 8},
+      {"id": "base-prod-2", "label": "基线版本生产实例2", "workers": 8}
+    ],
+    "routing_strategy": "round_robin",
+    "note": "基线为当前线上旧版本：全渠道网关轮询落点，无染色规则、无熔断降级逻辑、不施加注入脚本"
+  },
+  "diff": {
+    "compare_fields": ["status", "latency_ms", "preview_fingerprint", "write_kind", "error_code", "degraded"],
+    "fingerprint_scope": "plate-content-only",
+    "comment": "逐字段比对影子与基线两次独立回放的结果；仅比较声明字段，原始完整记录全部留档"
+  }
+}

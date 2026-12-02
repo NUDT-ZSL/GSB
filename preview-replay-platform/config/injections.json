@@ -1,0 +1,43 @@
+{
+  "script_id": "inj-shadow-validation-20261203",
+  "description": "故障注入脚本：在整数逻辑时刻对指定影子实例施加额外延迟与确定性错误；仅允许引用 shadow_instances 清单中的实例",
+  "time_unit": "ms",
+  "injections": [
+    {
+      "id": "INJ-A-LATENCY",
+      "instance": "shadow-a",
+      "start_ms": 8000,
+      "duration_ms": 6000,
+      "extra_delay_ms": 1200,
+      "error_rate": 0.0,
+      "reason": "华东实例短时延迟抬升（无错误），验证耗时统计与延迟观测"
+    },
+    {
+      "id": "INJ-B-OVERLOAD",
+      "instance": "shadow-b",
+      "start_ms": 29000,
+      "duration_ms": 15000,
+      "extra_delay_ms": 1600,
+      "error_rate": 0.6,
+      "reason": "华南最小规格实例遭遇过载洪峰：高延迟+高错误率，驱动降级与熔断及恢复全轨迹"
+    },
+    {
+      "id": "INJ-C-ERROR",
+      "instance": "shadow-c",
+      "start_ms": 44000,
+      "duration_ms": 16000,
+      "extra_delay_ms": 500,
+      "error_rate": 0.55,
+      "reason": "华北实例持续错误注入，验证错误率阈值判定"
+    },
+    {
+      "id": "INJ-C-BURST",
+      "instance": "shadow-c",
+      "start_ms": 70000,
+      "duration_ms": 9000,
+      "extra_delay_ms": 900,
+      "error_rate": 0.7,
+      "reason": "华北错误洪峰样本：配合 error_burst 负载触发第二台实例的熔断与整数毫秒恢复"
+    }
+  ]
+}

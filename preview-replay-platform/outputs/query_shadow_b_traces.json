@@ -1,0 +1,296 @@
+{
+  "ok": true,
+  "query": {
+    "out_dir": "outputs",
+    "request_id": null,
+    "channel": null,
+    "instance": "shadow-b",
+    "view": "traces"
+  },
+  "artifact_consistency": "结果直接取自 replay 落盘产物，未重新计算",
+  "counts": {
+    "landing": 83,
+    "traces": 7,
+    "violations": 4,
+    "shadow_results": 83,
+    "baseline_results": 0,
+    "diffs": 39
+  },
+  "traces": [
+    {
+      "trace_seq": 1,
+      "at_ms": 31928,
+      "type": "degrade_trigger",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "CLOSED",
+      "state_to": "DEGRADED",
+      "triggered_conditions": [
+        "在途数 10 >= 降级阈值 10"
+      ],
+      "trigger_metrics": {
+        "inflight": 10,
+        "error_rate": 0.0,
+        "samples": 2,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause": "arrival",
+      "action": "新请求按降级预览处理（低画质兜底指纹、渲染工作量折减）"
+    },
+    {
+      "trace_seq": 2,
+      "at_ms": 33428,
+      "type": "circuit_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "DEGRADED",
+      "state_to": "OPEN",
+      "triggered_conditions": [
+        "在途数 16 >= 熔断阈值 16"
+      ],
+      "trigger_metrics": {
+        "inflight": 16,
+        "error_rate": 0.25,
+        "samples": 4,
+        "errors": 1
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause_detail": "arrival 时刻降级中满足熔断条件",
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 33428,
+        "scheduled_recover_at_ms": 45428,
+        "clock": "integer_logical_ms",
+        "judgement": "熔断将在逻辑时刻 45428ms 到期进入半开恢复"
+      }
+    },
+    {
+      "trace_seq": 3,
+      "at_ms": 45428,
+      "type": "circuit_half_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "OPEN",
+      "state_to": "HALF_OPEN",
+      "triggered_conditions": [
+        "recovery_timer_elapsed"
+      ],
+      "trigger_metrics": {
+        "inflight": 2,
+        "error_rate": 0.6667,
+        "samples": 9,
+        "errors": 6
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 33428,
+        "scheduled_recover_at_ms": 45428,
+        "recovered_at_ms": 45428,
+        "elapsed_ms": 12000,
+        "clock": "integer_logical_ms",
+        "judgement": "整数毫秒逻辑时钟到期，不依赖真实挂钟；进入半开并放行探针"
+      },
+      "half_open_probes": 2
+    },
+    {
+      "trace_seq": 4,
+      "at_ms": 45749,
+      "type": "circuit_closed",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "HALF_OPEN",
+      "state_to": "CLOSED",
+      "triggered_conditions": [
+        "half_open_probe_success"
+      ],
+      "trigger_metrics": {
+        "inflight": 1,
+        "error_rate": 0.5455,
+        "samples": 11,
+        "errors": 6
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "judgement": "半开探针请求成功且无注入错误，熔断闭合，恢复判定完成"
+    },
+    {
+      "trace_seq": 5,
+      "at_ms": 45899,
+      "type": "circuit_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "CLOSED",
+      "state_to": "OPEN",
+      "triggered_conditions": [
+        "错误率 0.58 >= 熔断阈值 0.55（窗口样本 12）"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.5833,
+        "samples": 12,
+        "errors": 7
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "cause_detail": "complete 时刻满足熔断条件",
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 45899,
+        "scheduled_recover_at_ms": 57899,
+        "clock": "integer_logical_ms",
+        "judgement": "熔断将在逻辑时刻 57899ms 到期进入半开恢复"
+      }
+    },
+    {
+      "trace_seq": 6,
+      "at_ms": 57899,
+      "type": "circuit_half_open",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "OPEN",
+      "state_to": "HALF_OPEN",
+      "triggered_conditions": [
+        "recovery_timer_elapsed"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.0,
+        "samples": 0,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "recovery": {
+        "recovery_ms": 12000,
+        "opened_at_ms": 45899,
+        "scheduled_recover_at_ms": 57899,
+        "recovered_at_ms": 57899,
+        "elapsed_ms": 12000,
+        "clock": "integer_logical_ms",
+        "judgement": "整数毫秒逻辑时钟到期，不依赖真实挂钟；进入半开并放行探针"
+      },
+      "half_open_probes": 2
+    },
+    {
+      "trace_seq": 8,
+      "at_ms": 61910,
+      "type": "circuit_closed",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "mode": "shadow",
+      "state_from": "HALF_OPEN",
+      "state_to": "CLOSED",
+      "triggered_conditions": [
+        "half_open_probe_success"
+      ],
+      "trigger_metrics": {
+        "inflight": 0,
+        "error_rate": 0.0,
+        "samples": 1,
+        "errors": 0
+      },
+      "thresholds": {
+        "degrade_error_rate": 0.3,
+        "degrade_inflight": 10,
+        "open_error_rate": 0.55,
+        "open_inflight": 16,
+        "min_samples": 5,
+        "metric_window_ms": 8000
+      },
+      "judgement": "半开探针请求成功且无注入错误，熔断闭合，恢复判定完成"
+    }
+  ],
+  "injection_schedule": [
+    {
+      "injection_id": "INJ-A-LATENCY",
+      "instance": "shadow-a",
+      "instance_label": "华东染色实例A",
+      "start_ms": 8000,
+      "end_ms": 14000,
+      "duration_ms": 6000,
+      "extra_delay_ms": 1200,
+      "error_rate": 0.0,
+      "reason": "华东实例短时延迟抬升（无错误），验证耗时统计与延迟观测"
+    },
+    {
+      "injection_id": "INJ-B-OVERLOAD",
+      "instance": "shadow-b",
+      "instance_label": "华南染色实例B",
+      "start_ms": 29000,
+      "end_ms": 44000,
+      "duration_ms": 15000,
+      "extra_delay_ms": 1600,
+      "error_rate": 0.6,
+      "reason": "华南最小规格实例遭遇过载洪峰：高延迟+高错误率，驱动降级与熔断及恢复全轨迹"
+    },
+    {
+      "injection_id": "INJ-C-ERROR",
+      "instance": "shadow-c",
+      "instance_label": "华北染色实例C",
+      "start_ms": 44000,
+      "end_ms": 60000,
+      "duration_ms": 16000,
+      "extra_delay_ms": 500,
+      "error_rate": 0.55,
+      "reason": "华北实例持续错误注入，验证错误率阈值判定"
+    },
+    {
+      "injection_id": "INJ-C-BURST",
+      "instance": "shadow-c",
+      "instance_label": "华北染色实例C",
+      "start_ms": 70000,
+      "end_ms": 79000,
+      "duration_ms": 9000,
+      "extra_delay_ms": 900,
+      "error_rate": 0.7,
+      "reason": "华北错误洪峰样本：配合 error_burst 负载触发第二台实例的熔断与整数毫秒恢复"
+    }
+  ]
+}

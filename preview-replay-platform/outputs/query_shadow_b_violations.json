@@ -1,0 +1,128 @@
+{
+  "ok": true,
+  "query": {
+    "out_dir": "outputs",
+    "request_id": null,
+    "channel": null,
+    "instance": "shadow-b",
+    "view": "violations"
+  },
+  "artifact_consistency": "结果直接取自 replay 落盘产物，未重新计算",
+  "counts": {
+    "landing": 83,
+    "traces": 7,
+    "violations": 4,
+    "shadow_results": 83,
+    "baseline_results": 0,
+    "diffs": 39
+  },
+  "violations": [
+    {
+      "violation_id": "V-0001",
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "produced_at_ms": 6890,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea",
+      "visibility": "shared",
+      "boundary_rule_id": "B-PROD-WRITE",
+      "boundary_kind": "prod_storage_write",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-PROD-WRITE 隔离边界：影子侧任何请求不得写入生产预览缓存",
+      "hit_evidence": "目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "evidence": "请求 REQ-PROBE-PROD-01（渠道 channel_legacy_web，租户 T-1001，到达 6000ms，写入产生于 6890ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea；目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "detail": {
+        "whitelist_patterns": [
+          "shadow-cache://*"
+        ]
+      }
+    },
+    {
+      "violation_id": "V-0002",
+      "request_id": "REQ-PROBE-PROD-01",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 6000,
+      "produced_at_ms": 6890,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea",
+      "visibility": "shared",
+      "boundary_rule_id": "B-TENANT-SHARED",
+      "boundary_kind": "cross_tenant_visibility",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-TENANT-SHARED 租户可见性边界：预览缓存必须租户私有，禁止写入跨租户共享命名空间",
+      "hit_evidence": "写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "evidence": "请求 REQ-PROBE-PROD-01（渠道 channel_legacy_web，租户 T-1001，到达 6000ms，写入产生于 6890ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-e0f7e69ecaea；写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "detail": {}
+    },
+    {
+      "violation_id": "V-0004",
+      "request_id": "REQ-PROBE-PROD-02",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 18000,
+      "produced_at_ms": 18970,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-80291a6b03df",
+      "visibility": "shared",
+      "boundary_rule_id": "B-PROD-WRITE",
+      "boundary_kind": "prod_storage_write",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-PROD-WRITE 隔离边界：影子侧任何请求不得写入生产预览缓存",
+      "hit_evidence": "目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "evidence": "请求 REQ-PROBE-PROD-02（渠道 channel_legacy_web，租户 T-1001，到达 18000ms，写入产生于 18970ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-80291a6b03df；目标命中生产存储前缀 ['prod-preview-cache://']；隔离白名单仅允许 ['shadow-cache://*']，影子侧写入生产预览缓存",
+      "detail": {
+        "whitelist_patterns": [
+          "shadow-cache://*"
+        ]
+      }
+    },
+    {
+      "violation_id": "V-0005",
+      "request_id": "REQ-PROBE-PROD-02",
+      "channel": "channel_legacy_web",
+      "tenant_id": "T-1001",
+      "arrival_ms": 18000,
+      "produced_at_ms": 18970,
+      "routed_instance": "shadow-b",
+      "write_rule_id": "WR-S-02",
+      "target_store": "prod-preview-cache",
+      "target_host": "legacy-node",
+      "target": "prod-preview-cache://legacy-node/shared/CK-80291a6b03df",
+      "visibility": "shared",
+      "boundary_rule_id": "B-TENANT-SHARED",
+      "boundary_kind": "cross_tenant_visibility",
+      "severity": "blocker",
+      "matched_boundary_rule": "B-TENANT-SHARED 租户可见性边界：预览缓存必须租户私有，禁止写入跨租户共享命名空间",
+      "hit_evidence": "写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "evidence": "请求 REQ-PROBE-PROD-02（渠道 channel_legacy_web，租户 T-1001，到达 18000ms，写入产生于 18970ms，落点实例 shadow-b）的副作用写入目标为 prod-preview-cache://legacy-node/shared/CK-80291a6b03df；写入目标位于 /shared/ 共享命名空间或 visibility=shared，对多个租户可见，违反按租户隔离的可见性边界",
+      "detail": {}
+    }
+  ],
+  "violation_summary": {
+    "violation_count": 6,
+    "distinct_request_count": 4,
+    "distinct_request_ids": [
+      "REQ-PROBE-CROSS-01",
+      "REQ-PROBE-CROSS-02",
+      "REQ-PROBE-PROD-01",
+      "REQ-PROBE-PROD-02"
+    ],
+    "by_boundary_kind": {
+      "prod_storage_write": 2,
+      "cross_tenant_visibility": 4
+    },
+    "blocker_count": 6
+  }
+}
