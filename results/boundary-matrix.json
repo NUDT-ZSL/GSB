@@ -1,0 +1,190 @@
+{
+  "all_reference_passed": true,
+  "command": "boundary",
+  "matrix": [
+    {
+      "actual_status": "SWITCHED",
+      "batch_version_counts": {
+        "wildlife-v1-day": 10,
+        "wildlife-v2-night": 4
+      },
+      "block_points": [],
+      "boundary": "exact",
+      "boundary_declaration": {
+        "capacity_bytes": 65404928,
+        "coexistence_bytes": 65404928,
+        "new_shadow_total_bytes": 51183616,
+        "old_version_bytes": 14221312
+      },
+      "business_code": 0,
+      "expected_detail": "容量恰好等于 old_version_bytes + new_shadow_total_bytes，应原子切换",
+      "expected_judgment": "SWITCHABLE",
+      "first_batch_version_examples": [
+        {
+          "arrival_time": 3,
+          "batch_id": "B-001",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 5,
+          "batch_id": "B-002",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 9,
+          "batch_id": "B-003",
+          "used_version_id": "wildlife-v1-day"
+        }
+      ],
+      "peak_bytes": 65404928,
+      "publish_block": null,
+      "reference_checks": "224/224",
+      "reference_passed": true,
+      "switch_count": 1
+    },
+    {
+      "actual_status": "BLOCKED_MEMORY",
+      "batch_version_counts": {
+        "wildlife-v1-day": 14,
+        "wildlife-v2-night": 0
+      },
+      "block_points": [
+        {
+          "attempts": 13,
+          "block_id": "BLOCK-001",
+          "capacity_bytes": 65404927,
+          "current_free_bytes": 6029311,
+          "deficit_bytes": 1,
+          "first_time": 28,
+          "kind": "SHARD_MEMORY_INSUFFICIENT",
+          "last_observed_time": 44,
+          "required_bytes": 6029312,
+          "resume_policy": "保留该阻断分片与全部已就绪分片；余量释放后从同一分片继续，不重装就绪分片",
+          "shard_id": "SH-007",
+          "status": "WAITING_RELEASE",
+          "tensor": "vision.backbone",
+          "time": 28,
+          "used_bytes": 59375616
+        }
+      ],
+      "boundary": "minus-one",
+      "boundary_declaration": {
+        "capacity_bytes": 65404927,
+        "coexistence_bytes": 65404928,
+        "new_shadow_total_bytes": 51183616,
+        "old_version_bytes": 14221312
+      },
+      "business_code": 2101,
+      "expected_detail": "容量比并存字节少 1，应在最后一片给出 1 字节阻断且不发布",
+      "expected_judgment": "OVER_LIMIT_BLOCKED",
+      "first_batch_version_examples": [
+        {
+          "arrival_time": 3,
+          "batch_id": "B-001",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 5,
+          "batch_id": "B-002",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 9,
+          "batch_id": "B-003",
+          "used_version_id": "wildlife-v1-day"
+        }
+      ],
+      "peak_bytes": 59375616,
+      "publish_block": null,
+      "reference_checks": "222/222",
+      "reference_passed": true,
+      "switch_count": 0
+    },
+    {
+      "actual_status": "PUBLISH_BLOCKED_SHADOW_READY",
+      "batch_version_counts": {
+        "wildlife-v1-day": 14,
+        "wildlife-v2-night": 0
+      },
+      "block_points": [
+        {
+          "kind": "ATOMIC_PUBLISH_COEXISTENCE_BLOCKED",
+          "lease_capacity_bytes": 51183616,
+          "message": "影子副本全部分片已预热，但租约不足以授予新旧版本并存窗口；禁止部分发布指针",
+          "old_version_bytes": 14221312,
+          "pointer_changed": false,
+          "ready_shard_ids": [
+            "SH-001",
+            "SH-002",
+            "SH-003",
+            "SH-004",
+            "SH-005",
+            "SH-006",
+            "SH-007",
+            "SH-008"
+          ],
+          "required_coexistence_bytes": 65404928,
+          "shadow_total_bytes": 51183616,
+          "shadow_used_bytes": 51183616,
+          "shortfall_bytes": 14221312,
+          "time": 31
+        }
+      ],
+      "boundary": "shadow-only",
+      "boundary_declaration": {
+        "capacity_bytes": 51183616,
+        "coexistence_bytes": 65404928,
+        "new_shadow_total_bytes": 51183616,
+        "old_version_bytes": 14221312
+      },
+      "business_code": 2102,
+      "expected_detail": "容量只等于影子分片总字节，应全部预热但发布门拒绝",
+      "expected_judgment": "WARM_ONLY_PUBLISH_BLOCKED",
+      "first_batch_version_examples": [
+        {
+          "arrival_time": 3,
+          "batch_id": "B-001",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 5,
+          "batch_id": "B-002",
+          "used_version_id": "wildlife-v1-day"
+        },
+        {
+          "arrival_time": 9,
+          "batch_id": "B-003",
+          "used_version_id": "wildlife-v1-day"
+        }
+      ],
+      "peak_bytes": 51183616,
+      "publish_block": {
+        "kind": "ATOMIC_PUBLISH_COEXISTENCE_BLOCKED",
+        "lease_capacity_bytes": 51183616,
+        "message": "影子副本全部分片已预热，但租约不足以授予新旧版本并存窗口；禁止部分发布指针",
+        "old_version_bytes": 14221312,
+        "pointer_changed": false,
+        "ready_shard_ids": [
+          "SH-001",
+          "SH-002",
+          "SH-003",
+          "SH-004",
+          "SH-005",
+          "SH-006",
+          "SH-007",
+          "SH-008"
+        ],
+        "required_coexistence_bytes": 65404928,
+        "shadow_total_bytes": 51183616,
+        "shadow_used_bytes": 51183616,
+        "shortfall_bytes": 14221312,
+        "time": 31
+      },
+      "reference_checks": "225/225",
+      "reference_passed": true,
+      "switch_count": 0
+    }
+  ],
+  "ok": true,
+  "seed": 20261203
+}
