@@ -1,0 +1,1407 @@
+{
+  "seed": 20261203,
+  "meta": {
+    "seed": 20261203,
+    "generator": "lab_sched.generator.generate",
+    "deterministic": true,
+    "logical_origin_clock": "08:00",
+    "time_unit": "logical_minute",
+    "instrument_count": 7,
+    "reservation_count": 4,
+    "task_count": 38,
+    "scripted_anchor_count": 15,
+    "filler_count": 23,
+    "quota_doc_count": 12,
+    "baseline_job_count": 6,
+    "event_count": 61,
+    "boundary_anchors": [
+      {
+        "name": "capacity_exact_shortage",
+        "time": 45,
+        "tasks": [
+          "T-A01",
+          "T-A02",
+          "T-A03"
+        ],
+        "free_ms_slots": 2,
+        "expect_admitted": [
+          "T-A01",
+          "T-A02"
+        ],
+        "expect_queued": [
+          "T-A03"
+        ]
+      },
+      {
+        "name": "same_priority_close_wait",
+        "time": 125,
+        "tasks": [
+          "T-G04",
+          "T-G05"
+        ],
+        "wait_minutes": {
+          "T-G04": 7,
+          "T-G05": 6
+        },
+        "free_gc_slot": 1,
+        "expect_admitted": [
+          "T-G04"
+        ],
+        "expect_queued": [
+          "T-G05"
+        ]
+      },
+      {
+        "name": "quota_version_change",
+        "time": 95,
+        "doc_id": "QD-RC-R3",
+        "reservation": "R-CHEM",
+        "old_limit_min": 180,
+        "new_limit_min": 360
+      },
+      {
+        "name": "capacity_primary_change",
+        "time": 60,
+        "instrument": "INST-MS-A",
+        "old_slots": 2,
+        "new_slots": 3
+      }
+    ]
+  },
+  "instrument_declarations": [
+    {
+      "declaration_id": "INST-MS-A",
+      "device_name": "高分辨质谱仪 A",
+      "capability_tags": [
+        "MS",
+        "LC-MS"
+      ],
+      "parallel_slots": 2,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-MS-B",
+      "device_name": "高分辨质谱仪 B",
+      "capability_tags": [
+        "MS"
+      ],
+      "parallel_slots": 1,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-GC-A",
+      "device_name": "气相色谱仪 A",
+      "capability_tags": [
+        "GC"
+      ],
+      "parallel_slots": 2,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-GC-B",
+      "device_name": "气相色谱仪 B",
+      "capability_tags": [
+        "GC"
+      ],
+      "parallel_slots": 1,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-NMR-A",
+      "device_name": "核磁共振波谱仪 A",
+      "capability_tags": [
+        "NMR"
+      ],
+      "parallel_slots": 1,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-SEM-A",
+      "device_name": "扫描电子显微镜 A",
+      "capability_tags": [
+        "SEM"
+      ],
+      "parallel_slots": 2,
+      "declaration_schema": "instrument-decl/v1"
+    },
+    {
+      "declaration_id": "INST-MULTI",
+      "device_name": "多模式表征平台",
+      "capability_tags": [
+        "NMR",
+        "SEM"
+      ],
+      "parallel_slots": 1,
+      "declaration_schema": "instrument-decl/v1"
+    }
+  ],
+  "reservations": [
+    {
+      "reservation_id": "R-ANALYTICS",
+      "owner": "PI_WANG",
+      "owner_name": "王立新",
+      "window_start": 0,
+      "window_end": 240,
+      "window_label": "全天综合分析窗口",
+      "schema": "reservation/v1"
+    },
+    {
+      "reservation_id": "R-CHEM",
+      "owner": "PI_LI",
+      "owner_name": "李韶涵",
+      "window_start": 60,
+      "window_end": 300,
+      "window_label": "化学合成后表征窗口",
+      "schema": "reservation/v1"
+    },
+    {
+      "reservation_id": "R-BIO",
+      "owner": "PI_ZHANG",
+      "owner_name": "张沐阳",
+      "window_start": 0,
+      "window_end": 240,
+      "window_label": "生物样本色谱核磁窗口",
+      "schema": "reservation/v1"
+    },
+    {
+      "reservation_id": "R-MATERIALS",
+      "owner": "PI_CHEN",
+      "owner_name": "陈屹",
+      "window_start": 60,
+      "window_end": 260,
+      "window_label": "材料电镜表征窗口",
+      "schema": "reservation/v1"
+    }
+  ],
+  "task_list": [
+    {
+      "task_id": "T-A01",
+      "measurement_file": "MF-anchor-A01.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 45,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-A02",
+      "measurement_file": "MF-anchor-A02.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 45,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-A03",
+      "measurement_file": "MF-anchor-A03.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 45,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-B01",
+      "measurement_file": "MF-anchor-B01.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 56,
+      "estimated_minutes": 20,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-B02",
+      "measurement_file": "MF-anchor-B02.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 57,
+      "estimated_minutes": 20,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-Q01",
+      "measurement_file": "MF-anchor-Q01.raw",
+      "booking_id": "R-CHEM",
+      "priority": "P1",
+      "capability_needed": "NMR",
+      "submitted_at": 88,
+      "estimated_minutes": 100,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-Q02",
+      "measurement_file": "MF-anchor-Q02.raw",
+      "booking_id": "R-CHEM",
+      "priority": "P1",
+      "capability_needed": "NMR",
+      "submitted_at": 96,
+      "estimated_minutes": 100,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-Q03",
+      "measurement_file": "MF-anchor-Q03.raw",
+      "booking_id": "R-CHEM",
+      "priority": "P2",
+      "capability_needed": "NMR",
+      "submitted_at": 97,
+      "estimated_minutes": 120,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-G01",
+      "measurement_file": "MF-anchor-G01.raw",
+      "booking_id": "R-BIO",
+      "priority": "P3",
+      "capability_needed": "GC",
+      "submitted_at": 100,
+      "estimated_minutes": 80,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-G02",
+      "measurement_file": "MF-anchor-G02.raw",
+      "booking_id": "R-BIO",
+      "priority": "P3",
+      "capability_needed": "GC",
+      "submitted_at": 100,
+      "estimated_minutes": 80,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-G03",
+      "measurement_file": "MF-anchor-G03.raw",
+      "booking_id": "R-BIO",
+      "priority": "P3",
+      "capability_needed": "GC",
+      "submitted_at": 100,
+      "estimated_minutes": 80,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-G04",
+      "measurement_file": "MF-anchor-G04.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "GC",
+      "submitted_at": 118,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-G05",
+      "measurement_file": "MF-anchor-G05.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "GC",
+      "submitted_at": 119,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-P0",
+      "measurement_file": "MF-anchor-P0.raw",
+      "booking_id": "R-BIO",
+      "priority": "P0",
+      "capability_needed": "GC",
+      "submitted_at": 128,
+      "estimated_minutes": 20,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-F015",
+      "measurement_file": "MF-seed20261203-F015.raw",
+      "booking_id": "R-BIO",
+      "priority": "P0",
+      "capability_needed": "GC",
+      "submitted_at": 140,
+      "estimated_minutes": 29,
+      "source": "rng_filler",
+      "rng_index": 15
+    },
+    {
+      "task_id": "T-F014",
+      "measurement_file": "MF-seed20261203-F014.raw",
+      "booking_id": "R-MATERIALS",
+      "priority": "P0",
+      "capability_needed": "SEM",
+      "submitted_at": 142,
+      "estimated_minutes": 46,
+      "source": "rng_filler",
+      "rng_index": 14
+    },
+    {
+      "task_id": "T-F010",
+      "measurement_file": "MF-seed20261203-F010.raw",
+      "booking_id": "R-BIO",
+      "priority": "P1",
+      "capability_needed": "GC",
+      "submitted_at": 148,
+      "estimated_minutes": 22,
+      "source": "rng_filler",
+      "rng_index": 10
+    },
+    {
+      "task_id": "T-F002",
+      "measurement_file": "MF-seed20261203-F002.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P3",
+      "capability_needed": "MS",
+      "submitted_at": 156,
+      "estimated_minutes": 69,
+      "source": "rng_filler",
+      "rng_index": 2
+    },
+    {
+      "task_id": "T-F019",
+      "measurement_file": "MF-seed20261203-F019.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P0",
+      "capability_needed": "MS",
+      "submitted_at": 156,
+      "estimated_minutes": 25,
+      "source": "rng_filler",
+      "rng_index": 19
+    },
+    {
+      "task_id": "T-F022",
+      "measurement_file": "MF-seed20261203-F022.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P0",
+      "capability_needed": "MS",
+      "submitted_at": 156,
+      "estimated_minutes": 35,
+      "source": "rng_filler",
+      "rng_index": 22
+    },
+    {
+      "task_id": "T-F016",
+      "measurement_file": "MF-seed20261203-F016.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "NMR",
+      "submitted_at": 157,
+      "estimated_minutes": 29,
+      "source": "rng_filler",
+      "rng_index": 16
+    },
+    {
+      "task_id": "T-F012",
+      "measurement_file": "MF-seed20261203-F012.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P1",
+      "capability_needed": "MS",
+      "submitted_at": 160,
+      "estimated_minutes": 33,
+      "source": "rng_filler",
+      "rng_index": 12
+    },
+    {
+      "task_id": "T-F017",
+      "measurement_file": "MF-seed20261203-F017.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "GC",
+      "submitted_at": 160,
+      "estimated_minutes": 46,
+      "source": "rng_filler",
+      "rng_index": 17
+    },
+    {
+      "task_id": "T-Q04",
+      "measurement_file": "MF-anchor-Q04.raw",
+      "booking_id": "R-CHEM",
+      "priority": "P2",
+      "capability_needed": "NMR",
+      "submitted_at": 160,
+      "estimated_minutes": 30,
+      "source": "scripted_anchor"
+    },
+    {
+      "task_id": "T-F008",
+      "measurement_file": "MF-seed20261203-F008.raw",
+      "booking_id": "R-MATERIALS",
+      "priority": "P2",
+      "capability_needed": "SEM",
+      "submitted_at": 161,
+      "estimated_minutes": 34,
+      "source": "rng_filler",
+      "rng_index": 8
+    },
+    {
+      "task_id": "T-F020",
+      "measurement_file": "MF-seed20261203-F020.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "NMR",
+      "submitted_at": 166,
+      "estimated_minutes": 34,
+      "source": "rng_filler",
+      "rng_index": 20
+    },
+    {
+      "task_id": "T-F001",
+      "measurement_file": "MF-seed20261203-F001.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P1",
+      "capability_needed": "MS",
+      "submitted_at": 174,
+      "estimated_minutes": 34,
+      "source": "rng_filler",
+      "rng_index": 1
+    },
+    {
+      "task_id": "T-F009",
+      "measurement_file": "MF-seed20261203-F009.raw",
+      "booking_id": "R-BIO",
+      "priority": "P2",
+      "capability_needed": "GC",
+      "submitted_at": 175,
+      "estimated_minutes": 70,
+      "source": "rng_filler",
+      "rng_index": 9
+    },
+    {
+      "task_id": "T-F011",
+      "measurement_file": "MF-seed20261203-F011.raw",
+      "booking_id": "R-MATERIALS",
+      "priority": "P1",
+      "capability_needed": "SEM",
+      "submitted_at": 178,
+      "estimated_minutes": 63,
+      "source": "rng_filler",
+      "rng_index": 11
+    },
+    {
+      "task_id": "T-F006",
+      "measurement_file": "MF-seed20261203-F006.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 190,
+      "estimated_minutes": 63,
+      "source": "rng_filler",
+      "rng_index": 6
+    },
+    {
+      "task_id": "T-F004",
+      "measurement_file": "MF-seed20261203-F004.raw",
+      "booking_id": "R-BIO",
+      "priority": "P1",
+      "capability_needed": "NMR",
+      "submitted_at": 194,
+      "estimated_minutes": 34,
+      "source": "rng_filler",
+      "rng_index": 4
+    },
+    {
+      "task_id": "T-F003",
+      "measurement_file": "MF-seed20261203-F003.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P2",
+      "capability_needed": "MS",
+      "submitted_at": 196,
+      "estimated_minutes": 59,
+      "source": "rng_filler",
+      "rng_index": 3
+    },
+    {
+      "task_id": "T-F005",
+      "measurement_file": "MF-seed20261203-F005.raw",
+      "booking_id": "R-ANALYTICS",
+      "priority": "P1",
+      "capability_needed": "MS",
+      "submitted_at": 196,
+      "estimated_minutes": 48,
+      "source": "rng_filler",
+      "rng_index": 5
+    },
+    {
+      "task_id": "T-F007",
+      "measurement_file": "MF-seed20261203-F007.raw",
+      "booking_id": "R-BIO",
+      "priority": "P0",
+      "capability_needed": "GC",
+      "submitted_at": 197,
+      "estimated_minutes": 15,
+      "source": "rng_filler",
+      "rng_index": 7
+    },
+    {
+      "task_id": "T-F013",
+      "measurement_file": "MF-seed20261203-F013.raw",
+      "booking_id": "R-BIO",
+      "priority": "P3",
+      "capability_needed": "NMR",
+      "submitted_at": 199,
+      "estimated_minutes": 54,
+      "source": "rng_filler",
+      "rng_index": 13
+    },
+    {
+      "task_id": "T-F018",
+      "measurement_file": "MF-seed20261203-F018.raw",
+      "booking_id": "R-BIO",
+      "priority": "P1",
+      "capability_needed": "NMR",
+      "submitted_at": 207,
+      "estimated_minutes": 28,
+      "source": "rng_filler",
+      "rng_index": 18
+    },
+    {
+      "task_id": "T-F023",
+      "measurement_file": "MF-seed20261203-F023.raw",
+      "booking_id": "R-MATERIALS",
+      "priority": "P1",
+      "capability_needed": "SEM",
+      "submitted_at": 217,
+      "estimated_minutes": 49,
+      "source": "rng_filler",
+      "rng_index": 23
+    },
+    {
+      "task_id": "T-F021",
+      "measurement_file": "MF-seed20261203-F021.raw",
+      "booking_id": "R-MATERIALS",
+      "priority": "P1",
+      "capability_needed": "SEM",
+      "submitted_at": 232,
+      "estimated_minutes": 52,
+      "source": "rng_filler",
+      "rng_index": 21
+    }
+  ],
+  "quota_declarations": [
+    {
+      "schema": "QUOTA/1.0-LEGACY",
+      "schema_version": 1,
+      "doc_id": "QD-RA-R1",
+      "revision": 1,
+      "owner_booking": "R-ANALYTICS",
+      "effective_logical": 0,
+      "time_range": {
+        "begin_clock": "08:00",
+        "end_clock": "12:00"
+      },
+      "budget_hours": 15.0,
+      "unit": "hour",
+      "cap_tag": "*"
+    },
+    {
+      "$schema": "https://lab.local/schemas/quota-v2.json",
+      "schema_version": 2,
+      "declaration_id": "QD-RA-R2",
+      "version": 2,
+      "booking_id": "R-ANALYTICS",
+      "effective_time": 80,
+      "windows": [
+        {
+          "start_min": 0,
+          "end_min": 240,
+          "quota_min": 1200,
+          "uom": "minute",
+          "capabilities": [
+            "*"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "quota/v3",
+      "schema_version": 3,
+      "doc_id": "QD-RA-R3",
+      "revision": 3,
+      "reservationId": "R-ANALYTICS",
+      "effectiveAt": 160,
+      "allocations": [
+        {
+          "window": [
+            "08:00",
+            "12:00"
+          ],
+          "amount": 25.0,
+          "unit": "hour",
+          "capabilityScope": [
+            "*"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "QUOTA/1.0-LEGACY",
+      "schema_version": 1,
+      "doc_id": "QD-RC-R1",
+      "revision": 1,
+      "owner_booking": "R-CHEM",
+      "effective_logical": 0,
+      "time_range": {
+        "begin_clock": "09:00",
+        "end_clock": "13:00"
+      },
+      "budget_hours": 2.0,
+      "unit": "hour",
+      "cap_tag": "NMR"
+    },
+    {
+      "$schema": "https://lab.local/schemas/quota-v2.json",
+      "schema_version": 2,
+      "declaration_id": "QD-RC-R2",
+      "version": 2,
+      "booking_id": "R-CHEM",
+      "effective_time": 40,
+      "windows": [
+        {
+          "start_min": 60,
+          "end_min": 300,
+          "quota_min": 180,
+          "uom": "minute",
+          "capabilities": [
+            "NMR"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "quota/v3",
+      "schema_version": 3,
+      "doc_id": "QD-RC-R3",
+      "revision": 3,
+      "reservationId": "R-CHEM",
+      "effectiveAt": 95,
+      "allocations": [
+        {
+          "window": [
+            "09:00",
+            "13:00"
+          ],
+          "amount": 6.0,
+          "unit": "hour",
+          "capabilityScope": [
+            "CAP-NMR"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "QUOTA/1.0-LEGACY",
+      "schema_version": 1,
+      "doc_id": "QD-RB-R1",
+      "revision": 1,
+      "owner_booking": "R-BIO",
+      "effective_logical": 0,
+      "time_range": {
+        "begin_clock": "08:00",
+        "end_clock": "12:00"
+      },
+      "budget_hours": 10.0,
+      "unit": "hour",
+      "cap_tag": "GC"
+    },
+    {
+      "$schema": "https://lab.local/schemas/quota-v2.json",
+      "schema_version": 2,
+      "declaration_id": "QD-RB-R2",
+      "version": 2,
+      "booking_id": "R-BIO",
+      "effective_time": 70,
+      "windows": [
+        {
+          "start_min": 0,
+          "end_min": 240,
+          "quota_min": 900,
+          "uom": "minute",
+          "capabilities": [
+            "GC",
+            "NMR"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "quota/v3",
+      "schema_version": 3,
+      "doc_id": "QD-RB-R3",
+      "revision": 3,
+      "reservationId": "R-BIO",
+      "effectiveAt": 150,
+      "allocations": [
+        {
+          "window": [
+            "08:00",
+            "12:00"
+          ],
+          "amount": 15.0,
+          "unit": "hour",
+          "capabilityScope": [
+            "CAP-GC",
+            "CAP-NMR"
+          ]
+        }
+      ]
+    },
+    {
+      "$schema": "https://lab.local/schemas/quota-v2.json",
+      "schema_version": 2,
+      "declaration_id": "QD-RM-R1",
+      "version": 1,
+      "booking_id": "R-MATERIALS",
+      "effective_time": 0,
+      "windows": [
+        {
+          "start_min": 60,
+          "end_min": 260,
+          "quota_min": 720,
+          "uom": "min",
+          "capabilities": [
+            "SEM"
+          ]
+        }
+      ]
+    },
+    {
+      "schema": "QUOTA/1.0-LEGACY",
+      "schema_version": 1,
+      "doc_id": "QD-RM-R2",
+      "revision": 2,
+      "owner_booking": "R-MATERIALS",
+      "effective_logical": 110,
+      "time_range": {
+        "begin_clock": "09:00",
+        "end_clock": "13:00"
+      },
+      "budget_hours": 12.0,
+      "unit": "hour",
+      "cap_tag": "SEM"
+    },
+    {
+      "schema": "quota/v3",
+      "schema_version": 3,
+      "doc_id": "QD-RM-R3",
+      "revision": 3,
+      "reservationId": "R-MATERIALS",
+      "effectiveAt": 180,
+      "allocations": [
+        {
+          "window": [
+            "09:00",
+            "13:00"
+          ],
+          "amount": 15.0,
+          "unit": "hour",
+          "capabilityScope": [
+            "CAP-SEM"
+          ]
+        }
+      ]
+    }
+  ],
+  "baseline_jobs": [
+    {
+      "job_id": "BASE-MS-A1",
+      "instrument_id": "INST-MS-A",
+      "slots": 1,
+      "complete_time": 40
+    },
+    {
+      "job_id": "BASE-MS-B1",
+      "instrument_id": "INST-MS-B",
+      "slots": 1,
+      "complete_time": 55
+    },
+    {
+      "job_id": "BASE-GC-A1",
+      "instrument_id": "INST-GC-A",
+      "slots": 1,
+      "complete_time": 30
+    },
+    {
+      "job_id": "BASE-GC-A2",
+      "instrument_id": "INST-GC-A",
+      "slots": 1,
+      "complete_time": 70
+    },
+    {
+      "job_id": "BASE-GC-B1",
+      "instrument_id": "INST-GC-B",
+      "slots": 1,
+      "complete_time": 125
+    },
+    {
+      "job_id": "BASE-NMR-A1",
+      "instrument_id": "INST-NMR-A",
+      "slots": 1,
+      "complete_time": 25
+    }
+  ],
+  "event_stream": [
+    {
+      "time": 0,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RA-R1",
+        "reservation_id": "R-ANALYTICS",
+        "schema_version": 1,
+        "revision": 1
+      },
+      "seq": 0
+    },
+    {
+      "time": 0,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RC-R1",
+        "reservation_id": "R-CHEM",
+        "schema_version": 1,
+        "revision": 1
+      },
+      "seq": 1
+    },
+    {
+      "time": 0,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RB-R1",
+        "reservation_id": "R-BIO",
+        "schema_version": 1,
+        "revision": 1
+      },
+      "seq": 2
+    },
+    {
+      "time": 0,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RM-R1",
+        "reservation_id": "R-MATERIALS",
+        "schema_version": 2,
+        "revision": 1
+      },
+      "seq": 3
+    },
+    {
+      "time": 25,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-NMR-A1",
+        "instrument_id": "INST-NMR-A",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 4
+    },
+    {
+      "time": 30,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-GC-A1",
+        "instrument_id": "INST-GC-A",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 5
+    },
+    {
+      "time": 40,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RC-R2",
+        "reservation_id": "R-CHEM",
+        "schema_version": 2,
+        "revision": 2
+      },
+      "seq": 6
+    },
+    {
+      "time": 40,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-MS-A1",
+        "instrument_id": "INST-MS-A",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 7
+    },
+    {
+      "time": 45,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-A01"
+      },
+      "seq": 8
+    },
+    {
+      "time": 45,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-A02"
+      },
+      "seq": 9
+    },
+    {
+      "time": 45,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-A03"
+      },
+      "seq": 10
+    },
+    {
+      "time": 55,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-MS-B1",
+        "instrument_id": "INST-MS-B",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 11
+    },
+    {
+      "time": 56,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-B01"
+      },
+      "seq": 12
+    },
+    {
+      "time": 57,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-B02"
+      },
+      "seq": 13
+    },
+    {
+      "time": 60,
+      "kind": "capacity_change",
+      "data": {
+        "instrument_id": "INST-MS-A",
+        "slots": 3,
+        "delta": 1,
+        "reason": "高峰新增一个质谱并行通道",
+        "recompute_scenario": "capacity_primary"
+      },
+      "seq": 14
+    },
+    {
+      "time": 70,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RB-R2",
+        "reservation_id": "R-BIO",
+        "schema_version": 2,
+        "revision": 2
+      },
+      "seq": 15
+    },
+    {
+      "time": 70,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-GC-A2",
+        "instrument_id": "INST-GC-A",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 16
+    },
+    {
+      "time": 80,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RA-R2",
+        "reservation_id": "R-ANALYTICS",
+        "schema_version": 2,
+        "revision": 2
+      },
+      "seq": 17
+    },
+    {
+      "time": 88,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-Q01"
+      },
+      "seq": 18
+    },
+    {
+      "time": 95,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RC-R3",
+        "reservation_id": "R-CHEM",
+        "schema_version": 3,
+        "revision": 3
+      },
+      "seq": 19
+    },
+    {
+      "time": 96,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-Q02"
+      },
+      "seq": 20
+    },
+    {
+      "time": 97,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-Q03"
+      },
+      "seq": 21
+    },
+    {
+      "time": 100,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-G01"
+      },
+      "seq": 22
+    },
+    {
+      "time": 100,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-G02"
+      },
+      "seq": 23
+    },
+    {
+      "time": 100,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-G03"
+      },
+      "seq": 24
+    },
+    {
+      "time": 110,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RM-R2",
+        "reservation_id": "R-MATERIALS",
+        "schema_version": 1,
+        "revision": 2
+      },
+      "seq": 25
+    },
+    {
+      "time": 118,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-G04"
+      },
+      "seq": 26
+    },
+    {
+      "time": 119,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-G05"
+      },
+      "seq": 27
+    },
+    {
+      "time": 125,
+      "kind": "complete",
+      "data": {
+        "job_id": "BASE-GC-B1",
+        "instrument_id": "INST-GC-B",
+        "slots": 1,
+        "source": "baseline_occupancy"
+      },
+      "seq": 28
+    },
+    {
+      "time": 128,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-P0"
+      },
+      "seq": 29
+    },
+    {
+      "time": 130,
+      "kind": "capacity_change",
+      "data": {
+        "instrument_id": "INST-GC-A",
+        "slots": 3,
+        "delta": 1,
+        "reason": "色谱仪 A 扩容至三通道",
+        "recompute_scenario": "capacity_gc"
+      },
+      "seq": 30
+    },
+    {
+      "time": 140,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F015"
+      },
+      "seq": 31
+    },
+    {
+      "time": 142,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F014"
+      },
+      "seq": 32
+    },
+    {
+      "time": 148,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F010"
+      },
+      "seq": 33
+    },
+    {
+      "time": 150,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RB-R3",
+        "reservation_id": "R-BIO",
+        "schema_version": 3,
+        "revision": 3
+      },
+      "seq": 34
+    },
+    {
+      "time": 156,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F002"
+      },
+      "seq": 35
+    },
+    {
+      "time": 156,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F019"
+      },
+      "seq": 36
+    },
+    {
+      "time": 156,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F022"
+      },
+      "seq": 37
+    },
+    {
+      "time": 157,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F016"
+      },
+      "seq": 38
+    },
+    {
+      "time": 160,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RA-R3",
+        "reservation_id": "R-ANALYTICS",
+        "schema_version": 3,
+        "revision": 3
+      },
+      "seq": 39
+    },
+    {
+      "time": 160,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F012"
+      },
+      "seq": 40
+    },
+    {
+      "time": 160,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F017"
+      },
+      "seq": 41
+    },
+    {
+      "time": 160,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-Q04"
+      },
+      "seq": 42
+    },
+    {
+      "time": 161,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F008"
+      },
+      "seq": 43
+    },
+    {
+      "time": 166,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F020"
+      },
+      "seq": 44
+    },
+    {
+      "time": 170,
+      "kind": "capacity_change",
+      "data": {
+        "instrument_id": "INST-SEM-A",
+        "slots": 4,
+        "delta": 2,
+        "reason": "电镜台增加并行工位",
+        "recompute_scenario": null
+      },
+      "seq": 45
+    },
+    {
+      "time": 174,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F001"
+      },
+      "seq": 46
+    },
+    {
+      "time": 175,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F009"
+      },
+      "seq": 47
+    },
+    {
+      "time": 178,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F011"
+      },
+      "seq": 48
+    },
+    {
+      "time": 180,
+      "kind": "quota_decl",
+      "data": {
+        "doc_id": "QD-RM-R3",
+        "reservation_id": "R-MATERIALS",
+        "schema_version": 3,
+        "revision": 3
+      },
+      "seq": 49
+    },
+    {
+      "time": 190,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F006"
+      },
+      "seq": 50
+    },
+    {
+      "time": 194,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F004"
+      },
+      "seq": 51
+    },
+    {
+      "time": 196,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F003"
+      },
+      "seq": 52
+    },
+    {
+      "time": 196,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F005"
+      },
+      "seq": 53
+    },
+    {
+      "time": 197,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F007"
+      },
+      "seq": 54
+    },
+    {
+      "time": 199,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F013"
+      },
+      "seq": 55
+    },
+    {
+      "time": 200,
+      "kind": "capacity_change",
+      "data": {
+        "instrument_id": "INST-NMR-A",
+        "slots": 2,
+        "delta": 1,
+        "reason": "核磁共振仪增加一个采集通道",
+        "recompute_scenario": null
+      },
+      "seq": 56
+    },
+    {
+      "time": 207,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F018"
+      },
+      "seq": 57
+    },
+    {
+      "time": 210,
+      "kind": "capacity_change",
+      "data": {
+        "instrument_id": "INST-MULTI",
+        "slots": 2,
+        "delta": 1,
+        "reason": "多模式平台开放第二工位",
+        "recompute_scenario": null
+      },
+      "seq": 58
+    },
+    {
+      "time": 217,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F023"
+      },
+      "seq": 59
+    },
+    {
+      "time": 232,
+      "kind": "submit",
+      "data": {
+        "task_id": "T-F021"
+      },
+      "seq": 60
+    }
+  ]
+}

@@ -1,0 +1,3249 @@
+{
+  "seed": 20261203,
+  "meta": {
+    "seed": 20261203,
+    "generator": "lab_sched.generator.generate",
+    "deterministic": true,
+    "logical_origin_clock": "08:00",
+    "time_unit": "logical_minute",
+    "instrument_count": 7,
+    "reservation_count": 4,
+    "task_count": 38,
+    "scripted_anchor_count": 15,
+    "filler_count": 23,
+    "quota_doc_count": 12,
+    "baseline_job_count": 6,
+    "event_count": 61,
+    "boundary_anchors": [
+      {
+        "name": "capacity_exact_shortage",
+        "time": 45,
+        "tasks": [
+          "T-A01",
+          "T-A02",
+          "T-A03"
+        ],
+        "free_ms_slots": 2,
+        "expect_admitted": [
+          "T-A01",
+          "T-A02"
+        ],
+        "expect_queued": [
+          "T-A03"
+        ]
+      },
+      {
+        "name": "same_priority_close_wait",
+        "time": 125,
+        "tasks": [
+          "T-G04",
+          "T-G05"
+        ],
+        "wait_minutes": {
+          "T-G04": 7,
+          "T-G05": 6
+        },
+        "free_gc_slot": 1,
+        "expect_admitted": [
+          "T-G04"
+        ],
+        "expect_queued": [
+          "T-G05"
+        ]
+      },
+      {
+        "name": "quota_version_change",
+        "time": 95,
+        "doc_id": "QD-RC-R3",
+        "reservation": "R-CHEM",
+        "old_limit_min": 180,
+        "new_limit_min": 360
+      },
+      {
+        "name": "capacity_primary_change",
+        "time": 60,
+        "instrument": "INST-MS-A",
+        "old_slots": 2,
+        "new_slots": 3
+      }
+    ]
+  },
+  "unified_model": {
+    "instruments": [
+      {
+        "instrument_id": "INST-MS-A",
+        "name": "高分辨质谱仪 A",
+        "capabilities": [
+          "CAP-MS"
+        ],
+        "capability_names": [
+          "质谱分析"
+        ],
+        "slots": 2,
+        "initial_busy": 1,
+        "raw_capability_tags": [
+          "MS",
+          "LC-MS"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-MS-B",
+        "name": "高分辨质谱仪 B",
+        "capabilities": [
+          "CAP-MS"
+        ],
+        "capability_names": [
+          "质谱分析"
+        ],
+        "slots": 1,
+        "initial_busy": 1,
+        "raw_capability_tags": [
+          "MS"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-GC-A",
+        "name": "气相色谱仪 A",
+        "capabilities": [
+          "CAP-GC"
+        ],
+        "capability_names": [
+          "气相色谱"
+        ],
+        "slots": 2,
+        "initial_busy": 2,
+        "raw_capability_tags": [
+          "GC"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-GC-B",
+        "name": "气相色谱仪 B",
+        "capabilities": [
+          "CAP-GC"
+        ],
+        "capability_names": [
+          "气相色谱"
+        ],
+        "slots": 1,
+        "initial_busy": 1,
+        "raw_capability_tags": [
+          "GC"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-NMR-A",
+        "name": "核磁共振波谱仪 A",
+        "capabilities": [
+          "CAP-NMR"
+        ],
+        "capability_names": [
+          "核磁共振"
+        ],
+        "slots": 1,
+        "initial_busy": 1,
+        "raw_capability_tags": [
+          "NMR"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-SEM-A",
+        "name": "扫描电子显微镜 A",
+        "capabilities": [
+          "CAP-SEM"
+        ],
+        "capability_names": [
+          "扫描电镜"
+        ],
+        "slots": 2,
+        "initial_busy": 0,
+        "raw_capability_tags": [
+          "SEM"
+        ],
+        "source_schema": "instrument-decl/v1"
+      },
+      {
+        "instrument_id": "INST-MULTI",
+        "name": "多模式表征平台",
+        "capabilities": [
+          "CAP-NMR",
+          "CAP-SEM"
+        ],
+        "capability_names": [
+          "核磁共振",
+          "扫描电镜"
+        ],
+        "slots": 1,
+        "initial_busy": 0,
+        "raw_capability_tags": [
+          "NMR",
+          "SEM"
+        ],
+        "source_schema": "instrument-decl/v1"
+      }
+    ],
+    "reservations": [
+      {
+        "reservation_id": "R-ANALYTICS",
+        "owner_id": "PI_WANG",
+        "owner_name": "王立新",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "window_label": "全天综合分析窗口",
+        "source_schema": "reservation/v1"
+      },
+      {
+        "reservation_id": "R-CHEM",
+        "owner_id": "PI_LI",
+        "owner_name": "李韶涵",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "window_label": "化学合成后表征窗口",
+        "source_schema": "reservation/v1"
+      },
+      {
+        "reservation_id": "R-BIO",
+        "owner_id": "PI_ZHANG",
+        "owner_name": "张沐阳",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "window_label": "生物样本色谱核磁窗口",
+        "source_schema": "reservation/v1"
+      },
+      {
+        "reservation_id": "R-MATERIALS",
+        "owner_id": "PI_CHEN",
+        "owner_name": "陈屹",
+        "window_start": 60,
+        "window_end": 260,
+        "window_clock": "09:00-12:20",
+        "window_label": "材料电镜表征窗口",
+        "source_schema": "reservation/v1"
+      }
+    ],
+    "tasks": [
+      {
+        "task_id": "T-A01",
+        "file_name": "MF-anchor-A01.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 45,
+        "submit_clock": "08:45",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-A02",
+        "file_name": "MF-anchor-A02.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 45,
+        "submit_clock": "08:45",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-A03",
+        "file_name": "MF-anchor-A03.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 45,
+        "submit_clock": "08:45",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-B01",
+        "file_name": "MF-anchor-B01.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 56,
+        "submit_clock": "08:56",
+        "duration_min": 20,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-B02",
+        "file_name": "MF-anchor-B02.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 57,
+        "submit_clock": "08:57",
+        "duration_min": 20,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-Q01",
+        "file_name": "MF-anchor-Q01.raw",
+        "reservation_id": "R-CHEM",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 88,
+        "submit_clock": "09:28",
+        "duration_min": 100,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-Q02",
+        "file_name": "MF-anchor-Q02.raw",
+        "reservation_id": "R-CHEM",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 96,
+        "submit_clock": "09:36",
+        "duration_min": 100,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-Q03",
+        "file_name": "MF-anchor-Q03.raw",
+        "reservation_id": "R-CHEM",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 97,
+        "submit_clock": "09:37",
+        "duration_min": 120,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-G01",
+        "file_name": "MF-anchor-G01.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P3",
+        "priority_level": 1,
+        "priority_label": "P3/low",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 100,
+        "submit_clock": "09:40",
+        "duration_min": 80,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-G02",
+        "file_name": "MF-anchor-G02.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P3",
+        "priority_level": 1,
+        "priority_label": "P3/low",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 100,
+        "submit_clock": "09:40",
+        "duration_min": 80,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-G03",
+        "file_name": "MF-anchor-G03.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P3",
+        "priority_level": 1,
+        "priority_label": "P3/low",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 100,
+        "submit_clock": "09:40",
+        "duration_min": 80,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-G04",
+        "file_name": "MF-anchor-G04.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 118,
+        "submit_clock": "09:58",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-G05",
+        "file_name": "MF-anchor-G05.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 119,
+        "submit_clock": "09:59",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-P0",
+        "file_name": "MF-anchor-P0.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 128,
+        "submit_clock": "10:08",
+        "duration_min": 20,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-F015",
+        "file_name": "MF-seed20261203-F015.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 140,
+        "submit_clock": "10:20",
+        "duration_min": 29,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F014",
+        "file_name": "MF-seed20261203-F014.raw",
+        "reservation_id": "R-MATERIALS",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "SEM",
+        "required_cap": "CAP-SEM",
+        "capability_name": "扫描电镜",
+        "submit_time": 142,
+        "submit_clock": "10:22",
+        "duration_min": 46,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F010",
+        "file_name": "MF-seed20261203-F010.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 148,
+        "submit_clock": "10:28",
+        "duration_min": 22,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F002",
+        "file_name": "MF-seed20261203-F002.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P3",
+        "priority_level": 1,
+        "priority_label": "P3/low",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 156,
+        "submit_clock": "10:36",
+        "duration_min": 69,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F019",
+        "file_name": "MF-seed20261203-F019.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 156,
+        "submit_clock": "10:36",
+        "duration_min": 25,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F022",
+        "file_name": "MF-seed20261203-F022.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 156,
+        "submit_clock": "10:36",
+        "duration_min": 35,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F016",
+        "file_name": "MF-seed20261203-F016.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 157,
+        "submit_clock": "10:37",
+        "duration_min": 29,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F012",
+        "file_name": "MF-seed20261203-F012.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 160,
+        "submit_clock": "10:40",
+        "duration_min": 33,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F017",
+        "file_name": "MF-seed20261203-F017.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 160,
+        "submit_clock": "10:40",
+        "duration_min": 46,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-Q04",
+        "file_name": "MF-anchor-Q04.raw",
+        "reservation_id": "R-CHEM",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 160,
+        "submit_clock": "10:40",
+        "duration_min": 30,
+        "source_schema": "scripted_anchor"
+      },
+      {
+        "task_id": "T-F008",
+        "file_name": "MF-seed20261203-F008.raw",
+        "reservation_id": "R-MATERIALS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "SEM",
+        "required_cap": "CAP-SEM",
+        "capability_name": "扫描电镜",
+        "submit_time": 161,
+        "submit_clock": "10:41",
+        "duration_min": 34,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F020",
+        "file_name": "MF-seed20261203-F020.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 166,
+        "submit_clock": "10:46",
+        "duration_min": 34,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F001",
+        "file_name": "MF-seed20261203-F001.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 174,
+        "submit_clock": "10:54",
+        "duration_min": 34,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F009",
+        "file_name": "MF-seed20261203-F009.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 175,
+        "submit_clock": "10:55",
+        "duration_min": 70,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F011",
+        "file_name": "MF-seed20261203-F011.raw",
+        "reservation_id": "R-MATERIALS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "SEM",
+        "required_cap": "CAP-SEM",
+        "capability_name": "扫描电镜",
+        "submit_time": 178,
+        "submit_clock": "10:58",
+        "duration_min": 63,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F006",
+        "file_name": "MF-seed20261203-F006.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 190,
+        "submit_clock": "11:10",
+        "duration_min": 63,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F004",
+        "file_name": "MF-seed20261203-F004.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 194,
+        "submit_clock": "11:14",
+        "duration_min": 34,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F003",
+        "file_name": "MF-seed20261203-F003.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P2",
+        "priority_level": 2,
+        "priority_label": "P2/normal",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 196,
+        "submit_clock": "11:16",
+        "duration_min": 59,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F005",
+        "file_name": "MF-seed20261203-F005.raw",
+        "reservation_id": "R-ANALYTICS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "MS",
+        "required_cap": "CAP-MS",
+        "capability_name": "质谱分析",
+        "submit_time": 196,
+        "submit_clock": "11:16",
+        "duration_min": 48,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F007",
+        "file_name": "MF-seed20261203-F007.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P0",
+        "priority_level": 4,
+        "priority_label": "P0/critical",
+        "cap_raw": "GC",
+        "required_cap": "CAP-GC",
+        "capability_name": "气相色谱",
+        "submit_time": 197,
+        "submit_clock": "11:17",
+        "duration_min": 15,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F013",
+        "file_name": "MF-seed20261203-F013.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P3",
+        "priority_level": 1,
+        "priority_label": "P3/low",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 199,
+        "submit_clock": "11:19",
+        "duration_min": 54,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F018",
+        "file_name": "MF-seed20261203-F018.raw",
+        "reservation_id": "R-BIO",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "NMR",
+        "required_cap": "CAP-NMR",
+        "capability_name": "核磁共振",
+        "submit_time": 207,
+        "submit_clock": "11:27",
+        "duration_min": 28,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F023",
+        "file_name": "MF-seed20261203-F023.raw",
+        "reservation_id": "R-MATERIALS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "SEM",
+        "required_cap": "CAP-SEM",
+        "capability_name": "扫描电镜",
+        "submit_time": 217,
+        "submit_clock": "11:37",
+        "duration_min": 49,
+        "source_schema": "rng_filler"
+      },
+      {
+        "task_id": "T-F021",
+        "file_name": "MF-seed20261203-F021.raw",
+        "reservation_id": "R-MATERIALS",
+        "priority_raw": "P1",
+        "priority_level": 3,
+        "priority_label": "P1/high",
+        "cap_raw": "SEM",
+        "required_cap": "CAP-SEM",
+        "capability_name": "扫描电镜",
+        "submit_time": 232,
+        "submit_clock": "11:52",
+        "duration_min": 52,
+        "source_schema": "rng_filler"
+      }
+    ],
+    "quota_specs": [
+      {
+        "spec_id": "QD-RA-R1#W1",
+        "doc_id": "QD-RA-R1",
+        "reservation_id": "R-ANALYTICS",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 900,
+        "limit_hours_equiv": 15.0,
+        "uom": "minute",
+        "cap_scope": [],
+        "cap_scope_names": [],
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "effective_time": 0,
+        "effective_clock": "08:00",
+        "raw_amount": 15.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.owner_booking",
+          "effective_time": "$.effective_logical",
+          "window_start": "$.time_range.begin_clock",
+          "window_end": "$.time_range.end_clock",
+          "limit_min": "$.budget_hours",
+          "cap_scope": "$.cap_tag"
+        }
+      },
+      {
+        "spec_id": "QD-RB-R1#W1",
+        "doc_id": "QD-RB-R1",
+        "reservation_id": "R-BIO",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 600,
+        "limit_hours_equiv": 10.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-GC"
+        ],
+        "cap_scope_names": [
+          "气相色谱"
+        ],
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "effective_time": 0,
+        "effective_clock": "08:00",
+        "raw_amount": 10.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.owner_booking",
+          "effective_time": "$.effective_logical",
+          "window_start": "$.time_range.begin_clock",
+          "window_end": "$.time_range.end_clock",
+          "limit_min": "$.budget_hours",
+          "cap_scope": "$.cap_tag"
+        }
+      },
+      {
+        "spec_id": "QD-RC-R1#W1",
+        "doc_id": "QD-RC-R1",
+        "reservation_id": "R-CHEM",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "limit_min": 120,
+        "limit_hours_equiv": 2.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-NMR"
+        ],
+        "cap_scope_names": [
+          "核磁共振"
+        ],
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "effective_time": 0,
+        "effective_clock": "08:00",
+        "raw_amount": 2.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.owner_booking",
+          "effective_time": "$.effective_logical",
+          "window_start": "$.time_range.begin_clock",
+          "window_end": "$.time_range.end_clock",
+          "limit_min": "$.budget_hours",
+          "cap_scope": "$.cap_tag"
+        }
+      },
+      {
+        "spec_id": "QD-RM-R1#W1",
+        "doc_id": "QD-RM-R1",
+        "reservation_id": "R-MATERIALS",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 260,
+        "window_clock": "09:00-12:20",
+        "limit_min": 720,
+        "limit_hours_equiv": 12.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-SEM"
+        ],
+        "cap_scope_names": [
+          "扫描电镜"
+        ],
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "effective_time": 0,
+        "effective_clock": "08:00",
+        "raw_amount": 720.0,
+        "raw_unit": "min",
+        "raw_paths": {
+          "reservation_id": "$.booking_id",
+          "effective_time": "$.effective_time",
+          "window_start": "$.windows[0].start_min",
+          "window_end": "$.windows[0].end_min",
+          "limit_min": "$.windows[0].quota_min",
+          "cap_scope": "$.windows[0].capabilities"
+        }
+      },
+      {
+        "spec_id": "QD-RC-R2#W1",
+        "doc_id": "QD-RC-R2",
+        "reservation_id": "R-CHEM",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "limit_min": 180,
+        "limit_hours_equiv": 3.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-NMR"
+        ],
+        "cap_scope_names": [
+          "核磁共振"
+        ],
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "effective_time": 40,
+        "effective_clock": "08:40",
+        "raw_amount": 180.0,
+        "raw_unit": "minute",
+        "raw_paths": {
+          "reservation_id": "$.booking_id",
+          "effective_time": "$.effective_time",
+          "window_start": "$.windows[0].start_min",
+          "window_end": "$.windows[0].end_min",
+          "limit_min": "$.windows[0].quota_min",
+          "cap_scope": "$.windows[0].capabilities"
+        }
+      },
+      {
+        "spec_id": "QD-RB-R2#W1",
+        "doc_id": "QD-RB-R2",
+        "reservation_id": "R-BIO",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 900,
+        "limit_hours_equiv": 15.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-GC",
+          "CAP-NMR"
+        ],
+        "cap_scope_names": [
+          "气相色谱",
+          "核磁共振"
+        ],
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "effective_time": 70,
+        "effective_clock": "09:10",
+        "raw_amount": 900.0,
+        "raw_unit": "minute",
+        "raw_paths": {
+          "reservation_id": "$.booking_id",
+          "effective_time": "$.effective_time",
+          "window_start": "$.windows[0].start_min",
+          "window_end": "$.windows[0].end_min",
+          "limit_min": "$.windows[0].quota_min",
+          "cap_scope": "$.windows[0].capabilities"
+        }
+      },
+      {
+        "spec_id": "QD-RA-R2#W1",
+        "doc_id": "QD-RA-R2",
+        "reservation_id": "R-ANALYTICS",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 1200,
+        "limit_hours_equiv": 20.0,
+        "uom": "minute",
+        "cap_scope": [],
+        "cap_scope_names": [],
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "effective_time": 80,
+        "effective_clock": "09:20",
+        "raw_amount": 1200.0,
+        "raw_unit": "minute",
+        "raw_paths": {
+          "reservation_id": "$.booking_id",
+          "effective_time": "$.effective_time",
+          "window_start": "$.windows[0].start_min",
+          "window_end": "$.windows[0].end_min",
+          "limit_min": "$.windows[0].quota_min",
+          "cap_scope": "$.windows[0].capabilities"
+        }
+      },
+      {
+        "spec_id": "QD-RC-R3#W1",
+        "doc_id": "QD-RC-R3",
+        "reservation_id": "R-CHEM",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "limit_min": 360,
+        "limit_hours_equiv": 6.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-NMR"
+        ],
+        "cap_scope_names": [
+          "核磁共振"
+        ],
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "effective_time": 95,
+        "effective_clock": "09:35",
+        "raw_amount": 6.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.reservationId",
+          "effective_time": "$.effectiveAt",
+          "window_start": "$.allocations[0].window[0]",
+          "window_end": "$.allocations[0].window[1]",
+          "limit_min": "$.allocations[0].amount",
+          "cap_scope": "$.allocations[0].capabilityScope"
+        }
+      },
+      {
+        "spec_id": "QD-RM-R2#W1",
+        "doc_id": "QD-RM-R2",
+        "reservation_id": "R-MATERIALS",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "limit_min": 720,
+        "limit_hours_equiv": 12.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-SEM"
+        ],
+        "cap_scope_names": [
+          "扫描电镜"
+        ],
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "effective_time": 110,
+        "effective_clock": "09:50",
+        "raw_amount": 12.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.owner_booking",
+          "effective_time": "$.effective_logical",
+          "window_start": "$.time_range.begin_clock",
+          "window_end": "$.time_range.end_clock",
+          "limit_min": "$.budget_hours",
+          "cap_scope": "$.cap_tag"
+        }
+      },
+      {
+        "spec_id": "QD-RB-R3#W1",
+        "doc_id": "QD-RB-R3",
+        "reservation_id": "R-BIO",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 900,
+        "limit_hours_equiv": 15.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-GC",
+          "CAP-NMR"
+        ],
+        "cap_scope_names": [
+          "气相色谱",
+          "核磁共振"
+        ],
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "effective_time": 150,
+        "effective_clock": "10:30",
+        "raw_amount": 15.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.reservationId",
+          "effective_time": "$.effectiveAt",
+          "window_start": "$.allocations[0].window[0]",
+          "window_end": "$.allocations[0].window[1]",
+          "limit_min": "$.allocations[0].amount",
+          "cap_scope": "$.allocations[0].capabilityScope"
+        }
+      },
+      {
+        "spec_id": "QD-RA-R3#W1",
+        "doc_id": "QD-RA-R3",
+        "reservation_id": "R-ANALYTICS",
+        "window_id": "W1",
+        "window_start": 0,
+        "window_end": 240,
+        "window_clock": "08:00-12:00",
+        "limit_min": 1500,
+        "limit_hours_equiv": 25.0,
+        "uom": "minute",
+        "cap_scope": [],
+        "cap_scope_names": [],
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "effective_time": 160,
+        "effective_clock": "10:40",
+        "raw_amount": 25.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.reservationId",
+          "effective_time": "$.effectiveAt",
+          "window_start": "$.allocations[0].window[0]",
+          "window_end": "$.allocations[0].window[1]",
+          "limit_min": "$.allocations[0].amount",
+          "cap_scope": "$.allocations[0].capabilityScope"
+        }
+      },
+      {
+        "spec_id": "QD-RM-R3#W1",
+        "doc_id": "QD-RM-R3",
+        "reservation_id": "R-MATERIALS",
+        "window_id": "W1",
+        "window_start": 60,
+        "window_end": 300,
+        "window_clock": "09:00-13:00",
+        "limit_min": 900,
+        "limit_hours_equiv": 15.0,
+        "uom": "minute",
+        "cap_scope": [
+          "CAP-SEM"
+        ],
+        "cap_scope_names": [
+          "扫描电镜"
+        ],
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "effective_time": 180,
+        "effective_clock": "11:00",
+        "raw_amount": 15.0,
+        "raw_unit": "hour",
+        "raw_paths": {
+          "reservation_id": "$.reservationId",
+          "effective_time": "$.effectiveAt",
+          "window_start": "$.allocations[0].window[0]",
+          "window_end": "$.allocations[0].window[1]",
+          "limit_min": "$.allocations[0].amount",
+          "cap_scope": "$.allocations[0].capabilityScope"
+        }
+      }
+    ],
+    "baseline_jobs": [
+      {
+        "job_id": "BASE-MS-A1",
+        "instrument_id": "INST-MS-A",
+        "slots": 1,
+        "complete_time": 40,
+        "complete_clock": "08:40"
+      },
+      {
+        "job_id": "BASE-MS-B1",
+        "instrument_id": "INST-MS-B",
+        "slots": 1,
+        "complete_time": 55,
+        "complete_clock": "08:55"
+      },
+      {
+        "job_id": "BASE-GC-A1",
+        "instrument_id": "INST-GC-A",
+        "slots": 1,
+        "complete_time": 30,
+        "complete_clock": "08:30"
+      },
+      {
+        "job_id": "BASE-GC-A2",
+        "instrument_id": "INST-GC-A",
+        "slots": 1,
+        "complete_time": 70,
+        "complete_clock": "09:10"
+      },
+      {
+        "job_id": "BASE-GC-B1",
+        "instrument_id": "INST-GC-B",
+        "slots": 1,
+        "complete_time": 125,
+        "complete_clock": "10:05"
+      },
+      {
+        "job_id": "BASE-NMR-A1",
+        "instrument_id": "INST-NMR-A",
+        "slots": 1,
+        "complete_time": 25,
+        "complete_clock": "08:25"
+      }
+    ],
+    "events": [
+      {
+        "seq": 0,
+        "time": 0,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RA-R1",
+          "reservation_id": "R-ANALYTICS",
+          "schema_version": 1,
+          "revision": 1
+        }
+      },
+      {
+        "seq": 1,
+        "time": 0,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RC-R1",
+          "reservation_id": "R-CHEM",
+          "schema_version": 1,
+          "revision": 1
+        }
+      },
+      {
+        "seq": 2,
+        "time": 0,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RB-R1",
+          "reservation_id": "R-BIO",
+          "schema_version": 1,
+          "revision": 1
+        }
+      },
+      {
+        "seq": 3,
+        "time": 0,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RM-R1",
+          "reservation_id": "R-MATERIALS",
+          "schema_version": 2,
+          "revision": 1
+        }
+      },
+      {
+        "seq": 4,
+        "time": 25,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-NMR-A1",
+          "instrument_id": "INST-NMR-A",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 5,
+        "time": 30,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-GC-A1",
+          "instrument_id": "INST-GC-A",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 6,
+        "time": 40,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RC-R2",
+          "reservation_id": "R-CHEM",
+          "schema_version": 2,
+          "revision": 2
+        }
+      },
+      {
+        "seq": 7,
+        "time": 40,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-MS-A1",
+          "instrument_id": "INST-MS-A",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 8,
+        "time": 45,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-A01"
+        }
+      },
+      {
+        "seq": 9,
+        "time": 45,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-A02"
+        }
+      },
+      {
+        "seq": 10,
+        "time": 45,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-A03"
+        }
+      },
+      {
+        "seq": 11,
+        "time": 55,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-MS-B1",
+          "instrument_id": "INST-MS-B",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 12,
+        "time": 56,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-B01"
+        }
+      },
+      {
+        "seq": 13,
+        "time": 57,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-B02"
+        }
+      },
+      {
+        "seq": 14,
+        "time": 60,
+        "kind": "capacity_change",
+        "data": {
+          "instrument_id": "INST-MS-A",
+          "slots": 3,
+          "delta": 1,
+          "reason": "高峰新增一个质谱并行通道",
+          "recompute_scenario": "capacity_primary"
+        }
+      },
+      {
+        "seq": 15,
+        "time": 70,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RB-R2",
+          "reservation_id": "R-BIO",
+          "schema_version": 2,
+          "revision": 2
+        }
+      },
+      {
+        "seq": 16,
+        "time": 70,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-GC-A2",
+          "instrument_id": "INST-GC-A",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 17,
+        "time": 80,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RA-R2",
+          "reservation_id": "R-ANALYTICS",
+          "schema_version": 2,
+          "revision": 2
+        }
+      },
+      {
+        "seq": 18,
+        "time": 88,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-Q01"
+        }
+      },
+      {
+        "seq": 19,
+        "time": 95,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RC-R3",
+          "reservation_id": "R-CHEM",
+          "schema_version": 3,
+          "revision": 3
+        }
+      },
+      {
+        "seq": 20,
+        "time": 96,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-Q02"
+        }
+      },
+      {
+        "seq": 21,
+        "time": 97,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-Q03"
+        }
+      },
+      {
+        "seq": 22,
+        "time": 100,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-G01"
+        }
+      },
+      {
+        "seq": 23,
+        "time": 100,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-G02"
+        }
+      },
+      {
+        "seq": 24,
+        "time": 100,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-G03"
+        }
+      },
+      {
+        "seq": 25,
+        "time": 110,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RM-R2",
+          "reservation_id": "R-MATERIALS",
+          "schema_version": 1,
+          "revision": 2
+        }
+      },
+      {
+        "seq": 26,
+        "time": 118,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-G04"
+        }
+      },
+      {
+        "seq": 27,
+        "time": 119,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-G05"
+        }
+      },
+      {
+        "seq": 28,
+        "time": 125,
+        "kind": "complete",
+        "data": {
+          "job_id": "BASE-GC-B1",
+          "instrument_id": "INST-GC-B",
+          "slots": 1,
+          "source": "baseline_occupancy"
+        }
+      },
+      {
+        "seq": 29,
+        "time": 128,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-P0"
+        }
+      },
+      {
+        "seq": 30,
+        "time": 130,
+        "kind": "capacity_change",
+        "data": {
+          "instrument_id": "INST-GC-A",
+          "slots": 3,
+          "delta": 1,
+          "reason": "色谱仪 A 扩容至三通道",
+          "recompute_scenario": "capacity_gc"
+        }
+      },
+      {
+        "seq": 31,
+        "time": 140,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F015"
+        }
+      },
+      {
+        "seq": 32,
+        "time": 142,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F014"
+        }
+      },
+      {
+        "seq": 33,
+        "time": 148,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F010"
+        }
+      },
+      {
+        "seq": 34,
+        "time": 150,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RB-R3",
+          "reservation_id": "R-BIO",
+          "schema_version": 3,
+          "revision": 3
+        }
+      },
+      {
+        "seq": 35,
+        "time": 156,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F002"
+        }
+      },
+      {
+        "seq": 36,
+        "time": 156,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F019"
+        }
+      },
+      {
+        "seq": 37,
+        "time": 156,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F022"
+        }
+      },
+      {
+        "seq": 38,
+        "time": 157,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F016"
+        }
+      },
+      {
+        "seq": 39,
+        "time": 160,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RA-R3",
+          "reservation_id": "R-ANALYTICS",
+          "schema_version": 3,
+          "revision": 3
+        }
+      },
+      {
+        "seq": 40,
+        "time": 160,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F012"
+        }
+      },
+      {
+        "seq": 41,
+        "time": 160,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F017"
+        }
+      },
+      {
+        "seq": 42,
+        "time": 160,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-Q04"
+        }
+      },
+      {
+        "seq": 43,
+        "time": 161,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F008"
+        }
+      },
+      {
+        "seq": 44,
+        "time": 166,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F020"
+        }
+      },
+      {
+        "seq": 45,
+        "time": 170,
+        "kind": "capacity_change",
+        "data": {
+          "instrument_id": "INST-SEM-A",
+          "slots": 4,
+          "delta": 2,
+          "reason": "电镜台增加并行工位",
+          "recompute_scenario": null
+        }
+      },
+      {
+        "seq": 46,
+        "time": 174,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F001"
+        }
+      },
+      {
+        "seq": 47,
+        "time": 175,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F009"
+        }
+      },
+      {
+        "seq": 48,
+        "time": 178,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F011"
+        }
+      },
+      {
+        "seq": 49,
+        "time": 180,
+        "kind": "quota_decl",
+        "data": {
+          "doc_id": "QD-RM-R3",
+          "reservation_id": "R-MATERIALS",
+          "schema_version": 3,
+          "revision": 3
+        }
+      },
+      {
+        "seq": 50,
+        "time": 190,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F006"
+        }
+      },
+      {
+        "seq": 51,
+        "time": 194,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F004"
+        }
+      },
+      {
+        "seq": 52,
+        "time": 196,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F003"
+        }
+      },
+      {
+        "seq": 53,
+        "time": 196,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F005"
+        }
+      },
+      {
+        "seq": 54,
+        "time": 197,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F007"
+        }
+      },
+      {
+        "seq": 55,
+        "time": 199,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F013"
+        }
+      },
+      {
+        "seq": 56,
+        "time": 200,
+        "kind": "capacity_change",
+        "data": {
+          "instrument_id": "INST-NMR-A",
+          "slots": 2,
+          "delta": 1,
+          "reason": "核磁共振仪增加一个采集通道",
+          "recompute_scenario": null
+        }
+      },
+      {
+        "seq": 57,
+        "time": 207,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F018"
+        }
+      },
+      {
+        "seq": 58,
+        "time": 210,
+        "kind": "capacity_change",
+        "data": {
+          "instrument_id": "INST-MULTI",
+          "slots": 2,
+          "delta": 1,
+          "reason": "多模式平台开放第二工位",
+          "recompute_scenario": null
+        }
+      },
+      {
+        "seq": 59,
+        "time": 217,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F023"
+        }
+      },
+      {
+        "seq": 60,
+        "time": 232,
+        "kind": "submit",
+        "data": {
+          "task_id": "T-F021"
+        }
+      }
+    ]
+  },
+  "field_mappings": [
+    {
+      "record_type": "instrument",
+      "schema_version": "-",
+      "schema_marker": "instrument-decl/v1",
+      "raw_path": "$.declaration_id",
+      "raw_example": "INST-MS-A",
+      "unified_field": "Instrument.instrument_id",
+      "transform": "直接映射",
+      "description": "仪器唯一标识"
+    },
+    {
+      "record_type": "instrument",
+      "schema_version": "-",
+      "schema_marker": "instrument-decl/v1",
+      "raw_path": "$.device_name",
+      "raw_example": "高分辨质谱仪 A",
+      "unified_field": "Instrument.name",
+      "transform": "直接映射",
+      "description": "仪器名称"
+    },
+    {
+      "record_type": "instrument",
+      "schema_version": "-",
+      "schema_marker": "instrument-decl/v1",
+      "raw_path": "$.capability_tags[]",
+      "raw_example": "['MS','LC-MS']",
+      "unified_field": "Instrument.capabilities",
+      "transform": "别名表归一为 CAP-* 元组",
+      "description": "仪器能力覆盖集合，调度时做能力覆盖校验"
+    },
+    {
+      "record_type": "instrument",
+      "schema_version": "-",
+      "schema_marker": "instrument-decl/v1",
+      "raw_path": "$.parallel_slots",
+      "raw_example": "2",
+      "unified_field": "Instrument.slots",
+      "transform": "整数映射",
+      "description": "可并行测量槽位数"
+    },
+    {
+      "record_type": "reservation",
+      "schema_version": "-",
+      "schema_marker": "reservation/v1",
+      "raw_path": "$.reservation_id",
+      "raw_example": "R-CHEM",
+      "unified_field": "Reservation.reservation_id",
+      "transform": "直接映射",
+      "description": "预约归属主键"
+    },
+    {
+      "record_type": "reservation",
+      "schema_version": "-",
+      "schema_marker": "reservation/v1",
+      "raw_path": "$.owner / $.owner_name",
+      "raw_example": "PI_LI / 李韶涵",
+      "unified_field": "Reservation.owner_id/owner_name",
+      "transform": "直接映射",
+      "description": "预约归属人"
+    },
+    {
+      "record_type": "reservation",
+      "schema_version": "-",
+      "schema_marker": "reservation/v1",
+      "raw_path": "$.window_start / $.window_end",
+      "raw_example": "60 / 300",
+      "unified_field": "Reservation.window_start/window_end",
+      "transform": "逻辑分钟（08:00 为 0）",
+      "description": "预约时间窗"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.task_id",
+      "raw_example": "T-Q02",
+      "unified_field": "Task.task_id",
+      "transform": "直接映射",
+      "description": "任务主键"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.measurement_file",
+      "raw_example": "MF-anchor-Q02.raw",
+      "unified_field": "Task.file_name",
+      "transform": "直接映射",
+      "description": "测量文件"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.booking_id",
+      "raw_example": "R-CHEM",
+      "unified_field": "Task.reservation_id",
+      "transform": "直接映射并校验预约存在",
+      "description": "预约归属闭包依据"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.priority",
+      "raw_example": "P1 / high / 4",
+      "unified_field": "Task.priority_level",
+      "transform": "PRIORITY_LEVELS 归一为 0..4 整数",
+      "description": "优先级等级，越大越优先"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.capability_needed",
+      "raw_example": "NMR / 质谱 / CAP-MS",
+      "unified_field": "Task.required_cap",
+      "transform": "能力别名表归一为 CAP-*",
+      "description": "所需仪器能力"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.submitted_at",
+      "raw_example": "96",
+      "unified_field": "Task.submit_time",
+      "transform": "逻辑整数分钟",
+      "description": "提交逻辑时刻，排队等待起点"
+    },
+    {
+      "record_type": "task",
+      "schema_version": "-",
+      "schema_marker": "measurement-task-list/v1",
+      "raw_path": "$.estimated_minutes",
+      "raw_example": "100",
+      "unified_field": "Task.duration_min",
+      "transform": "整数分钟，统一占用计量单位",
+      "description": "预估占用时长与配额扣减量"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.doc_id",
+      "raw_example": "QD-RC-R1",
+      "unified_field": "QuotaSpec.doc_id",
+      "transform": "直接映射",
+      "description": "声明文档标识"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.revision",
+      "raw_example": "1",
+      "unified_field": "QuotaSpec.revision",
+      "transform": "整数映射",
+      "description": "预约配额版本链序号"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.owner_booking",
+      "raw_example": "R-CHEM",
+      "unified_field": "QuotaSpec.reservation_id",
+      "transform": "字段改名",
+      "description": "预约归属"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.effective_logical",
+      "raw_example": "0",
+      "unified_field": "QuotaSpec.effective_time",
+      "transform": "直接映射逻辑分钟",
+      "description": "声明生效逻辑时刻"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.time_range.begin_clock",
+      "raw_example": "09:00",
+      "unified_field": "QuotaSpec.window_start",
+      "transform": "HH:MM -> 相对 08:00 的分钟（-480）",
+      "description": "配额窗起点"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.time_range.end_clock",
+      "raw_example": "13:00",
+      "unified_field": "QuotaSpec.window_end",
+      "transform": "HH:MM -> 相对 08:00 的分钟（-480）",
+      "description": "配额窗终点"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.budget_hours",
+      "raw_example": "2.0",
+      "unified_field": "QuotaSpec.limit_min",
+      "transform": "小时 × 60 四舍五入为整数分钟",
+      "description": "配额上限（统一计量单位）"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.unit",
+      "raw_example": "hour",
+      "unified_field": "QuotaSpec.raw_unit / uom",
+      "transform": "保留原始单位，统一 uom=minute",
+      "description": "原始计量单位留痕"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "1",
+      "schema_marker": "QUOTA/1.0-LEGACY",
+      "raw_path": "$.cap_tag",
+      "raw_example": "NMR / *",
+      "unified_field": "QuotaSpec.cap_scope",
+      "transform": "能力别名归一；'*' 归一为空元组（全部能力）",
+      "description": "配额适用能力范围"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.declaration_id",
+      "raw_example": "QD-RC-R2",
+      "unified_field": "QuotaSpec.doc_id",
+      "transform": "字段改名",
+      "description": "声明文档标识"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.version",
+      "raw_example": "2",
+      "unified_field": "QuotaSpec.revision",
+      "transform": "字段改名",
+      "description": "版本链序号"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.booking_id",
+      "raw_example": "R-CHEM",
+      "unified_field": "QuotaSpec.reservation_id",
+      "transform": "字段改名",
+      "description": "预约归属"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.effective_time",
+      "raw_example": "40",
+      "unified_field": "QuotaSpec.effective_time",
+      "transform": "直接映射",
+      "description": "生效逻辑时刻"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.windows[].start_min / end_min",
+      "raw_example": "60 / 300",
+      "unified_field": "QuotaSpec.window_start/window_end",
+      "transform": "直接映射逻辑分钟",
+      "description": "配额时间窗"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.windows[].quota_min",
+      "raw_example": "180",
+      "unified_field": "QuotaSpec.limit_min",
+      "transform": "按 uom 系数归一为分钟（minute/min ×1）",
+      "description": "配额上限"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.windows[].uom",
+      "raw_example": "minute / min",
+      "unified_field": "QuotaSpec.uom",
+      "transform": "统一归一为 'minute'",
+      "description": "计量单位"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "2",
+      "schema_marker": "quota-decl/v2",
+      "raw_path": "$.windows[].capabilities[]",
+      "raw_example": "['GC','NMR']",
+      "unified_field": "QuotaSpec.cap_scope",
+      "transform": "别名归一为 CAP-*；'*' 表示全部",
+      "description": "能力范围"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.doc_id",
+      "raw_example": "QD-RC-R3",
+      "unified_field": "QuotaSpec.doc_id",
+      "transform": "直接映射",
+      "description": "声明文档标识"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.revision",
+      "raw_example": "3",
+      "unified_field": "QuotaSpec.revision",
+      "transform": "直接映射",
+      "description": "版本链序号"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.reservationId",
+      "raw_example": "R-CHEM",
+      "unified_field": "QuotaSpec.reservation_id",
+      "transform": "驼峰改名",
+      "description": "预约归属"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.effectiveAt",
+      "raw_example": "95",
+      "unified_field": "QuotaSpec.effective_time",
+      "transform": "驼峰改名 + 逻辑分钟",
+      "description": "生效逻辑时刻"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.allocations[].window[0] / [1]",
+      "raw_example": "['09:00','13:00']",
+      "unified_field": "QuotaSpec.window_start/window_end",
+      "transform": "时钟字符串 -> 逻辑分钟",
+      "description": "配额时间窗"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.allocations[].amount",
+      "raw_example": "6.0",
+      "unified_field": "QuotaSpec.limit_min",
+      "transform": "小时 × 60 -> 360 分钟",
+      "description": "配额上限"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.allocations[].unit",
+      "raw_example": "hour",
+      "unified_field": "QuotaSpec.raw_unit/uom",
+      "transform": "留痕原始单位，统一 uom=minute",
+      "description": "计量单位"
+    },
+    {
+      "record_type": "quota_decl",
+      "schema_version": "3",
+      "schema_marker": "quota/v3",
+      "raw_path": "$.allocations[].capabilityScope[]",
+      "raw_example": "['CAP-NMR']",
+      "unified_field": "QuotaSpec.cap_scope",
+      "transform": "CAP-* 直通，兼容别名",
+      "description": "能力范围"
+    }
+  ],
+  "capability_crosswalk": [
+    {
+      "unified_capability": "CAP-GC",
+      "name_zh": "气相色谱",
+      "raw_aliases": [
+        "GC",
+        "GAS_CHROMATOGRAPHY",
+        "GAS-CHROMATOGRAPHY",
+        "GC-MS",
+        "气相色谱",
+        "色谱"
+      ]
+    },
+    {
+      "unified_capability": "CAP-MS",
+      "name_zh": "质谱分析",
+      "raw_aliases": [
+        "MS",
+        "MASS_SPEC",
+        "MASS-SPEC",
+        "LC-MS",
+        "LCMS",
+        "质谱",
+        "质谱分析"
+      ]
+    },
+    {
+      "unified_capability": "CAP-NMR",
+      "name_zh": "核磁共振",
+      "raw_aliases": [
+        "NMR",
+        "NMR_SPECT",
+        "NMR-SPECT",
+        "核磁共振",
+        "核磁"
+      ]
+    },
+    {
+      "unified_capability": "CAP-SEM",
+      "name_zh": "扫描电镜",
+      "raw_aliases": [
+        "SEM",
+        "ELECTRON_MICROSCOPY",
+        "ELECTRON-MICROSCOPY",
+        "TEM",
+        "电镜",
+        "扫描电镜",
+        "电子显微"
+      ]
+    }
+  ],
+  "cross_version_diffs": [
+    {
+      "diff_id": "DIFF-001",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RA-R1",
+        "raw_path": "$.schema",
+        "normalized_value": "QUOTA/1.0-LEGACY"
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      }
+    },
+    {
+      "diff_id": "DIFF-002",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RA-R1",
+        "raw_path": "$.schema_version",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-003",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RA-R1",
+        "raw_path": "$.revision",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-004",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RA-R1",
+        "raw_path": "$.effective_logical",
+        "normalized_value": 0
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 80
+      }
+    },
+    {
+      "diff_id": "DIFF-005",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RA-R1",
+        "raw_path": "$.budget_hours",
+        "normalized_value": 900
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.windows[0].quota_min",
+        "normalized_value": 1200
+      }
+    },
+    {
+      "diff_id": "DIFF-006",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RA-R3",
+        "raw_path": "$.schema",
+        "normalized_value": "quota/v3"
+      }
+    },
+    {
+      "diff_id": "DIFF-007",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RA-R3",
+        "raw_path": "$.schema_version",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-008",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RA-R3",
+        "raw_path": "$.revision",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-009",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 80
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RA-R3",
+        "raw_path": "$.effectiveAt",
+        "normalized_value": 160
+      }
+    },
+    {
+      "diff_id": "DIFF-010",
+      "reservation_id": "R-ANALYTICS",
+      "window_id": "W1",
+      "location": "R-ANALYTICS.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RA-R2",
+        "raw_path": "$.windows[0].quota_min",
+        "normalized_value": 1200
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RA-R3",
+        "raw_path": "$.allocations[0].amount",
+        "normalized_value": 1500
+      }
+    },
+    {
+      "diff_id": "DIFF-011",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.schema",
+        "normalized_value": "QUOTA/1.0-LEGACY"
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      }
+    },
+    {
+      "diff_id": "DIFF-012",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.schema_version",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-013",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.revision",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-014",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.effective_logical",
+        "normalized_value": 0
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 70
+      }
+    },
+    {
+      "diff_id": "DIFF-015",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.budget_hours",
+        "normalized_value": 600
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.windows[0].quota_min",
+        "normalized_value": 900
+      }
+    },
+    {
+      "diff_id": "DIFF-016",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.cap_scope",
+      "field": "cap_scope",
+      "field_label": "能力范围",
+      "change_type": "scope_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RB-R1",
+        "raw_path": "$.cap_tag",
+        "normalized_value": "CAP-GC"
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.windows[0].capabilities",
+        "normalized_value": "CAP-GC,CAP-NMR"
+      }
+    },
+    {
+      "diff_id": "DIFF-017",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RB-R3",
+        "raw_path": "$.schema",
+        "normalized_value": "quota/v3"
+      }
+    },
+    {
+      "diff_id": "DIFF-018",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RB-R3",
+        "raw_path": "$.schema_version",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-019",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RB-R3",
+        "raw_path": "$.revision",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-020",
+      "reservation_id": "R-BIO",
+      "window_id": "W1",
+      "location": "R-BIO.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RB-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 70
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RB-R3",
+        "raw_path": "$.effectiveAt",
+        "normalized_value": 150
+      }
+    },
+    {
+      "diff_id": "DIFF-021",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RC-R1",
+        "raw_path": "$.schema",
+        "normalized_value": "QUOTA/1.0-LEGACY"
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      }
+    },
+    {
+      "diff_id": "DIFF-022",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RC-R1",
+        "raw_path": "$.schema_version",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-023",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RC-R1",
+        "raw_path": "$.revision",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-024",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RC-R1",
+        "raw_path": "$.effective_logical",
+        "normalized_value": 0
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 40
+      }
+    },
+    {
+      "diff_id": "DIFF-025",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 1,
+        "doc_id": "QD-RC-R1",
+        "raw_path": "$.budget_hours",
+        "normalized_value": 120
+      },
+      "to_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.windows[0].quota_min",
+        "normalized_value": 180
+      }
+    },
+    {
+      "diff_id": "DIFF-026",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RC-R3",
+        "raw_path": "$.schema",
+        "normalized_value": "quota/v3"
+      }
+    },
+    {
+      "diff_id": "DIFF-027",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RC-R3",
+        "raw_path": "$.schema_version",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-028",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RC-R3",
+        "raw_path": "$.revision",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-029",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.effective_time",
+        "normalized_value": 40
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RC-R3",
+        "raw_path": "$.effectiveAt",
+        "normalized_value": 95
+      }
+    },
+    {
+      "diff_id": "DIFF-030",
+      "reservation_id": "R-CHEM",
+      "window_id": "W1",
+      "location": "R-CHEM.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 2,
+        "doc_id": "QD-RC-R2",
+        "raw_path": "$.windows[0].quota_min",
+        "normalized_value": 180
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RC-R3",
+        "raw_path": "$.allocations[0].amount",
+        "normalized_value": 360
+      }
+    },
+    {
+      "diff_id": "DIFF-031",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "doc_id": "QD-RM-R1",
+        "raw_path": "$.schema",
+        "normalized_value": "quota-decl/v2"
+      },
+      "to_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "QUOTA/1.0-LEGACY"
+      }
+    },
+    {
+      "diff_id": "DIFF-032",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "doc_id": "QD-RM-R1",
+        "raw_path": "$.schema_version",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 1
+      }
+    },
+    {
+      "diff_id": "DIFF-033",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "doc_id": "QD-RM-R1",
+        "raw_path": "$.version",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.revision",
+        "normalized_value": 2
+      }
+    },
+    {
+      "diff_id": "DIFF-034",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "doc_id": "QD-RM-R1",
+        "raw_path": "$.effective_time",
+        "normalized_value": 0
+      },
+      "to_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.effective_logical",
+        "normalized_value": 110
+      }
+    },
+    {
+      "diff_id": "DIFF-035",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.window_end",
+      "field": "window_end",
+      "field_label": "时间窗终点",
+      "change_type": "window_change",
+      "from_version": {
+        "schema_version": 2,
+        "schema_marker": "quota-decl/v2",
+        "revision": 1,
+        "doc_id": "QD-RM-R1",
+        "raw_path": "$.windows[0].end_min",
+        "normalized_value": 260
+      },
+      "to_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.time_range.end_clock",
+        "normalized_value": 300
+      }
+    },
+    {
+      "diff_id": "DIFF-036",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.schema_dialect",
+      "field": "schema_dialect",
+      "field_label": "配额 schema 方言",
+      "change_type": "schema_migration",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.schema",
+        "normalized_value": "QUOTA/1.0-LEGACY"
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RM-R3",
+        "raw_path": "$.schema",
+        "normalized_value": "quota/v3"
+      }
+    },
+    {
+      "diff_id": "DIFF-037",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.schema_version",
+      "field": "schema_version",
+      "field_label": "schema 版本号",
+      "change_type": "field_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.schema_version",
+        "normalized_value": 1
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RM-R3",
+        "raw_path": "$.schema_version",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-038",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.revision",
+      "field": "revision",
+      "field_label": "声明版本号",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.revision",
+        "normalized_value": 2
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RM-R3",
+        "raw_path": "$.revision",
+        "normalized_value": 3
+      }
+    },
+    {
+      "diff_id": "DIFF-039",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.effective_time",
+      "field": "effective_time",
+      "field_label": "生效逻辑时刻",
+      "change_type": "version_bump",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.effective_logical",
+        "normalized_value": 110
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RM-R3",
+        "raw_path": "$.effectiveAt",
+        "normalized_value": 180
+      }
+    },
+    {
+      "diff_id": "DIFF-040",
+      "reservation_id": "R-MATERIALS",
+      "window_id": "W1",
+      "location": "R-MATERIALS.W1.limit_min",
+      "field": "limit_min",
+      "field_label": "配额上限（分钟）",
+      "change_type": "quota_value_change",
+      "from_version": {
+        "schema_version": 1,
+        "schema_marker": "QUOTA/1.0-LEGACY",
+        "revision": 2,
+        "doc_id": "QD-RM-R2",
+        "raw_path": "$.budget_hours",
+        "normalized_value": 720
+      },
+      "to_version": {
+        "schema_version": 3,
+        "schema_marker": "quota/v3",
+        "revision": 3,
+        "doc_id": "QD-RM-R3",
+        "raw_path": "$.allocations[0].amount",
+        "normalized_value": 900
+      }
+    }
+  ],
+  "parse_notes": []
+}
