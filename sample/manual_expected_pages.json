@@ -1,0 +1,206 @@
+{
+  "expected_errors": [
+    {
+      "error_code": "E_CURSOR_BAD_REQUEST",
+      "field": "snapshot_tick",
+      "request_id": "A-BAD-SNAPSHOT"
+    },
+    {
+      "error_code": "E_CURSOR_BAD_REQUEST",
+      "field": "target_row_no",
+      "request_id": "A-BAD-TARGET"
+    },
+    {
+      "error_code": "E_CURSOR_BAD_REQUEST",
+      "field": "cursor.scan_key",
+      "request_id": "A-BAD-CURSOR"
+    }
+  ],
+  "manual_derivation_version": "v1",
+  "notes": [
+    "预期仅按版本号与行标识核对，不依赖浓度随机值。",
+    "补出段先于正常扫描段输出；补出段内部仍按采集时刻、版本号、行标识排序。",
+    "提交时刻等于快照时刻的版本可见，晚于快照或未提交的版本不可见。"
+  ],
+  "seed": 20261203,
+  "sessions": {
+    "ST-A-REPLAY": {
+      "pages": [
+        {
+          "derivation": "08:00 至 08:30 的四个当前版本，E-A02 已在 58 修正。",
+          "request_id": "A-P1",
+          "rows": [
+            [
+              "E-A01",
+              1
+            ],
+            [
+              "E-A02",
+              2
+            ],
+            [
+              "E-A03",
+              1
+            ],
+            [
+              "E-A04",
+              1
+            ]
+          ],
+          "snapshot_tick": 60
+        },
+        {
+          "derivation": "E-A04 v2 为未读新版本，随后继续推进稳定排序游标。",
+          "request_id": "A-P2",
+          "rows": [
+            [
+              "E-A04",
+              2
+            ],
+            [
+              "E-A05",
+              1
+            ],
+            [
+              "E-A06",
+              1
+            ],
+            [
+              "E-A07",
+              1
+            ]
+          ],
+          "snapshot_tick": 70
+        },
+        {
+          "derivation": "E-A05/E-A06 新版本已越过游标故补出；E-A08 撤销其修正后 v1 未读，正常补入。",
+          "request_id": "A-P3",
+          "rows": [
+            [
+              "E-A05",
+              2
+            ],
+            [
+              "E-A06",
+              2
+            ],
+            [
+              "E-A08",
+              1
+            ]
+          ],
+          "snapshot_tick": 80
+        },
+        {
+          "derivation": "E-A02 撤销后 v1 未读过，补出；E-A07 v2 已读行新版本，补出；E-A05 v1 已读，不重复。",
+          "request_id": "A-P4",
+          "rows": [
+            [
+              "E-A02",
+              1
+            ],
+            [
+              "E-A07",
+              2
+            ]
+          ],
+          "snapshot_tick": 90
+        },
+        {
+          "derivation": "E-A04 v3 于快照边界 100 提交，可见并在游标后补出。",
+          "request_id": "A-P5",
+          "rows": [
+            [
+              "E-A04",
+              3
+            ]
+          ],
+          "snapshot_tick": 100
+        },
+        {
+          "derivation": "E-A04 v4 于快照边界 110 提交，v3 被取代但已输出，不重读。",
+          "request_id": "A-P6",
+          "rows": [
+            [
+              "E-A04",
+              4
+            ]
+          ],
+          "snapshot_tick": 110
+        },
+        {
+          "derivation": "补传 E-A09 在 121 提交，采集时刻 07:50 位于已扫描键之前，补出。",
+          "request_id": "A-P7",
+          "rows": [
+            [
+              "E-A09",
+              1
+            ]
+          ],
+          "snapshot_tick": 125
+        },
+        {
+          "derivation": "E-A01 v2 在 132 提交并补出；E-A10 的排序键在游标之后，正常输出。",
+          "request_id": "A-P8",
+          "rows": [
+            [
+              "E-A01",
+              2
+            ],
+            [
+              "E-A10",
+              1
+            ]
+          ],
+          "snapshot_tick": 135
+        },
+        {
+          "derivation": "所有当前可见版本均已输出，得到合法空页。",
+          "request_id": "A-P9",
+          "rows": [],
+          "snapshot_tick": 145
+        }
+      ]
+    },
+    "ST-B-REPLAY": {
+      "pages": [
+        {
+          "derivation": "站点过滤后仅输出 ST-B 的前两行。",
+          "request_id": "B-P1",
+          "rows": [
+            [
+              "E-B01",
+              1
+            ],
+            [
+              "E-B02",
+              1
+            ]
+          ],
+          "snapshot_tick": 50
+        },
+        {
+          "derivation": "E-B02 v2 在 65 提交，排序键晚于原 v1，作为新版本输出。",
+          "request_id": "B-P2",
+          "rows": [
+            [
+              "E-B02",
+              2
+            ],
+            [
+              "E-B03",
+              1
+            ]
+          ],
+          "snapshot_tick": 70
+        },
+        {
+          "derivation": "站点 B 无新版本，合法空页。",
+          "request_id": "B-P3",
+          "rows": [],
+          "snapshot_tick": 75
+        }
+      ]
+    }
+  }
+}
