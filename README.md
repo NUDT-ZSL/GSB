@@ -16,3 +16,32 @@
 
 验收：
 以固定种子样本与独立条件求值为依据，校验帧事件缓冲无丢失重复、逐帧状态一致、快照恢复后推进一致、注入分歧帧定位准确、局部重演与全量逐帧一致。
+
+---
+
+## 实现与使用（本仓库交付）
+
+权威重演内核已实现，仅依赖 Python 3 标准库，入口为 `replay_tool.py`，核心包为 `replay_core/`：
+
+- `replay_core/events.py`：输入事件时序排序与按帧分桶，异常时间戳（缺失/回退/重复）推断归属并标记
+- `replay_core/conditions.py`：条件表达式求值（与/或/非/机关状态/线索持有），含诊断轨迹与独立求值器
+- `replay_core/engine.py`：服务端权威模拟，逐帧推进机关状态与线索可达序列
+- `replay_core/snapshots.py`：定间隔快照、快照恢复、版本/指纹识别
+- `replay_core/divergence.py`：基准与重演轨迹逐字段比对，定位首次分歧帧
+- `replay_core/partial.py`：条件表局部修订后的依赖闭包、受影响帧段计算与局部重演
+- `replay_core/generator.py`：固定种子确定性样本生成器（依赖冲突/条件互斥/复位再触发/注入分歧）
+- `replay_core/persistence.py`：按批次与修订版本组织的带版本号持久化与加载校验
+- `replay_core/view.py`：逐帧诊断视图，高亮分歧字段
+- `replay_core/acceptance.py`：验收自检（独立重模拟交叉核对）
+
+### 命令
+
+```bash
+python3 replay_tool.py                      # 验收自检（默认，等价于 selftest）
+python3 replay_tool.py selftest --seed 42   # 指定种子自检
+python3 replay_tool.py run --batch demo     # 完整流水线：分桶/重演/快照/分歧定位/局部重演/持久化
+python3 replay_tool.py view --batch demo --rev rev1 --frames 25:35   # 诊断视图
+python3 replay_tool.py verify-load --batch demo --rev rev1 --frames 0:59  # 版本与帧区间校验
+```
+
+持久化输出位于 `replay_data/batch_<批次>/rev_<条件表版本>/`（meta/snapshots/trajectory/divergence/report）。
