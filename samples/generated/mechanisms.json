@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "seed": 20261203,
+  "mechanisms": [
+    {
+      "id": "M01",
+      "name": "侧厅配重连锁",
+      "scene": "side_hall",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "clue",
+            "clue": "C_KEY",
+            "held": true
+          },
+          {
+            "op": "scene",
+            "scene": "side_hall"
+          }
+        ]
+      },
+      "reset": {
+        "once": true,
+        "when": {
+          "op": "scene",
+          "scene": "dark_room"
+        }
+      },
+      "grants": [],
+      "animation": {
+        "track": "ANIM_M01",
+        "segments": [
+          {
+            "id": "A_M01_ON",
+            "name": "配重启动灯",
+            "role": "activate",
+            "anchor": "migration",
+            "maps_to": "triggered",
+            "offset_steps": 0,
+            "duration_steps": 1
+          },
+          {
+            "id": "A_M01_GLOW",
+            "name": "复位后仍播放的触发灯光",
+            "role": "sustain",
+            "anchor": "migration",
+            "maps_to": "triggered",
+            "offset_steps": 0,
+            "duration_steps": 5,
+            "loop": true,
+            "stop_at_reset": false
+          },
+          {
+            "id": "A_M01_OFF",
+            "name": "配重复位收束",
+            "role": "stop",
+            "anchor": "migration",
+            "maps_to": "reset",
+            "offset_steps": 0,
+            "duration_steps": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "M02",
+      "name": "左盘枢机（互斥胜方）",
+      "scene": "hall",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "clue",
+            "clue": "C_CODE",
+            "held": true
+          },
+          {
+            "op": "mech",
+            "mech": "M03",
+            "states": [
+              "untriggered"
+            ]
+          }
+        ]
+      },
+      "grants": [],
+      "animation": {
+        "track": "ANIM_M02",
+        "segments": [
+          {
+            "id": "A_M02_EARLY",
+            "name": "抢跑的左盘动画",
+            "role": "activate",
+            "anchor": "step",
+            "start_step": 3,
+            "duration_steps": 2
+          },
+          {
+            "id": "A_M02_ON",
+            "name": "左盘触发动画",
+            "role": "activate",
+            "anchor": "migration",
+            "maps_to": "triggered",
+            "offset_steps": 0,
+            "duration_steps": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "M03",
+      "name": "右盘枢机（互斥负方）",
+      "scene": "hall",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "clue",
+            "clue": "C_CODE",
+            "held": true
+          },
+          {
+            "op": "mech",
+            "mech": "M02",
+            "states": [
+              "untriggered"
+            ]
+          }
+        ]
+      },
+      "grants": []
+    },
+    {
+      "id": "M04",
+      "name": "双盘闸门",
+      "scene": "hall",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "mech",
+            "mech": "M02",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          },
+          {
+            "op": "mech",
+            "mech": "M03",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          }
+        ]
+      },
+      "grants": [
+        "C_TWIN"
+      ]
+    },
+    {
+      "id": "M05",
+      "name": "暗室引魂灯（关键线索来源）",
+      "scene": "dark_room",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "scene",
+            "scene": "dark_room"
+          },
+          {
+            "op": "mech",
+            "mech": "M01",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          }
+        ]
+      },
+      "grants": [
+        "C_LAMP_CLUE"
+      ],
+      "animation": {
+        "track": "ANIM_M05",
+        "segments": [
+          {
+            "id": "A_M05_LAMP",
+            "name": "引魂灯点亮动画",
+            "role": "activate",
+            "anchor": "migration",
+            "maps_to": "triggered",
+            "offset_steps": 0,
+            "duration_steps": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "M06",
+      "name": "壁画机关",
+      "scene": "dark_room",
+      "trigger": {
+        "op": "all",
+        "conds": [
+          {
+            "op": "scene",
+            "scene": "dark_room"
+          },
+          {
+            "op": "clue",
+            "clue": "C_CODE",
+            "held": true
+          }
+        ]
+      },
+      "grants": [
+        "C_RUNE"
+      ],
+      "animation": {
+        "track": "ANIM_M06",
+        "segments": [
+          {
+            "id": "A_M06_A",
+            "name": "壁画动画正段",
+            "role": "activate",
+            "anchor": "migration",
+            "maps_to": "triggered",
+            "offset_steps": 0,
+            "duration_steps": 1
+          },
+          {
+            "id": "A_M06_B",
+            "name": "壁画动画错锚段",
+            "role": "activate",
+            "anchor": "step",
+            "start_step": 6,
+            "duration_steps": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "M07",
+      "name": "未供能机关",
+      "scene": "dark_room",
+      "trigger": {
+        "op": "clue",
+        "clue": "C_GHOST",
+        "held": true
+      },
+      "grants": []
+    },
+    {
+      "id": "M08",
+      "name": "幽灵宝箱机关",
+      "scene": "dark_room",
+      "trigger": {
+        "op": "mech",
+        "mech": "M07",
+        "states": [
+          "triggered",
+          "held"
+        ]
+      },
+      "grants": [
+        "C_GHOST_CLUE"
+      ]
+    }
+  ]
+}

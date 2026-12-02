@@ -1,0 +1,607 @@
+{
+  "record_format": "puzzle-kernel-record/1",
+  "kernel_version": "1.0.0",
+  "record_kind": "full",
+  "sample_dir": "samples/reset_swallow",
+  "seed": null,
+  "config_fingerprint": "ec7f52c3ffebcc82",
+  "summary": {
+    "mechanisms": 2,
+    "clues": 2,
+    "events": 3,
+    "scenes": 2,
+    "reachable_clues": [
+      "C_KEY"
+    ],
+    "unreachable_clues": [
+      "C_LAMP"
+    ],
+    "fired_mechanisms": [
+      "M01"
+    ],
+    "reset_mechanisms": [
+      "M01"
+    ],
+    "halt_step": 2,
+    "stable_untriggered": [
+      "M02"
+    ],
+    "finding_counts": {
+      "missing_prereq": 0,
+      "condition_mutex": 0,
+      "reset_swallow": 1
+    },
+    "animation_error_counts": {}
+  },
+  "validation": {
+    "ok": true,
+    "errors": []
+  },
+  "dependency_graph": {
+    "edges": [
+      {
+        "edge_id": "E01::event_grant::C_KEY",
+        "source": "E01",
+        "target": "C_KEY",
+        "kind": "event_grant",
+        "owner": "E01",
+        "rule": "event",
+        "path": null,
+        "detail": {
+          "event_type": "pickup",
+          "step": 1
+        }
+      },
+      {
+        "edge_id": "M01::trigger::root.all[0]",
+        "source": "C_KEY",
+        "target": "M01",
+        "kind": "clue_held",
+        "owner": "M01",
+        "rule": "trigger",
+        "path": "root.all[0]",
+        "detail": {
+          "held": true,
+          "condition": {
+            "op": "clue",
+            "clue": "C_KEY",
+            "held": true
+          }
+        }
+      },
+      {
+        "edge_id": "M02::grants::C_LAMP",
+        "source": "M02",
+        "target": "C_LAMP",
+        "kind": "grant",
+        "owner": "M02",
+        "rule": "grants",
+        "path": null,
+        "detail": {
+          "clue": "C_LAMP"
+        }
+      },
+      {
+        "edge_id": "M02::trigger::root.all[1]",
+        "source": "M01",
+        "target": "M02",
+        "kind": "mech_state",
+        "owner": "M02",
+        "rule": "trigger",
+        "path": "root.all[1]",
+        "detail": {
+          "states": [
+            "triggered",
+            "held"
+          ],
+          "condition": {
+            "op": "mech",
+            "mech": "M01",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "simulation": {
+    "steps_count": 3,
+    "mech_order": [
+      "M01",
+      "M02"
+    ],
+    "state_labels": {
+      "untriggered": "未触发",
+      "triggered": "已触发",
+      "held": "保持",
+      "reset": "已复位"
+    },
+    "state_table": {
+      "M01": [
+        "untriggered",
+        "triggered",
+        "reset",
+        "reset"
+      ],
+      "M02": [
+        "untriggered",
+        "untriggered",
+        "untriggered",
+        "untriggered"
+      ]
+    },
+    "snapshots": [
+      {
+        "M01": "untriggered",
+        "M02": "untriggered"
+      },
+      {
+        "M01": "triggered",
+        "M02": "untriggered"
+      },
+      {
+        "M01": "reset",
+        "M02": "untriggered"
+      },
+      {
+        "M01": "reset",
+        "M02": "untriggered"
+      }
+    ],
+    "migrations": [
+      {
+        "seq": 1,
+        "tick": 3,
+        "step": 1,
+        "mech": "M01",
+        "from_state": "untriggered",
+        "to_state": "triggered",
+        "action": "fire",
+        "rule": "trigger",
+        "detail": {
+          "trigger": {
+            "op": "all",
+            "conds": [
+              {
+                "op": "clue",
+                "clue": "C_KEY",
+                "held": true
+              },
+              {
+                "op": "scene",
+                "scene": "hall"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "seq": 1,
+        "tick": 5,
+        "step": 2,
+        "mech": "M01",
+        "from_state": "triggered",
+        "to_state": "held",
+        "action": "hold",
+        "rule": "settle",
+        "detail": {}
+      },
+      {
+        "seq": 2,
+        "tick": 6,
+        "step": 2,
+        "mech": "M01",
+        "from_state": "held",
+        "to_state": "reset",
+        "action": "reset",
+        "rule": "reset",
+        "detail": {
+          "once": true,
+          "when": {
+            "op": "scene",
+            "scene": "dark"
+          }
+        }
+      }
+    ],
+    "clue_acquisitions": [
+      {
+        "clue": "C_KEY",
+        "step": 1,
+        "tick": 2,
+        "source_kind": "event",
+        "source_id": "E01",
+        "prerequisites": []
+      }
+    ],
+    "step_tables": [
+      {
+        "step": 1,
+        "event": {
+          "step": 1,
+          "id": "E01",
+          "type": "pickup",
+          "scene": "hall",
+          "target": "o_key",
+          "clue": "C_KEY",
+          "note": "先拾取钥匙"
+        },
+        "event_id": "E01",
+        "event_type": "pickup",
+        "scene": "hall",
+        "event_tick": 1,
+        "migrations": [
+          {
+            "seq": 1,
+            "tick": 3,
+            "step": 1,
+            "mech": "M01",
+            "from_state": "untriggered",
+            "to_state": "triggered",
+            "action": "fire",
+            "rule": "trigger",
+            "detail": {
+              "trigger": {
+                "op": "all",
+                "conds": [
+                  {
+                    "op": "clue",
+                    "clue": "C_KEY",
+                    "held": true
+                  },
+                  {
+                    "op": "scene",
+                    "scene": "hall"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "snapshot": {
+          "M01": "triggered",
+          "M02": "untriggered"
+        },
+        "clues_held": [
+          "C_KEY"
+        ],
+        "clue_acquired": [
+          {
+            "clue": "C_KEY",
+            "step": 1,
+            "tick": 2,
+            "source_kind": "event",
+            "source_id": "E01",
+            "prerequisites": []
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "event": {
+          "step": 2,
+          "id": "E02",
+          "type": "move",
+          "scene": "dark",
+          "from_scene": "hall",
+          "to_scene": "dark",
+          "target": "o_door_dark",
+          "note": "进入暗室，M01 复位与 M02 判定同刻"
+        },
+        "event_id": "E02",
+        "event_type": "move",
+        "scene": "dark",
+        "event_tick": 4,
+        "migrations": [
+          {
+            "seq": 1,
+            "tick": 5,
+            "step": 2,
+            "mech": "M01",
+            "from_state": "triggered",
+            "to_state": "held",
+            "action": "hold",
+            "rule": "settle",
+            "detail": {}
+          },
+          {
+            "seq": 2,
+            "tick": 6,
+            "step": 2,
+            "mech": "M01",
+            "from_state": "held",
+            "to_state": "reset",
+            "action": "reset",
+            "rule": "reset",
+            "detail": {
+              "once": true,
+              "when": {
+                "op": "scene",
+                "scene": "dark"
+              }
+            }
+          }
+        ],
+        "snapshot": {
+          "M01": "reset",
+          "M02": "untriggered"
+        },
+        "clues_held": [
+          "C_KEY"
+        ],
+        "clue_acquired": []
+      },
+      {
+        "step": 3,
+        "event": {
+          "step": 3,
+          "id": "E03",
+          "type": "operate",
+          "scene": "dark",
+          "target": "o_lamp",
+          "note": "再次尝试点灯仍失败"
+        },
+        "event_id": "E03",
+        "event_type": "operate",
+        "scene": "dark",
+        "event_tick": 7,
+        "migrations": [],
+        "snapshot": {
+          "M01": "reset",
+          "M02": "untriggered"
+        },
+        "clues_held": [
+          "C_KEY"
+        ],
+        "clue_acquired": []
+      }
+    ],
+    "mech_outcomes": {
+      "M01": {
+        "fire_step": 1,
+        "fire_tick": 3,
+        "fire_seq": 1,
+        "reset_step": 2,
+        "reset_tick": 6,
+        "reset_seq": 2,
+        "hold_steps": [
+          2
+        ],
+        "final_state": "reset"
+      },
+      "M02": {
+        "fire_step": null,
+        "fire_tick": null,
+        "fire_seq": null,
+        "reset_step": null,
+        "reset_tick": null,
+        "reset_seq": null,
+        "hold_steps": [],
+        "final_state": "untriggered"
+      }
+    },
+    "clue_first_acq": {
+      "C_KEY": {
+        "clue": "C_KEY",
+        "step": 1,
+        "tick": 2,
+        "source_kind": "event",
+        "source_id": "E01",
+        "prerequisites": []
+      }
+    },
+    "halt": {
+      "halt_step": 2,
+      "last_productive_step": 2,
+      "total_steps": 3,
+      "productive_migration_count": 2,
+      "stable_untriggered": [
+        "M02"
+      ],
+      "stable_reset": [
+        "M01"
+      ],
+      "stable_held": [],
+      "stable_triggered": [],
+      "halt_snapshot_step": 2,
+      "halt_snapshot": {
+        "M01": "reset",
+        "M02": "untriggered"
+      },
+      "tail_empty_steps": 1,
+      "verdict": "stable_halt"
+    },
+    "scoped": false
+  },
+  "clue_paths": {
+    "C_KEY": {
+      "id": "C_KEY",
+      "name": "侧厅钥匙",
+      "reachable": true,
+      "unlock_step": 1,
+      "unlock_tick": 2,
+      "path": [
+        {
+          "kind": "event",
+          "key": "event:E01",
+          "step": 1,
+          "tick": 1,
+          "event_id": "E01",
+          "action": "event_grant",
+          "clue": "C_KEY"
+        },
+        {
+          "kind": "clue",
+          "key": "clue:C_KEY",
+          "step": 1,
+          "tick": 2,
+          "clue": "C_KEY",
+          "source_kind": "event",
+          "source_id": "E01"
+        }
+      ],
+      "path_length_mech": 0,
+      "path_length_total": 2,
+      "mechanism_sequence": [],
+      "event_steps": [
+        1
+      ],
+      "verified": true,
+      "verify_errors": []
+    },
+    "C_LAMP": {
+      "id": "C_LAMP",
+      "name": "暗室灯线索",
+      "reachable": false,
+      "unlock_step": null,
+      "unlock_tick": null,
+      "path": null,
+      "path_length_mech": null,
+      "path_length_total": null,
+      "mechanism_sequence": [],
+      "event_steps": [],
+      "verified": false,
+      "verify_errors": [
+        "不存在可行解锁路径"
+      ]
+    }
+  },
+  "diagnosis": {
+    "C_KEY": {
+      "clue": "C_KEY",
+      "name": "侧厅钥匙",
+      "reachable": true,
+      "unlock_step": 1,
+      "findings": [],
+      "categories": [],
+      "cone_edges": [],
+      "halt_boundary": {
+        "halt_step": 2,
+        "total_steps": 3,
+        "stable_untriggered": [
+          "M02"
+        ],
+        "stable_reset": [
+          "M01"
+        ],
+        "verdict": "stable_halt",
+        "rule": "事件步后不再产生有效状态变化且仍有未触发机关 -> 稳定停机；无底证复位证据的阻断按缺失前置归因，不判复位吞没"
+      }
+    },
+    "C_LAMP": {
+      "clue": "C_LAMP",
+      "name": "暗室灯线索",
+      "reachable": false,
+      "unlock_step": null,
+      "findings": [
+        {
+          "code": "DIAG_RESET_SWALLOW",
+          "category": "reset_swallow",
+          "category_label": "复位吞没",
+          "edge_id": "M02::trigger::root.all[1]",
+          "edge": {
+            "edge_id": "M02::trigger::root.all[1]",
+            "source": "M01",
+            "target": "M02",
+            "kind": "mech_state",
+            "owner": "M02",
+            "rule": "trigger",
+            "path": "root.all[1]",
+            "detail": {
+              "states": [
+                "triggered",
+                "held"
+              ],
+              "condition": {
+                "op": "mech",
+                "mech": "M01",
+                "states": [
+                  "triggered",
+                  "held"
+                ]
+              }
+            }
+          },
+          "dependent": {
+            "kind": "mechanism",
+            "id": "M02"
+          },
+          "source_node": {
+            "kind": "mechanism",
+            "id": "M01"
+          },
+          "condition_text": "机关 M01 状态∈{triggered, held}",
+          "message": "机关 M02 的条件要求 M01 处于 ['triggered', 'held']，但 M01 已于第 2 步复位（第 1 步触发），复位吞没了该前置窗口",
+          "evidence": {
+            "source_mechanism": "M01",
+            "required_states": [
+              "triggered",
+              "held"
+            ],
+            "source_fire_step": 1,
+            "source_reset_step": 2,
+            "required_state_held_steps": [
+              1
+            ],
+            "dependent_mechanism": "M02",
+            "dependent_fire_step": null,
+            "note": "前置机关在依赖方条件对齐前/同时被一次性复位，所需活跃状态永久消失"
+          }
+        }
+      ],
+      "categories": [
+        "reset_swallow"
+      ],
+      "category_labels": [
+        "复位吞没"
+      ],
+      "cone_edges": [
+        {
+          "edge_id": "M02::grants::C_LAMP",
+          "source": "M02",
+          "target": "C_LAMP",
+          "kind": "grant",
+          "status": "blocked",
+          "category": null
+        },
+        {
+          "edge_id": "M02::trigger::root.all[1]",
+          "source": "M01",
+          "target": "M02",
+          "kind": "mech_state",
+          "status": "blocked",
+          "category": "reset_swallow"
+        }
+      ],
+      "halt_boundary": {
+        "halt_step": 2,
+        "total_steps": 3,
+        "stable_untriggered": [
+          "M02"
+        ],
+        "stable_reset": [
+          "M01"
+        ],
+        "verdict": "stable_halt",
+        "rule": "事件步后不再产生有效状态变化且仍有未触发机关 -> 稳定停机；无底证复位证据的阻断按缺失前置归因，不判复位吞没"
+      }
+    }
+  },
+  "animation": {
+    "order": [],
+    "checks": [],
+    "errors": [],
+    "alignment": [],
+    "error_counts": {},
+    "labels": {
+      "ANIM_BEFORE_TRIGGER": "动画先于触发",
+      "ANIM_AFTER_TRIGGER": "动画晚于触发",
+      "ANIM_RESET_NOT_CONVERGED": "复位后动画未收束",
+      "ANIM_MULTI_SEGMENT_CONFLICT": "同一机关多段动画冲突",
+      "ANIM_TRIGGER_MIGRATION_MISSING": "触发动画缺少机关触发迁移"
+    },
+    "all_trigger_animations_aligned": true
+  }
+}

@@ -1,0 +1,662 @@
+{
+  "record_format": "puzzle-kernel-record/1",
+  "kernel_version": "1.0.0",
+  "record_kind": "full",
+  "sample_dir": "samples/mutex",
+  "seed": null,
+  "config_fingerprint": "b28bcf04ec18c0b9",
+  "summary": {
+    "mechanisms": 3,
+    "clues": 2,
+    "events": 1,
+    "scenes": 1,
+    "reachable_clues": [
+      "C_X"
+    ],
+    "unreachable_clues": [
+      "C_GATE"
+    ],
+    "fired_mechanisms": [
+      "M01"
+    ],
+    "reset_mechanisms": [],
+    "halt_step": 1,
+    "stable_untriggered": [
+      "M02",
+      "M03"
+    ],
+    "finding_counts": {
+      "missing_prereq": 1,
+      "condition_mutex": 1,
+      "reset_swallow": 0
+    },
+    "animation_error_counts": {}
+  },
+  "validation": {
+    "ok": true,
+    "errors": []
+  },
+  "dependency_graph": {
+    "edges": [
+      {
+        "edge_id": "E01::event_grant::C_X",
+        "source": "E01",
+        "target": "C_X",
+        "kind": "event_grant",
+        "owner": "E01",
+        "rule": "event",
+        "path": null,
+        "detail": {
+          "event_type": "pickup",
+          "step": 1
+        }
+      },
+      {
+        "edge_id": "M01::trigger::root.all[0]",
+        "source": "C_X",
+        "target": "M01",
+        "kind": "clue_held",
+        "owner": "M01",
+        "rule": "trigger",
+        "path": "root.all[0]",
+        "detail": {
+          "held": true,
+          "condition": {
+            "op": "clue",
+            "clue": "C_X",
+            "held": true
+          }
+        }
+      },
+      {
+        "edge_id": "M01::trigger::root.all[1]",
+        "source": "M02",
+        "target": "M01",
+        "kind": "mech_state",
+        "owner": "M01",
+        "rule": "trigger",
+        "path": "root.all[1]",
+        "detail": {
+          "states": [
+            "untriggered"
+          ],
+          "condition": {
+            "op": "mech",
+            "mech": "M02",
+            "states": [
+              "untriggered"
+            ]
+          }
+        }
+      },
+      {
+        "edge_id": "M02::trigger::root.all[0]",
+        "source": "C_X",
+        "target": "M02",
+        "kind": "clue_held",
+        "owner": "M02",
+        "rule": "trigger",
+        "path": "root.all[0]",
+        "detail": {
+          "held": true,
+          "condition": {
+            "op": "clue",
+            "clue": "C_X",
+            "held": true
+          }
+        }
+      },
+      {
+        "edge_id": "M02::trigger::root.all[1]",
+        "source": "M01",
+        "target": "M02",
+        "kind": "mech_state",
+        "owner": "M02",
+        "rule": "trigger",
+        "path": "root.all[1]",
+        "detail": {
+          "states": [
+            "untriggered"
+          ],
+          "condition": {
+            "op": "mech",
+            "mech": "M01",
+            "states": [
+              "untriggered"
+            ]
+          }
+        }
+      },
+      {
+        "edge_id": "M03::grants::C_GATE",
+        "source": "M03",
+        "target": "C_GATE",
+        "kind": "grant",
+        "owner": "M03",
+        "rule": "grants",
+        "path": null,
+        "detail": {
+          "clue": "C_GATE"
+        }
+      },
+      {
+        "edge_id": "M03::trigger::root.all[0]",
+        "source": "M01",
+        "target": "M03",
+        "kind": "mech_state",
+        "owner": "M03",
+        "rule": "trigger",
+        "path": "root.all[0]",
+        "detail": {
+          "states": [
+            "triggered",
+            "held"
+          ],
+          "condition": {
+            "op": "mech",
+            "mech": "M01",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          }
+        }
+      },
+      {
+        "edge_id": "M03::trigger::root.all[1]",
+        "source": "M02",
+        "target": "M03",
+        "kind": "mech_state",
+        "owner": "M03",
+        "rule": "trigger",
+        "path": "root.all[1]",
+        "detail": {
+          "states": [
+            "triggered",
+            "held"
+          ],
+          "condition": {
+            "op": "mech",
+            "mech": "M02",
+            "states": [
+              "triggered",
+              "held"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "simulation": {
+    "steps_count": 1,
+    "mech_order": [
+      "M01",
+      "M02",
+      "M03"
+    ],
+    "state_labels": {
+      "untriggered": "未触发",
+      "triggered": "已触发",
+      "held": "保持",
+      "reset": "已复位"
+    },
+    "state_table": {
+      "M01": [
+        "untriggered",
+        "triggered"
+      ],
+      "M02": [
+        "untriggered",
+        "untriggered"
+      ],
+      "M03": [
+        "untriggered",
+        "untriggered"
+      ]
+    },
+    "snapshots": [
+      {
+        "M01": "untriggered",
+        "M02": "untriggered",
+        "M03": "untriggered"
+      },
+      {
+        "M01": "triggered",
+        "M02": "untriggered",
+        "M03": "untriggered"
+      }
+    ],
+    "migrations": [
+      {
+        "seq": 1,
+        "tick": 3,
+        "step": 1,
+        "mech": "M01",
+        "from_state": "untriggered",
+        "to_state": "triggered",
+        "action": "fire",
+        "rule": "trigger",
+        "detail": {
+          "trigger": {
+            "op": "all",
+            "conds": [
+              {
+                "op": "clue",
+                "clue": "C_X",
+                "held": true
+              },
+              {
+                "op": "mech",
+                "mech": "M02",
+                "states": [
+                  "untriggered"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "clue_acquisitions": [
+      {
+        "clue": "C_X",
+        "step": 1,
+        "tick": 2,
+        "source_kind": "event",
+        "source_id": "E01",
+        "prerequisites": []
+      }
+    ],
+    "step_tables": [
+      {
+        "step": 1,
+        "event": {
+          "step": 1,
+          "id": "E01",
+          "type": "pickup",
+          "scene": "room",
+          "target": "o_pickup",
+          "clue": "C_X",
+          "note": "拾取共享线索，两盘同刻满足"
+        },
+        "event_id": "E01",
+        "event_type": "pickup",
+        "scene": "room",
+        "event_tick": 1,
+        "migrations": [
+          {
+            "seq": 1,
+            "tick": 3,
+            "step": 1,
+            "mech": "M01",
+            "from_state": "untriggered",
+            "to_state": "triggered",
+            "action": "fire",
+            "rule": "trigger",
+            "detail": {
+              "trigger": {
+                "op": "all",
+                "conds": [
+                  {
+                    "op": "clue",
+                    "clue": "C_X",
+                    "held": true
+                  },
+                  {
+                    "op": "mech",
+                    "mech": "M02",
+                    "states": [
+                      "untriggered"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "snapshot": {
+          "M01": "triggered",
+          "M02": "untriggered",
+          "M03": "untriggered"
+        },
+        "clues_held": [
+          "C_X"
+        ],
+        "clue_acquired": [
+          {
+            "clue": "C_X",
+            "step": 1,
+            "tick": 2,
+            "source_kind": "event",
+            "source_id": "E01",
+            "prerequisites": []
+          }
+        ]
+      }
+    ],
+    "mech_outcomes": {
+      "M01": {
+        "fire_step": 1,
+        "fire_tick": 3,
+        "fire_seq": 1,
+        "reset_step": null,
+        "reset_tick": null,
+        "reset_seq": null,
+        "hold_steps": [],
+        "final_state": "triggered"
+      },
+      "M02": {
+        "fire_step": null,
+        "fire_tick": null,
+        "fire_seq": null,
+        "reset_step": null,
+        "reset_tick": null,
+        "reset_seq": null,
+        "hold_steps": [],
+        "final_state": "untriggered"
+      },
+      "M03": {
+        "fire_step": null,
+        "fire_tick": null,
+        "fire_seq": null,
+        "reset_step": null,
+        "reset_tick": null,
+        "reset_seq": null,
+        "hold_steps": [],
+        "final_state": "untriggered"
+      }
+    },
+    "clue_first_acq": {
+      "C_X": {
+        "clue": "C_X",
+        "step": 1,
+        "tick": 2,
+        "source_kind": "event",
+        "source_id": "E01",
+        "prerequisites": []
+      }
+    },
+    "halt": {
+      "halt_step": 1,
+      "last_productive_step": 1,
+      "total_steps": 1,
+      "productive_migration_count": 1,
+      "stable_untriggered": [
+        "M02",
+        "M03"
+      ],
+      "stable_reset": [],
+      "stable_held": [],
+      "stable_triggered": [
+        "M01"
+      ],
+      "halt_snapshot_step": 1,
+      "halt_snapshot": {
+        "M01": "triggered",
+        "M02": "untriggered",
+        "M03": "untriggered"
+      },
+      "tail_empty_steps": 0,
+      "verdict": "stable_halt"
+    },
+    "scoped": false
+  },
+  "clue_paths": {
+    "C_GATE": {
+      "id": "C_GATE",
+      "name": "双盘闸门线索",
+      "reachable": false,
+      "unlock_step": null,
+      "unlock_tick": null,
+      "path": null,
+      "path_length_mech": null,
+      "path_length_total": null,
+      "mechanism_sequence": [],
+      "event_steps": [],
+      "verified": false,
+      "verify_errors": [
+        "不存在可行解锁路径"
+      ]
+    },
+    "C_X": {
+      "id": "C_X",
+      "name": "共享触发线索",
+      "reachable": true,
+      "unlock_step": 1,
+      "unlock_tick": 2,
+      "path": [
+        {
+          "kind": "event",
+          "key": "event:E01",
+          "step": 1,
+          "tick": 1,
+          "event_id": "E01",
+          "action": "event_grant",
+          "clue": "C_X"
+        },
+        {
+          "kind": "clue",
+          "key": "clue:C_X",
+          "step": 1,
+          "tick": 2,
+          "clue": "C_X",
+          "source_kind": "event",
+          "source_id": "E01"
+        }
+      ],
+      "path_length_mech": 0,
+      "path_length_total": 2,
+      "mechanism_sequence": [],
+      "event_steps": [
+        1
+      ],
+      "verified": true,
+      "verify_errors": []
+    }
+  },
+  "diagnosis": {
+    "C_GATE": {
+      "clue": "C_GATE",
+      "name": "双盘闸门线索",
+      "reachable": false,
+      "unlock_step": null,
+      "findings": [
+        {
+          "code": "DIAG_CONDITION_MUTEX",
+          "category": "condition_mutex",
+          "category_label": "条件互斥",
+          "edge_id": "M02::trigger::root.all[1]",
+          "edge": {
+            "edge_id": "M02::trigger::root.all[1]",
+            "source": "M01",
+            "target": "M02",
+            "kind": "mech_state",
+            "owner": "M02",
+            "rule": "trigger",
+            "path": "root.all[1]",
+            "detail": {
+              "states": [
+                "untriggered"
+              ],
+              "condition": {
+                "op": "mech",
+                "mech": "M01",
+                "states": [
+                  "untriggered"
+                ]
+              }
+            }
+          },
+          "dependent": {
+            "kind": "mechanism",
+            "id": "M02"
+          },
+          "source_node": {
+            "kind": "mechanism",
+            "id": "M01"
+          },
+          "condition_text": "机关 M01 状态∈{untriggered}",
+          "message": "机关 M02 要求 M01 保持未触发，而 M01 已在第 1 步先触发，二者在同一事件时刻互斥",
+          "evidence": {
+            "source_mechanism": "M01",
+            "required_state": "untriggered",
+            "actual_final_state": "triggered",
+            "rival_fire_step": 1,
+            "leaf_false_from_step": 1,
+            "tie_break_rule": "同一时刻多机关满足条件时按机关编号升序迁移",
+            "dependent_mechanism": "M02",
+            "note": "依赖方要求该机关保持未触发，但升序迁移中该机关先触发，负状态条件自此不可满足"
+          }
+        },
+        {
+          "code": "DIAG_MISSING_PREREQ",
+          "category": "missing_prereq",
+          "category_label": "缺失前置",
+          "edge_id": "M03::trigger::root.all[1]",
+          "edge": {
+            "edge_id": "M03::trigger::root.all[1]",
+            "source": "M02",
+            "target": "M03",
+            "kind": "mech_state",
+            "owner": "M03",
+            "rule": "trigger",
+            "path": "root.all[1]",
+            "detail": {
+              "states": [
+                "triggered",
+                "held"
+              ],
+              "condition": {
+                "op": "mech",
+                "mech": "M02",
+                "states": [
+                  "triggered",
+                  "held"
+                ]
+              }
+            }
+          },
+          "dependent": {
+            "kind": "mechanism",
+            "id": "M03"
+          },
+          "source_node": {
+            "kind": "mechanism",
+            "id": "M02"
+          },
+          "condition_text": "机关 M02 状态∈{triggered, held}",
+          "message": "机关 M03 的前置机关 M02 全程未触发（稳定停机于第 1 步）",
+          "evidence": {
+            "source_mechanism": "M02",
+            "required_states": [
+              "triggered",
+              "held"
+            ],
+            "source_final_state": "untriggered",
+            "halt_step": 1,
+            "stable_untriggered": [
+              "M02",
+              "M03"
+            ]
+          }
+        }
+      ],
+      "categories": [
+        "missing_prereq",
+        "condition_mutex"
+      ],
+      "category_labels": [
+        "缺失前置",
+        "条件互斥"
+      ],
+      "cone_edges": [
+        {
+          "edge_id": "M02::trigger::root.all[0]",
+          "source": "C_X",
+          "target": "M02",
+          "kind": "clue_held",
+          "status": "satisfied",
+          "category": null
+        },
+        {
+          "edge_id": "M02::trigger::root.all[1]",
+          "source": "M01",
+          "target": "M02",
+          "kind": "mech_state",
+          "status": "blocked",
+          "category": "condition_mutex"
+        },
+        {
+          "edge_id": "M03::grants::C_GATE",
+          "source": "M03",
+          "target": "C_GATE",
+          "kind": "grant",
+          "status": "blocked",
+          "category": null
+        },
+        {
+          "edge_id": "M03::trigger::root.all[0]",
+          "source": "M01",
+          "target": "M03",
+          "kind": "mech_state",
+          "status": "satisfied",
+          "category": null
+        },
+        {
+          "edge_id": "M03::trigger::root.all[1]",
+          "source": "M02",
+          "target": "M03",
+          "kind": "mech_state",
+          "status": "blocked",
+          "category": "missing_prereq"
+        }
+      ],
+      "halt_boundary": {
+        "halt_step": 1,
+        "total_steps": 1,
+        "stable_untriggered": [
+          "M02",
+          "M03"
+        ],
+        "stable_reset": [],
+        "verdict": "stable_halt",
+        "rule": "事件步后不再产生有效状态变化且仍有未触发机关 -> 稳定停机；无底证复位证据的阻断按缺失前置归因，不判复位吞没"
+      }
+    },
+    "C_X": {
+      "clue": "C_X",
+      "name": "共享触发线索",
+      "reachable": true,
+      "unlock_step": 1,
+      "findings": [],
+      "categories": [],
+      "cone_edges": [],
+      "halt_boundary": {
+        "halt_step": 1,
+        "total_steps": 1,
+        "stable_untriggered": [
+          "M02",
+          "M03"
+        ],
+        "stable_reset": [],
+        "verdict": "stable_halt",
+        "rule": "事件步后不再产生有效状态变化且仍有未触发机关 -> 稳定停机；无底证复位证据的阻断按缺失前置归因，不判复位吞没"
+      }
+    }
+  },
+  "animation": {
+    "order": [],
+    "checks": [],
+    "errors": [],
+    "alignment": [],
+    "error_counts": {},
+    "labels": {
+      "ANIM_BEFORE_TRIGGER": "动画先于触发",
+      "ANIM_AFTER_TRIGGER": "动画晚于触发",
+      "ANIM_RESET_NOT_CONVERGED": "复位后动画未收束",
+      "ANIM_MULTI_SEGMENT_CONFLICT": "同一机关多段动画冲突",
+      "ANIM_TRIGGER_MIGRATION_MISSING": "触发动画缺少机关触发迁移"
+    },
+    "all_trigger_animations_aligned": true
+  }
+}

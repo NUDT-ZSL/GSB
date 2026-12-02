@@ -17,3 +17,32 @@
 
 验收：
 用互斥与复位吞没样本核对归因分类，用手工条件图核对最短路径长度，核对动画时序逐事件一致，并核对局部调整后增量结果与全量逐项相同。
+
+---
+
+## 交付实现（本机可反复运行的推演内核）
+
+已在本工作区从零实现纯 Python 3 标准库内核 `puzzle_kernel/`，并自带确定性样本生成器、命令入口、
+记录写出与 92 项端到端验收。详细设计与数据格式见 `docs/GUIDE.md`。
+
+```bash
+# 一键演示并运行全部验收（生成样本 -> 装载检查 -> 全量 -> 增量对照 -> 92 项断言）
+bash run_demo.sh
+
+# 或分步使用本地命令入口
+./bin/puzzle-sim generate --out samples/generated --seed 20261203
+./bin/puzzle-sim check    --sample samples/generated
+./bin/puzzle-sim full    --sample samples/generated --out records/full.json
+./bin/puzzle-sim incremental --sample samples/generated --base records/full.json \
+    --adjustments samples/generated/adjustments.json \
+    --out records/inc.json --patched-out samples/generated_patched
+./bin/puzzle-sim acceptance        # 等价于 python3 tests/acceptance_check.py
+```
+
+- 样本目录：`samples/generated/`（固定种子 `20261203` 生成，含条件互斥、复位吞没、多前置、
+  动画三类错序与稳定停机缺失链）；核对夹具 `samples/mutex/`、`samples/reset_swallow/`、
+  `samples/hand_graph/`、装载错误负样本 `samples/bad_all/`。
+- 记录文件：`records/full_generated.json`、`records/incremental_generated.json`、
+  `records/full_generated_patched.json` 及 `records/acceptance/` 下的验收产物；
+  记录含逐事件状态表、最短路径长度/序列、三类归因、动画时序核验与增量覆盖集合，重复运行字节一致。
+- 最近验收结果：`ACCEPTANCE PASSED：全部 92 项检查通过`，其中增量记录与调整后全量记录逐项比对差异为 0。

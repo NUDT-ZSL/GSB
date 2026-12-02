@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "mechanisms": [
+    {
+      "id": "M1",
+      "name": "一环（种子触发）",
+      "scene": "room",
+      "trigger": {"op": "clue", "clue": "C_SEED", "held": true},
+      "grants": []
+    },
+    {
+      "id": "M2",
+      "name": "短链第二环",
+      "scene": "room",
+      "trigger": {"op": "mech", "mech": "M1", "states": ["triggered", "held"]},
+      "grants": []
+    },
+    {
+      "id": "M3",
+      "name": "长链第三环",
+      "scene": "room",
+      "trigger": {"op": "clue", "clue": "C_SEED", "held": true},
+      "grants": []
+    },
+    {
+      "id": "M4",
+      "name": "长链第四环",
+      "scene": "room",
+      "trigger": {"op": "mech", "mech": "M3", "states": ["triggered", "held"]},
+      "grants": []
+    },
+    {
+      "id": "M5",
+      "name": "长链第五环",
+      "scene": "room",
+      "trigger": {"op": "mech", "mech": "M4", "states": ["triggered", "held"]},
+      "grants": []
+    },
+    {
+      "id": "M_T",
+      "name": "目标机关（最短路径汇聚点）",
+      "scene": "room",
+      "trigger": {
+        "op": "any",
+        "conds": [
+          {"op": "mech", "mech": "M2", "states": ["triggered", "held"]},
+          {"op": "all", "conds": [
+            {"op": "mech", "mech": "M5", "states": ["triggered", "held"]}
+          ]}
+        ]
+      },
+      "grants": ["C_TARGET", "C_FINAL"]
+    }
+  ]
+}
