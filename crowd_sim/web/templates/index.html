@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>考古探方群体运动推演</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <h1>考古探方群体运动推演内核</h1>
+    <div class="toolbar">
+      <button id="runBtn">运行推演并入库</button>
+      <button id="replayBtn">两次重放一致性</button>
+      <label>Run
+        <select id="runSelect"></select>
+      </label>
+      <label>帧 <input id="frameInput" type="number" min="0" value="0" style="width:80px" /></label>
+      <button id="prevBtn">上一帧</button>
+      <button id="playBtn">播放</button>
+      <button id="nextBtn">下一帧</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <canvas id="sceneCanvas" width="760" height="760"></canvas>
+      <div id="statusLine" class="status-line">等待加载……</div>
+    </section>
+
+    <aside class="panel">
+      <h2>回查</h2>
+      <div class="query">
+        <label>记录员
+          <select id="agentSelect"></select>
+        </label>
+        <label>帧 <input id="agentFrame" type="number" min="0" value="0" style="width:80px" /></label>
+        <button id="queryAgentBtn">查询记录员状态</button>
+      </div>
+      <div class="query">
+        <label>事件编号 <input id="eventIdInput" type="number" min="1" style="width:100px" /></label>
+        <button id="queryEventBtn">查询事件依据</button>
+      </div>
+      <pre id="resultBox" class="result">查询结果将显示在这里。</pre>
+
+      <h2>局部调整重算</h2>
+      <textarea id="adjustText" rows="10" spellcheck="false">{
+  "label": "adjusted-r1-radius",
+  "adjustments": {
+    "recorder.R1.avoid_radius": 2.4,
+    "formation": {"strength": 1.6}
+  }
+}</textarea>
+      <button id="recomputeBtn">提交调整并重算</button>
+      <div id="replayBox" class="replay-box"></div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
