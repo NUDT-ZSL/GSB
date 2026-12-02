@@ -16,3 +16,24 @@
 
 验收：
 以位移与轮廓真值核对配准与掩码精度，核对平场残余与片段索引一致，重复运行结果逐字节相同。
+
+---
+
+## 实现与运行
+
+本仓库的 `irburst/` 包实现了上述全部 8 项要求，模块说明见 `irburst/README.md`。
+
+```bash
+# 一键运行（生成 -> 平场 -> 配准 -> 合成 -> 片段 -> 入库 -> 诊断 -> 核验）
+python3 -m irburst --work-dir artifacts/demo
+
+# 严格模式：遇到 E_FLAT / E_REG / E_SEQ 直接抛出
+python3 -m irburst --work-dir artifacts/demo --strict
+
+# 单元测试与确定性重放核验
+python3 -m pytest tests/ -q
+```
+
+依赖：Python 3、NumPy、Pillow（SQLite 使用标准库）。同一固定种子重放，
+连拍帧、合成关键帧与核验报告逐字节相同；SQLite 按内容哈希复用未变化事件，
+帧变化时新增版本并保留历史版本。
