@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>步道巡检缺帧补全工作台</title>
+<style>
+  :root { --bg:#0f141b; --panel:#171e29; --line:#283242; --text:#e6ebf2; --muted:#93a1b5;
+          --ok:#37c97a; --warn:#ffb020; --bad:#ff5d5d; --accent:#4f9cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+         background:var(--bg); color:var(--text); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex;
+           align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; }
+  header .sub { color:var(--muted); font-size:13px; }
+  main { padding:20px 24px; display:grid; grid-template-columns:380px 1fr; gap:18px; }
+  @media (max-width:980px){ main{ grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+  input,select { width:100%; padding:8px 10px; background:#0e131b; color:var(--text);
+                 border:1px solid var(--line); border-radius:7px; font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  button { cursor:pointer; border:0; border-radius:7px; padding:9px 14px; font-size:13px;
+            background:var(--accent); color:#06101f; font-weight:600; }
+  button.secondary { background:#263246; color:var(--text); }
+  button.danger { background:#3a2230; color:#ff9a9a; }
+  button:disabled { opacity:.5; cursor:not-wait; }
+  .muted { color:var(--muted); font-size:12px; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .pill.pass { background:rgba(55,201,122,.15); color:var(--ok); }
+  .pill.suspicious { background:rgba(255,93,93,.16); color:var(--bad); }
+  .pill.short { background:rgba(79,156,255,.16); color:var(--accent); }
+  .pill.long { background:rgba(255,176,32,.16); color:var(--warn); }
+  .seg { border:1px solid var(--line); border-radius:9px; padding:14px; margin-bottom:12px; background:#121926; }
+  .seg h3 { margin:0 0 6px; font-size:14px; word-break:break-all; }
+  .meta { font-size:12px; color:var(--muted); line-height:1.7; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+  th,td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; white-space:nowrap; }
+  th:first-child,td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  tr.anom td { background:rgba(255,93,93,.12); color:#ffd2d2; }
+  .err { background:rgba(255,93,93,.12); border:1px solid #5a2a33; color:#ffb3b3;
+         padding:10px 12px; border-radius:8px; font-size:13px; white-space:pre-wrap; }
+  .okbox { background:rgba(55,201,122,.1); border:1px solid #235c41; color:#9fe8c2;
+           padding:10px 12px; border-radius:8px; font-size:13px; white-space:pre-wrap; }
+  pre { background:#0b0f16; border:1px solid var(--line); border-radius:8px; padding:10px;
+        overflow:auto; font-size:11px; max-height:340px; }
+  .spinner { display:inline-block; width:12px; height:12px; border:2px solid #ffffff55;
+             border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>步道巡检缺帧补全工作台</h1>
+  <span class="sub">确定性生成 · 帧差/清晰度定位 · 特征光流融合 · 步长潜变量补全 · 评分裁决 · 索引持久化</span>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <h2>1. 生成确定性样本</h2>
+      <label>固定种子</label>
+      <input id="seed" type="number" value="20261204" />
+      <label>场景</label>
+      <select id="scenario">
+        <option value="demo">demo（短缺帧 + 长缺帧）</option>
+        <option value="short">short（短缺帧）</option>
+        <option value="long">long（长缺帧）</option>
+        <option value="turn_stress">turn_stress（运动转向压力样本）</option>
+      </select>
+      <div class="row" style="margin-top:12px">
+        <button id="btnGen">生成样本</button>
+        <button class="secondary" id="btnListDs">刷新数据集</button>
+      </div>
+      <div id="genOut" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. 执行补全巡检</h2>
+      <label>数据集 ID</label>
+      <input id="datasetId" placeholder="生成后自动填充" />
+      <label>角度容差（度）</label>
+      <input id="angleTol" type="number" value="20" step="1" />
+      <label>纹理差异阈值</label>
+      <input id="texThr" type="number" value="0.30" step="0.01" />
+      <div class="row" style="margin-top:12px">
+        <button id="btnRun">运行定位与补全</button>
+      </div>
+      <div id="runOut" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. 按原视频时刻查询</h2>
+      <label>时刻（秒）或帧号（二选一）</label>
+      <div class="row">
+        <input id="qTime" type="number" step="0.05" placeholder="time_sec，如 0.75" />
+        <input id="qFrame" type="number" placeholder="frame，如 25" />
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnQuery">查询补全段</button>
+        <button class="secondary" id="btnIndex">加载全部索引</button>
+      </div>
+      <div id="queryOut" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2>补全段记录 <span class="muted" id="idxCount"></span></h2>
+      <div id="segments"><div class="muted">尚未加载索引。点击“加载全部索引”或运行一次巡检。</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function esc(s){ return String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+async function api(path, opts){
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok){ const e = data.error || {}; throw new Error(`[${e.code||res.status}] ${e.message||res.statusText}\n` + JSON.stringify(e.details||{}, null, 2)); }
+  return data;
+}
+function busy(btn, on, text){ btn.disabled=on; btn.dataset.label=btn.dataset.label||btn.textContent; btn.textContent = on ? "处理中…" : btn.dataset.label; }
+function errBox(el, e){ el.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+function okBox(el, text){ el.innerHTML = `<div class="okbox">${esc(text)}</div>`; }
+
+$("btnGen").onclick = async (ev) => {
+  const btn = ev.target, out = $("genOut"); busy(btn,true); out.innerHTML="";
+  try {
+    const body = { seed: Number($("seed").value), scenario: $("scenario").value };
+    const r = await api("/api/v1/datasets/generate", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+    $("datasetId").value = r.dataset_id;
+    okBox(out, `已生成 ${r.dataset_id}\n缺帧区间: ${r.mask_runs.map(g=>`[${g.start_frame},${g.end_frame}]`).join(" ")}`);
+    await loadIndex();
+  } catch(e){ errBox(out,e); } finally { busy(btn,false); }
+};
+
+$("btnListDs").onclick = async () => {
+  try { const r = await api("/api/v1/datasets");
+    $("genOut").innerHTML = `<pre>${esc(JSON.stringify(r.datasets.map(d=>({dataset_id:d.dataset_id,scenario:d.scenario,gaps:d.gaps})),null,2))}</pre>`;
+  } catch(e){ errBox($("genOut"),e); }
+};
+
+$("btnRun").onclick = async (ev) => {
+  const btn = ev.target, out = $("runOut"); busy(btn,true); out.innerHTML="";
+  try {
+    const body = { dataset_id: $("datasetId").value.trim(), params: {
+      angle_tol_deg: Number($("angleTol").value), texture_diff_threshold: Number($("texThr").value)
+    }};
+    const r = await api("/api/v1/inspections", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+    out.innerHTML = `<pre>${esc(JSON.stringify({status:r.status, completed:r.completed, failures:r.failures}, null, 2))}</pre>`;
+    await loadIndex();
+  } catch(e){ errBox(out,e); } finally { busy(btn,false); }
+};
+
+$("btnQuery").onclick = async () => {
+  const out = $("queryOut"); out.innerHTML="";
+  try {
+    const t = $("qTime").value, f = $("qFrame").value;
+    const q = new URLSearchParams();
+    if (t!=="") q.set("time_sec", t);
+    if (f!=="") q.set("frame", f);
+    if (!q.toString()) throw new Error("请填写时刻秒数或帧号");
+    const r = await api("/api/v1/segments/at-time?"+q.toString());
+    renderSegments(r.segments);
+    okBox(out, `命中 ${r.match_count} 个补全段`);
+  } catch(e){ errBox(out,e); }
+};
+
+$("btnIndex").onclick = () => loadIndex();
+
+async function loadIndex(){
+  try { const r = await api("/api/v1/index"); renderSegments(r.segments); }
+  catch(e){ $("segments").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+function scoreTable(rec){
+  const rows = rec.scores.map(s => {
+    const cls = s.anomaly ? ' class="anom"' : "";
+    return `<tr${cls}><td>#${s.global_frame}${s.anomaly?" ⚠":""}</td>
+      <td>${s.flow_direction.max_angle_deg}</td><td>${s.flow_direction.flag?"是":"否"}</td>
+      <td>${s.texture.texture_diff}</td><td>${s.texture.flag?"是":"否"}</td>
+      <td>${esc((s.reasons||[]).join(","))||"—"}</td></tr>`;
+  }).join("");
+  return `<table><thead><tr><th>帧号</th><th>最大方向角°</th><th>方向异常</th><th>纹理差异</th><th>纹理异常</th><th>原因</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderSegments(records){
+  $("idxCount").textContent = `（共 ${records.length} 段）`;
+  if(!records.length){ $("segments").innerHTML = '<div class="muted">索引为空。</div>'; return; }
+  $("segments").innerHTML = records.map(rec => {
+    const oi = rec.original_interval, ci = rec.completion_interval;
+    const cc = rec.flow_crosscheck || {};
+    const repro = rec.reproducibility || {};
+    return `<div class="seg">
+      <h3>${esc(rec.segment_id)}
+        <span class="pill ${rec.verdict}">${rec.verdict==="pass"?"可信":"可疑"}</span>
+        <span class="pill ${rec.branch}">${rec.branch==="short"?"短缺帧":"长缺帧"} step=${rec.step_used}</span>
+      </h3>
+      <div class="meta">
+        原视频区间: 帧 ${oi.start_frame}–${oi.end_frame}（${oi.start_time_sec}s–${oi.end_time_sec}s，长度 ${oi.length}）｜
+        补全帧号: ${ci.start_frame}–${ci.end_frame}（${ci.count} 帧）<br/>
+        参数快照: seed=${rec.params_snapshot.seed}，角度容差=${rec.params_snapshot.angle_tol_deg}°，
+        纹理阈值=${rec.params_snapshot.texture_diff_threshold}，权重 外观=${rec.params_snapshot.w_appearance}/运动=${rec.params_snapshot.w_motion}<br/>
+        异常帧: ${rec.anomaly_frames.length? rec.anomaly_frames.map(f=>"#"+f).join(" ") : "无"}｜
+        重算一致: ${repro.consistent?"是":"否"}${repro.first_mismatch_frame!=null?`（首不一致帧 ${repro.first_mismatch_frame}）`:""}｜
+        独立光流核准: ${cc.approved?"通过":(cc.approved===false?"未通过":"—")}，最大角差 ${cc.max_abs_angle_diff_deg??"—"}°<br/>
+        边界静态MAE: 前 ${rec.boundary_continuity?.junction_before_static_mae?.toFixed(4)} / 后 ${rec.boundary_continuity?.junction_after_static_mae?.toFixed(4)}｜
+        像素范围: [${rec.pixel_range?.decoded_min}, ${rec.pixel_range?.decoded_max}]，原视频完好范围 [${rec.pixel_range?.intact_min}, ${rec.pixel_range?.intact_max}]
+      </div>
+      ${scoreTable(rec)}
+      <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">参数快照 / 融合摘要 / 交叉核准详情</summary>
+      <pre>${esc(JSON.stringify({params:rec.params_snapshot,fusion:{weights:rec.fusion.weights,latent_checksum:rec.fusion.latent_checksum,motion:rec.fusion.motion_summary},reproducibility:rec.reproducibility,crosscheck:rec.flow_crosscheck},null,2))}</pre></details>
+    </div>`;
+  }).join("");
+}
+loadIndex();
+</script>
+</body>
+</html>
