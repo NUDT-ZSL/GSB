@@ -17,3 +17,47 @@
 
 验收：
 以生成器内置关节轨迹为真值核对逐帧形态偏差与可见度清单，用独立光学衰减参考核对颜色与散射强度，并以同种子重跑验证帧序列一致。
+
+---
+
+## 工具使用说明
+
+环境：Python 3 + NumPy（`pip install -r requirements.txt`），纯本地离线运行。
+
+### 生成视频帧序列、关节记录与核验清单
+
+```bash
+python3 main.py generate --seed 42 --frames 24 --width 320 --height 240 \
+    --turbidity 0.6 --gesture ok --out results/run_ok
+```
+
+输出到结果目录：
+- `frames/frame_XXXX.png` 逐帧视频画面（标准库 PNG 编码，字节确定）
+- `projection_baseline.json` 逐帧关节投影基准（`screen_x`/`screen_y`）
+- `joints.jsonl` 逐帧逐关节记录（坐标字段名与投影基准一致）
+- `conditions.json` 逐帧生成条件向量（浑浊度/光照/距离/衰减/散射/潜变量）
+- `checklist.json` 核验清单（形态偏差、可见度、平滑性、光学参考核对）
+- `latents.npz` 潜变量序列与浑浊参数真值
+- `clip_manifest.json` 视频片段清单
+
+注入退化样本（供核验环节测试）：`--degrade missing-trajectory|joint-out-of-bounds|turbidity-out-of-range`。
+输入校验失败时以整数退出码 2 退出，并在 stderr 输出 `E_INPUT field=<字段> error=<原因>`。
+
+### 检索记录并取出画面
+
+```bash
+python3 main.py query --run results/run_ok --gesture ok            # 按手势类别
+python3 main.py query --run results/run_ok --frame 12              # 按帧号
+python3 main.py query --run results/run_ok --low-visibility \
+    --extract results/low_vis_frames                               # 可见度不足帧并取图
+```
+
+### 验收自检
+
+```bash
+python3 main.py selftest --out results/selftest
+```
+
+覆盖：真值核对形态偏差与可见度清单、独立光学参考核对、同种子重跑像素/潜变量一致、
+高低浑浊组可见度不足帧数单调性、三类退化样本的 E_INPUT 拒绝或越界标记。
+全部通过退出码 0，否则退出码 3。
