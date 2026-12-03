@@ -1,19 +1,163 @@
-地方志编纂办公室把分散在各地的地方志全文汇总成约数十万字的长篇语料，用一个小型语言模型做继续预训练。基础模型原本按千余 token 的训练长度学习位置，一旦读到整卷连续排印的志书，书页段落之间的位置区分明显退化，长段落的下一词困惑度骤升，而短条目仍然正常。编纂员无法判断应当把旋转位置编码的频段底数整体放大、只对高频段做分段缩放，还是干脆加长训练窗口重训，因为不同策略对短条目既有性能与长段落收益的影响方向并不一致，且现有训练脚本没有留下可对照的旋转角与分长度段损失记录。办公室需要一套可在本机反复执行的外推内核，产出缩放后的频段配置、逐层旋转角表与分长度段困惑度证据，供编纂员决定是否对全库启用外推。
+# 地方志长上下文 RoPE 外推内核
 
-任务环境与准备：
-准备 Python 3.10 及以上运行环境，并安装 NumPy 用于张量运算与旋转角计算。
-在工作区创建结果目录，用于保存逐层旋转角表、缩放频段底数表、逐步损失与分段困惑度证据文件。
-准备固定种子的文献词汇表与模型层配置（层数、头数、头维度、原训练长度），作为外推配置与序列生成的输入。
+这是一个仅依赖 NumPy 的可复现实验内核，用于回答地方志继续预训练中的三个问题：
 
-业务要求：
-1. 实现分段频段缩放配置：按注意力头通道分组，把每个通道对应旋转角的频率底数划分为短距离保护段与超长外推段，短距离段保持基础模型原底数不变，外推段按给定缩放系数与目标上下文长度重算底数；配置需校验目标长度不小于原训练长度、缩放系数为正、通道分组能整除头维度，越界时返回 E_ROPE_CFG 并指出字段名。
-2. 按全局 token 位置与通道对为每一层每一个注意力头计算旋转角：位置在原训练长度内时旋转角须与未外推模型逐元素完全一致，位置超过原训练长度时使用缩放后的底数重算；同时输出逐层逐头逐通道的旋转角表（弧度）及分组边界处的相邻位置相位差，用于观察跨段是否出现角度跳变。
-3. 将重算后的旋转角施加到查询与键上完成缩放点积注意力打分，并在固定种子文献序列上做一次前向与反向传播更新；要求注意力权重计算对注意力头维度与位置分块不敏感，分块前向得到的层输出与不分块整段前向在给定容差内一致，否则报告 E_ROPE_BLOCK。
-4. 实现前向-反向训练循环：以自回归负对数似然为损失，支持在小规模语言模型参数上做多步更新，记录每一步的训练损失与每个长度段的验证困惑度，并输出逐层旋转角表与缩放频段底数表到结果目录，供跨轮次比较不同缩放系数。
-5. 实现确定性文献序列生成器：从内建文献词汇表按固定种子生成长度覆盖短（不超过原训练长度）、中（一到两倍原长度）、长（超过两倍原长度）三个长度段的 token 序列，并为每段标注文献领域与长度标记，保证相同配置每次生成的序列完全一致，供外推前后在同一数据上比较困惑度。
-6. 实现分长度段与分领域困惑度统计：对固定种子验证序列按长度段、再按文献领域分组计算困惑度，输出各组的困惑度与样本数，并给出基线模型与各缩放配置下长度段困惑度从平稳转向劣化的拐点位置，拐点须由相邻长度段困惑度增幅阈值判定而非人工指定。
-7. 实现配置对比分析：在同一初始化、同一固定种子与同一批样本顺序下，比较仅改频段缩放、仅延长训练步数、两者同时作用三种配置的损失曲线与长段落困惑度，分离并输出各因素对长段落困惑度降幅的贡献，说明单因素是否足以消除长度劣化。
-8. 实现短距离性能保持复核与推荐：针对选定的推荐缩放配置，在短长度段与原训练长度内位置上复核困惑度不高于基线、旋转角与基线完全一致，并输出短距离保持结论与推荐参数，若短段困惑度上升则拒绝该配置并给出 E_ROPE_SHORT。
+- 应该只缩放外推频段、整体放大底数，还是延长训练？
+- 缩放后短条目的既有性能是否保持不变？
+- 长段落困惑度在哪个长度段开始劣化，收益来自频段缩放还是更多训练步数？
 
-验收：
-核对短距离旋转角与基线完全一致、超长位置与独立参考计算器相符，并确认分长度段与分领域困惑度及拐点、因素贡献输出一致。
+内核包含分段频段配置、逐层逐头旋转角、独立的标量参考计算器、位置/头维度分块 SDPA、手写前反向训练、确定性语料生成、分段/分领域困惑度、自动拐点判定、2x2 因素分解和短距离复核。
+
+## 环境
+
+要求 Python 3.10+ 和 NumPy：
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+## 一键运行
+
+```bash
+python3 -m rope_extrapolation --output-dir results
+```
+
+默认配置为：
+
+- 原训练长度 `128`，目标上下文长度 `512`；
+- 层数 `2`、头数 `4`、头维度 `16`、`d_model=64`；
+- 通道分组大小 `2`，保护前 `4` 个高频组，其余组使用外推底数；
+- 固定语料/模型/样本顺序种子 `20261204`；
+- 基线训练 `24` 步，延长训练 `48` 步；
+- 短段困惑度允许的相对上浮容差为 `0.1%`；
+- 相邻长度段困惑度增幅阈值 `5%`，长段有效改善门槛 `1%`。
+
+常用参数均可通过 `python3 -m rope_extrapolation --help` 查看。例如测试更保守的缩放系数：
+
+```bash
+python3 -m rope_extrapolation \
+  --output-dir results-scale-1p5 \
+  --scaling-factor 1.5 \
+  --protected-group-count 5
+```
+
+## 频段公式
+
+第 `i` 个通道对的角频率为：
+
+```text
+theta_i = base_i ** (-2 * i / head_dim)
+```
+
+短距离保护组始终使用原始底数 `base`。默认 `dynamic_ntk` 策略下，外推组底数为：
+
+```text
+base_scaled = base
+            * (scaling_factor * target_context_length / original_train_length)
+              ** (head_dim / (head_dim - 2))
+```
+
+位置是零基的：
+
+- `position < original_train_length`：所有组都使用原始频率，因此旋转角与未外推模型逐元素完全一致；
+- `position >= original_train_length`：保护组继续使用原始频率，外推组切换到 `base_scaled`。
+
+因此 `position = original_train_length - 1` 到 `original_train_length` 的相邻位置相位差会显示出跨段角度跳变。`results/rope/phase_boundary_diffs.csv` 同时给出保护/外推分组边界和训练边界处的相位差。
+
+## 结果文件
+
+主要证据写入 `results/`：
+
+- `rope/scaled_frequency_config.json`：缩放底数、公式、分组和完整配置；
+- `rope/frequency_bases.csv`：逐层、逐头、逐通道对的基础/缩放底数与频率；
+- `rope/rotary_angles.csv`：逐层、逐头、逐位置、逐通道对的缩放旋转角（弧度）；
+- `rope/baseline_rotary_angles.csv`：同尺寸的基线旋转角；
+- `rope/layer_head_rotary_angles.npz`：供程序化比较的角度张量；
+- `rope/phase_boundary_diffs.csv`：训练/外推边界及频道分组边界的相邻相位差；
+- `rope/short_angle_exactness.json`：原训练窗口内短位置精确相等证据；
+- `rope/independent_reference_check.json`：与独立标量参考计算器的核对结果；
+- `block_invariance.json`：整段前向与位置/头维度分块前向的逐层误差；
+- `runs/<run>/train_loss.csv`：逐步训练损失；
+- `runs/<run>/step_segment_ppl.csv`：每一步各长度段验证困惑度；
+- `final_segment_ppl.csv`、`final_domain_ppl.csv`：最终长度段/长度段+领域统计；
+- `length_degradation_knees.csv`：由相邻段增幅阈值自动判定的拐点；
+- `comparison.json`、`factor_contributions.csv`：四组配置与长段困惑度因素分解；
+- `recommendation.json`：短距离复核、推荐配置及是否应启用外推；
+- `acceptance.json`：全部验收断言汇总。
+
+四组训练对照共享同一初始化、语料和样本顺序：
+
+1. `baseline`：基线角度、基础步数；
+2. `scale_only`：缩放角度、基础步数；
+3. `steps_only`：基线角度、延长步数；
+4. `both`：缩放角度、延长步数。
+
+因素分解使用长段困惑度降幅，正值表示改善：
+
+```text
+scaling_at_base_steps       = ppl(baseline) - ppl(scale_only)
+scaling_at_extended_steps   = ppl(steps_only) - ppl(both)
+steps_without_scaling       = ppl(baseline) - ppl(steps_only)
+steps_with_scaling          = ppl(scale_only) - ppl(both)
+interaction                 = total - average_scaling - average_steps
+```
+
+推荐只会在短段困惑度不超过同一训练预算对照的 `0.1%` 相对容差、且短位置角度逐元素完全一致时成立。即使短段复核通过，若长段相对改善不足 `1%`，`enable_extrapolation` 仍为 `false`，避免把数值抖动误判为收益。
+
+## 默认运行结论
+
+`results/` 中的默认证据包给出了以下结果：
+
+- 短位置旋转角与基线逐元素相等，最大绝对差为 `0`；
+- 超长位置与独立标量参考计算器的最大绝对差为 `0`；
+- 位置/头维度分块 SDPA 与整段前向的逐层最大误差约 `1.38e-17`；
+- 相同种子重新生成语料完全一致；
+- 基线、仅缩放、仅加步、两者同时的长段困惑度分别约为 `66.49`、`66.49`、`35.52`、`35.52`；
+- 仅加步配置把长段绝对困惑度降低约 `30.97`，但长段相对中段的 PPL 增幅仍为 `9.02%`，拐点仍在 `long`；
+- 频段缩放的平均主效应约为 `-0.00012`（负数表示轻微变差），没有达到 `1%` 的有效改善门槛；
+- 短段复核通过，但 `enable_extrapolation` 为 `false`：在当前语料与训练预算下，单靠该频段缩放不足以消除长度劣化。
+
+这组数字是确定性可复现证据，不是写死的结论；修改缩放系数、保护组数、训练预算或语料种子后重新运行，会得到新的拐点与推荐。
+
+## Python API
+
+```python
+import numpy as np
+
+from rope_extrapolation import (
+    RopeConfig,
+    check_rope_config,
+    compute_rope_angles,
+    independent_reference_angles,
+    verify_reference,
+)
+
+config = RopeConfig(
+    original_train_length=128,
+    target_context_length=512,
+    scaling_factor=2.0,
+    head_dim=16,
+    channel_group_size=2,
+    protected_group_count=4,
+)
+
+angles = compute_rope_angles(config, layer_count=2, head_count=4)
+reference = independent_reference_angles(config, layer_count=2, head_count=4)
+check = verify_reference(config, layer_count=2, head_count=4)
+```
+
+错误码：
+
+- `E_ROPE_CFG`：配置非法，`field` 指出具体字段；
+- `E_ROPE_BLOCK`：分块与整段 SDPA 的层输出超过容差；
+- `E_ROPE_SHORT`：候选缩放配置使短段困惑度超过允许容差。
+
+非抛异常的配置校验可直接使用 `check_rope_config(values)`，返回 `ok`、`code` 和 `field`。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖配置错误字段、短位置逐元素相等、独立参考计算、确定性语料、分块 SDPA 一致性、手写反向传播的有限差分核对，以及阈值驱动的拐点判定。

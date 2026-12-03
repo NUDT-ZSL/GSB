@@ -1,0 +1,101 @@
+"""A dependency-light RoPE extrapolation evidence kernel."""
+
+from .config import (
+    RopeConfig,
+    build_rope_config,
+    check_rope_config,
+    formula_string,
+    frequency_base_records,
+    original_inverse_frequencies,
+    pair_frequency_bases,
+    pair_group_indices,
+    pair_inverse_frequencies,
+    pair_is_protected,
+    scaled_base,
+    validate_rope_config,
+)
+from .errors import RopeBlockError, RopeConfigError, RopeError, RopeShortError
+from .rope import (
+    assert_short_angles_exact,
+    compute_rope_angles,
+    independent_reference_angles,
+    phase_boundary_records,
+    verify_reference,
+)
+from .corpus import (
+    DOMAINS,
+    LiteratureCorpus,
+    LiteratureSequence,
+    LiteratureVocabulary,
+    build_literature_vocabulary,
+    generate_literature_corpus,
+)
+from .model import (
+    AdamOptimizer,
+    MiniTransformer,
+    ModelConfig,
+    blocked_attention,
+    causal_lm_loss,
+    check_block_invariance,
+    full_attention,
+)
+from .training import (
+    LENGTH_BANDS,
+    TrainRunResult,
+    detect_degradation_knee,
+    evaluate_sequences,
+    train_model,
+)
+from .analysis import (
+    compare_configuration_runs,
+    select_recommendation,
+    short_preservation_check,
+)
+from .experiment import ExperimentSettings, run_experiment
+
+__all__ = [
+    "AdamOptimizer",
+    "DOMAINS",
+    "ExperimentSettings",
+    "LENGTH_BANDS",
+    "LiteratureCorpus",
+    "LiteratureSequence",
+    "LiteratureVocabulary",
+    "MiniTransformer",
+    "ModelConfig",
+    "RopeBlockError",
+    "RopeConfig",
+    "RopeConfigError",
+    "RopeError",
+    "RopeShortError",
+    "TrainRunResult",
+    "assert_short_angles_exact",
+    "blocked_attention",
+    "build_rope_config",
+    "build_literature_vocabulary",
+    "causal_lm_loss",
+    "check_block_invariance",
+    "check_rope_config",
+    "compare_configuration_runs",
+    "compute_rope_angles",
+    "detect_degradation_knee",
+    "evaluate_sequences",
+    "formula_string",
+    "frequency_base_records",
+    "full_attention",
+    "generate_literature_corpus",
+    "independent_reference_angles",
+    "original_inverse_frequencies",
+    "pair_frequency_bases",
+    "pair_group_indices",
+    "pair_inverse_frequencies",
+    "pair_is_protected",
+    "phase_boundary_records",
+    "run_experiment",
+    "scaled_base",
+    "select_recommendation",
+    "short_preservation_check",
+    "train_model",
+    "validate_rope_config",
+    "verify_reference",
+]

@@ -1,0 +1,100 @@
+{
+  "settings": {
+    "output_dir": "results",
+    "seed": 20261204,
+    "original_train_length": 128,
+    "target_context_length": 512,
+    "scaling_factor": 2.0,
+    "head_dim": 16,
+    "channel_group_size": 2,
+    "protected_group_count": 4,
+    "base": 10000.0,
+    "scaling_strategy": "dynamic_ntk",
+    "n_layers": 2,
+    "n_heads": 4,
+    "d_model": 64,
+    "mlp_dim": 128,
+    "model_seed": 20261204,
+    "base_steps": 24,
+    "extended_steps": 48,
+    "learning_rate": 0.002,
+    "batch_order_seed": 20261204,
+    "increase_threshold": 0.05,
+    "minimum_long_improvement": 0.01,
+    "train_samples_per_domain": 1,
+    "validation_samples_per_domain": 2,
+    "block_size": 16,
+    "head_chunk_size": 4,
+    "block_tolerance": 1e-06,
+    "short_ppl_tolerance": 0.001,
+    "short_ppl_tolerance_kind": "relative",
+    "domains": [
+      "地理",
+      "人物",
+      "艺文",
+      "风俗",
+      "食货"
+    ]
+  },
+  "rope_config": {
+    "original_train_length": 128,
+    "target_context_length": 512,
+    "scaling_factor": 2.0,
+    "head_dim": 16,
+    "channel_group_size": 2,
+    "protected_group_count": 4,
+    "base": 10000.0,
+    "scaling_strategy": "dynamic_ntk",
+    "scaled_base": 107672.01541058847,
+    "num_channel_groups": 8,
+    "grouping_unit": "channel_pair",
+    "formula": "base * (scaling_factor * target_context_length / original_train_length) ** (16 / (16 - 2))"
+  },
+  "model_config": {
+    "vocab_size": 109,
+    "n_layers": 2,
+    "n_heads": 4,
+    "head_dim": 16,
+    "d_model": 64,
+    "mlp_dim": 128,
+    "seed": 20261204
+  },
+  "runs": {
+    "baseline": {
+      "steps": 24,
+      "angle_mode": "baseline"
+    },
+    "scale_only": {
+      "steps": 24,
+      "angle_mode": "scaled"
+    },
+    "steps_only": {
+      "steps": 48,
+      "angle_mode": "baseline"
+    },
+    "both": {
+      "steps": 48,
+      "angle_mode": "scaled"
+    }
+  },
+  "artifacts": {
+    "frequency_bases_csv": "results/rope/frequency_bases.csv",
+    "rotary_angles_csv": "results/rope/rotary_angles.csv",
+    "baseline_rotary_angles_csv": "results/rope/baseline_rotary_angles.csv",
+    "angle_npz": "results/rope/layer_head_rotary_angles.npz",
+    "phase_boundary_diffs_csv": "results/rope/phase_boundary_diffs.csv",
+    "short_angle_exactness": {
+      "ok": true,
+      "positions": 128,
+      "max_abs_difference": 0.0
+    },
+    "independent_reference_check": {
+      "ok": true,
+      "tolerance": 1e-12,
+      "max_abs_difference": 0.0,
+      "short_positions_bit_exact_vs_baseline": true,
+      "short_reference_max_abs_difference": 0.0,
+      "checked_positions": 512
+    }
+  }
+}
