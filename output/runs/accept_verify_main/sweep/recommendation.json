@@ -1,0 +1,130 @@
+{
+  "selection_rule": "对 max_abs_err、rank_position_mae、logical_bytes_total、n_scale_pairs 在全表做 min-max 归一化（常量维记 0），按配置权重加权求和得到 recommend_cost（越小越优）；全部组合参与排序，同代价按扫描声明顺序（粒度候选顺序 × 块大小候选顺序）裁决；再按粒度取最优形成短名单。验收脚本可由 comparison_table.csv 与配置权重独立复算。",
+  "weights": {
+    "accuracy": 0.55,
+    "ranking": 0.25,
+    "memory": 0.12,
+    "scale_overhead": 0.08
+  },
+  "normalization": "min-max across all sweep rows; constant dimension -> 0",
+  "zero_top1_no_saturation_combo_ids": [
+    "per_channel_bs4",
+    "per_channel_bs8",
+    "per_channel_bs14",
+    "per_channel_bs28"
+  ],
+  "winner_id": "per_block_bs8",
+  "winner": {
+    "rank": 1,
+    "combo_id": "per_block_bs8",
+    "granularity": "per_block",
+    "block_size": 8,
+    "recommend_cost": 0.185499874,
+    "metrics": {
+      "max_abs_err": 0.353034886,
+      "mean_abs_err": 0.075423932,
+      "rmse": 0.092945463,
+      "rank_position_mae": 0.041667,
+      "top1_agreement": 0.979167,
+      "top1_mismatches": 1,
+      "n_over_tol_elements": 30,
+      "saturation_events": 0,
+      "logical_bytes_total": 75744,
+      "gemm_calls": 8,
+      "n_scale_pairs": 8,
+      "elapsed_ms": 0.0811
+    },
+    "basis": "短名单第 1 位（代价 0.1855）：最大绝对误差 0.3530（全表最优 0.2094）；Top1 一致率 97.9%（错位 1 件）；排序位置 MAE 0.0417（全表最优 0.0174）；饱和截断 0 处；逻辑访存 75,744 字节 / 8 次整数 GEMM；缩放参数 8 组。"
+  },
+  "ranked_recommendations": [
+    {
+      "rank": 1,
+      "combo_id": "per_block_bs8",
+      "granularity": "per_block",
+      "block_size": 8,
+      "recommend_cost": 0.185499874,
+      "metrics": {
+        "max_abs_err": 0.353034886,
+        "mean_abs_err": 0.075423932,
+        "rmse": 0.092945463,
+        "rank_position_mae": 0.041667,
+        "top1_agreement": 0.979167,
+        "top1_mismatches": 1,
+        "n_over_tol_elements": 30,
+        "saturation_events": 0,
+        "logical_bytes_total": 75744,
+        "gemm_calls": 8,
+        "n_scale_pairs": 8,
+        "elapsed_ms": 0.0811
+      },
+      "basis": "短名单第 1 位（代价 0.1855）：最大绝对误差 0.3530（全表最优 0.2094）；Top1 一致率 97.9%（错位 1 件）；排序位置 MAE 0.0417（全表最优 0.0174）；饱和截断 0 处；逻辑访存 75,744 字节 / 8 次整数 GEMM；缩放参数 8 组。"
+    },
+    {
+      "rank": 2,
+      "combo_id": "per_channel_bs4",
+      "granularity": "per_channel",
+      "block_size": 4,
+      "recommend_cost": 0.2,
+      "metrics": {
+        "max_abs_err": 0.209374455,
+        "mean_abs_err": 0.053582325,
+        "rmse": 0.067711143,
+        "rank_position_mae": 0.017361,
+        "top1_agreement": 1.0,
+        "top1_mismatches": 0,
+        "n_over_tol_elements": 4,
+        "saturation_events": 0,
+        "logical_bytes_total": 518112,
+        "gemm_calls": 56,
+        "n_scale_pairs": 56,
+        "elapsed_ms": 0.3757
+      },
+      "basis": "短名单第 2 位（代价 0.2000）：最大绝对误差 0.2094（全表最优 0.2094）；Top1 一致率 100.0%（错位 0 件）；排序位置 MAE 0.0174（全表最优 0.0174）；饱和截断 0 处；逻辑访存 518,112 字节 / 56 次整数 GEMM；缩放参数 56 组；精度指标全表最优。"
+    },
+    {
+      "rank": 3,
+      "combo_id": "merged_adjacent_bs14",
+      "granularity": "merged_adjacent",
+      "block_size": 14,
+      "recommend_cost": 0.2832638,
+      "metrics": {
+        "max_abs_err": 0.416094964,
+        "mean_abs_err": 0.086740326,
+        "rmse": 0.111932673,
+        "rank_position_mae": 0.065972,
+        "top1_agreement": 0.979167,
+        "top1_mismatches": 1,
+        "n_over_tol_elements": 61,
+        "saturation_events": 0,
+        "logical_bytes_total": 38880,
+        "gemm_calls": 4,
+        "n_scale_pairs": 4,
+        "elapsed_ms": 0.0535
+      },
+      "basis": "短名单第 3 位（代价 0.2833）：最大绝对误差 0.4161（全表最优 0.2094）；Top1 一致率 97.9%（错位 1 件）；排序位置 MAE 0.0660（全表最优 0.0174）；饱和截断 0 处；逻辑访存 38,880 字节 / 4 次整数 GEMM；缩放参数 4 组。"
+    },
+    {
+      "rank": 4,
+      "combo_id": "global_bs28",
+      "granularity": "global",
+      "block_size": 28,
+      "recommend_cost": 0.8,
+      "metrics": {
+        "max_abs_err": 1.083807797,
+        "mean_abs_err": 0.174680941,
+        "rmse": 0.242161277,
+        "rank_position_mae": 0.100694,
+        "top1_agreement": 0.979167,
+        "top1_mismatches": 1,
+        "n_over_tol_elements": 197,
+        "saturation_events": 0,
+        "logical_bytes_total": 20448,
+        "gemm_calls": 2,
+        "n_scale_pairs": 2,
+        "elapsed_ms": 0.0455
+      },
+      "basis": "短名单第 4 位（代价 0.8000）：最大绝对误差 1.0838（全表最优 0.2094）；Top1 一致率 97.9%（错位 1 件）；排序位置 MAE 0.1007（全表最优 0.0174）；饱和截断 0 处；逻辑访存 20,448 字节 / 2 次整数 GEMM；缩放参数 2 组；访存统计为全表最低。"
+    }
+  ],
+  "rationale": "推荐配置 per_block_bs8：缩放粒度=per_block，累加块大小 block_size=8，量化位宽=8。依据：加权归一化代价最低（0.1855，权重 accuracy=0.55/ranking=0.25/memory=0.12/scale_overhead=0.08）；其最大绝对误差 0.3530、Top1 一致率 97.9%、饱和 0 处、逻辑访存 75,744 字节。同一缩放粒度下误差不随 block_size 变化（int64 整数累加精确结合），块大小仅改变分块数、累加顺序与访存/调用统计；同代价按扫描声明顺序裁决。 获胜组合 Top1 错位 1 件、饱和事件 0 处、超容差元素 30 个；全表中 Top1 全对且无饱和的组合：per_channel_bs4, per_channel_bs8, per_channel_bs14, per_channel_bs28。"
+}

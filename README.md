@@ -16,3 +16,21 @@
 
 验收：
 以 FP32 独立参考逐元素核对相似度误差、排序错位归因、饱和截断记录与配置推荐是否一致成立。
+
+---
+
+## 交付实现与运行入口
+
+本仓库已按上述任务实现完整流水线，详见 `USAGE.md`。
+
+- 安装依赖：`python3 -m pip install -r requirements.txt`（Python ≥ 3.10，NumPy）
+- 运行流水线：`python3 run.py --config config/quant_match.json`
+- 独立验收（73 项自动核对，退出码 0 即通过）：`python3 verify_acceptance.py`
+- 单元测试：`python3 -m unittest discover -s tests -v`
+- 查看对比表与推荐：`python3 scripts/show_report.py`
+
+代码位于 `pottery_quant/`（配置校验与错误码、固定种子合成、量化与饱和审计、
+整数分块乘与 FP32 参考、误差与三因归因、扫描推荐、运行存储、端到端编排）；
+全部产物落在 `output/runs/<run_id>/`，运行索引为 `output/runs_index.json`，
+非法配置拒绝记录见 `output/config_rejections.jsonl`。固定种子 `20261204` 下
+验收结果为 73/73 通过、单元测试 10/10 通过。
