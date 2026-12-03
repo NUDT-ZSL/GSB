@@ -1,19 +1,86 @@
-一家法律文献整理机构正在把逐年修订的条文做成版本化文档对象，研究员在文献图里沿条文间的引用与案例关联跳读。新条文发布后，旧版本文档往往被成批请求删除，可这些旧版本还被后续条文、判例和同事收藏引用，一旦直接抹掉，文献图的相邻访问就会断开。存储侧因此需要一套在本地可反复运行的版本删除保护与墓碑延迟回收内核：读入条文版本清单、引用关系、删除请求和墓碑保留期，先判断哪些版本受保护，再置墓碑并按逻辑时刻分批回收，最后核验回收后文献图仍能正常遍历。
+# 法律版本删除保护与墓碑回收内核
 
-任务环境与准备：
-在 WSL Ubuntu 上准备 Python 3 运行环境，使用标准库 sqlite3、json 与 hashlib，不安装额外第三方包。
-在工作区创建空目录，运行随题提供的样本生成器，按固定种子生成条文版本清单、引用邻接表与删除请求事件流文件。
-运行删除保护内核，检查 SQLite 账目库和 JSON 核验报告在工作区内的生成路径。
+本项目实现一个只用 Python 3 标准库的本地内核：解析条文版本链和引用邻接表，裁决删除请求，写入墓碑与可见性快照，按逻辑时刻分批物理回收，并通过文献图邻接遍历逐对象核验。
 
-业务要求：
-1. 解析条文版本对象清单与引用关系邻接表，为每个对象标识当前版本与历史版本，并建立以对象标识为键、按版本序号排列的版本链索引；版本链缺号、当前版本指向多个对象或引用邻接表出现悬空标识时，逐条记录错误并以整数业务码拒绝该对象的链构建。
-2. 针对每条删除请求遍历目标版本的全部入向引用，区分无引用可删除、被快照保护、被协作者引用保护三类裁决，并在裁决结果中列出保护引用来源清单；同一版本同时被两类引用保护时按快照优先归档，裁决结论与保护引用清单写入 SQLite 供跨批次回看。
-3. 对被接受删除的版本写入墓碑标记并更新版本链头部，生成墓碑清单和对应逻辑时刻的可见性快照，快照逐对象记录是否可见及所属当前版本；对象处于墓碑期时邻接遍历不返回其内容，但版本链仍保留指针以便后续回收。
-4. 按墓碑保留期与每批回收上限推进延迟物理回收，过期的无保护墓碑才进入本批候选，每批输出回收对象清单、释放对象数与剩余墓碑数；同一逻辑时刻的回收批次不重复处理已回收对象，批次推进结果持久化到 SQLite 以支持中断后续跑。
-5. 回收完成后，以文献图邻接遍历逐对象核验：被快照保护或协作者引用保护的版本仍可读取内容，已回收对象在遍历中只返回缺失标记且不悬挂版本链指针；核验报告逐对象记录核验结果并与回收前可见性快照比对，出现不一致时输出差异明细。
-6. 提供确定性条文引用与删除事件生成器，按固定种子生成含跨版本引用、案例关联、协作者收藏和连续删除请求的样本，并内嵌按引用方向独立计算的受保护集合；生成的样本与真值以 JSON 文件写入工作区，重复运行得到相同内容。
-7. 实现独立的引用保护参考实现，对每条删除请求重新计算受保护版本集合并与主裁决逐请求比对，输出差异清单定位错误分支；该参考实现只依据输入清单和引用邻接表计算，不调用主裁决模块。
-8. 把墓碑清单、每批回收账目和逐对象可见性核验结果持久化到 SQLite，提供按删除请求编号、逻辑时刻和对象标识查询历史的接口，并在每次回收批次提交后刷新当前可见性视图供研究员回看。
+## 快速运行
 
-验收：
-以生成器内嵌的受保护集合真值与独立参考实现逐请求核对裁决分支，再逐对象比对回收后可见性与文献图邻接遍历结果。
+```bash
+python3 -m legal_deletion generate --seed 20261204 --out data
+python3 -m legal_deletion run --data-dir data --out output --retention 2 --batch-size 2
+```
+
+也可以一次完成生成、裁决、回收和核验：
+
+```bash
+python3 -m legal_deletion all --seed 20261204 --data-dir data --out output
+```
+
+主要产物：
+
+- `data/version_objects.json`：条文/判例版本对象清单
+- `data/reference_adjacency.json`：`source_version_id -> target_version_id` 引用邻接表
+- `data/deletion_requests.json`：连续删除请求与默认保留期
+- `data/protected_truth.json`：生成器按入向引用独立计算的保护真值
+- `data/manifest.json`：确定性样本摘要
+- `output/ledger.sqlite`：裁决、墓碑、回收批次、快照、核验和当前可见性的 SQLite 账本
+- `output/verification_report.json`：逐对象与逐版本核验报告及差异明细
+- `output/adjudication_comparison.json`：内嵌真值、独立参考实现与主裁决的逐请求比对
+- `output/tombstones.json`、`output/reclamation_batches.json`、`output/visibility_snapshots.json`
+
+重复运行生成器会得到字节一致的 JSON 文件。
+
+## 裁决规则
+
+主裁决遍历目标版本的全部入向引用：
+
+- 无入向引用：`deletable`，裁决码 `0`
+- 含快照/跨版本/判例类引用：`protected_snapshot`，裁决码 `1`
+- 仅含协作者收藏/书签类引用：`protected_collaborator`，裁决码 `2`
+
+两类引用同时存在时按快照优先，但保护引用清单仍列出两类全部来源。裁决及来源写入 `deletion_requests` 表。
+
+接受删除后写入 `tombstones` 表并更新对象版本链头部；墓碑期遍历返回缺失标记且不暴露内容，版本链指针保留到物理回收。回收时在同一事务内解除指针、清空内容、写入批次账目并刷新 `current_visibility` 表/`current_visibility_live` 视图。
+
+## 链构建业务码
+
+拒绝链构建的错误逐条写入 `build_errors` 表，错误码均为整数：
+
+| 错误码 | 名称 |
+|---|---|
+| 2001 | `version_chain_gap` |
+| 2002 | `multiple_current_versions` |
+| 2003 | `dangling_reference` |
+| 2004 | `duplicate_version_id` |
+| 2005 | `invalid_version_number` |
+| 2006 | `current_version_not_found` |
+| 2007 | `empty_document` |
+| 2008 | `deletion_target_not_found` |
+
+有错误的文档不会进入可执行版本链索引；悬空引用会拒绝已知端点所属对象的链。
+
+## 历史查询
+
+```bash
+python3 -m legal_deletion query --db output/ledger.sqlite --request DEL-000005
+python3 -m legal_deletion query --db output/ledger.sqlite --logical-time 17
+python3 -m legal_deletion query --db output/ledger.sqlite --object LAW-005
+```
+
+查询结果会收窄到对应请求、逻辑时刻或对象，并同时返回相关裁决、墓碑、可见性快照、回收批次和核验条目。
+
+## 中断续跑与单批回收
+
+```bash
+python3 -m legal_deletion run --data-dir data --out output --resume
+python3 -m legal_deletion reclaim --db output/ledger.sqlite --logical-time 18 --batch-size 1
+```
+
+续跑要求输入摘要与账本中的摘要一致。同一逻辑时刻重复回收时只会看到尚未回收的墓碑，已回收版本不会再次进入候选。
+
+## 测试
+
+```bash
+python3 -m unittest discover -v
+```
+
+测试覆盖链缺号/悬空引用/多当前版本、快照优先、独立参考实现、同逻辑时刻批次去重、墓碑隐藏内容、回收后缺失标记与指针解除、确定性生成、SQLite 查询和续跑。
