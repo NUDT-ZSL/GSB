@@ -1,0 +1,566 @@
+{
+  "ok": true,
+  "comparison": {
+    "student_id": "STU-DEMO-01",
+    "job_id": "JOB_DA",
+    "job_name": "数据分析师",
+    "confidence_threshold": 0.6,
+    "old_snapshot": {
+      "snapshot_id": "SNAP-V1",
+      "version_label": "v1-基线快照"
+    },
+    "new_snapshot": {
+      "snapshot_id": "SNAP-V2",
+      "version_label": "v2-需求修订快照"
+    },
+    "edge_changes": [
+      {
+        "change_id": "EC-01",
+        "kind": "dependency_edge_added",
+        "edge_type": "dependency",
+        "edge_id": "DE-17",
+        "summary": "新增依赖边 DE-17：S_MATH → S_STAT（来源 expert_review）",
+        "after": {
+          "id": "DE-17",
+          "prerequisite": "S_MATH",
+          "successor": "S_STAT",
+          "source": "expert_review",
+          "note": "v2 新增：专家复核认为统计学入门也需要概率基础；该边使 S_STAT 的前置闭包包含不在任何职位需求中的 S_MATH。",
+          "locked": false
+        }
+      },
+      {
+        "change_id": "EC-02",
+        "kind": "dependency_edge_added",
+        "edge_type": "dependency",
+        "edge_id": "DE-18",
+        "summary": "新增依赖边 DE-18：S_VIZ → S_DATA_STORY（来源 curriculum_standard）",
+        "after": {
+          "id": "DE-18",
+          "prerequisite": "S_VIZ",
+          "successor": "S_DATA_STORY",
+          "source": "curriculum_standard",
+          "note": "v2 新增：数据可视化之后学习数据故事讲述与业务汇报。",
+          "locked": false
+        }
+      },
+      {
+        "change_id": "EC-03",
+        "kind": "dependency_edge_removed",
+        "edge_type": "dependency",
+        "edge_id": "DE-16",
+        "summary": "移除依赖边 DE-16：S_JS → S_DASH（来源 expert_review）",
+        "before": {
+          "id": "DE-16",
+          "prerequisite": "S_JS",
+          "successor": "S_DASH",
+          "source": "expert_review",
+          "note": "专家复核：定制仪表盘的交互组件需要 JavaScript；该边使数据分析师路径跨职位引入 S_JS。",
+          "locked": false
+        }
+      },
+      {
+        "change_id": "EC-04",
+        "kind": "demand_edge_added",
+        "edge_type": "demand",
+        "edge_id": "QE-DA-STORY",
+        "job": "JOB_DA",
+        "skill": "S_DATA_STORY",
+        "summary": "新增需求边 QE-DA-STORY：职位 JOB_DA 要求技能 S_DATA_STORY，原始计数 34",
+        "after": {
+          "id": "QE-DA-STORY",
+          "job": "JOB_DA",
+          "skill": "S_DATA_STORY",
+          "raw_count": 34,
+          "source": "job_posting_agg",
+          "note": "v2 新增需求边：业务汇报与数据故事讲述在分析师 JD 中频繁出现。"
+        },
+        "requirement_after": {
+          "job": "JOB_DA",
+          "skill": "S_DATA_STORY",
+          "required_level": 3,
+          "source": "job_spec_v2",
+          "note": "v2 新增：能面向业务层完成数据叙事与汇报。"
+        }
+      },
+      {
+        "change_id": "EC-05",
+        "kind": "demand_edge_removed",
+        "edge_type": "demand",
+        "edge_id": "QE-DA-LLM",
+        "job": "JOB_DA",
+        "skill": "S_LLM",
+        "summary": "移除需求边 QE-DA-LLM：职位 JOB_DA 不再要求技能 S_LLM（原原始计数 1）",
+        "before": {
+          "id": "QE-DA-LLM",
+          "job": "JOB_DA",
+          "skill": "S_LLM",
+          "raw_count": 1,
+          "source": "single_job_posting",
+          "note": "仅在 1 条新兴职位样本中孤立出现 1 次，低于 min_support=5，按规则降权保留。"
+        },
+        "requirement_before": {
+          "job": "JOB_DA",
+          "skill": "S_LLM",
+          "required_level": 1,
+          "source": "job_spec_v1",
+          "note": "会用 AI 工具提效即可，新兴要求。"
+        }
+      },
+      {
+        "change_id": "EC-06",
+        "kind": "demand_edge_changed",
+        "edge_type": "demand",
+        "edge_id": "QE-DA-DASH",
+        "job": "JOB_DA",
+        "skill": "S_DASH",
+        "summary": "需求边 QE-DA-DASH（JOB_DA/S_DASH）原始计数 22 → 70",
+        "changed_fields": {
+          "raw_count": {
+            "before": 22,
+            "after": 70
+          }
+        },
+        "before": {
+          "id": "QE-DA-DASH",
+          "job": "JOB_DA",
+          "skill": "S_DASH",
+          "raw_count": 22,
+          "source": "job_posting_agg",
+          "note": "仪表盘/BI 原始提及计数。"
+        },
+        "after": {
+          "id": "QE-DA-DASH",
+          "job": "JOB_DA",
+          "skill": "S_DASH",
+          "raw_count": 70,
+          "source": "job_posting_agg",
+          "note": "v2 计数由 22 上调至 70：仪表盘/BI 岗位需求显著增强。"
+        }
+      }
+    ],
+    "metadata_changes": [
+      {
+        "change_id": "MD-01",
+        "kind": "dependency_edge_note_changed",
+        "edge_type": "dependency",
+        "edge_id": "DE-07",
+        "summary": "依赖边 DE-07 的说明文本变化（不影响图计算）",
+        "before": {
+          "note": "历史共学挖掘给出的反向边（学员常先学 Pandas 再补 SQL），与 DE-02 构成环。"
+        },
+        "after": {
+          "note": "历史共学挖掘给出的反向边（学员常先学 Pandas 再补 SQL），与 DE-02 构成环；v2 仍由破环规则移除本边。"
+        }
+      },
+      {
+        "change_id": "MD-02",
+        "kind": "dependency_edge_note_changed",
+        "edge_type": "dependency",
+        "edge_id": "DE-09",
+        "summary": "依赖边 DE-09 的说明文本变化（不影响图计算）",
+        "before": {
+          "note": "专家复核：调用 AI 分析工具的 API/脚本需要 Python 基础。"
+        },
+        "after": {
+          "note": "专家复核：调用 AI 分析工具的 API/脚本需要 Python 基础（v2 中 S_LLM 已不是职位需求技能，边保留在图中）。"
+        }
+      }
+    ],
+    "recommendation_diff": {
+      "old_sequence": [
+        "S_SQL",
+        "S_PANDAS",
+        "S_VIZ",
+        "S_CSS",
+        "S_JS",
+        "S_DASH",
+        "S_STAT",
+        "S_LLM"
+      ],
+      "new_sequence": [
+        "S_SQL",
+        "S_PANDAS",
+        "S_VIZ",
+        "S_DASH",
+        "S_DATA_STORY"
+      ],
+      "added_recommendations": [
+        {
+          "skill_id": "S_DATA_STORY",
+          "skill_name": "数据故事讲述",
+          "new_position": 5,
+          "confidence_score": 0.4278,
+          "needs_manual_review": true,
+          "structural_cause": "新版本快照中 S_DATA_STORY 进入推荐路径（位置 5）；新增依赖边 DE-18：S_VIZ → S_DATA_STORY（来源 curriculum_standard）；新增需求边 QE-DA-STORY：职位 JOB_DA 要求技能 S_DATA_STORY，原始计数 34",
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-04",
+              "summary": "新增需求边 QE-DA-STORY：职位 JOB_DA 要求技能 S_DATA_STORY，原始计数 34",
+              "kind": "demand_edge_added"
+            },
+            {
+              "change_id": "EC-02",
+              "summary": "新增依赖边 DE-18：S_VIZ → S_DATA_STORY（来源 curriculum_standard）",
+              "kind": "dependency_edge_added"
+            }
+          ]
+        }
+      ],
+      "removed_recommendations": [
+        {
+          "skill_id": "S_CSS",
+          "skill_name": "CSS 样式",
+          "old_position": 4,
+          "structural_cause": "S_CSS 旧版并非目标职位直接缺口，而是作为某缺口的前置进入路径；新版本依赖边变化使前置闭包收缩，它不再被任何可路径化缺口需要。",
+          "cause_type": "prerequisite_chain_changed",
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-03",
+              "summary": "移除依赖边 DE-16：S_JS → S_DASH（来源 expert_review）",
+              "kind": "dependency_edge_removed"
+            }
+          ]
+        },
+        {
+          "skill_id": "S_JS",
+          "skill_name": "JavaScript 编程",
+          "old_position": 5,
+          "structural_cause": "S_JS 旧版并非目标职位直接缺口，而是作为某缺口的前置进入路径；新版本依赖边变化使前置闭包收缩，它不再被任何可路径化缺口需要。",
+          "cause_type": "prerequisite_chain_changed",
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-03",
+              "summary": "移除依赖边 DE-16：S_JS → S_DASH（来源 expert_review）",
+              "kind": "dependency_edge_removed"
+            }
+          ]
+        },
+        {
+          "skill_id": "S_STAT",
+          "skill_name": "统计学基础",
+          "old_position": 7,
+          "structural_cause": "S_STAT 在新版本中变为阻塞缺口：缺口 S_STAT（统计学基础，严重度 0.3650，缺口排序第 6）存在无法满足的前置：S_MATH（数学基础（概率与线代））。这些前置技能不在任何职位的技能要求清单中，且学员自评未达掌握阈值 3；按内核规则该缺口不能进入学习路径，需研究员人工决定是否补充通识基础或调整图边。",
+          "cause_type": "gap_became_blocked",
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-01",
+              "summary": "新增依赖边 DE-17：S_MATH → S_STAT（来源 expert_review）",
+              "kind": "dependency_edge_added"
+            }
+          ]
+        },
+        {
+          "skill_id": "S_LLM",
+          "skill_name": "AI 辅助分析工具",
+          "old_position": 8,
+          "structural_cause": "S_LLM 旧版是目标职位缺口，但其需求边（QE-DA-LLM）与要求清单条目在新版本被整体移除，不再是目标职位缺口。",
+          "cause_type": "demand_edge_removed",
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-05",
+              "summary": "移除需求边 QE-DA-LLM：职位 JOB_DA 不再要求技能 S_LLM（原原始计数 1）",
+              "kind": "demand_edge_removed"
+            }
+          ]
+        }
+      ],
+      "order_changes": [
+        {
+          "skill_id": "S_DASH",
+          "skill_name": "仪表盘与 BI 开发",
+          "old_position": 6,
+          "new_position": 4,
+          "position_delta": -2,
+          "causal_edge_changes": [
+            {
+              "change_id": "EC-03",
+              "summary": "移除依赖边 DE-16：S_JS → S_DASH（来源 expert_review）",
+              "kind": "dependency_edge_removed"
+            }
+          ]
+        }
+      ]
+    },
+    "counterfactual_replays": [
+      {
+        "change_id": "EC-01",
+        "kind": "dependency_edge_added",
+        "summary": "新增依赖边 DE-17：S_MATH → S_STAT（来源 expert_review）",
+        "counterfactual_effect": {
+          "added": [],
+          "removed": [
+            "S_STAT"
+          ],
+          "order_changed": [
+            {
+              "skill_id": "S_LLM",
+              "old_position": 8,
+              "new_position": 7
+            }
+          ]
+        }
+      },
+      {
+        "change_id": "EC-02",
+        "kind": "dependency_edge_added",
+        "summary": "新增依赖边 DE-18：S_VIZ → S_DATA_STORY（来源 curriculum_standard）",
+        "counterfactual_effect": {
+          "added": [],
+          "removed": [],
+          "order_changed": []
+        }
+      },
+      {
+        "change_id": "EC-03",
+        "kind": "dependency_edge_removed",
+        "summary": "移除依赖边 DE-16：S_JS → S_DASH（来源 expert_review）",
+        "counterfactual_effect": {
+          "added": [],
+          "removed": [
+            "S_CSS",
+            "S_JS"
+          ],
+          "order_changed": [
+            {
+              "skill_id": "S_DASH",
+              "old_position": 6,
+              "new_position": 4
+            },
+            {
+              "skill_id": "S_STAT",
+              "old_position": 7,
+              "new_position": 5
+            },
+            {
+              "skill_id": "S_LLM",
+              "old_position": 8,
+              "new_position": 6
+            }
+          ]
+        }
+      },
+      {
+        "change_id": "EC-04",
+        "kind": "demand_edge_added",
+        "summary": "新增需求边 QE-DA-STORY：职位 JOB_DA 要求技能 S_DATA_STORY，原始计数 34",
+        "counterfactual_effect": {
+          "added": [
+            "S_DATA_STORY"
+          ],
+          "removed": [],
+          "order_changed": [
+            {
+              "skill_id": "S_LLM",
+              "old_position": 8,
+              "new_position": 9
+            }
+          ]
+        }
+      },
+      {
+        "change_id": "EC-05",
+        "kind": "demand_edge_removed",
+        "summary": "移除需求边 QE-DA-LLM：职位 JOB_DA 不再要求技能 S_LLM（原原始计数 1）",
+        "counterfactual_effect": {
+          "added": [],
+          "removed": [
+            "S_LLM"
+          ],
+          "order_changed": []
+        }
+      },
+      {
+        "change_id": "EC-06",
+        "kind": "demand_edge_changed",
+        "summary": "需求边 QE-DA-DASH（JOB_DA/S_DASH）原始计数 22 → 70",
+        "counterfactual_effect": {
+          "added": [],
+          "removed": [],
+          "order_changed": []
+        }
+      }
+    ],
+    "old_path_summary": [
+      {
+        "position": 1,
+        "skill_id": "S_SQL",
+        "skill_name": "SQL 查询",
+        "confidence_score": 1.0,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 2,
+        "skill_id": "S_PANDAS",
+        "skill_name": "Pandas 数据处理",
+        "confidence_score": 0.9222,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 3,
+        "skill_id": "S_VIZ",
+        "skill_name": "数据可视化",
+        "confidence_score": 0.8444,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 4,
+        "skill_id": "S_CSS",
+        "skill_name": "CSS 样式",
+        "confidence_score": 0.65,
+        "needs_manual_review": false,
+        "is_target_job_gap": false
+      },
+      {
+        "position": 5,
+        "skill_id": "S_JS",
+        "skill_name": "JavaScript 编程",
+        "confidence_score": 0.65,
+        "needs_manual_review": false,
+        "is_target_job_gap": false
+      },
+      {
+        "position": 6,
+        "skill_id": "S_DASH",
+        "skill_name": "仪表盘与 BI 开发",
+        "confidence_score": 0.7667,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 7,
+        "skill_id": "S_STAT",
+        "skill_name": "统计学基础",
+        "confidence_score": 0.8833,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 8,
+        "skill_id": "S_LLM",
+        "skill_name": "AI 辅助分析工具",
+        "confidence_score": 0.4889,
+        "needs_manual_review": true,
+        "is_target_job_gap": true
+      }
+    ],
+    "new_path_summary": [
+      {
+        "position": 1,
+        "skill_id": "S_SQL",
+        "skill_name": "SQL 查询",
+        "confidence_score": 1.0,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 2,
+        "skill_id": "S_PANDAS",
+        "skill_name": "Pandas 数据处理",
+        "confidence_score": 0.9222,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 3,
+        "skill_id": "S_VIZ",
+        "skill_name": "数据可视化",
+        "confidence_score": 0.8056,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 4,
+        "skill_id": "S_DASH",
+        "skill_name": "仪表盘与 BI 开发",
+        "confidence_score": 0.8833,
+        "needs_manual_review": false,
+        "is_target_job_gap": true
+      },
+      {
+        "position": 5,
+        "skill_id": "S_DATA_STORY",
+        "skill_name": "数据故事讲述",
+        "confidence_score": 0.4278,
+        "needs_manual_review": true,
+        "is_target_job_gap": true
+      }
+    ],
+    "old_blocked_gaps": [
+      {
+        "skill_id": "S_ML",
+        "skill_name": "机器学习基础",
+        "severity": 0.39269912,
+        "gap_rank_in_severity": 4,
+        "pathable": false,
+        "block_reason": "缺口 S_ML（机器学习基础，严重度 0.3927，缺口排序第 4）存在无法满足的前置：S_MATH（数学基础（概率与线代））。这些前置技能不在任何职位的技能要求清单中，且学员自评未达掌握阈值 3；按内核规则该缺口不能进入学习路径，需研究员人工决定是否补充通识基础或调整图边。",
+        "blocking_prerequisites": [
+          {
+            "skill_id": "S_MATH",
+            "skill_name": "数学基础（概率与线代）",
+            "self_level": null,
+            "status": "not_mastered",
+            "why_blocking": "该前置技能不在任何职位的技能要求清单中，且学员未达到掌握阈值"
+          }
+        ],
+        "dependency_chains": [
+          [
+            "S_MATH",
+            "S_ML"
+          ]
+        ]
+      }
+    ],
+    "new_blocked_gaps": [
+      {
+        "skill_id": "S_ML",
+        "skill_name": "机器学习基础",
+        "severity": 0.39025424,
+        "gap_rank_in_severity": 4,
+        "pathable": false,
+        "block_reason": "缺口 S_ML（机器学习基础，严重度 0.3903，缺口排序第 4）存在无法满足的前置：S_MATH（数学基础（概率与线代））。这些前置技能不在任何职位的技能要求清单中，且学员自评未达掌握阈值 3；按内核规则该缺口不能进入学习路径，需研究员人工决定是否补充通识基础或调整图边。",
+        "blocking_prerequisites": [
+          {
+            "skill_id": "S_MATH",
+            "skill_name": "数学基础（概率与线代）",
+            "self_level": null,
+            "status": "not_mastered",
+            "why_blocking": "该前置技能不在任何职位的技能要求清单中，且学员未达到掌握阈值"
+          }
+        ],
+        "dependency_chains": [
+          [
+            "S_MATH",
+            "S_ML"
+          ]
+        ]
+      },
+      {
+        "skill_id": "S_STAT",
+        "skill_name": "统计学基础",
+        "severity": 0.36504237,
+        "gap_rank_in_severity": 6,
+        "pathable": false,
+        "block_reason": "缺口 S_STAT（统计学基础，严重度 0.3650，缺口排序第 6）存在无法满足的前置：S_MATH（数学基础（概率与线代））。这些前置技能不在任何职位的技能要求清单中，且学员自评未达掌握阈值 3；按内核规则该缺口不能进入学习路径，需研究员人工决定是否补充通识基础或调整图边。",
+        "blocking_prerequisites": [
+          {
+            "skill_id": "S_MATH",
+            "skill_name": "数学基础（概率与线代）",
+            "self_level": null,
+            "status": "not_mastered",
+            "why_blocking": "该前置技能不在任何职位的技能要求清单中，且学员未达到掌握阈值"
+          }
+        ],
+        "dependency_chains": [
+          [
+            "S_MATH",
+            "S_STAT"
+          ]
+        ]
+      }
+    ]
+  }
+}
