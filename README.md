@@ -17,3 +17,17 @@
 
 验收：
 固定种子重跑核对各配置验证损失与域名困惑度排序一致，并确认异常域名困惑度显著高于正常域名。
+
+---
+
+## 实现交付
+
+完整离线流水线已实现，使用说明与架构见 `docs_usage.md`。
+
+- 一键运行：`python main.py run-all --fresh`
+- 验收检查：`python main.py verify`
+- 梯度检验：`python tests/test_gradients.py`
+- 对比报告：`results/reports/comparison_report.md`
+- 候选清单：`results/metrics/candidates_<实验>.csv`
+
+仅依赖 NumPy 与 Python 标准库，无任何网络调用；固定种子下跨进程逐字节复现。

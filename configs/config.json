@@ -1,0 +1,63 @@
+{
+  "seed": 20261204,
+  "paths": {
+    "query_log": "results/data/query_log.txt",
+    "labels": "results/data/labels.csv",
+    "drop_report": "results/data/drop_report.json",
+    "features": "results/data/domain_features.csv",
+    "prepared": "results/data/prepared.npz",
+    "checkpoint_dir": "results/checkpoints",
+    "metric_dir": "results/metrics",
+    "report_dir": "results/reports"
+  },
+  "generator": {
+    "n_log_domains": 600,
+    "normal_fraction": 0.62,
+    "n_eval_normal": 30,
+    "n_eval_anomaly": 30,
+    "n_illegal_lines": 14,
+    "n_oov_lines": 6,
+    "legal_chars": "abcdefghijklmnopqrstuvwxyz0123456789.-",
+    "illegal_chars": "_/ ",
+    "oov_chars": "zq",
+    "anomaly_alphabet": "abcdefghijklmnoprstuvwxy0123456789",
+    "normal_prefixes": ["mail", "vpn", "portal", "hr", "git", "jenkins", "wiki", "jira", "erp", "crm", "intranet", "pay", "cdn", "cloud", "office", "shop", "auth", "sso", "db", "monitor", "log", "repo", "build", "api", "app", "web", "file", "print", "ns", "proxy"],
+    "org_words": ["acme", "globex", "initech", "umbrella", "stark", "wayne", "wonka", "hooli", "vandelay", "soylent", "cyberdyne", "dharma", "masrani", "apex", "northwind", "contoso", "fabrikam", "tailspin"],
+    "region_words": ["cn", "us", "eu", "asia", "hb", "bj", "sh", "hn", "sd"],
+    "tlds": [".com", ".net", ".org", ".cn", ".io", ".co", ".local", ".corp", ".net.cn", ".com.cn"],
+    "anomaly_tlds": [".com", ".net", ".org", ".cn", ".io", ".top", ".info", ".tv", ""],
+    "anomaly_min_len": 9,
+    "anomaly_max_len": 24
+  },
+  "data": {
+    "split": {"train": 0.7, "val": 0.15, "test": 0.15},
+    "vocab_min_freq": 1,
+    "vocab_chars": "abcdefghijklmnoprstuvwxy0123456789.-",
+    "max_domain_len": 64
+  },
+  "model": {
+    "embed_dim": 32,
+    "n_heads": 4,
+    "ff_dim": 64,
+    "n_layers": 2,
+    "dropout": 0.0,
+    "ln_eps": 1e-5
+  },
+  "train": {
+    "batch_size": 32,
+    "epochs": 8,
+    "learning_rate": 0.01,
+    "adam_betas": [0.9, 0.999],
+    "adam_eps": 1e-8,
+    "grad_clip": 5.0
+  },
+  "scoring": {
+    "k": 1
+  },
+  "experiments": [
+    {"name": "k1_w16",   "window": 16, "k_list": [1]},
+    {"name": "k13_w16",  "window": 16, "k_list": [1, 3]},
+    {"name": "k1_w32",   "window": 32, "k_list": [1]},
+    {"name": "k13_w32",  "window": 32, "k_list": [1, 3]}
+  ]
+}
