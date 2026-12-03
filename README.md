@@ -17,3 +17,71 @@
 
 验收：
 以构造工况核对窗口统计、三档分级、门禁放行与拦截清单，并验证快照恢复后裁决逐字段一致。
+
+---
+
+# 实现说明与运行方式
+
+本目录实现了上述完整流程，**仅使用 Python 3 标准库**（`sqlite3`、`json`、`argparse`、`random`、`dataclasses`、`hashlib`、`collections`、`datetime` 等），无需安装任何第三方包。
+
+## 目录结构
+
+- `station_pipeline.py`：入口脚本（不带子命令时等价于 `run`）。
+- `station_core/model.py`：统一观测模型、响应码归一、固件版本/超时标记解析、三档等级常量。
+- `station_core/timeutil.py`：秒级 epoch / 毫秒 epoch / ISO-8601 逻辑时刻归一。
+- `station_core/config.py`：阈值配置加载、阈值变更时刻分段解析、门禁参数。
+- `station_core/generator.py`：固定种子样本生成器（终端清单、12 个实例的逐时刻异构记录、重复/冲突/畸形注入、依赖声明、交接请求）。
+- `station_core/normalize.py`：三种固件方言（`1.x` 秒+毫秒、`2.x` 毫秒时间戳+微秒时延、`3.x` ISO+毫秒）字段改名与单位换算，错误清单（行号+终端标识）。
+- `station_core/dedup.py`：按 `(实例, 逻辑时刻)` 分组，按“固件版本优先级 → 响应码严重度 → 超时 → 时延 → 行号”确定性保留唯一记录并输出弃用理由。
+- `station_core/windows.py`：滑动窗口统计（连续失败、超时占比、响应码分布）与跨阈值变更时刻的分段统计、边界输出。
+- `station_core/grading.py`：健康/降级/不健康三档定级与阈值比较明细；两指标触及不同档边界时取更严重档。
+- `station_core/gate.py`：沿依赖声明收集存储/鉴权等级，按门禁等级与等待时限裁决放行/拦截；交接请求按提交顺序调度（即时/排队/拦截）。
+- `station_core/storage.py`：SQLite 自动建表（健康状态各表 + 版本化 `snapshots` 表），快照整体替换前强制版本号单调递增。
+- `station_core/pipeline.py`：端到端编排、快照载荷构建、恢复与不变量校验、两次运行指纹比对。
+- `station_core/verify.py`：独立校验入口（36 项断言）。
+- `config/thresholds.json`：窗口大小、三档边界、阈值变更时刻表（`2026-12-03T08:01:00+08:00` 由 t-v1 切换到 t-v2）与门禁（要求 `degraded`、等待 60s、评估时刻 08:02:50）。
+
+## 运行命令
+
+```bash
+# 1) 全流程：参数依次为样本种子、阈值配置、快照文件路径（另有 --db/--outdir 可选）
+python3 station_pipeline.py run --seed 42 \
+    --config config/thresholds.json \
+    --snapshot output/snapshot.json \
+    --db data/station_state.db --outdir output
+
+# 也支持不带 run 子命令的直接形式：
+python3 station_pipeline.py --seed 42 --config config/thresholds.json --snapshot output/snapshot.json
+
+# 也支持按“种子 配置 快照”顺序的位置参数：
+python3 station_pipeline.py run 42 config/thresholds.json output/snapshot.json
+
+# 2) 独立校验：两次运行逐字段比对 + 人工构造工况复算 + 快照单调/恢复一致性（36 项）
+python3 station_pipeline.py verify
+
+# 3) 模拟中断重启：从 SQLite 最新快照恢复裁决并校验不变量、快照文件逐字段一致
+python3 station_pipeline.py restore
+```
+
+首次运行自动创建 `data/station_state.db` 与全部表；每次 `run` 在 `snapshots` 表追加一个单调递增版本的整体快照，并把同一载荷写到 `--snapshot` JSON 文件。
+
+## 主要产物（`output/`）
+
+- `normalization_errors.json`：缺失/非法记录错误清单（含全局行号、批次、终端标识与原因）。
+- `dedup_dropped.json` / `dedup_groups.json`：被弃记录判定理由与同刻组裁决摘要。
+- `window_stats.json`：每个实例逐时刻窗口统计、所用边界与阈值变更分段。
+- `grades.json`：逐时刻三档分级、阈值比较明细与分段分级。
+- `gate_decisions.json`：逐接收实例门禁裁决、依赖就绪时刻、拦截原因与等待剩余时限。
+- `handover_queue.json`：按提交顺序排序的交接请求结论（`scheduled` / `queued` / `blocked`）与可调度集合。
+- `samples_seed42.json`：内置生成器产出的完整样本（终端、批次原始记录、依赖声明、请求）。
+- `snapshot.json`：版本化快照文件；`report.md`：管理员可读报告；`verify_report.json`：校验结果。
+
+## 内置剧本（种子 42，确定性）
+
+- 6 个接收实例中 `recv-east-01`、`recv-west-02`、`recv-central-05` 依赖在等待时限内达到 `degraded`，放行；其中多条交接请求提交早于放行时刻，给出排队结论。
+- `recv-north-03` 拉起时恰逢 `store-primary` 恢复，其首次达到降级的时刻晚于等待截止，超时拦截。
+- `recv-south-04` 依赖全程不健康的 `auth-broken`，拦截。
+- `recv-harbor-06` 在 `store-cold` 仍处不健康恢复中被拉起，评估时刻尚在等待窗内，拦截并给出 45s 剩余时限。
+- 样本含 10 条畸形/缺失记录（全部入错误清单并跳过）、9 条同刻弃用记录（完全重复、固件优先级冲突、同固件严重度冲突、超时标记冲突、高版本固件覆盖严重记录、种子补传）。
+
+`python3 station_pipeline.py verify` 中的人工构造工况独立复算了窗口计数/连续失败/超时占比/码分布、阈值跨变更分段、三档取严、去重裁决、门禁放行/超时/等待剩余、FIFO 排队与快照恢复逐字段一致；全部通过时退出码为 0。
