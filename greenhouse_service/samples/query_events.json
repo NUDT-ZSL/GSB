@@ -1,0 +1,41 @@
+{
+  "seed": 42,
+  "events": [
+    {
+      "seq": 1,
+      "type": "submit",
+      "statement_id": "STMT-101",
+      "sql": "SELECT block_id, variety, AVG(yield_kg) AS avg_yield, AVG(moisture_pct) AS avg_moisture FROM trial_records WHERE moisture_pct >= 12 GROUP BY block_id, variety ORDER BY block_id, avg_yield DESC"
+    },
+    {
+      "seq": 2,
+      "type": "cancel",
+      "statement_id": "STMT-101",
+      "logical_time": 2
+    },
+    {
+      "seq": 3,
+      "type": "submit",
+      "statement_id": "STMT-102",
+      "sql": "SELECT block_id, variety, AVG(yield_kg) AS avg_yield, AVG(moisture_pct) AS avg_moisture, RANK() OVER (PARTITION BY block_id ORDER BY AVG(yield_kg) DESC) AS yield_rank FROM trial_records WHERE moisture_pct >= 12 GROUP BY block_id, variety ORDER BY block_id, yield_rank"
+    },
+    {
+      "seq": 4,
+      "type": "cancel",
+      "statement_id": "STMT-102",
+      "logical_time": 17
+    },
+    {
+      "seq": 5,
+      "type": "submit",
+      "statement_id": "STMT-103",
+      "sql": "SELECT block_id, variety, AVG(yield_kg) AS avg_yield, AVG(moisture_pct) AS avg_moisture FROM trial_records WHERE yield_kg >= 20 GROUP BY block_id, variety ORDER BY block_id, variety"
+    },
+    {
+      "seq": 6,
+      "type": "cancel",
+      "statement_id": "STMT-103",
+      "logical_time": 22
+    }
+  ]
+}
