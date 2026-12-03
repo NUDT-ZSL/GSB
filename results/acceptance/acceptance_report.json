@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-12-03T22:26:59+00:00",
+  "generator_seed": 20261204,
+  "config_key_snapshot": {
+    "seed_ratio": 0.06,
+    "propagation_tol": 1e-06,
+    "propagation_max_iter": 300,
+    "pseudo_rounds": 3,
+    "conf_min": 0.35,
+    "disagree_max": 0.22
+  },
+  "all_passed": true,
+  "failed_checks": [],
+  "checks": [
+    {
+      "check": "propagation_score_rank_vs_truth",
+      "passed": true,
+      "critical": true,
+      "value": 0.94976,
+      "threshold": ">= 0.85",
+      "description": "传播期望成熟度序号与生成器连续成熟度潜变量的 Spearman 秩相关"
+    },
+    {
+      "check": "propagation_argmax_accuracy_vs_truth",
+      "passed": true,
+      "critical": true,
+      "value": 0.881561,
+      "threshold": ">= 0.8",
+      "description": "传播 argmax 类别与内嵌真值一致的比例（全部分块，仅用于验收核对）"
+    },
+    {
+      "check": "pseudo_label_precision_vs_truth",
+      "passed": true,
+      "critical": true,
+      "value": {
+        "accepted": 709,
+        "correct": 689,
+        "precision": 0.971791
+      },
+      "threshold": "precision >= 0.9 且采纳数 >= 30",
+      "description": "逐轮采纳伪标签类别与内嵌真值的准确率（伪标签纯度）"
+    },
+    {
+      "check": "boundary_samples_low_confidence_rejection",
+      "passed": true,
+      "critical": true,
+      "value": {
+        "true_boundary_in_pool": 353,
+        "never_accepted": 258,
+        "rejection_rate": 0.730878,
+        "boundary_band_width": 0.04,
+        "low_conf_rule_reject_records": 774
+      },
+      "threshold": "边界样本最终剔除率 >= 0.7",
+      "description": "潜变量落在阈值附近的边界分块应主要被低置信/高分歧规则剔除"
+    },
+    {
+      "check": "pseudo_label_gain_over_seed_baseline",
+      "passed": true,
+      "critical": true,
+      "value": {
+        "baseline_seed_only_accuracy": 0.882155,
+        "pseudo_augmented_accuracy": 0.89899,
+        "gain": 0.016835,
+        "holdout_size": 297,
+        "accepted_pseudo": 638
+      },
+      "threshold": "gain >= 0.0",
+      "description": "同一样本同一留出集上，伪标签增强分类器相对仅种子基线的准确率收益"
+    }
+  ],
+  "headline_metrics": {
+    "prop_spearman_rho": 0.94976,
+    "prop_accuracy": 0.881561,
+    "pseudo_precision": 0.971791,
+    "boundary_rejection_rate": 0.730878,
+    "baseline_accuracy": 0.882155,
+    "pseudo_accuracy": 0.89899,
+    "gain": 0.016835
+  }
+}
