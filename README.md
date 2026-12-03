@@ -17,3 +17,109 @@
 
 验收：
 以固定种子样本核对分块覆盖完整无重叠，与整块参考实现逐元素比对激活与重排最大误差，并验证尾部余量块与报告可复现。
+
+---
+
+## 工作台使用说明
+
+### 环境
+
+项目仅依赖 Python 3.10+ 与 NumPy：
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+### 快速运行
+
+默认配置会生成 97 个残基、48 维嵌入、每块 16 个残基的 GELU 样本；因为
+`97 % 16 == 1`，默认样本天然包含 1 个残基的尾部余量块。
+
+```bash
+python3 run_workbench.py
+```
+
+常用参数：
+
+```bash
+python3 run_workbench.py \
+  --seed 20261204 \
+  --sequence-length 97 \
+  --embedding-dim 48 \
+  --chunk-size 16 \
+  --activation gelu \
+  --heads 4 \
+  --layout heads_head_dim_sequence \
+  --report report.json \
+  --artifact-dir artifacts
+```
+
+可选布局：
+
+- `heads_head_dim_sequence`：`[L, D] -> [L, H, Dh] -> [H, Dh, L]`，默认布局。
+- `heads_sequence_head_dim`：`[L, D] -> [L, H, Dh] -> [H, L, Dh]`。
+
+`embedding_dim` 必须能被 `heads` 整除。激活可选 `relu` 或 `gelu`；GELU
+固定使用 `0.5 * x * (1 + erf(x / sqrt(2)))`，并逐块保留
+`scaled_input`、`erf_scaled`、`cdf` 三个中间数组。
+
+### 输出
+
+- `report.json`：结构稳定的完整 JSON 报告。
+- `artifacts/sample_embedding.npy`：固定种子生成的输入嵌入。
+- `artifacts/chunked_activation.npy`：分块激活后拼回的完整激活张量。
+- `artifacts/activation_reference.npy`：独立整块激活参考。
+- `artifacts/transposed_chunked.npy`：分块路径生成的目标布局连续张量。
+- `artifacts/transposed_reference.npy`：独立整块转置参考。
+
+报告包含：
+
+- `chunking.boundaries`：块号、起止残基、长度、尾部余量标记与覆盖校验。
+- `activation_result.per_block`：逐块激活值、GELU 中间值、近饱和极值位置、
+  访存与耗时账目。
+- `transpose_result`：完整连续张量、形状、元素/字节步长、逐块转置值与
+  目标布局扁平索引写入区间。
+- `comparisons`：激活与转置的全局及逐块最大绝对误差、块号、残基位置、
+  首个超容差元素；尾部块单独标记。
+- `tail_validation`：整数余量、尾部实际长度及尾部激活值。
+- `memory_timing_accounting`：按块号组织的激活/转置读写字节日账与耗时账目。
+
+### 耗时口径与可复现性
+
+默认 `--timing-mode deterministic` 使用确定性的逻辑工作量模型计算每块
+`estimated_ns`。该模型由逻辑读写字节数和元素数推出，保证相同输入产生
+字节完全一致的 JSON，适合比较不同块大小下的相对开销分布。
+
+若需要真实墙钟观测，使用：
+
+```bash
+python3 run_workbench.py --timing-mode measured
+```
+
+此时报告会额外包含 `measured_ns`，但真实计时天然受操作系统调度影响，
+不承诺两次运行字节一致。默认的确定性模式则承诺重复运行一致。
+
+### 验收
+
+运行测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+生成两份独立报告并检查内容、覆盖、尾部与误差：
+
+```bash
+python3 run_workbench.py --report report-a.json --no-artifacts
+python3 run_workbench.py --report report-b.json --no-artifacts
+python3 verify_report.py report-a.json --compare report-b.json
+```
+
+`verify_report.py` 会独立检查：
+
+- 每块首尾相接、完整覆盖且无重叠；
+- 尾部块长度等于 `sequence_length % chunk_size`；
+- 激活/转置最大绝对误差与逐块误差均在容差内；
+- 尾部块在两类逐元素比较中均被标记；
+- 目标张量 C 连续、写入区间唯一覆盖全部元素；
+- 两次确定性运行的报告字节一致。
