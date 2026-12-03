@@ -1,19 +1,116 @@
-海洋浮游生物观测流程中，研究员把显微镜视野逐帧送入检测模型后得到大量候选框，同一藻类个体常被相邻多个窗口重复命中，直接计数会使丰度统计明显偏高。观测批次可达数百视野、单视野候选上千，逐框串行比较无法在观测时限内完成。研究员需要一套可在本地固定样本上反复运行的候选筛选算子：按类别分组计算交并比，依据置信度排序做贪心抑制，预先剔除低分候选并保留滤除依据，再逐类别核对保留框数量与参考真值的偏差，用于后续丰度曲线绘制。
+# 海洋浮游生物候选筛选算子
 
-任务环境与准备：
-准备 Python 3.10 及以上运行环境，并安装 NumPy 用于候选框向量化计算。
-使用 Python 标准库 sqlite3 建立本地数据库文件存放保留框、抑制账目与预过滤账目。
-在工作目录中提供固定种子合成候选生成入口、向量化算子入口与串行参考入口，均通过命令行参数接收种子、交并比阈值与置信度下限。
+本目录提供一套可反复运行的确定性候选筛选流程：固定种子合成多视野、多类别候选框，按类别计算 IoU，先预过滤低分候选，再按置信度排序执行贪心抑制，最后把保留框、预过滤账目、抑制来源和逐类别计数偏差写入 SQLite。
 
-业务要求：
-1. 实现浮游生物候选框的确定性合成器：按固定种子生成多视野、多类别的候选框数据，覆盖同类别高重叠、跨类别重叠、低置信度噪声与长尾类别，并同时输出每个类别的真值保留框编号集合，作为抑制核验的独立依据；生成的候选张量在相同种子与参数下逐元素一致。
-2. 对每个类别的候选框两两计算交并比，输出形状为类别内候选数平方的交并比矩阵或压缩后的抑制候选对列表，交并比数值需与逐对独立计算的结果在 1e-6 内一致，并对零面积候选给出明确的无效标记而非除零异常。
-3. 按置信度降序执行贪心抑制：遍历排序后的候选，保留未被任何更高分且同类别候选以交并比阈值抑制的框，同时输出抑制来源框编号与触发抑制的交并比数值，形成逐候选的滤除账目；当置信度完全相等时按候选原始编号升序裁决，保证抑制结论唯一。
-4. 在抑制前对置信度低于配置下限的候选执行预过滤，输出被预过滤的候选编号列表与剩余候选计数，并保证预过滤与贪心抑制两个阶段互不干扰：被预过滤的候选不得出现在抑制来源账目中，剩余候选编号集合与手工构造样本的预期完全一致。
-5. 逐类别汇总抑制后的保留框数量，与合成器给出的真值保留集合逐类别比对，输出每类保留数、真值数、计数偏差与偏差来源（预过滤误删或交并比边界裁决），对于偏差非零的类别给出首个偏离候选编号。
-6. 在同一批固定种子合成候选上分别运行向量化抑制算子与逐框串行参考实现，输出两者耗时与逐候选保留/滤除结论的逐候选对照表，若任一候选结论不一致则标记不一致候选编号；加速比按实际测量值报告，不预设目标值。
-7. 将保留框集合、抑制来源账目、预过滤账目与逐类别计数偏差写入本地 SQLite 数据库，研究员可按候选编号或类别回查某框被保留或被哪一框抑制的依据；当交并比阈值配置缺失或置信度下限非法时须定位到具体配置项并返回可读错误码 E_CONFIG，不得写入部分结果。
-8. 提供向量化算子与串行参考实现的逐候选一致性对照报告生成能力，报告须覆盖锚点候选编号、两实现结论与交并比数值差异，并支持在同一固定种子下重跑后与上一次报告逐候选比对，确认保留框集合与抑制账目保持一致。
+## 环境
 
-验收：
-以合成真值逐类别核对保留框与抑制来源，对照向量化与串行实现逐候选结论一致，并检查 SQLite 账目可回查及非法配置返回 E_CONFIG。
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+要求 Python 3.10+ 和 NumPy。SQLite 使用 Python 标准库 `sqlite3`。
+
+## 入口
+
+所有入口均接收 `--seed`、`--iou-threshold`、`--confidence-min`。阈值和置信度下限没有隐式默认值，缺失时返回 `E_CONFIG`。
+
+```bash
+# 1. 生成固定样本、候选张量和独立真值保留集合
+python3 generate_candidates.py \
+  --seed 20261204 --iou-threshold 0.5 --confidence-min 0.3 \
+  --views 32 --noise-per-view 3 \
+  --output data/candidates.npz
+
+# 2. 向量化算子
+python3 run_vectorized.py \
+  --seed 20261204 --iou-threshold 0.5 --confidence-min 0.3 \
+  --input data/candidates.npz \
+  --db data/plankton_nms.sqlite3
+
+# 3. 逐框串行参考实现
+python3 run_serial.py \
+  --seed 20261204 --iou-threshold 0.5 --confidence-min 0.3 \
+  --input data/candidates.npz \
+  --db data/plankton_nms.sqlite3
+
+# 4. 两实现逐候选对照、计时、报告和重跑一致性核验
+python3 run_comparison.py \
+  --seed 20261204 --iou-threshold 0.5 --confidence-min 0.3 \
+  --input data/candidates.npz \
+  --report reports/consistency.json \
+  --csv reports/consistency.csv \
+  --db data/plankton_nms.sqlite3
+
+# 5. 按候选编号或类别回查
+python3 query_ledger.py --db data/plankton_nms.sqlite3 --candidate-id 123
+python3 query_ledger.py --db data/plankton_nms.sqlite3 --category 0
+python3 query_ledger.py --db data/plankton_nms.sqlite3 --list-runs
+```
+
+省略 `--input` 时，算子入口会用相同参数重新合成固定样本。`run_vectorized.py` 默认同时输出每个类别的稠密 IoU 矩阵 NPZ；可用 `--no-iou-output` 关闭。`run_vectorized.py`、`run_serial.py` 和 `run_comparison.py` 默认写入 `data/plankton_nms.sqlite3`；可用 `--no-db` 关闭。
+
+## 算子契约
+
+- 候选框采用 `[x, y, width, height]`，浮点候选张量保存在 NPZ 中。
+- 候选 NPZ 字段为 `candidate_ids`、`boxes`、`scores`、`category_ids`、`view_ids`、`group_ids`，并带 `metadata_json` 真值与参数元数据；生成器同时写出可读的 `.metadata.json` 旁文件。
+- 每个类别独立计算 `N x N` IoU 矩阵。宽度或高度非正的框视为无效：矩阵值为 `NaN`，对应 `valid=False`，不会触发除零异常。
+- IoU 矩阵 NPZ 使用 `category_<id>_candidate_ids`、`category_<id>_iou`、`category_<id>_valid` 三类字段。
+- 预过滤规则为严格 `score < confidence_min`。预过滤候选先于 NMS 删除，因此不会成为抑制来源，也不会出现在抑制账目中。
+- 贪心顺序为 `score` 降序；分数完全相等时按原始 `candidate_id` 升序。
+- 抑制条件为 `IoU >= iou_threshold`。每个被抑制候选记录第一个触发抑制的、优先级更高且已保留的同类别来源框及 IoU 数值。
+- 对零阈值，所有同类别候选均在抑制范围内；合成器真值相应收敛为每类一个最高优先级框。
+- 合成真值由种植对象的分组结构独立推导，不调用 NMS。同一参数和种子下候选数组逐元素一致；合成数据覆盖同类别高重叠、跨类别重叠、低分噪声和长尾类别。
+
+## JSON 结果
+
+`run_vectorized.py` 和 `run_serial.py` 的 stdout JSON 包含：
+
+- `prefiltered_ids`、`prefiltered_count`、`remaining_count`
+- `retained_ids`、`suppression_ledger`（候选编号、来源编号、类别、IoU）
+- `truth_count_by_category` 与 `count_deviations`
+- `elapsed_seconds`
+- 向量化入口还包含 `iou_matrix_shapes` 和 `iou_invalid_pair_counts`
+
+每类偏差记录 `retained_count`、`truth_count`、有符号 `deviation`、`deviation_source` 和首个偏离候选编号。偏差来源为 `prefilter_misdelete` 或 `iou_boundary_decision`；无偏差时为 `none`。
+
+## 对照报告与重跑
+
+`run_comparison.py` 生成 JSON 和 CSV 逐候选表。每行包含锚点候选编号、两实现结论、来源编号、两实现 IoU 及绝对差值、结论/IoU/整体一致性标记。报告还记录实测耗时和实际加速比 `serial_seconds / vectorized_seconds`，不预设性能目标。
+
+同一 `--report` 路径再次运行时，入口会先读取上一次报告，再按候选编号比较两次运行的结论、来源、IoU、保留集合、预过滤集合和抑制账目，结果写入 `rerun_check`。计时差异不参与重跑一致性判断。
+
+## SQLite 账目
+
+数据库表包括：
+
+- `runs`：运行参数、实现类型和汇总计数
+- `candidates`：所有候选框及分数
+- `retained_boxes`：保留框
+- `suppression_ledger`：`candidate_id -> source_id` 与触发 IoU
+- `prefilter_ledger`：低分候选、分数和置信度下限
+- `truth_retained`：合成真值保留编号
+- `count_deviations`：逐类别保留数、真值数、偏差和来源
+
+一次运行全部写入一个 SQLite 事务，异常时整体回滚。`query_ledger.py` 可按候选编号返回 `retained`、`suppressed` 或 `prefiltered` 结论；被抑制时同时返回来源框坐标和 IoU。可用 `--run-id` 指定历史运行，省略时查询最新一次。
+
+## 配置错误
+
+缺失 `iou_threshold`、非法 `confidence_min`、阈值越界或输入样本配置不一致时返回可读 JSON 和退出码 2，例如：
+
+```json
+{
+  "code": "E_CONFIG",
+  "config_key": "iou_threshold",
+  "message": "Required configuration item \"iou_threshold\" is missing."
+}
+```
+
+配置校验发生在任何 NPZ、报告或 SQLite 写入之前。
+
+## 测试
+
+```bash
+python3 -m pytest -q tests/test_acceptance.py
+```
+
+测试覆盖确定性生成、零面积无效标记、IoU 向量/标量对照、预过滤边界、同分裁决、真值零偏差、两实现逐候选一致、重跑报告一致、SQLite 回查以及 `E_CONFIG` 不落盘。
