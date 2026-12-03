@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洞穴遮蔽诊断 · Cave AO Diagnostic</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">🕳️ 洞穴测绘遮蔽诊断 <span class="sub">确定性生成 · 深度/法线缓冲 · 半球 AO · 增量重算 · SQLite 测站库</span></div>
+  <div class="controls">
+    <label>测站视角
+      <select id="sessionSelect"></select>
+    </label>
+    <button id="asciiBtn" type="button">ASCII 视图</button>
+    <span id="status" class="status"></span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage-card">
+    <div class="layer-bar" id="layerBar">
+      <label><input type="checkbox" id="layerDen" checked> 去噪遮蔽图</label>
+      <label><input type="checkbox" id="layerRaw"> 原始采样 AO</label>
+      <label><input type="checkbox" id="layerContact" checked> 接触阴影</label>
+      <label><input type="checkbox" id="layerBoundary" checked> 遮挡边界（按来源着色）</label>
+      <label><input type="checkbox" id="layerAnchor" checked> 构造锚线</label>
+      <label><input type="checkbox" id="layerTruth" checked> 真值偏差点</label>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="viewCanvas" width="512" height="384"></canvas>
+      <div id="canvasHint">点击图像任意像素，查看该点采样方向遮挡分布与真值对照</div>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:#00c8ff"></i>凹腔轮廓 C</span>
+      <span><i class="sw" style="background:#ffb400"></i>突岩投影边缘 K</span>
+      <span><i class="sw" style="background:#f725c8"></i>支洞入口 B</span>
+      <span><i class="sw" style="background:#ff2828"></i>接触阴影</span>
+      <span><i class="sw ring-ok"></i>真值合格</span>
+      <span><i class="sw ring-bad"></i>真值超差</span>
+    </div>
+    <pre id="asciiPanel" class="ascii-panel" hidden></pre>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="inspectorCard">
+      <h2>像素检查器</h2>
+      <div id="inspector" class="inspector-empty">尚未选择像素。</div>
+      <canvas id="polarCanvas" width="240" height="240" hidden></canvas>
+    </section>
+
+    <section class="card">
+      <h2>指定像素解析真值对照</h2>
+      <table class="data-table" id="truthTable">
+        <thead><tr><th>探针</th><th>像素</th><th>解析</th><th>估计</th><th>偏差</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>遮挡边界组件 <span id="boundarySummary" class="muted"></span></h2>
+      <div id="boundaryList" class="boundary-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>噪声与滤波报告</h2>
+      <div id="noiseReport" class="report-box"></div>
+    </section>
+  </aside>
+</main>
+
+<footer class="footer">
+  本机工具 · 固定种子确定性生成 · 验收运行：<code>python run_cave.py verify</code> · 服务：<code>python run_cave.py serve</code>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
