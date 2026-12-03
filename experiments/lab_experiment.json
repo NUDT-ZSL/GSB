@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "lab_mix_v1",
+  "description": "Known 1 kHz / 5 kHz tones, broadband noise, and a short pulse.",
+  "sample_file": "data/lab_mix_v1.npz",
+  "sample_id": "lab_mix_v1",
+  "sample_rate_hz": 48000,
+  "duration_seconds": 2.048,
+  "sample_dtype": "int16",
+  "generator_seed": 20261204,
+  "full_scale_spl_db": 100.0,
+  "events": [
+    {
+      "id": "tone_1000hz",
+      "kind": "pure_tone",
+      "frequency_hz": 1000.0,
+      "start_seconds": 0.512,
+      "end_seconds": 0.768,
+      "amplitude": 0.08,
+      "phase_radians": 0.0
+    },
+    {
+      "id": "tone_5000hz",
+      "kind": "pure_tone",
+      "frequency_hz": 5000.0,
+      "start_seconds": 1.024,
+      "end_seconds": 1.28,
+      "amplitude": 0.05,
+      "phase_radians": 0.0
+    },
+    {
+      "id": "broadband_noise",
+      "kind": "broadband_noise",
+      "start_seconds": 0.0,
+      "end_seconds": 2.048,
+      "rms_amplitude": 0.004
+    },
+    {
+      "id": "short_pulse",
+      "kind": "short_pulse",
+      "start_seconds": 1.536,
+      "amplitude": 0.9,
+      "width_samples": 1
+    }
+  ],
+  "model": {
+    "version": "masking-v1",
+    "pre_masking_frames": 3,
+    "post_masking_frames": 8,
+    "pre_masking_decay_db_per_frame": 10.0,
+    "post_masking_decay_db_per_frame": 6.0,
+    "spread_self_db": 3.0,
+    "spread_up_db_per_bark": 11.0,
+    "spread_down_db_per_bark": 27.0,
+    "spread_max_bark": 12.0,
+    "full_scale_spl_db": 100.0,
+    "reference_tolerance_db": 1e-08,
+    "temporal_decay_tolerance_db": 0.1,
+    "active_band_min_excess_db": 3.0,
+    "abs_threshold_hz": [
+      20.0,
+      50.0,
+      100.0,
+      200.0,
+      400.0,
+      800.0,
+      1000.0,
+      2000.0,
+      4000.0,
+      6000.0,
+      8000.0,
+      10000.0,
+      12000.0,
+      16000.0,
+      20000.0,
+      24000.0
+    ],
+    "abs_threshold_db_spl": [
+      73.0,
+      42.0,
+      24.0,
+      14.0,
+      7.0,
+      3.0,
+      2.0,
+      0.0,
+      1.0,
+      3.0,
+      10.0,
+      18.0,
+      25.0,
+      40.0,
+      55.0,
+      62.0
+    ]
+  },
+  "candidates": [
+    {
+      "id": "fft_n128_48k",
+      "transform": "int_fft_lifting",
+      "frame_length": 128,
+      "target_bitrate_bps": 48000
+    },
+    {
+      "id": "fft_n256_64k",
+      "transform": "int_fft_lifting",
+      "frame_length": 256,
+      "target_bitrate_bps": 64000
+    },
+    {
+      "id": "fft_n512_96k",
+      "transform": "int_fft_lifting",
+      "frame_length": 512,
+      "target_bitrate_bps": 96000
+    },
+    {
+      "id": "wht_n128_48k",
+      "transform": "int_wht_sequency",
+      "frame_length": 128,
+      "target_bitrate_bps": 48000
+    },
+    {
+      "id": "wht_n256_64k",
+      "transform": "int_wht_sequency",
+      "frame_length": 256,
+      "target_bitrate_bps": 64000
+    },
+    {
+      "id": "wht_n512_96k",
+      "transform": "int_wht_sequency",
+      "frame_length": 512,
+      "target_bitrate_bps": 96000
+    }
+  ]
+}

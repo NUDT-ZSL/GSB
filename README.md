@@ -1,19 +1,123 @@
-听觉实验室的研究员在比较若干组感知编码参数时，面对同一段声音样本，不同参数下的试听感受差别明显，却拿不出可量化的依据来判断哪一组参数在目标比特率下真正把量化噪声压到了掩蔽阈值以下。实验室保存的是分帧后的声音样本、实验条件（采样率、起始时刻、时长）和一组候选编码配置（帧长、变换类型、目标比特率），研究员的诉求是把掩蔽模型算清楚：每一帧里哪些频带的噪声是听不见的、哪些已经冒出阈值，以及由此决定的量化步长与比特分配是否自洽。样本中既有实验室合成的已知纯音与宽带噪声成分，也有带起止时刻的短促脉冲，正好可以检验同时掩蔽与时间掩蔽两条分支。研究员需要在本地把这些计算串成一条可复核的链条，最终按帧、按临界频带给出可比对的结果。
+# 听觉掩蔽与感知编码分析实验室
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 用于频谱与掩蔽阈值计算。
-题目自带确定性样本生成与实验条件文件，全部样本与配置由本地文件提供，无需联网或外部数据。
-在 WSL Ubuntu 上以命令行入口运行，输出掩蔽曲线、比特分配表、对比表与快照报告到仓库内目录。
+本仓库把同一声音样本上的整数可逆频谱分析、绝对/同时/时间掩蔽、比特分配、量化噪声核验、独立参考实现和版本快照串成一条可复核的本地计算链。
 
-业务要求：
-1. 读取分帧后的声音样本与实验条件，按帧长对每帧做整数正交变换，输出逐帧频谱系数、帧序号、起始样点与采样率元数据；变换须保持整数可逆，同一帧重复计算得到逐系数一致的结果，并在输出中标出定点标度与截断位置。
-2. 依据绝对听阈、同时掩蔽与时间掩蔽三类效应，逐帧逐临界频带计算掩蔽阈值曲线：用同帧内较强分量的扩散函数给出同时掩蔽，用前后若干帧的能量衰减给出时间掩蔽，并保存临界频带划分与各频带掩蔽阈值。
-3. 在目标比特率约束下，按各帧各频带的掩蔽阈值与频带能量分配量化步长与比特数，输出频带比特分配表；分配过程须遵守总比特不超过目标比特率的硬约束，并记录因约束退化而被迫提高量化步长的频带。
-4. 将量化噪声谱与掩蔽阈值逐频带比较，计算可听失真比例与感知失真评分，标出每个超阈频带及其超出量；对含已知纯音的帧检查纯音所在临界频带掩蔽阈值高于相邻频带，对含短促脉冲的帧检查时间掩蔽在脉冲后若干帧内的衰减方向正确。
-5. 对同一声音样本遍历多组候选编码配置（不同帧长、变换类型与目标比特率），输出感知失真随参数变化的对比表，并按失真与比特率占用给出推荐配置；对比表须能定位到具体帧与频带，便于研究员判断推荐结论来自哪几处超阈。
-6. 提供独立于主实现的掩蔽阈值参考计算，在相同频谱系数上逐帧比对主实现与参考实现的掩蔽阈值及超阈频带标记，输出逐帧绝对误差与不一致频带清单；误差超过约定容忍度的帧须被明确列出而非静默通过。
-7. 为每组候选配置生成参数快照与可听失真核验报告，快照须完整记录帧长、变换类型、目标比特率、掩蔽模型参数与所用样本标识，报告须包含逐帧掩蔽阈值摘要、比特分配合计、超阈频带计数与失真评分。
-8. 支持以已保存的快照重新运行并核对：快照携带的配置须被识别为同一版本，重跑产生的掩蔽曲线与比特分配表须与快照记录逐项一致；若配置字段或掩蔽模型参数发生变化，须判定为版本不同并拒绝以旧快照结论归档。
+实现只依赖 Python 3 与 NumPy，不联网、不读取外部数据。
 
-验收：
-用已知纯音与宽带噪声核对掩蔽阈值相对关系，以独立参考实现逐帧比对阈值与超阈标记，快照重跑逐项一致且比特分配不超目标比特率。
+## 快速开始
+
+```bash
+python3 -m pip install -r requirements.txt
+
+# 生成确定性样本（样本缺失时 run 也会自动生成）
+python3 -m auditory_lab generate
+
+# 遍历全部候选配置，写入掩蔽曲线、比特表、对比表、报告和快照
+python3 -m auditory_lab run --out outputs
+
+# 对所有已保存快照按同一版本重跑并逐项核对
+python3 -m auditory_lab verify-all --out outputs
+
+# 运行回归测试
+python3 -m unittest discover -s tests -v
+```
+
+等价的脚本入口：
+
+```bash
+python3 audlab.py run --out outputs
+python3 main.py run --out outputs
+```
+
+## 输入
+
+- `experiments/lab_experiment.json`：实验条件、样本标识、事件时刻、掩蔽模型参数和候选配置。
+- `data/lab_mix_v1.npz`：确定性 int16 样本，包含 1 kHz 纯音、5 kHz 纯音、宽带噪声和 1.536 s 处的短脉冲。
+- 候选配置覆盖 `128/256/512` 帧长、`int_fft_lifting` / `int_wht_sequency` 两种整数变换和 `48/64/96 kbps` 目标码率。
+
+`run` 缺少样本时会依据实验 JSON 的固定随机种子重新生成，然后用样本内容、采样率和事件定义计算 SHA-256 指纹。
+
+## 变换与频谱
+
+- `int_fft_lifting`：radix-2 FFT 结构，复数旋转用三个提升剪切实现；旋转系数为 Q16 定点数，每次剪切按“远离零方向”四舍五入。输出 int64 实/虚系数，逆向逐样点精确重建。
+- `int_wht_sequency`：按 sequency 排序的非归一化 Walsh-Hadamard 变换，只有整数加减，逆向同样逐样点精确重建。
+- 单边功率归一化为 `|X|²/N²`（FFT 的 DC/Nyquist 使用单权重，其余正频率使用双边权重之和），再除以 int16 满量程 `32768²`，最终以 `full_scale_spl_db=100 dB SPL` 标定。
+- `spectrum_manifest.json` 中记录定点小数位数、舍入规则、截断位置、帧序号、起始样点和采样率；系数保存在 `spectrum_coefficients.npz`。
+
+## 掩蔽模型
+
+每个帧、每个临界频带输出以下分量（单位 dB SPL）：
+
+- `absolute_threshold_db_spl`：频率相关的绝对听阈查表插值。
+- `simultaneous_mask_db_spl`：同帧临界带能量经过上下行 Bark 扩散函数后的掩蔽贡献。
+- `temporal_mask_db_spl`：前后若干帧按衰减系数加权的能量再经扩散函数得到的贡献；前掩蔽 3 帧、后掩蔽 8 帧，配置中的衰减分别为 10 dB/帧和 6 dB/帧。
+- `total_threshold_db_spl`：绝对听阈、同时掩蔽、时间掩蔽的线性功率和。
+
+临界带边界采用 Zwicker 风格 Bark 划分；无变换频点的空带会保留并显式标记 `bin_count=0`。
+
+## 比特分配与失真
+
+每帧硬预算为：
+
+```text
+floor(target_bitrate_bps * frame_length / sample_rate_hz)
+```
+
+分配器按“减少可听量化能量/比特”的边际收益从零开始逐层装载，绝不越过帧预算；低于满足阈值所需的每分量比特深度的频带会标记 `degraded_by_constraint` 和 `forced_step_increase`。随后实际对每个频带做一个标量量化步长下的取整量化，并用真实系数误差计算量化噪声，而不是只使用理论值。
+
+失真表同时给出：
+
+- `over_threshold`：量化噪声是否超过总掩蔽阈值。
+- `excess_db`：超阈频带的超出量。
+- `audible_distortion_ratio`：全部量化噪声能量中可听部分的比例。
+- `perceptual_distortion_score`：按频带阈值能量加权后的正超出 dB 总和。
+
+因此 `over_threshold.csv` 能定位到具体配置、帧、临界带和频带范围。
+
+## 校验与快照
+
+- 纯音帧检查：纯音频带的总掩蔽阈值高于左右相邻频带。低分辨率下名义纯音频带为空时，报告会明确记录回退到最近的“有能量频带”，不会静默通过。
+- 宽带噪声帧检查：噪声只存在帧中足量非空频带的阈值高于绝对听阈。
+- 脉冲时间掩蔽检查：脉冲后连续帧的时间掩蔽曲线必须是非增方向。
+- 独立参考实现 `auditory_lab/reference.py` 使用显式标量循环重算频带能量、扩散、时间掩蔽和阈值。`reference_comparison.csv` 逐帧列出最大/平均绝对误差、超阈标记不一致频带；任何超过 `reference_tolerance_db` 的帧都会单独列出。
+
+快照 `snapshot.json` 记录配置、模型参数、样本指纹、临界带划分、浮点表项的舍入值以及全部阈值/比特分配单元。`version_hash` 同时绑定实现版本、配置字段、模型参数和样本指纹。
+
+```bash
+python3 -m auditory_lab verify --snapshot outputs/configs/fft_n128_48k/snapshot.json
+```
+
+- 同版本：重跑后阈值、分配、失真摘要和校验项逐项一致，输出 `status=verified_same_version`。
+- 快照内的配置或掩蔽模型参数被改动：哈希不匹配，输出 `status=rejected`、`reason=version_mismatch`。
+- 当前实验 JSON 的候选、样本事件或掩蔽模型与快照不一致：输出 `status=rejected`、`reason=current_experiment_version_mismatch`。
+- 以上拒绝场景退出码均为 2，不归档旧结论。
+
+## 输出目录
+
+```text
+outputs/
+  index.json
+  comparison.csv
+  over_threshold.csv
+  recommendation.json
+  report.md
+  snapshot_verification_summary.json        # verify-all 生成
+  configs/<config_id>/
+    spectrum_coefficients.npz
+    spectrum_manifest.json
+    spectrum_frames.csv
+    critical_bands.json
+    masking_thresholds.csv
+    bit_allocation.csv
+    distortion_bands.csv
+    frame_summary.csv
+    reference_comparison.csv
+    reference_comparison.json
+    validation_checks.csv
+    report.json
+    report.md
+    snapshot.json
+```
+
+`report.json` 包含逐帧掩蔽阈值摘要、比特分配合计、超阈频带计数、失真评分、参考误差和校验结果；`report.md` 是可直接阅读的同内容摘要与完整逐帧表。
+
