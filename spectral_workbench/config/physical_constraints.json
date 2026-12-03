@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "note": "样品物性约束表：约束检查模块读取本文件判定反事实是否物理可行。",
+  "constraints": [
+    {
+      "code": "PHYS_PEAK_ORDER",
+      "name_zh": "峰位顺序不可颠倒",
+      "type": "peak_order",
+      "left_feature": "peak_pos_hi",
+      "right_feature": "peak_pos_lo",
+      "min_separation_cm-1": 20.0,
+      "rule": "peak_pos_hi - peak_pos_lo >= min_separation_cm-1",
+      "message": "两个峰位必须保持高波数峰在右（数值更大）且间距不小于阈值"
+    },
+    {
+      "code": "PHYS_BASELINE_SLOPE_SIGN",
+      "name_zh": "基线斜率符号不可反向",
+      "type": "slope_sign_preserve",
+      "feature": "baseline_slope",
+      "zero_threshold": 0.0,
+      "rule": "sign(new_baseline_slope) == sign(original_baseline_slope) 且新值不得为 0",
+      "message": "基线斜率描述基线倾斜方向，反事实改动不得使其过零或反向"
+    }
+  ]
+}

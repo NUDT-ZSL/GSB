@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光谱反事实工作台 · 磷酸盐/硅酸盐判定复核</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">λ</div>
+      <div>
+        <h1>光谱实验室 · 反事实复核工作台</h1>
+        <p class="subtitle">固定种子合成光谱 · 梯度提升树集成 · 最小改动反事实 · 仪器量程/物性约束判定</p>
+      </div>
+    </div>
+    <div class="seed-badge" id="seedBadge">seed=—</div>
+  </header>
+
+  <section class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-value" id="statValid">—</div><div class="stat-label">有效样本</div></div>
+    <div class="stat-card warn"><div class="stat-value" id="statAnomaly">—</div><div class="stat-label">拒绝异常记录</div></div>
+    <div class="stat-card"><div class="stat-value" id="statTest">—</div><div class="stat-label">留出集样本</div></div>
+    <div class="stat-card"><div class="stat-value" id="statAttr">—</div><div class="stat-label">归因建议（去重）</div></div>
+    <div class="stat-card ok"><div class="stat-value" id="statFeasible">—</div><div class="stat-label">可行建议</div></div>
+    <div class="stat-card bad"><div class="stat-value" id="statInfeasible">—</div><div class="stat-label">不可行建议</div></div>
+    <div class="stat-card"><div class="stat-value" id="statAcc">—</div><div class="stat-label">留出集准确率</div></div>
+  </section>
+
+  <div class="story-banner" id="storyBanner" hidden></div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="review">归因审阅</button>
+    <button class="tab" data-tab="anomalies">异常记录 <span class="tab-count" id="anomalyTabCount">0</span></button>
+    <button class="tab" data-tab="model">模型与混淆矩阵</button>
+    <button class="tab" data-tab="diff">重跑一致性报告</button>
+  </nav>
+
+  <!-- ============ 归因审阅 ============ -->
+  <main class="tab-panel active" id="panel-review">
+    <section class="filter-bar">
+      <label>目标类别
+        <select id="filterTarget"><option value="all">全部目标</option></select>
+      </label>
+      <label>原预测类别
+        <select id="filterOriginal"><option value="all">全部原类别</option></select>
+      </label>
+      <label>可行性
+        <select id="filterFeasible">
+          <option value="all">全部状态</option>
+          <option value="true">仅可行</option>
+          <option value="false">仅不可行</option>
+        </select>
+      </label>
+      <label class="check-label"><input type="checkbox" id="filterUnreviewed" /> 仅看未审阅</label>
+      <input type="search" id="filterQuery" placeholder="搜索样本号 / 特征 / 类别…" />
+      <div class="filter-count" id="filterCount"></div>
+    </section>
+
+    <div class="review-layout">
+      <aside class="list-pane" id="attrList" aria-label="归因建议列表"></aside>
+      <section class="detail-pane" id="detailPane">
+        <div class="empty-detail">
+          <div class="empty-icon">📈</div>
+          <p>从左侧选择一条反事实建议，查看改动前后特征对照、逐项约束判定与光谱曲线。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ 异常记录 ============ -->
+  <main class="tab-panel" id="panel-anomalies">
+    <section class="panel-card">
+      <div class="panel-head">
+        <h2>输入样本异常记录（逐条拒绝，不进入训练/搜索）</h2>
+        <select id="anomalyCodeFilter"></select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="anomalyTable">
+          <thead><tr>
+            <th>异常ID</th><th>样本</th><th>字段</th><th>业务码</th><th>原始值</th><th>阈值</th><th>说明</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 模型概览 ============ -->
+  <main class="tab-panel" id="panel-model">
+    <section class="panel-card">
+      <div class="panel-head"><h2>留出集混淆矩阵（行=真实，列=预测）</h2><span id="modelAcc"></span></div>
+      <div id="confusionWrap" class="confusion-wrap"></div>
+    </section>
+    <section class="panel-card">
+      <div class="panel-head"><h2>各类别指标</h2></div>
+      <div class="table-wrap">
+        <table class="data-table" id="metricTable">
+          <thead><tr><th>类别</th><th>精确率</th><th>召回率</th><th>F1</th><th>支持数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel-card">
+      <div class="panel-head"><h2>留出集预测概率（固定种子）</h2></div>
+      <div class="table-wrap tall">
+        <table class="data-table" id="predTable">
+          <thead><tr><th>样本</th><th>分组</th><th>真实</th><th>预测</th><th id="probHead">概率</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 差异报告 ============ -->
+  <main class="tab-panel" id="panel-diff">
+    <section class="panel-card">
+      <div class="panel-head"><h2>两次固定种子重跑 · 清单逐字段差异</h2>
+        <button class="btn" id="refreshDiffBtn">刷新报告</button>
+      </div>
+      <div id="diffBody"><p class="muted">正在加载差异报告…</p></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>本地工作台 · 数据与模型均由仓库内固定种子脚本生成 · 无外部数据库/网络依赖</span>
+    <span id="footerPath"></span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
