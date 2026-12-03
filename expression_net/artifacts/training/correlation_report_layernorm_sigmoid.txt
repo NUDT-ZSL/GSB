@@ -1,0 +1,45 @@
+# Training / gradient-error correlation report
+
+loss: 0.242274 -> 0.172548 (first -> last epoch)
+val loss: 0.145864 -> 0.073067
+train RMSE: 0.492214 -> 0.415389
+extreme-split RMSE: 0.785525 -> 0.745317
+gradient max abs error (manual vs AD): 2.082e-17 -> 1.388e-17
+forward max abs error (manual vs AD), final: 1.527e-16
+Pearson corr(log1p(grad error), train RMSE): 0.0000
+loss monotonic non-increasing: True
+gradient noise injection: False
+NaN/Inf violations: 0
+dominant gradient-error layer: linear_head.grad_weight
+
+## Epoch-wise worst gradient-error layer counts
+  linear_head.grad_weight      99 epochs
+  linear_head.grad_bias        51 epochs
+
+## Layer gradient-error vs expression-RMSE correlation
+  composite_0.grad_beta        Pearson=0.0000
+  composite_0.grad_gamma       Pearson=0.0000
+  composite_1.grad_beta        Pearson=0.0000
+  composite_1.grad_gamma       Pearson=0.0000
+  linear_0.grad_bias           Pearson=0.0000
+  linear_0.grad_weight         Pearson=0.0000
+  linear_1.grad_bias           Pearson=0.0000
+  linear_1.grad_weight         Pearson=0.0000
+  linear_head.grad_bias        Pearson=0.0000
+  linear_head.grad_weight      Pearson=0.0000
+
+## Final composite-layer saturation health
+  composite_0                  mean deriv=2.072e-01 min deriv=3.954e-02 vanish frac=0.000
+  composite_1                  mean deriv=2.076e-01 min deriv=5.337e-02 vanish frac=0.000
+
+## Per-layer final gradient error (max abs / max rel)
+  composite_0.grad_beta        abs=8.132e-19 rel=8.680e-15
+  composite_0.grad_gamma       abs=6.505e-19 rel=1.366e-15
+  composite_1.grad_beta        abs=1.952e-18 rel=2.784e-15
+  composite_1.grad_gamma       abs=1.626e-18 rel=2.819e-15
+  linear_0.grad_bias           abs=1.735e-18 rel=2.182e-15
+  linear_0.grad_weight         abs=1.518e-18 rel=5.523e-15
+  linear_1.grad_bias           abs=4.337e-18 rel=1.417e-13
+  linear_1.grad_weight         abs=3.469e-18 rel=5.820e-14
+  linear_head.grad_bias        abs=6.939e-18 rel=6.916e-16
+  linear_head.grad_weight      abs=1.388e-17 rel=1.918e-13

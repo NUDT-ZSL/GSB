@@ -1,0 +1,50 @@
+# Training / gradient-error correlation report
+
+loss: 0.376510 -> 0.168149 (first -> last epoch)
+val loss: 0.289419 -> 0.097134
+train RMSE: 0.613604 -> 0.410060
+extreme-split RMSE: 0.859779 -> 0.702850
+gradient max abs error (manual vs AD): 5.551e-17 -> 1.041e-17
+forward max abs error (manual vs AD), final: 0.000e+00
+Pearson corr(log1p(grad error), train RMSE): 0.0000
+loss monotonic non-increasing: True
+gradient noise injection: False
+NaN/Inf violations: 0
+dominant gradient-error layer: linear_0.grad_bias
+
+## Epoch-wise worst gradient-error layer counts
+  linear_0.grad_bias           73 epochs
+  linear_head.grad_weight      30 epochs
+  linear_1.grad_weight         7 epochs
+  linear_head.grad_bias        5 epochs
+  linear_1.grad_bias           3 epochs
+  composite_1.grad_gamma       1 epochs
+  linear_0.grad_weight         1 epochs
+
+## Layer gradient-error vs expression-RMSE correlation
+  composite_0.grad_beta        Pearson=0.0000
+  composite_0.grad_gamma       Pearson=0.0000
+  composite_1.grad_beta        Pearson=0.0000
+  composite_1.grad_gamma       Pearson=0.0000
+  linear_0.grad_bias           Pearson=0.0000
+  linear_0.grad_weight         Pearson=0.0000
+  linear_1.grad_bias           Pearson=0.0000
+  linear_1.grad_weight         Pearson=0.0000
+  linear_head.grad_bias        Pearson=0.0000
+  linear_head.grad_weight      Pearson=0.0000
+
+## Final composite-layer saturation health
+  composite_0                  mean deriv=5.056e-01 min deriv=-1.290e-01 vanish frac=0.189
+  composite_1                  mean deriv=4.904e-01 min deriv=-1.290e-01 vanish frac=0.224
+
+## Per-layer final gradient error (max abs / max rel)
+  composite_0.grad_beta        abs=3.253e-18 rel=2.154e-15
+  composite_0.grad_gamma       abs=3.036e-18 rel=2.001e-15
+  composite_1.grad_beta        abs=1.735e-18 rel=4.237e-16
+  composite_1.grad_gamma       abs=1.735e-18 rel=9.286e-15
+  linear_0.grad_bias           abs=1.041e-17 rel=6.108e-15
+  linear_0.grad_weight         abs=7.047e-18 rel=2.352e-14
+  linear_1.grad_bias           abs=9.541e-18 rel=2.163e-15
+  linear_1.grad_weight         abs=8.674e-18 rel=5.413e-14
+  linear_head.grad_bias        abs=6.939e-18 rel=1.954e-16
+  linear_head.grad_weight      abs=6.939e-18 rel=8.370e-15
