@@ -17,3 +17,102 @@
 
 验收：
 以原查询实际结果为基准核对改写一致性，用三类构造样本检验裁决分支，并按行数与页面大小手工推算核对代价分项。
+
+## 实现与使用
+
+本项目只使用 Python 3 标准库（`sqlite3`、`argparse` 等），不需要安装依赖或启动额外数据库。
+
+### 命令行
+
+```bash
+python3 -m bridge_advisor --workdir out --seed 20260101
+```
+
+也可以使用工作区根目录的便捷入口：
+
+```bash
+python3 main.py --workdir out --seed 20260101
+```
+
+默认输出：
+
+- `out/sample.db`：固定种子生成的构件、测点、传感器事件样例库
+- `out/bridge_decision_report.txt`：逐查询解析、代价账目、候选对比、唯一裁决与一致性核对
+- `out/generated_catalog.json`：确定性查询文本、候选清单、模式统计和 SHA-256 摘要
+
+报告同时写入文件并原样打印到标准输出。链路读数可按实测值覆盖：
+
+```bash
+python3 -m bridge_advisor \
+  --workdir out \
+  --seed 20260101 \
+  --page-size 4096 \
+  --link-rtt-ms 120 \
+  --link-bandwidth-bytes-per-ms 64 \
+  --replica-backfill-page-ms 0.4 \
+  --local-read-page-ms 0.02 \
+  --local-backfill-page-ms 0.05
+```
+
+仅校验任意一条 SQL（未知列或语法错误会输出业务码 `E_PARSE`，不进入估算）：
+
+```bash
+python3 -m bridge_advisor --validate-sql "SELECT nope FROM components"
+```
+
+### 代码结构
+
+- `bridge_advisor/generator.py`：确定性三表数据生成器，固定种子下数据 SHA-256 一致
+- `bridge_advisor/sqlparser.py`：受限 SELECT 解析器，生成扫描、过滤、投影、连接、聚合节点
+- `bridge_advisor/catalog.py`：7 条固定慢查询与每条 3 条人工改写候选
+- `bridge_advisor/cost.py`：本地分页、远程 RTT/传输/回表页代价模型
+- `bridge_advisor/semantics.py`：NULL 下推、跨表析取、投影外部引用、COUNT/DISTINCT 语义规则
+- `bridge_advisor/adjudicator.py`：候选排序、唯一裁决、原查询与采纳改写逐行核对
+- `bridge_advisor/report.py`：稳定的文本报告渲染
+
+### 代价公式
+
+所有页数均向上取整：
+
+```text
+read_pages      = ceil(scan_rows * row_width_bytes / page_size_bytes)
+backfill_pages  = ceil(backfill_rows * backfill_width_bytes / page_size_bytes)
+transfer_bytes  = transfer_rows * transfer_width_bytes
+rtt_cost_ms     = rtt_count * link_rtt_ms
+transfer_cost_ms= transfer_bytes / link_bandwidth_bytes_per_ms
+backfill_cost_ms= backfill_pages * replica_backfill_page_ms
+total_cost_ms   = rtt_cost_ms + transfer_cost_ms + backfill_cost_ms
+```
+
+基线按整表、整行宽拉取；谓词下推候选按该分支自身可下推谓词后的行数、整行宽估算；投影候选保持整表行数但按投影列宽估算；远程聚合候选按实际聚合结果行数和输出行宽估算。每个远程分支计 1 次 RTT，聚合请求作为一个远程分支计 1 次 RTT。
+
+### 语义与裁决
+
+- `E_PARSE`：未知列、未知表/别名、语法错误、歧义列；立即拒绝，不生成代价账目
+- `E_NULL_PUSHDOWN`：下推谓词含 `NULL`/`IS NULL`/`IS NOT NULL` 等空值比较
+- `E_CROSS_TABLE_DISJUNCTION`：顶层合取中的析取分支跨表，整枝不可下推
+- `E_PROJECTION_EXTERNAL_REF`：裁剪列仍被投影、聚合、判空、排序、连接或未下推过滤条件引用
+- `E_AGG_DISTINCT`：原查询含 `DISTINCT`/`COUNT(DISTINCT)`，副本局部聚合会改变去重基数
+- `E_AGG_JOIN_CARDINALITY`：连接后 `COUNT` 基数不能由副本单分支局部计数直接合成
+
+所有候选先按语义过滤，再按远程总代价升序裁决；更低代价但语义失败的候选不得采纳。最终被采纳候选会在同一数据库上执行，并与原查询按列名、列序和行序逐行比较，不一致时报告行号、列名和差异计数。若所有候选均失败或均不更省，则输出 `KEEP_ORIGINAL` 并保留原访问路径。
+
+默认种子 `20260101` 下，样例覆盖以下裁决分支：
+
+| 查询 | 裁决 | 覆盖点 |
+| --- | --- | --- |
+| Q001 | 投影裁剪 | 三表连接、安全投影低于未改写方案 |
+| Q002 | 远程聚合 | 跨表析取下推被拒，MAX 远程聚合安全 |
+| Q003 | 谓词下推 | 裁剪 `quality` 破坏后续判空，虽更便宜仍拒绝 |
+| Q004 | 投影裁剪 | `IS NOT NULL` 下推被拒，保留判空列的投影通过 |
+| Q005 | 远程聚合 | 单表 AVG/COUNT 聚合可安全下推 |
+| Q006 | 投影裁剪 | `COUNT(DISTINCT)` 远程聚合被拒 |
+| Q007 | 保留原查询 | 跨表析取、NULL 下推、SUM 依赖列裁剪、连接计数均失败 |
+
+### 测试
+
+```bash
+python3 -m unittest discover -v
+```
+
+测试覆盖手算页数与远程分项、固定种子数据摘要、E_PARSE、NULL/跨表析取、投影丢列、COUNT(DISTINCT)、默认裁决顺序、原查询逐行一致性，以及报告/清单重复运行的字节一致性。
