@@ -1,0 +1,170 @@
+{
+  "generator": "am_transfer.data_generator",
+  "seed": 20261204,
+  "feature_order": [
+    "img_pore_area_frac",
+    "img_spatter_area",
+    "img_meltpool_width_um",
+    "img_layer_texture_cv",
+    "img_thermal_anomaly_frac",
+    "proc_laser_power_w",
+    "proc_scan_speed_mm_s",
+    "proc_hatch_spacing_um",
+    "proc_layer_thickness_um",
+    "proc_energy_density",
+    "proc_meltpool_temp_c",
+    "proc_cooling_rate_k_s",
+    "proc_shield_gas_flow_lmin"
+  ],
+  "risk_coefficients": {
+    "proc_energy_density": -1.7,
+    "proc_meltpool_temp_c": 1.35,
+    "proc_shield_gas_flow_lmin": -1.15,
+    "img_layer_texture_cv": 1.05,
+    "img_pore_area_frac": 0.9,
+    "img_spatter_area": 0.7
+  },
+  "defect_intercept": -2.8,
+  "label_mechanism": "deterministic_linear_boundary_plus_annotation_noise",
+  "label_noise_prob": 0.02,
+  "decision_threshold": 0.0,
+  "scenarios": [
+    {
+      "batch_id": "SRC-T01",
+      "role": "train_fit",
+      "powder_lot": "P_OLD-A",
+      "equipment_state": "EQ-STD",
+      "n_samples": 360,
+      "split_rule": "all_fit",
+      "shift_scenario": "source_reference",
+      "shifts": [],
+      "true_defect_prevalence": 0.1639
+    },
+    {
+      "batch_id": "SRC-T02",
+      "role": "train_fit",
+      "powder_lot": "P_OLD-A",
+      "equipment_state": "EQ-STD",
+      "n_samples": 360,
+      "split_rule": "all_fit",
+      "shift_scenario": "source_reference",
+      "shifts": [],
+      "true_defect_prevalence": 0.175
+    },
+    {
+      "batch_id": "SRC-C01",
+      "role": "train_calib",
+      "powder_lot": "P_OLD-A",
+      "equipment_state": "EQ-STD",
+      "n_samples": 320,
+      "split_rule": "source_calib",
+      "shift_scenario": "source_calibration",
+      "shifts": [],
+      "true_defect_prevalence": 0.1844
+    },
+    {
+      "batch_id": "SRC-E01",
+      "role": "source_holdout",
+      "powder_lot": "P_OLD-A",
+      "equipment_state": "EQ-STD",
+      "n_samples": 300,
+      "split_rule": "source_eval",
+      "shift_scenario": "source_holdout",
+      "shifts": [],
+      "true_defect_prevalence": 0.1633
+    },
+    {
+      "batch_id": "CUR-S1",
+      "role": "current_single_shift",
+      "powder_lot": "P_NEW-B",
+      "equipment_state": "EQ-ADJ-A",
+      "n_samples": 360,
+      "split_rule": "calib_50pct_audit",
+      "shift_scenario": "single_energy_down",
+      "shifts": [
+        {
+          "feature": "proc_energy_density",
+          "feature_cn": "过程-体能量密度",
+          "process_factor": "体能量密度(功率/速度/间距/层厚)",
+          "delta_sigma": -1.25,
+          "direction": -1,
+          "root_cause": "换粉后吸收特性变化，设备状态 EQ-ADJ-A 下有效体能量密度整体下调，低能区未熔合风险升高"
+        }
+      ],
+      "true_defect_prevalence": 0.4
+    },
+    {
+      "batch_id": "CUR-N0",
+      "role": "current_no_shift",
+      "powder_lot": "P_NEW-B",
+      "equipment_state": "EQ-STD",
+      "n_samples": 360,
+      "split_rule": "calib_50pct_audit",
+      "shift_scenario": "no_shift_negative_control",
+      "shifts": [],
+      "true_defect_prevalence": 0.1611
+    },
+    {
+      "batch_id": "CUR-M1",
+      "role": "current_main_release",
+      "powder_lot": "P_NEW-B",
+      "equipment_state": "EQ-ADJ-B",
+      "n_samples": 420,
+      "split_rule": "calib_50pct_audit",
+      "shift_scenario": "multi_shift_main_furnace",
+      "shifts": [
+        {
+          "feature": "proc_meltpool_temp_c",
+          "feature_cn": "过程-熔池温度",
+          "process_factor": "熔池温度监控",
+          "delta_sigma": 1.15,
+          "direction": 1,
+          "root_cause": "EQ-ADJ-B 功率/温控调整后熔池温度整体上移，高热区匙孔孔隙风险升高"
+        },
+        {
+          "feature": "proc_shield_gas_flow_lmin",
+          "feature_cn": "过程-保护气流量",
+          "process_factor": "保护气流量",
+          "delta_sigma": -1.1,
+          "direction": -1,
+          "root_cause": "EQ-ADJ-B 保护气流量下调，飞溅与氧化风险升高"
+        },
+        {
+          "feature": "img_layer_texture_cv",
+          "feature_cn": "图像-层间纹理变异",
+          "process_factor": "铺粉均匀性/层间纹理",
+          "delta_sigma": 1.05,
+          "direction": 1,
+          "root_cause": "新粉末流动性差异叠加设备状态调整，层间纹理变异增大，铺粉均匀性下降"
+        }
+      ],
+      "true_defect_prevalence": 0.6714
+    }
+  ],
+  "acceptance_expectations": {
+    "CUR-S1": {
+      "branch": "single_shift",
+      "n_flagged": 1,
+      "top_feature": "proc_energy_density",
+      "direction": -1
+    },
+    "CUR-N0": {
+      "branch": "no_shift",
+      "n_flagged": 0
+    },
+    "CUR-M1": {
+      "branch": "multi_shift",
+      "n_flagged": 3,
+      "features": [
+        "proc_meltpool_temp_c",
+        "proc_shield_gas_flow_lmin",
+        "img_layer_texture_cv"
+      ],
+      "directions": {
+        "proc_meltpool_temp_c": 1,
+        "proc_shield_gas_flow_lmin": -1,
+        "img_layer_texture_cv": 1
+      }
+    }
+  }
+}
