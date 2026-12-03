@@ -1,3 +1,26 @@
+# 地形沙盘说明依存审校工具
+
+本仓库实现了一套本地运行的中文地形说明句法一致性审校工具，覆盖切句分词、
+依存分析、地物关系三元组抽取、规则告警与评分、独立规则校验、指标评估与
+稿件版本化存储。详细使用说明见 `docs/USAGE.md`，一键验收运行
+`python3 tests/acceptance.py`，依赖仅为本机 Python 3 与 NumPy。
+
+## 快速开始
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m terrain_proof review \
+  --text data/sample_manuscript.txt \
+  --glossary data/glossary.json \
+  --samples data/annotated_samples.json \
+  --manuscript-id ms01
+python3 tests/acceptance.py
+```
+
+---
+
+## 业务背景与原始需求
+
 沙盘内容审校员在复核地形沙盘说明时，反复遇到“丘陵位于河谷东侧”被写成“河谷位于丘陵东侧”这类主客体颠倒的表述，沙盘展示的地物关系与实际地形因此对不上。说明段落里的地形类型与地物关系表述零散，句法角色不明确，人工通读难以稳定发现关系缺失、方向颠倒或术语与关系词冲突。审校员手里有沙盘说明段落文本、一批人工标注好依存结构的样本，以及界定地形类型与地物关系的术语表，希望借助本地工具把每句的依存树、地物关系三元组与告警依据一并呈现出来，再据此决定是否要求编写人员修改说明。
 
 任务环境与准备：
