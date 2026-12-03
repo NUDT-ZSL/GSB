@@ -17,3 +17,47 @@
 
 验收：
 以固定种子工艺参数矩阵对照 FP64 独立参考，核验融合输出误差、分块尺寸不变性与低精度误差归因，并检查异常输入的业务错误码。
+
+## 实现与离线运行
+
+仓库内已包含不依赖真实化验数据的算子包、生成配置、入口脚本和验收测试。
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 run.py \
+  --config configs/sample_pipeline.json \
+  --block-size 16 \
+  --precision all \
+  --output-dir outputs/latest
+python3 -m unittest discover -v
+```
+
+默认配置生成 3 个案件，覆盖 12x37、9x45、6x29 三种批次/特征长度；每个矩阵包含正负仪表跳变、全等值行、窄动态范围特征和非整除尾块。所有随机量由 JSON 中的种子和参数决定，配置快照与输入矩阵会写入运行目录，复跑结果逐元素一致。
+
+### 核心路径
+
+- `blocked_mean_variance` 按特征块执行 FP32 Welford 累加，块间用 Chan 公式合并；尾块使用实际长度。
+- `fused_layer_norm_softmax` 对输入矩阵只做一次全局读取，把量化后的输入块暂存在行缓存中，随后在同一缓存上完成 LayerNorm 仿射和在线 Softmax。
+- 在线 Softmax 维护运行最大值、指数和与逆序后缀重缩放因子；指数参数始终减去当前最大值。
+- FP16/BF16 只模拟输入、LayerNorm 参数和最终输出的目标精度存储；Welford 统计量与 Softmax 指数和始终在 FP32 中累加。
+- `reference_layer_norm_softmax` 是独立的 NumPy FP64 稠密参考，不调用融合内核。
+
+### 运行产物
+
+- `fused_outputs.npz`：各案件、精度和分块尺寸下的概率、logsumexp、均值与方差。
+- `input_matrices.npz`：固定种子生成的输入矩阵及 LayerNorm 权重/偏置。
+- `error_ledger.json`：逐行 FP64 对比、最大误差行列与块号、统计量允许误差、低精度/统计合并归因、逐块读写计数。
+- `comparison_records.json`、`.jsonl`、`.csv`：各分块尺寸下误差与访存元素汇总，可直接解析。
+- `run_summary.json`：分块不变性结论和推荐分块/精度配置。
+- `error.json`：结构化业务错误的落盘副本，同时错误 JSON 也输出到标准输出。
+
+### 错误码
+
+- `E_EMPTY_FEATURE_DIM`：特征维度为空。
+- `E_ALL_NAN_ROW`：整行 NaN，`row` 指向触发行。
+- `E_NONFINITE_VALUE`：局部 NaN/Inf，`row`、`feature` 指向首个异常元素。
+- `E_BLOCK_SIZE_EXCEEDS_FEATURES`：分块尺寸大于特征长度。
+- `E_INVALID_PRECISION`：低精度档位不是 `fp32`、`fp16` 或 `bf16`。
+- `E_PARAMETER_LENGTH`、`E_INVALID_EPS`、`E_CONFIG`：LayerNorm 参数或配置错误。
+
+默认推荐档位为 BF16 + 配置内选择的块宽，原因是 BF16 的指数范围可覆盖更宽的仪表跳变；若精度优先且输入确定处于 FP16 有限范围，可在 `run_summary.json` 的 `accuracy_alternative` 中选择 FP16。
