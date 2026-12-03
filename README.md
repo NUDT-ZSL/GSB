@@ -16,3 +16,20 @@
 
 验收：
 用独立参考实现逐秒核对带宽估计与拥塞窗口，以带宽骤降、丢包突发样本检验时限裁决与瓶颈定位，参数调整后增量与全量结果逐秒一致。
+
+---
+
+## 实现与运行
+
+环境：Python 3 + NumPy（`pip install -r requirements.txt`），全部计算本机离线完成。
+
+- `python3 main.py run` — 生成确定性样本并全量计算，输出超时清单与瓶颈定位，保存快照 `out/snapshots/v001`
+- `python3 main.py adjust --beta 0.35 --window 9` — 基于最新快照增量重算（拥塞参数/估计窗口），保存新版本
+- `python3 main.py adjust --add-event S2:arrival:260:15:24:70` — 追加车列到发事件后增量重算，输出受影响链路/站场/消息清单
+- `python3 main.py compare` — 主实现 vs 独立参考实现逐秒比对（带宽骤降/丢包突发/多站场拥塞样本）
+- `python3 main.py accept` — 运行全部验收项
+
+代码结构（`railflow/`）：`model.py` 拓扑/事件/采样，`bandwidth.py` 滑动窗口最小滤波估计，
+`congestion.py` 慢启动/拥塞避免/快速恢复窗口推进，`pacing.py` 发送节奏与队列调度，
+`adjudicate.py` 时限裁决与瓶颈归因，`incremental.py` 增量重算，`snapshots.py` 版本化快照，
+`reference.py` 独立参考实现。各项声明口径见 `SPEC.md`。
