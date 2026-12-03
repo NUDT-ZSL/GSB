@@ -1,0 +1,108 @@
+[
+  {
+    "case_id": "bc_exact_degrade",
+    "description": "5 个健康样本后恰好 3 连败进入降级，随后健康样本压回恢复边界",
+    "node_id": "synthetic",
+    "fail_sequence": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "expected_states": [
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "DEGRADED",
+      "DEGRADED",
+      "DEGRADED",
+      "DEGRADED",
+      "DEGRADED",
+      "HEALTHY"
+    ],
+    "note": "降级进入 streak=3；恢复需 streak<=1 且 ratio<=0.25"
+  },
+  {
+    "case_id": "bc_remove_then_recover",
+    "description": "5 连败触发摘除，恢复仅在摘除恢复边界之下发生",
+    "node_id": "synthetic",
+    "fail_sequence": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "expected_states": [
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "DEGRADED",
+      "DEGRADED",
+      "REMOVED",
+      "REMOVED",
+      "REMOVED",
+      "REMOVED",
+      "REMOVED",
+      "HEALTHY"
+    ],
+    "note": "摘除进入 streak=5；恢复需 streak<=1 且 ratio<=0.30"
+  },
+  {
+    "case_id": "bc_single_blip",
+    "description": "仅一次失败的健康节点不得被降级",
+    "node_id": "synthetic",
+    "fail_sequence": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "expected_states": [
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY",
+      "HEALTHY"
+    ],
+    "note": "单次超时占比与连败均未触及降级进入边界"
+  }
+]
