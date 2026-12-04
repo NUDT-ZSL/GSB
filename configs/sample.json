@@ -1,0 +1,58 @@
+{
+  "seed": 20261205,
+  "period_ms": 1800000,
+  "window_ms": 300000,
+  "target_requests": 420,
+  "tail_percentile": 90,
+  "tie_precision": 0.02,
+  "resources": [
+    {"name": "object_store", "kind": "object_storage"},
+    {"name": "origin_fetch", "kind": "network_origin"},
+    {"name": "cdn_cache", "kind": "network_cache"}
+  ],
+  "interfaces": [
+    {
+      "name": "image_upload",
+      "kind": "upload",
+      "weight": 3,
+      "base_bytes": 8388608,
+      "bytes_jitter": 0.25,
+      "concurrency": 2,
+      "arrival_mean_ms": 7000,
+      "process_base_ms": 140,
+      "process_jitter_ms": 40,
+      "bytes_per_ms": 65536,
+      "overlap_probability": 0.0,
+      "dependencies": [
+        {"resource": "object_store", "mean_ms": 260, "jitter_ms": 90}
+      ],
+      "slo": {
+        "percentile": 95,
+        "threshold_ms": 1200,
+        "error_budget": 20000
+      }
+    },
+    {
+      "name": "profile_download",
+      "kind": "download",
+      "weight": 2,
+      "base_bytes": 4194304,
+      "bytes_jitter": 0.2,
+      "concurrency": 2,
+      "arrival_mean_ms": 8500,
+      "process_base_ms": 110,
+      "process_jitter_ms": 30,
+      "bytes_per_ms": 32768,
+      "overlap_probability": 0.35,
+      "dependencies": [
+        {"resource": "origin_fetch", "mean_ms": 240, "jitter_ms": 80},
+        {"resource": "cdn_cache", "mean_ms": 180, "jitter_ms": 60}
+      ],
+      "slo": {
+        "percentile": 90,
+        "threshold_ms": 1000,
+        "error_budget": 15000
+      }
+    }
+  ]
+}
