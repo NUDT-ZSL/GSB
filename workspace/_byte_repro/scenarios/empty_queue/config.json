@@ -1,0 +1,35 @@
+{
+  "schema": "battery-kernel-config/v1",
+  "scenario": "empty_queue",
+  "title": "队列连续空",
+  "seed": 1116496016,
+  "generator": "battery-generator/v1",
+  "samples_per_step": 4,
+  "queue_depth_policy": "队列层级、容量与水位阈值完全由 manifest.queues 声明决定",
+  "timing": {
+    "read_us_per_sample": 22000,
+    "shard_open_us": 500,
+    "decode_us_per_sample": 300,
+    "optimizer_us": 150
+  },
+  "memory": {
+    "budget_bytes": 67108864,
+    "threshold_bytes": 67108864,
+    "resume_ratio": 0.5
+  },
+  "communication": {
+    "engine": "fifo",
+    "order": "ready_time_then_bucket_order",
+    "bandwidth_bytes_per_us": 4000,
+    "latency_us": 100,
+    "batch_buckets": 1
+  },
+  "attribution_policy": {
+    "sample_wait": "步骤计划起点到样本实际出队时刻",
+    "comm_join_wait": "反向区间结束到该步全部桶通信完成（含优化器前汇合）",
+    "backpressure_overlap_rule": "样本等待窗口与背压暂停区间有交集即归因背压未及时恢复"
+  },
+  "interrupt": {
+    "enabled": false
+  }
+}
