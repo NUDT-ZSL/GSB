@@ -16,3 +16,116 @@
 
 验收：
 核验刚体旋转用例的蒙皮位置、权重归一化与退化清单、扭转样本的塌陷标记及双四元数补偿的体积改善量，并确认局部重算与全量重算逐顶点一致。
+
+---
+
+## Implementation
+
+This repository now contains a from-scratch NumPy implementation. No external
+mesh, dataset, or network service is used. The built-in generator is seeded by
+`--seed`; the source sample ID is a stable hash of the generator version, seed
+and geometry parameters and is repeated in every diagnostic artifact.
+
+### Environment and run
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 main.py --seed 20260214 --collapse-threshold 0.80 --output-dir artifacts/elbow_demo
+```
+
+The same entry point is available as a module:
+
+```bash
+python3 -m puppet_skinning --seed 20260214 --collapse-threshold 0.80
+```
+
+Useful options:
+
+- `--frames N`: number of animation frames (default 9, from 0° through 180° twist)
+- `--twist-max-deg DEG`: maximum forearm twist angle
+- `--ring-vertices N`: vertices per cross-section ring
+- `--no-obj`: skip per-frame OBJ exports
+- `--strict-degenerate`: freeze every flagged degenerate vertex at bind pose;
+  the default policy keeps repaired fallback weights so requirement 4 can be
+  demonstrated while still excluding flagged vertices from collapse statistics
+
+### Modules
+
+- `puppet_skinning/generator.py`: deterministic tube/puppet mesh, weights,
+  hierarchy, frame poses, intentionally removed joints, and four analytic
+  rigid-rotation truth cases.
+- `puppet_skinning/hierarchy.py`: parent/child world transforms, inverse-bind
+  skinning matrices, palette assembly, and `E_HIER` cycle/missing-parent
+  diagnostics.
+- `puppet_skinning/weights.py`: raw-sum/scale-factor reporting, normalization,
+  zero/negative/missing-joint reason codes, fallback repair, and bind-pose
+  fallback for vertices with no surviving influence.
+- `puppet_skinning/skinning.py`: vector-free per-vertex LBS and dual-quaternion
+  skinning. Normals use the upper-left 3×3 block of the skinning matrix and are
+  normalized.
+- `puppet_skinning/metrics.py`: ring area/perimeter and local slice volume
+  ratios, configurable collapse flags, DQS position/volume comparison, and
+  bind-AABB escape counting.
+- `puppet_skinning/pipeline.py`: frame cache, one-frame pose invalidation,
+  metric-only threshold updates, and bitwise local-vs-full recompute checks.
+- `puppet_skinning/reporting.py`: manifest, weight lists, per-frame JSON/OBJ,
+  NPZ arrays, diagnostics and a human-readable `summary.md`.
+
+Quaternions are scalar-first `[w, x, y, z]`; homogeneous transforms are 4×4
+column-vector matrices. Frame rotations and translations are absolute local
+joint values, not deltas from bind.
+
+### Weight policy
+
+The raw table intentionally contains vertices whose positive weights sum to a
+value other than 1, a negative influence, an all-zero entry, and influences on
+joints absent from the hierarchy. Normalization records `raw_sum`,
+`normalization_scale`, repaired/applied positive sum and the final normalized
+influences for every vertex.
+
+Reason codes are:
+
+- `E_WEIGHT_ZERO_SUM`
+- `E_WEIGHT_NEGATIVE`
+- `E_WEIGHT_MISSING_JOINT`
+- `E_WEIGHT_NONFINITE`
+
+Missing-joint influences use an explicit valid fallback target when one is
+declared; otherwise they are redistributed proportionally over the remaining
+valid influences. If no valid positive influence remains, the vertex is kept at
+its bind pose. Flagged vertices are excluded from collapse-metric eligibility.
+`weights_normalization.json` separately records the repaired weights and the
+weights actually used for deformation.
+
+### Artifacts
+
+The CLI writes:
+
+- `manifest.json`: sample ID, seed, threshold, hierarchy, rings, frame list,
+  rigid-case status, weight policy, acceptance checks.
+- `weights_degenerate.json`: vertex number, reason codes, raw weights,
+  invalid/negative joints, fallback action.
+- `weights_normalization.json`: raw sums, scale factors, normalized weights,
+  actual deformation weights.
+- `rigid_cases.json`: per-case analytic error against closed-form truth.
+- `diagnostics.json`: per-frame collapse count, max collapse severity, minimum
+  volume/perimeter ratio, DQS improvement labels, bbox escapes.
+- `incremental_recompute.json`: affected/reused frame lists and local-vs-full
+  recompute evidence.
+- `frames/frame_XXX.json`, `frames/frame_XXX_lbs.obj`,
+  `frames/frame_XXX_dqs.obj`: per-frame deformed mesh and palette.
+- `deformed_meshes.npz`: all LBS/DQS positions, normals, collapse masks and
+  DQS diagnostics for downstream inspection.
+- `summary.md`: classroom-facing diagnostic table.
+
+### Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+The tests cover quaternion/dual-quaternion math, hierarchy cycles and missing
+parents, analytic rigid rotations, weight normalization and reason codes,
+bind-pose fallback, normals, collapse thresholds, DQS improvement, bbox escapes,
+single-frame invalidation, threshold-only updates, artifact serialization and
+fixed-seed reproducibility.
