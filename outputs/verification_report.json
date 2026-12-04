@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "generated_at_seed": 20261205,
+  "checks": [
+    {
+      "id": "R1_peak_detection_vs_truth",
+      "name": "主峰频率/周期/方向与生成器真值一致",
+      "passed": true,
+      "evidence": "周期真值 14.0657 检出 14.0657 相对偏差 8.328e-07; 角度真值 37.1847 检出 37.1849 偏差 0.000°; 主峰坐标 [285, 234] 对称峰 [227, 278]"
+    },
+    {
+      "id": "R2_artifacts_complete",
+      "name": "谱/掩码/去条纹/修补/诊断产物齐全",
+      "passed": true,
+      "evidence": "全部产物存在"
+    },
+    {
+      "id": "R3_notch_mask_symmetric_harmonics",
+      "name": "陷波掩码零频对称、通带为1并覆盖基频与谐波",
+      "passed": true,
+      "evidence": "对称误差 0.00e+00; 通带最小值 1.0; 覆盖中心数 4（含对称点与谐波）"
+    },
+    {
+      "id": "R4_residual_suppression",
+      "name": "去条纹后各频点残留低于阈值，未充分抑制会被标记",
+      "passed": true,
+      "evidence": "order1 后残留 0.0517 ≤ 阈值 1.3008 (suppressed); order2 后残留 0.0352 ≤ 阈值 1.0 (suppressed)"
+    },
+    {
+      "id": "R5_reference_metrics",
+      "name": "去条纹 MSE/像素容差与修复区纹理统计量全部达标",
+      "passed": true,
+      "evidence": "去条纹 MSE=0.296 (限 2.0), 超差像素 0, 最大误差 3; 纹理统计全通过=True",
+      "exceedances": []
+    },
+    {
+      "id": "R6_inpaint_preservation_seam",
+      "name": "掩码外逐点不变且接缝梯度连续性达标",
+      "passed": true,
+      "evidence": "掩码外完全不变=True; 跨缝跳变均值 5.723 vs 参考 5.521; 接缝检查通过=True"
+    },
+    {
+      "id": "R7_batch_multi_sample",
+      "name": "8 组不同周期/方向样本检测偏差均在限内且判定真实",
+      "passed": true,
+      "evidence": "水平条纹 T=16: PASS(dT=1e-06,dA=0.0003); 垂直条纹 T≈12.2: PASS(dT=1e-06,dA=0.0001); 主样本同款斜纹 T≈14.1 α≈37.2: PASS(dT=8e-06,dA=0.0001); 斜纹 T≈14.6 α≈121: PASS(dT=9e-06,dA=0.0001); 密斜纹 T≈11.1 α≈162: PASS(dT=4e-06,dA=0.0001); 斜纹 T≈12.3 α≈106.7: PASS(dT=3e-06,dA=0.0002); 斜纹 T≈15.6 α≈52: PASS(dT=2e-06,dA=0.0003); 疏斜纹 T=25.6 α≈143: PASS(dT=6e-06,dA=0.0005)"
+    },
+    {
+      "id": "R8_incremental_consistency",
+      "name": "增量局部重算与全量重算逐像素一致",
+      "passed": true,
+      "evidence": "add_harmonic_frequency: float max diff=8.53e-14, uint8 identical=True; widen_bandwidth: float max diff=1.14e-13, uint8 identical=True"
+    },
+    {
+      "id": "R9_failure_judgment_paths",
+      "name": "残留超限标记与误检/漏检判定路径经自检触发",
+      "passed": true,
+      "evidence": "残留告警触发=True; 判定逻辑={'within_tolerance': 'PASS', 'out_of_tolerance': 'MISDETECTED', 'no_peak': 'MISSED'}; 单元测试=9 项, 成功=True"
+    }
+  ]
+}
