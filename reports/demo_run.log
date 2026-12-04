@@ -1,0 +1,92 @@
+== [1/7] 单元测试 (unittest) ==
+test_cli_load_json_output (test_kernel.CliTests.test_cli_load_json_output) ... ok
+test_cli_query_unknown_stream_returns_empty_history (test_kernel.CliTests.test_cli_query_unknown_stream_returns_empty_history) ... ok
+test_fault_remap_and_recovery_hold (test_kernel.FaultTests.test_fault_remap_and_recovery_hold) ... ok
+test_fnv64_offset_vector_and_determinism (test_kernel.HashCoreTests.test_fnv64_offset_vector_and_determinism) ... ok
+test_weight_shapes_interval_share (test_kernel.HashCoreTests.test_weight_shapes_interval_share) ... ok
+test_weighted_intervals_partition_space (test_kernel.HashCoreTests.test_weighted_intervals_partition_space) ... ok
+test_main_samples_load_into_ledger_with_history (test_kernel.LedgerLoadTests.test_main_samples_load_into_ledger_with_history) ... ok
+test_invalid_entries_get_codes_and_are_skipped (test_kernel.LoaderValidationTests.test_invalid_entries_get_codes_and_are_skipped) ... ok
+test_committed_overload_scenario_minimum_one_and_constraints (test_kernel.MigrationTests.test_committed_overload_scenario_minimum_one_and_constraints) ... ok
+test_dry_run_does_not_mutate_current (test_kernel.MigrationTests.test_dry_run_does_not_mutate_current) ... ok
+test_solo_member_is_infeasible (test_kernel.MigrationTests.test_solo_member_is_infeasible) ... ok
+test_target_headroom_blocks_combination (test_kernel.MigrationTests.test_target_headroom_blocks_combination) ... ok
+test_high_priority_loss_cap_and_capacity_invariant (test_kernel.ShapingTests.test_high_priority_loss_cap_and_capacity_invariant) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.098s
+
+OK
+== [2/7] 独立验收脚本 (tools/verify_acceptance.py) ==
+GSB independent acceptance verifier (repo=/home/liang/feedback/uid42a8691e-default-922)
+python=/home/liang/.feedback/python-base/bin/python3 cwd=/home/liang/feedback/uid42a8691e-default-922
+temp workdir=/tmp/gsb_verify_elfacxqf
+
+== Phase 1: independent hash/utilization cross-check of canonical ledger ==
+  [PASS] main load CLI exits 0
+  [PASS] main load reports 26 streams / 5 members
+  [PASS] main load records 6 validation issues with business codes
+  [PASS] reference sees exactly the ledger-valid rows
+  [PASS] ledger has one initial ownership row per stream
+  [PASS] per-flow hash + initial owner match independent reference
+  [PASS] per-member utilization/demand/count match reference
+  [PASS] skew gap and count std match reference
+  [PASS] repeat load CLI exits 0
+  [PASS] same seed/input reproduces identical per-flow ownership across runs
+
+== Phase 2: hand-built single-overloaded-member migration ==
+  [PASS] overload scenario load exits 0
+  [PASS] overload load payload present
+  [PASS] fixture really overloads M-A
+  [PASS] independent brute force finds a minimum migration
+  [PASS] overload migrate CLI exits 0
+  [PASS] ledger plan is feasible
+  [PASS] plan cardinality equals brute-force minimum (1)
+  [PASS] source utilization strictly below threshold after migration
+  [PASS] every target stays at/below threshold
+  [PASS] migration_items table matches plan set
+  [PASS] moved set size is the provable minimum
+  [PASS] high-priority shaping row has positive integer token params
+  [PASS] high-priority estimated drop rate <= configured upper bound
+  [PASS] all members shaped per-period send <= capacity
+
+== Phase 2b: impossible single-link over-threshold sample ==
+  [PASS] solo load exits 0
+  [PASS] solo migrate exits 0 (infeasibility is a result, not crash)
+  [PASS] solo overloaded member declared infeasible with blocking code
+  [PASS] infeasible conclusion persisted in migration_runs
+
+== Phase 3: hand-built member fault + recovery hold ==
+  [PASS] fault scenario load exits 0
+  [PASS] fixture has exactly 3 flows on faulted F-B
+  [PASS] fault event F-SYN-1 CLI exits 0
+  [PASS] fault drill switches all 3 F-B flows
+  [PASS] fault_switches match independent health-weighted remap
+  [PASS] ownership ledger records fault stage with before/after
+  [PASS] current assignments reflect remap
+  [PASS] recovery event F-SYN-2 CLI exits 0
+  [PASS] recovery result reports pending_return and reverted=false
+  [PASS] recovery does not move any flow back
+  [PASS] recovered link marked pending_return in member_runtime
+  [PASS] recovery_hold rows recorded with no-auto-revert reason
+
+== Phase 4: shipped main sample migrate + fault drill on canonical ledger ==
+  [PASS] main migrate CLI exits 0
+  [PASS] main L-01 migration feasible with 2-stream minimum
+  [PASS] independent brute force confirms main minimum cardinality 2
+  [PASS] main fault CLI exits 0
+  [PASS] main F-EVT-001 remaps all 6 L-02 flows with reasons
+  [PASS] main F-EVT-002 marks L-02 pending return without revert
+  [PASS] canonical ledger contains all drill record types
+
+ACCEPTANCE CHECKS: 47 passed, 0 failed, 47 total
+== [3/7] 装载 + 校验 + 初始哈希映射 + 建账 (load --reset) ==
+== [4/7] 渲染哈希区间与逐流映射 ==
+== [5/7] 超阈值最小迁移搜索与执行 (migrate) ==
+== [6/7] 故障演练 + 健康权重重映射 + 恢复待回迁 (fault) ==
+== [7/7] 令牌桶整形统计 + 历史查询 (shaping/query) ==
+
+演练完成。
+  SQLite 账本: /home/liang/feedback/uid42a8691e-default-922/gsb_ledger.db
+  结构化报告: /home/liang/feedback/uid42a8691e-default-922/reports/
+  复核入口: python3 main.py query --stream <流标识> 或 --member <链路标识> --json

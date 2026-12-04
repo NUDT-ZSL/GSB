@@ -1,0 +1,993 @@
+{
+  "action": "load",
+  "run_id": "R-load-20261204T223030-b461a8b3",
+  "db_path": "/home/liang/feedback/uid42a8691e-default-922/gsb_ledger.db",
+  "seed": 20261205,
+  "overload_threshold": 0.85,
+  "counts": {
+    "streams_loaded": 26,
+    "members_loaded": 5,
+    "fault_events_loaded": 2,
+    "validation_issues": 6
+  },
+  "validation_error_codes": {
+    "E_STREAM_FIVETUPLE_INCOMPLETE": 1,
+    "E_STREAM_BANDWIDTH_INVALID": 1,
+    "E_STREAM_PRIORITY_INVALID": 1,
+    "E_MEMBER_CAPACITY_INVALID": 1,
+    "E_MEMBER_HEALTH_INVALID": 1,
+    "E_MEMBER_UTILIZATION_INVALID": 1
+  },
+  "issues": [
+    {
+      "code": "E_STREAM_FIVETUPLE_INCOMPLETE",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-001",
+      "message": "五元组字段不完整，缺少: dst_port",
+      "field": "dst_port",
+      "raw": {
+        "stream_id": "S-BAD-001",
+        "src_ip": "10.10.1.11",
+        "src_port": 40001,
+        "dst_ip": "172.16.2.22",
+        "protocol": "UDP",
+        "priority": 2,
+        "bandwidth_mbps": 40,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 8
+        },
+        "_note": "故意缺少 dst_port，应触发 E_STREAM_FIVETUPLE_INCOMPLETE"
+      }
+    },
+    {
+      "code": "E_STREAM_BANDWIDTH_INVALID",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-002",
+      "message": "带宽需求必须为正数(Mbps): -25",
+      "field": "bandwidth_mbps",
+      "raw": {
+        "stream_id": "S-BAD-002",
+        "src_ip": "10.10.1.12",
+        "src_port": 40002,
+        "dst_ip": "172.16.2.23",
+        "dst_port": 9000,
+        "protocol": "TCP",
+        "priority": 1,
+        "bandwidth_mbps": -25,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 12
+        },
+        "_note": "带宽为负，应触发 E_STREAM_BANDWIDTH_INVALID"
+      }
+    },
+    {
+      "code": "E_STREAM_PRIORITY_INVALID",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-003",
+      "message": "优先级必须是 1(高)/2(中)/3(低) 或 high/medium/low",
+      "field": "priority",
+      "raw": {
+        "stream_id": "S-BAD-003",
+        "src_ip": "10.10.1.13",
+        "src_port": 40003,
+        "dst_ip": "172.16.2.24",
+        "dst_port": 9001,
+        "protocol": "TCP",
+        "priority": 9,
+        "bandwidth_mbps": 60,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 12
+        },
+        "_note": "优先级越界，应触发 E_STREAM_PRIORITY_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_CAPACITY_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-01",
+      "message": "链路容量必须为正数(Mbps): 0",
+      "field": "capacity_mbps",
+      "raw": {
+        "link_id": "L-BAD-01",
+        "name": "非法容量链路",
+        "capacity_mbps": 0,
+        "current_utilization": 0.5,
+        "health": "healthy",
+        "weight": 1,
+        "_note": "容量非正，应触发 E_MEMBER_CAPACITY_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_HEALTH_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-02",
+      "message": "健康状态取值非法: 'mysterious'，合法值 ['degraded', 'down', 'healthy']",
+      "field": "health",
+      "raw": {
+        "link_id": "L-BAD-02",
+        "name": "非法健康状态链路",
+        "capacity_mbps": 500,
+        "current_utilization": 0.5,
+        "health": "mysterious",
+        "weight": 1,
+        "_note": "健康状态非法，应触发 E_MEMBER_HEALTH_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_UTILIZATION_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-03",
+      "message": "当前利用率必须是 0..1 的分数: 1.7",
+      "field": "current_utilization",
+      "raw": {
+        "link_id": "L-BAD-03",
+        "name": "非法利用率链路",
+        "capacity_mbps": 500,
+        "current_utilization": 1.7,
+        "health": "healthy",
+        "weight": 1,
+        "_note": "利用率超出 0..1，应触发 E_MEMBER_UTILIZATION_INVALID"
+      }
+    }
+  ],
+  "interval_plan": {
+    "algorithm": "fnv1a64-gsb-v1",
+    "hash_space": 18446744073709551616,
+    "weight_scale": 1000,
+    "segments": [
+      {
+        "link_id": "L-01",
+        "weight": 1.0,
+        "weight_fixed": 1000,
+        "start": 0,
+        "end": 3689348814741910323,
+        "width": 3689348814741910323,
+        "share": 0.2
+      },
+      {
+        "link_id": "L-02",
+        "weight": 1.0,
+        "weight_fixed": 1000,
+        "start": 3689348814741910323,
+        "end": 7378697629483820646,
+        "width": 3689348814741910323,
+        "share": 0.2
+      },
+      {
+        "link_id": "L-03",
+        "weight": 1.0,
+        "weight_fixed": 1000,
+        "start": 7378697629483820646,
+        "end": 11068046444225730969,
+        "width": 3689348814741910323,
+        "share": 0.2
+      },
+      {
+        "link_id": "L-04",
+        "weight": 1.0,
+        "weight_fixed": 1000,
+        "start": 11068046444225730969,
+        "end": 14757395258967641292,
+        "width": 3689348814741910323,
+        "share": 0.2
+      },
+      {
+        "link_id": "L-05",
+        "weight": 1.0,
+        "weight_fixed": 1000,
+        "start": 14757395258967641292,
+        "end": 18446744073709551616,
+        "width": 3689348814741910324,
+        "share": 0.2
+      }
+    ]
+  },
+  "assignments": [
+    {
+      "stream_id": "S-2026-001",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 126.0,
+      "hash_value": 8860790211029964572,
+      "link_id": "L-03",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-002",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 200.0,
+      "hash_value": 1714957719168757643,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-003",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 140.0,
+      "hash_value": 4917971846627988619,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-004",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 96.0,
+      "hash_value": 2910372096629083236,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-005",
+      "priority": 3,
+      "priority_name": "low",
+      "bandwidth_mbps": 51.0,
+      "hash_value": 3611125971789741906,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-006",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 126.0,
+      "hash_value": 350301442265974953,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-007",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 103.0,
+      "hash_value": 18380073018184837650,
+      "link_id": "L-05",
+      "health": "down",
+      "assignment_state": "owner_unavailable"
+    },
+    {
+      "stream_id": "S-2026-008",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 33.0,
+      "hash_value": 11612902051336664179,
+      "link_id": "L-04",
+      "health": "degraded",
+      "assignment_state": "owner_degraded"
+    },
+    {
+      "stream_id": "S-2026-009",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 53.0,
+      "hash_value": 8182054100057753008,
+      "link_id": "L-03",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-010",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 65.0,
+      "hash_value": 6704274753105669870,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-011",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 47.0,
+      "hash_value": 8470340412114151835,
+      "link_id": "L-03",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-012",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 27.0,
+      "hash_value": 8061501941111024927,
+      "link_id": "L-03",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-013",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 84.0,
+      "hash_value": 1699792857601989212,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-014",
+      "priority": 3,
+      "priority_name": "low",
+      "bandwidth_mbps": 33.0,
+      "hash_value": 7906749073892970225,
+      "link_id": "L-03",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-015",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 144.0,
+      "hash_value": 15733814601582544065,
+      "link_id": "L-05",
+      "health": "down",
+      "assignment_state": "owner_unavailable"
+    },
+    {
+      "stream_id": "S-2026-016",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 111.0,
+      "hash_value": 1647278550398680629,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-017",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 163.0,
+      "hash_value": 4821428420914287823,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-018",
+      "priority": 3,
+      "priority_name": "low",
+      "bandwidth_mbps": 25.0,
+      "hash_value": 6459271165163565215,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-019",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 71.0,
+      "hash_value": 16979766038634275217,
+      "link_id": "L-05",
+      "health": "down",
+      "assignment_state": "owner_unavailable"
+    },
+    {
+      "stream_id": "S-2026-020",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 191.0,
+      "hash_value": 2745183946106344685,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-021",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 79.0,
+      "hash_value": 6067456165725932963,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-022",
+      "priority": 3,
+      "priority_name": "low",
+      "bandwidth_mbps": 33.0,
+      "hash_value": 15820619938444971723,
+      "link_id": "L-05",
+      "health": "down",
+      "assignment_state": "owner_unavailable"
+    },
+    {
+      "stream_id": "S-2026-023",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 75.0,
+      "hash_value": 2872505095768819572,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-024",
+      "priority": 3,
+      "priority_name": "low",
+      "bandwidth_mbps": 19.0,
+      "hash_value": 4657640734960647191,
+      "link_id": "L-02",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    },
+    {
+      "stream_id": "S-2026-025",
+      "priority": 2,
+      "priority_name": "medium",
+      "bandwidth_mbps": 105.0,
+      "hash_value": 12184134394706812176,
+      "link_id": "L-04",
+      "health": "degraded",
+      "assignment_state": "owner_degraded"
+    },
+    {
+      "stream_id": "S-2026-026",
+      "priority": 1,
+      "priority_name": "high",
+      "bandwidth_mbps": 157.0,
+      "hash_value": 140192015214331433,
+      "link_id": "L-01",
+      "health": "healthy",
+      "assignment_state": "assigned"
+    }
+  ],
+  "member_metrics": [
+    {
+      "link_id": "L-01",
+      "capacity_mbps": 1000.0,
+      "demand_mbps": 1091.0,
+      "utilization": 1.091,
+      "stream_count": 9,
+      "health": "healthy",
+      "weight": 1.0,
+      "observed_util": 0.94
+    },
+    {
+      "link_id": "L-02",
+      "capacity_mbps": 900.0,
+      "demand_mbps": 491.0,
+      "utilization": 0.5455555555555556,
+      "stream_count": 6,
+      "health": "healthy",
+      "weight": 1.0,
+      "observed_util": 0.58
+    },
+    {
+      "link_id": "L-03",
+      "capacity_mbps": 800.0,
+      "demand_mbps": 286.0,
+      "utilization": 0.3575,
+      "stream_count": 5,
+      "health": "healthy",
+      "weight": 1.0,
+      "observed_util": 0.41
+    },
+    {
+      "link_id": "L-04",
+      "capacity_mbps": 700.0,
+      "demand_mbps": 138.0,
+      "utilization": 0.19714285714285715,
+      "stream_count": 2,
+      "health": "degraded",
+      "weight": 1.0,
+      "observed_util": 0.36
+    },
+    {
+      "link_id": "L-05",
+      "capacity_mbps": 600.0,
+      "demand_mbps": 351.0,
+      "utilization": 0.585,
+      "stream_count": 4,
+      "health": "down",
+      "weight": 1.0,
+      "observed_util": 0.22
+    }
+  ],
+  "skew": {
+    "member_count": 5,
+    "total_demand_mbps": 2357.0,
+    "total_capacity_mbps": 4000.0,
+    "avg_utilization": 0.5552396825396826,
+    "max_utilization": 1.091,
+    "min_utilization": 0.19714285714285715,
+    "util_gap_max_minus_avg": 0.5357603174603174,
+    "stream_count_mean": 5.2,
+    "stream_count_std": 2.3151673805580453,
+    "distribution": {
+      "L-01": 9,
+      "L-02": 6,
+      "L-03": 5,
+      "L-04": 2,
+      "L-05": 4
+    }
+  },
+  "shaping": {
+    "rows": [
+      {
+        "link_id": "L-01",
+        "priority": 1,
+        "priority_name": "high",
+        "stream_count": 5,
+        "offered_mbps": 785.0,
+        "burst_bytes": 110240,
+        "token_rate_bps": 98125000,
+        "bucket_capacity_bytes": 110240,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 1011250,
+        "offered_bytes": 884117160,
+        "sent_bytes": 883235240,
+        "dropped_bytes": 881920,
+        "drop_rate": 0.000997515,
+        "loss_cap": 0.01,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 400.0,
+        "detail": {
+          "drop_token_bucket_bytes": 881920,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 883235240
+        }
+      },
+      {
+        "link_id": "L-01",
+        "priority": 2,
+        "priority_name": "medium",
+        "stream_count": 3,
+        "offered_mbps": 255.0,
+        "burst_bytes": 27360,
+        "token_rate_bps": 26875000,
+        "bucket_capacity_bytes": 27360,
+        "queue_depth_bytes": 137600,
+        "queue_depth_max_bytes": 406350,
+        "offered_bytes": 287121240,
+        "sent_bytes": 241764760,
+        "dropped_bytes": 45218880,
+        "drop_rate": 0.157490543,
+        "loss_cap": 0.05,
+        "within_loss_cap": false,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 45218880,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 241902360
+        }
+      },
+      {
+        "link_id": "L-01",
+        "priority": 3,
+        "priority_name": "low",
+        "stream_count": 1,
+        "offered_mbps": 51.0,
+        "burst_bytes": 2048,
+        "token_rate_bps": 0,
+        "bucket_capacity_bytes": 4096,
+        "queue_depth_bytes": 4096,
+        "queue_depth_max_bytes": 4096,
+        "offered_bytes": 57393432,
+        "sent_bytes": 0,
+        "dropped_bytes": 57389336,
+        "drop_rate": 0.999928633,
+        "loss_cap": 0.15,
+        "within_loss_cap": false,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 57389336,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 4096
+        }
+      },
+      {
+        "link_id": "L-02",
+        "priority": 1,
+        "priority_name": "high",
+        "stream_count": 2,
+        "offered_mbps": 303.0,
+        "burst_bytes": 44812,
+        "token_rate_bps": 45000000,
+        "bucket_capacity_bytes": 44812,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 410250,
+        "offered_bytes": 341278308,
+        "sent_bytes": 341278308,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.01,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 360.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 341278308
+        }
+      },
+      {
+        "link_id": "L-02",
+        "priority": 2,
+        "priority_name": "medium",
+        "stream_count": 2,
+        "offered_mbps": 144.0,
+        "burst_bytes": 25700,
+        "token_rate_bps": 18000000,
+        "bucket_capacity_bytes": 25700,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 198200,
+        "offered_bytes": 162231300,
+        "sent_bytes": 162025700,
+        "dropped_bytes": 205600,
+        "drop_rate": 0.001267326,
+        "loss_cap": 0.05,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 205600,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 162025700
+        }
+      },
+      {
+        "link_id": "L-02",
+        "priority": 3,
+        "priority_name": "low",
+        "stream_count": 2,
+        "offered_mbps": 44.0,
+        "burst_bytes": 1792,
+        "token_rate_bps": 49500000,
+        "bucket_capacity_bytes": 4096,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 56280,
+        "offered_bytes": 49516128,
+        "sent_bytes": 49516128,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.15,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 49516128
+        }
+      },
+      {
+        "link_id": "L-03",
+        "priority": 1,
+        "priority_name": "high",
+        "stream_count": 1,
+        "offered_mbps": 126.0,
+        "burst_bytes": 20480,
+        "token_rate_bps": 40000000,
+        "bucket_capacity_bytes": 20480,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 177980,
+        "offered_bytes": 141934320,
+        "sent_bytes": 141934320,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.01,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 320.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 141934320
+        }
+      },
+      {
+        "link_id": "L-03",
+        "priority": 2,
+        "priority_name": "medium",
+        "stream_count": 3,
+        "offered_mbps": 127.0,
+        "burst_bytes": 40420,
+        "token_rate_bps": 15875000,
+        "bucket_capacity_bytes": 40420,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 181250,
+        "offered_bytes": 143238780,
+        "sent_bytes": 142915420,
+        "dropped_bytes": 323360,
+        "drop_rate": 0.002257489,
+        "loss_cap": 0.05,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 323360,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 142915420
+        }
+      },
+      {
+        "link_id": "L-03",
+        "priority": 3,
+        "priority_name": "low",
+        "stream_count": 1,
+        "offered_mbps": 33.0,
+        "burst_bytes": 2048,
+        "token_rate_bps": 44125000,
+        "bucket_capacity_bytes": 4096,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 43298,
+        "offered_bytes": 37143432,
+        "sent_bytes": 37143432,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.15,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 37143432
+        }
+      },
+      {
+        "link_id": "L-04",
+        "priority": 1,
+        "priority_name": "high",
+        "stream_count": 0,
+        "offered_mbps": 0,
+        "burst_bytes": 0,
+        "token_rate_bps": 35000000,
+        "bucket_capacity_bytes": 4096,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 0,
+        "offered_bytes": 0,
+        "sent_bytes": 0,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.01,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 280.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 0
+        }
+      },
+      {
+        "link_id": "L-04",
+        "priority": 2,
+        "priority_name": "medium",
+        "stream_count": 2,
+        "offered_mbps": 138.0,
+        "burst_bytes": 16560,
+        "token_rate_bps": 17250000,
+        "bucket_capacity_bytes": 16560,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 186500,
+        "offered_bytes": 155399040,
+        "sent_bytes": 155266560,
+        "dropped_bytes": 132480,
+        "drop_rate": 0.000852515,
+        "loss_cap": 0.05,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 132480,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 155266560
+        }
+      },
+      {
+        "link_id": "L-04",
+        "priority": 3,
+        "priority_name": "low",
+        "stream_count": 0,
+        "offered_mbps": 0,
+        "burst_bytes": 0,
+        "token_rate_bps": 35250000,
+        "bucket_capacity_bytes": 4096,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 0,
+        "offered_bytes": 0,
+        "sent_bytes": 0,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.15,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 0
+        }
+      },
+      {
+        "link_id": "L-05",
+        "priority": 1,
+        "priority_name": "high",
+        "stream_count": 1,
+        "offered_mbps": 144.0,
+        "burst_bytes": 33000,
+        "token_rate_bps": 30000000,
+        "bucket_capacity_bytes": 33000,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 213000,
+        "offered_bytes": 162297000,
+        "sent_bytes": 162297000,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.01,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 240.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 162297000
+        }
+      },
+      {
+        "link_id": "L-05",
+        "priority": 2,
+        "priority_name": "medium",
+        "stream_count": 2,
+        "offered_mbps": 174.0,
+        "burst_bytes": 25100,
+        "token_rate_bps": 21750000,
+        "bucket_capacity_bytes": 25100,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 237000,
+        "offered_bytes": 195975900,
+        "sent_bytes": 195775100,
+        "dropped_bytes": 200800,
+        "drop_rate": 0.001024616,
+        "loss_cap": 0.05,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 200800,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 195775100
+        }
+      },
+      {
+        "link_id": "L-05",
+        "priority": 3,
+        "priority_name": "low",
+        "stream_count": 1,
+        "offered_mbps": 33.0,
+        "burst_bytes": 6144,
+        "token_rate_bps": 23250000,
+        "bucket_capacity_bytes": 6144,
+        "queue_depth_bytes": 0,
+        "queue_depth_max_bytes": 47394,
+        "offered_bytes": 37180296,
+        "sent_bytes": 37180296,
+        "dropped_bytes": 0,
+        "drop_rate": 0.0,
+        "loss_cap": 0.15,
+        "within_loss_cap": true,
+        "protected_min_share_mbps": 0.0,
+        "detail": {
+          "drop_token_bucket_bytes": 0,
+          "drop_queue_overflow_bytes": 0,
+          "accepted_bytes": 37180296
+        }
+      }
+    ],
+    "member_totals": [
+      {
+        "link_id": "L-01",
+        "capacity_mbps": 1000.0,
+        "cap_per_period_bytes": 12500000.0,
+        "max_period_sent_bytes": 12500000.0,
+        "sent_mbps_peak": 1000.0,
+        "total_sent_bytes": 1125000000,
+        "total_offered_bytes": 1228631832,
+        "within_capacity": true,
+        "detail": {
+          "period_s": 0.1,
+          "periods": 90,
+          "substeps": 10,
+          "burst_cycle_periods": 10,
+          "protected_share_high": 0.4,
+          "queue_limit_bytes": 16777216
+        }
+      },
+      {
+        "link_id": "L-02",
+        "capacity_mbps": 900.0,
+        "cap_per_period_bytes": 11250000.0,
+        "max_period_sent_bytes": 6177780.0,
+        "sent_mbps_peak": 494.2224,
+        "total_sent_bytes": 552820136,
+        "total_offered_bytes": 553025736,
+        "within_capacity": true,
+        "detail": {
+          "period_s": 0.1,
+          "periods": 90,
+          "substeps": 10,
+          "burst_cycle_periods": 10,
+          "protected_share_high": 0.4,
+          "queue_limit_bytes": 16777216
+        }
+      },
+      {
+        "link_id": "L-03",
+        "capacity_mbps": 800.0,
+        "cap_per_period_bytes": 10000000.0,
+        "max_period_sent_bytes": 3620028.0,
+        "sent_mbps_peak": 289.60224,
+        "total_sent_bytes": 321993172,
+        "total_offered_bytes": 322316532,
+        "within_capacity": true,
+        "detail": {
+          "period_s": 0.1,
+          "periods": 90,
+          "substeps": 10,
+          "burst_cycle_periods": 10,
+          "protected_share_high": 0.4,
+          "queue_limit_bytes": 16777216
+        }
+      },
+      {
+        "link_id": "L-04",
+        "capacity_mbps": 700.0,
+        "cap_per_period_bytes": 8750000.0,
+        "max_period_sent_bytes": 1739000.0,
+        "sent_mbps_peak": 139.12,
+        "total_sent_bytes": 155266560,
+        "total_offered_bytes": 155399040,
+        "within_capacity": true,
+        "detail": {
+          "period_s": 0.1,
+          "periods": 90,
+          "substeps": 10,
+          "burst_cycle_periods": 10,
+          "protected_share_high": 0.4,
+          "queue_limit_bytes": 16777216
+        }
+      },
+      {
+        "link_id": "L-05",
+        "capacity_mbps": 600.0,
+        "cap_per_period_bytes": 7500000.0,
+        "max_period_sent_bytes": 4432244.0,
+        "sent_mbps_peak": 354.57952,
+        "total_sent_bytes": 395252396,
+        "total_offered_bytes": 395453196,
+        "within_capacity": true,
+        "detail": {
+          "period_s": 0.1,
+          "periods": 90,
+          "substeps": 10,
+          "burst_cycle_periods": 10,
+          "protected_share_high": 0.4,
+          "queue_limit_bytes": 16777216
+        }
+      }
+    ]
+  },
+  "table_counts": {
+    "runs": 1,
+    "validation_errors": 6,
+    "streams": 26,
+    "members": 5,
+    "ownership_ledger": 26,
+    "current_assignments": 26,
+    "member_runtime": 5,
+    "member_metrics": 5,
+    "skew_summary": 1,
+    "migration_runs": 0,
+    "migration_items": 0,
+    "fault_events": 0,
+    "fault_switches": 0,
+    "shaping_stats": 15,
+    "shaping_member_totals": 5
+  }
+}

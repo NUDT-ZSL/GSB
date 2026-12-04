@@ -17,3 +17,24 @@
 
 验收：
 以独立哈希参考逐流核对初始归属与利用率，用超阈值与故障样本验证迁移集合和切换记录，并确认整形后高优先级丢包率达标。
+
+---
+
+## 实现与运行（GSB 聚合链路内核）
+
+本仓库已按上述要求实现纯标准库（`sqlite3` + `json`）内核，详细说明见 `RUNBOOK.md`。
+
+```bash
+./run_demo.sh                 # 单元测试 + 独立验收(47 项) + 全流程演练
+python3 main.py load --reset --json      # 装载 samples/ 并建账 gsb_ledger.db
+python3 main.py render --json            # 哈希区间与逐流映射
+python3 main.py migrate --json           # 超阈值最小迁移搜索并执行
+python3 main.py fault --json             # 故障重映射 + 恢复待回迁
+python3 main.py shaping --json          # 令牌桶整形统计
+python3 main.py query --stream S-2026-003 --json
+python3 tools/verify_acceptance.py       # 独立哈希参考/暴力迁移/验收核对
+python3 -m unittest discover -s tests -v  # 13 个单元/集成测试
+```
+
+关键产物：`gsb_ledger.db`（SQLite 账目）、`reports/*.json`（各动作结构化结果与规范化表）、
+`samples/scenarios/`（人工超阈值/故障样本）、`tools/verify_acceptance.py`（独立实现验收）。

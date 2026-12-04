@@ -1,0 +1,118 @@
+{
+  "count": 6,
+  "issues": [
+    {
+      "code": "E_STREAM_FIVETUPLE_INCOMPLETE",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-001",
+      "message": "五元组字段不完整，缺少: dst_port",
+      "field": "dst_port",
+      "raw": {
+        "stream_id": "S-BAD-001",
+        "src_ip": "10.10.1.11",
+        "src_port": 40001,
+        "dst_ip": "172.16.2.22",
+        "protocol": "UDP",
+        "priority": 2,
+        "bandwidth_mbps": 40,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 8
+        },
+        "_note": "故意缺少 dst_port，应触发 E_STREAM_FIVETUPLE_INCOMPLETE"
+      }
+    },
+    {
+      "code": "E_STREAM_BANDWIDTH_INVALID",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-002",
+      "message": "带宽需求必须为正数(Mbps): -25",
+      "field": "bandwidth_mbps",
+      "raw": {
+        "stream_id": "S-BAD-002",
+        "src_ip": "10.10.1.12",
+        "src_port": 40002,
+        "dst_ip": "172.16.2.23",
+        "dst_port": 9000,
+        "protocol": "TCP",
+        "priority": 1,
+        "bandwidth_mbps": -25,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 12
+        },
+        "_note": "带宽为负，应触发 E_STREAM_BANDWIDTH_INVALID"
+      }
+    },
+    {
+      "code": "E_STREAM_PRIORITY_INVALID",
+      "ref_type": "stream",
+      "ref_id": "S-BAD-003",
+      "message": "优先级必须是 1(高)/2(中)/3(低) 或 high/medium/low",
+      "field": "priority",
+      "raw": {
+        "stream_id": "S-BAD-003",
+        "src_ip": "10.10.1.13",
+        "src_port": 40003,
+        "dst_ip": "172.16.2.24",
+        "dst_port": 9001,
+        "protocol": "TCP",
+        "priority": 9,
+        "bandwidth_mbps": 60,
+        "burst": {
+          "frame_size_bytes": 1500,
+          "burst_frames": 12
+        },
+        "_note": "优先级越界，应触发 E_STREAM_PRIORITY_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_CAPACITY_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-01",
+      "message": "链路容量必须为正数(Mbps): 0",
+      "field": "capacity_mbps",
+      "raw": {
+        "link_id": "L-BAD-01",
+        "name": "非法容量链路",
+        "capacity_mbps": 0,
+        "current_utilization": 0.5,
+        "health": "healthy",
+        "weight": 1,
+        "_note": "容量非正，应触发 E_MEMBER_CAPACITY_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_HEALTH_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-02",
+      "message": "健康状态取值非法: 'mysterious'，合法值 ['degraded', 'down', 'healthy']",
+      "field": "health",
+      "raw": {
+        "link_id": "L-BAD-02",
+        "name": "非法健康状态链路",
+        "capacity_mbps": 500,
+        "current_utilization": 0.5,
+        "health": "mysterious",
+        "weight": 1,
+        "_note": "健康状态非法，应触发 E_MEMBER_HEALTH_INVALID"
+      }
+    },
+    {
+      "code": "E_MEMBER_UTILIZATION_INVALID",
+      "ref_type": "member",
+      "ref_id": "L-BAD-03",
+      "message": "当前利用率必须是 0..1 的分数: 1.7",
+      "field": "current_utilization",
+      "raw": {
+        "link_id": "L-BAD-03",
+        "name": "非法利用率链路",
+        "capacity_mbps": 500,
+        "current_utilization": 1.7,
+        "health": "healthy",
+        "weight": 1,
+        "_note": "利用率超出 0..1，应触发 E_MEMBER_UTILIZATION_INVALID"
+      }
+    }
+  ]
+}
