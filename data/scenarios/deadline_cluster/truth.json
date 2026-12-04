@@ -1,0 +1,36 @@
+{
+  "scenario": "deadline_cluster",
+  "rule": "slack=(deadline-arrival-compute); smaller slack has higher arbitration priority",
+  "expected_completions": {
+    "DC-U01": 4,
+    "DC-U02": 4,
+    "DC-U03": 4,
+    "DC-U04": 4,
+    "DC-U05": 6,
+    "DC-U06": 6,
+    "DC-LONG": 8
+  },
+  "expected_violations": [],
+  "expected_preemptions": [
+    {
+      "request_id": "DC-LONG",
+      "preemptor_id": "DC-U04",
+      "instance_id": "DC-A",
+      "at_round": 2,
+      "remaining_amount": 4
+    }
+  ],
+  "expected_recoveries": [
+    {
+      "request_id": "DC-LONG",
+      "recovery_round": 4,
+      "instance_id": "DC-A",
+      "wait_before_recovery": 2,
+      "slack_at_recovery": 22,
+      "delay_candidate": false
+    }
+  ],
+  "conservation": {
+    "all_request_work_balanced": true
+  }
+}
