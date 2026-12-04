@@ -1,0 +1,254 @@
+{
+  "schema": "gsb-acceptance-report/1.0",
+  "all_passed": true,
+  "passed_count": 11,
+  "total_count": 11,
+  "checks": [
+    {
+      "name": "cardinal_azimuth_unit_cases",
+      "passed": true,
+      "detail": "正前/左/右/上及偏航90°的解析方位用例全部符合手算值",
+      "metrics": {
+        "cases": [
+          {
+            "case": "front_plus_x",
+            "az": 0.0,
+            "el": 0.0,
+            "expected_az": 0.0,
+            "expected_el": 0.0,
+            "passed": true
+          },
+          {
+            "case": "world_plus_y_is_head_left",
+            "az": -90.0,
+            "el": 0.0,
+            "expected_az": -90.0,
+            "expected_el": 0.0,
+            "passed": true
+          },
+          {
+            "case": "world_minus_y_is_head_right",
+            "az": 90.0,
+            "el": 0.0,
+            "expected_az": 90.0,
+            "expected_el": 0.0,
+            "passed": true
+          },
+          {
+            "case": "above",
+            "az": 0.0,
+            "el": 90.0,
+            "expected_az": 0.0,
+            "expected_el": 90.0,
+            "passed": true
+          },
+          {
+            "case": "yaw90_plus_y_front",
+            "az": -3.508354649267438e-15,
+            "expected_az": 0.0,
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "analytic_azimuth_formula_crosscheck",
+      "passed": true,
+      "detail": "独立旋转矩阵公式与流水线逐帧方位角最大偏差 az=2.842e-14° el=5.329e-15°，容差 1e-07°",
+      "metrics": {
+        "max_az_diff_deg": 2.842170943040401e-14,
+        "max_el_diff_deg": 5.329070518200751e-15,
+        "tolerance_deg": 1e-07,
+        "frames": 1470,
+        "sources": 36
+      }
+    },
+    {
+      "name": "vbap_vector_basis_law",
+      "passed": true,
+      "detail": "VBAP 增益能量 Σg²=1（最大偏差 2.22e-16），扬声器方向单点定位、相邻对等分正确，声道数≥4",
+      "metrics": {
+        "max_unit_energy_error": 2.220446049250313e-16,
+        "channel_count": 6
+      }
+    },
+    {
+      "name": "multichannel_energy_conservation",
+      "passed": true,
+      "detail": "归一后能量相对误差 max=6.144e-16（容差 1e-06）；VBAP 方向能量误差 4.44e-16；分箱重构相对误差 3.29e-19",
+      "metrics": {
+        "max_rel_error_normalized": 6.144459727726848e-16,
+        "max_rel_error_raw": 6.198671289096116e-16,
+        "vbap_unit_energy_error": 4.440892098500626e-16,
+        "bin_reconstruct_rel_error": 3.293458579842445e-19,
+        "tolerance_rel": 1e-06
+      }
+    },
+    {
+      "name": "replay_vs_realtime_consistency",
+      "passed": true,
+      "detail": "实时渲染与重新加载样本的回放逐帧比对：一致；最大角度差 0.00e+00°，最大增益差 0.00e+00；首个不一致时刻 None；快照 v001 按版本复现校验=通过",
+      "metrics": {
+        "max_az_diff_deg": 0.0,
+        "max_el_diff_deg": 0.0,
+        "max_gain_diff": 0.0,
+        "mismatch_frame_count": 0,
+        "first_inconsistent_time_s": null,
+        "leg_stats": {
+          "outbound": {
+            "frame_count": 1156,
+            "mismatch_frame_count": 0,
+            "max_angle_diff_deg": 0.0,
+            "max_gain_diff": 0.0,
+            "consistent": true
+          },
+          "return": {
+            "frame_count": 314,
+            "mismatch_frame_count": 0,
+            "max_angle_diff_deg": 0.0,
+            "max_gain_diff": 0.0,
+            "consistent": true
+          }
+        }
+      }
+    },
+    {
+      "name": "replay_mismatch_detector_selftest",
+      "passed": true,
+      "detail": "注入增益扰动于帧 57 -> 检出首不一致帧 57；注入角度扰动于帧 83 -> 检出帧 83",
+      "metrics": {
+        "gain_inject_frame": 57,
+        "gain_detected_frame": 57,
+        "angle_inject_frame": 83,
+        "angle_detected_frame": 83
+      }
+    },
+    {
+      "name": "focus_jump_localized_to_specimen",
+      "passed": true,
+      "detail": "35/35 个焦点切换均带具体标本定位与时刻；分区突变 2 处；问题 0 个",
+      "metrics": {
+        "switch_count": 35,
+        "expected": 35,
+        "problems": [],
+        "sample_events": [
+          {
+            "time_s": 2.8,
+            "frame": 28,
+            "from": "S001",
+            "to": "S002",
+            "located_specimen_id": "S002",
+            "pan_switch_angle_deg": 156.17742930277774
+          },
+          {
+            "time_s": 5.2,
+            "frame": 52,
+            "from": "S002",
+            "to": "S003",
+            "located_specimen_id": "S003",
+            "pan_switch_angle_deg": 168.93686802763227
+          },
+          {
+            "time_s": 9.2,
+            "frame": 92,
+            "from": "S003",
+            "to": "S004",
+            "located_specimen_id": "S004",
+            "pan_switch_angle_deg": 156.46876482901015
+          },
+          {
+            "time_s": 11.6,
+            "frame": 116,
+            "from": "S004",
+            "to": "S005",
+            "located_specimen_id": "S005",
+            "pan_switch_angle_deg": 156.46876482901018
+          },
+          {
+            "time_s": 15.6,
+            "frame": 156,
+            "from": "S005",
+            "to": "S006",
+            "located_specimen_id": "S006",
+            "pan_switch_angle_deg": 156.46876482901013
+          },
+          {
+            "time_s": 19.0,
+            "frame": 190,
+            "from": "S006",
+            "to": "S007",
+            "located_specimen_id": "S007",
+            "pan_switch_angle_deg": 156.46876482901013
+          },
+          {
+            "time_s": 22.0,
+            "frame": 220,
+            "from": "S007",
+            "to": "S008",
+            "located_specimen_id": "S008",
+            "pan_switch_angle_deg": 156.46876482901015
+          },
+          {
+            "time_s": 25.5,
+            "frame": 255,
+            "from": "S008",
+            "to": "S009",
+            "located_specimen_id": "S009",
+            "pan_switch_angle_deg": 4.090373124654434e-07
+          }
+        ]
+      }
+    },
+    {
+      "name": "output_artifacts_present",
+      "passed": true,
+      "detail": "必需产物 15 类齐全；SVG 大小 41908 bytes",
+      "metrics": {
+        "missing": [],
+        "svg_bytes": 41908
+      }
+    },
+    {
+      "name": "diagnostic_svg_geometry",
+      "passed": true,
+      "detail": "SVG 坐标全部有限且在画布内；展厅区域圆形图元 59 个（≥36 标本）；异常坐标 0 个",
+      "metrics": {
+        "hall_circle_count": 59,
+        "bad_coordinates": []
+      }
+    },
+    {
+      "name": "deterministic_generator_reproducibility",
+      "passed": true,
+      "detail": "同固定种子两次生成逐字节一致（不一致文件 0），与仓库样本目录漂移文件 0；生成 36 标本 / 1470 帧",
+      "metrics": {
+        "run_to_run_mismatches": [],
+        "delivered_drift": [],
+        "specimen_count": 36,
+        "frame_count": 1470
+      }
+    },
+    {
+      "name": "snapshot_versioning_and_immutability",
+      "passed": true,
+      "detail": "快照按 v001/v002 整体写入；写 v002 后 v001 哈希不变；按版本可复现数组；重复写同版本被拒绝",
+      "metrics": {
+        "versions": [
+          "v001",
+          "v002"
+        ],
+        "v001_sha_unchanged": true,
+        "version_reload_ok": true,
+        "duplicate_version_rejected": true
+      }
+    }
+  ],
+  "headline": {
+    "max_azimuth_crosscheck_diff_deg": 2.842170943040401e-14,
+    "max_energy_rel_error": 6.144459727726848e-16,
+    "replay_consistent": true,
+    "first_inconsistent_time_s": null,
+    "inconsistent_paragraphs": 21,
+    "focus_switch_events": 35
+  }
+}
