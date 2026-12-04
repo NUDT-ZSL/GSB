@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "state": {
+    "temperature": 80,
+    "bean_lightness": 93
+  },
+  "bounds": {
+    "temperature": {
+      "min": 20,
+      "max": 220
+    },
+    "bean_lightness": {
+      "min": 20,
+      "max": 100
+    }
+  },
+  "cards": [
+    {
+      "id": "C01",
+      "name": "装豆预热",
+      "priority": 45,
+      "activation": "active",
+      "triggers": [
+        "r1_preheat"
+      ],
+      "prerequisites": [],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 9
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 1
+        }
+      ],
+      "stage_marks": [
+        "loaded"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C02",
+      "name": "脱水缓冲",
+      "priority": 40,
+      "activation": "active",
+      "triggers": [
+        "r2_heat"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": ">=",
+          "value": 80
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 25
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": -5
+        }
+      ],
+      "stage_marks": [
+        "drying"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C03",
+      "name": "猛火冲突",
+      "priority": 65,
+      "activation": "active",
+      "triggers": [
+        "r2_heat"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": "<=",
+          "value": 100
+        },
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": ">=",
+          "value": 80
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 58
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": -22
+        }
+      ],
+      "stage_marks": [
+        "drying"
+      ],
+      "emits": [
+        "r2_heat"
+      ]
+    },
+    {
+      "id": "C04",
+      "name": "风门回调",
+      "priority": 65,
+      "activation": "active",
+      "triggers": [
+        "r2_heat"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 100
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": -12
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 2
+        }
+      ],
+      "stage_marks": [],
+      "emits": []
+    },
+    {
+      "id": "C05",
+      "name": "回润拉温",
+      "priority": 70,
+      "activation": "active",
+      "triggers": [
+        "r3_recover"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": "<=",
+          "value": 75
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": -5
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 35
+        }
+      ],
+      "stage_marks": [
+        "drying"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C06",
+      "name": "余热响应",
+      "priority": 20,
+      "activation": "response",
+      "triggers": [
+        "r2_heat"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 150
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 10
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": -10
+        }
+      ],
+      "stage_marks": [
+        "browning"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C07",
+      "name": "一爆脉冲",
+      "priority": 75,
+      "activation": "active",
+      "triggers": [
+        "r4_boost"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 150
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 92
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": -12
+        }
+      ],
+      "stage_marks": [
+        "first_crack"
+      ],
+      "emits": [
+        "crack_response"
+      ]
+    },
+    {
+      "id": "C08",
+      "name": "一爆稳态",
+      "priority": 55,
+      "activation": "active",
+      "triggers": [
+        "r4_boost"
+      ],
+      "prerequisites": [
+        {
+          "type": "mark",
+          "mark": "first_crack",
+          "min_count": 1
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": -5
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 3
+        }
+      ],
+      "stage_marks": [
+        "development"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C09",
+      "name": "发展期回拉",
+      "priority": 35,
+      "activation": "active",
+      "triggers": [
+        "r5_recover"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 200
+        },
+        {
+          "type": "mark",
+          "mark": "first_crack",
+          "min_count": 1
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": -31
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 8
+        }
+      ],
+      "stage_marks": [
+        "development"
+      ],
+      "emits": []
+    },
+    {
+      "id": "C10",
+      "name": "排湿补温",
+      "priority": 25,
+      "activation": "active",
+      "triggers": [
+        "r5_recover"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": "<=",
+          "value": 80
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": 15
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": 2
+        }
+      ],
+      "stage_marks": [],
+      "emits": []
+    },
+    {
+      "id": "C11",
+      "name": "收尾回温",
+      "priority": 60,
+      "activation": "active",
+      "triggers": [
+        "r6_finish"
+      ],
+      "prerequisites": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 150
+        }
+      ],
+      "effects": [
+        {
+          "target": "temperature",
+          "operation": "add",
+          "value": -10
+        },
+        {
+          "target": "bean_lightness",
+          "operation": "add",
+          "value": -8
+        }
+      ],
+      "stage_marks": [
+        "development"
+      ],
+      "emits": [
+        "finish_signal"
+      ]
+    }
+  ],
+  "recipe": {
+    "max_rounds": 6,
+    "rounds": [
+      {
+        "round": 1,
+        "triggers": [
+          "r1_preheat"
+        ]
+      },
+      {
+        "round": 2,
+        "triggers": [
+          "r2_heat"
+        ]
+      },
+      {
+        "round": 3,
+        "triggers": [
+          "r3_recover"
+        ]
+      },
+      {
+        "round": 4,
+        "triggers": [
+          "r4_boost"
+        ]
+      },
+      {
+        "round": 5,
+        "triggers": [
+          "r5_recover"
+        ]
+      },
+      {
+        "round": 6,
+        "triggers": [
+          "r6_finish"
+        ]
+      }
+    ]
+  },
+  "stages": [
+    {
+      "id": "drying",
+      "name": "脱水期",
+      "conditions": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 140
+        },
+        {
+          "type": "mark",
+          "mark": "drying",
+          "min_count": 1
+        }
+      ]
+    },
+    {
+      "id": "browning",
+      "name": "褐化期",
+      "conditions": [
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 180
+        },
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": "<=",
+          "value": 85
+        },
+        {
+          "type": "mark",
+          "mark": "browning",
+          "min_count": 1
+        }
+      ]
+    },
+    {
+      "id": "first_crack",
+      "name": "一爆期",
+      "conditions": [
+        {
+          "type": "mark",
+          "mark": "first_crack",
+          "min_count": 1
+        },
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 200
+        },
+        {
+          "type": "state",
+          "key": "bean_lightness",
+          "operator": "<=",
+          "value": 80
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "name": "发展期",
+      "conditions": [
+        {
+          "type": "mark",
+          "mark": "development",
+          "min_count": 2
+        },
+        {
+          "type": "state",
+          "key": "temperature",
+          "operator": ">=",
+          "value": 180
+        }
+      ]
+    }
+  ]
+}
