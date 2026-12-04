@@ -1,18 +1,150 @@
-光伏电站汇聚订阅同时承接逆变器遥测与巡检设备事件，运维监控员发现巡检影像事件批量上报时积压迅速堆高，接近主题上限后无法判断该扩容消费并发还是丢弃低等级巡检事件，也担心丢弃误伤电站告警。需要一套本地可反复运行的内核：按设备主题建模产出与消费速率，逐逻辑时刻推算积压水位与消费滞后时间，按水位与消费处理速率之比自适应调整并发与拉取批量，逼近上限时按事件等级触发降级丢弃并留存裁决账目，再以独立需求推进器逐时刻核对曲线与调整记录。工作区为空，从零实现。
+# 光伏电站汇聚订阅积压/降级内核
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 用于逐时刻曲线比对与差值统计。
-在空工作区创建项目目录与本地样本生成脚本，所有事件流、检查点与诊断文件均写入仓库内路径，仅用本机确定性样本。
+本地确定性实现，覆盖设备主题速率建模、逐逻辑时刻积压与消费滞后、自适应并发/批量、分层降级丢弃、完整裁决账目、独立需求推进器核对以及可续算检查点。所有样本、运行产物、检查点和诊断文件均写入本仓库内。
 
-业务要求：
-1. 读取固定种子生成的逆变器遥测与巡检设备事件流，每条含设备主题、事件等级、到达逻辑时刻与载荷字节数；按设备主题汇总产出速率与消费参数，输出每主题的事件数、载荷总量与速率基线，负载字段缺失或等级不在声明枚举内时以 E_EVENT 拒绝并保留原始定位，不得静默取默认等级。
-2. 按逻辑时刻推进各主题的事件产出与消费，消费侧按当前并发与拉取批量消耗积压并受单时刻处理能力约束；逐时刻输出每主题积压水位（事件数）与消费滞后时间（最早未消费事件的逻辑时刻差），水位与滞后只能取自当刻已到达事件。
-3. 依据积压水位与当刻消费处理速率的整数比例计算目标并发与拉取批量，调整受上限、下限与滞回窗口约束以防抖动；每次调整记录触发规则、原值、新值与调整前后水位，同一时刻多个主题的调整依据需可逐主题回溯。
-4. 当某主题积压逼近其上限时按事件等级从低到高触发降级丢弃，最高等级告警在任何水位下都不得进入丢弃清单；每次丢弃记录主题、等级、丢弃条数与触发水位，未丢弃的最高等级告警条数与原始注入条数必须可核对一致。
-5. 生成消费者并发调整与降级丢弃的完整账目：按主题与逻辑时刻记录调整、丢弃与恢复事件，并区分积压回落来自消费调整还是来自丢弃；账目须可序列化为字节一致的诊断文件供运维员复盘高峰过程。
-6. 实现独立需求推进器作为真值基准，对同一事件流逐时刻独立推算各主题积压水位与消费滞后时间，与主推进结果逐时刻比对并输出首个不一致时刻与差值报告。
-7. 会话中断后从持久化检查点（已消费位点、当前并发与批量、丢弃计数）续算，续算结果须与不中断全量重放逐时刻一致；检查点整体替换并识别版本变化，避免旧检查点覆盖新进度。
-8. 提供逐主题诊断视图，展示指定主题逐时刻积压曲线、并发与批量调整时间线以及降级丢弃清单，供运维员决策扩容还是调整巡检上报策略。
+## 快速开始
 
-验收：
-以独立需求推进器逐时刻核对积压曲线与调整记录，用巡检突发与消费骤降样本判定自适应与降级分支，丢弃清单不含最高等级告警且水位不超上限。
+```bash
+python3 -m pip install -r requirements.txt
+python3 -c "import numpy; print(numpy.__version__)"
+
+python3 scripts/generate_samples.py --force
+python3 scripts/run_acceptance.py
+python3 -m unittest discover -s tests -v
+```
+
+也可以安装为命令：
+
+```bash
+python3 -m pip install -e .
+solar-aggregator --help
+```
+
+## 固定样本
+
+场景目录位于 `data/scenarios/<scenario>/`，由固定种子和本地 SplitMix64 生成器生成：
+
+- `inspection_burst`：巡检影像在 tick 28–43 突发上报。自适应扩容分支被触发，不进入降级丢弃。
+- `consumer_decline`：巡检影像在 tick 42–63 突发，消费处理上限在 tick 52 从 760 骤降至 120。积压逼近上限后只清退最低等级 `info`，最高等级 `critical` 在任何水位下都不丢弃。
+
+每个事件包含 `event_id`、`topic`、`level`、`arrival_tick`、`payload_bytes`。生成脚本还会追加两条故意坏样本，分别演示载荷字段缺失和未声明等级。
+
+当前确定性验收结果：
+
+```text
+inspection_burst:  oracle_ok=True  adjustments=3  drops=0     max_waterline=1536
+consumer_decline: oracle_ok=True  adjustments=2  drops=2124  max_waterline=1776
+checkpoint replay: byte-identical=True
+```
+
+## 运行命令
+
+```bash
+# 生成全部样本
+python3 scripts/generate_samples.py --force
+
+# 运行两条场景并生成账目、曲线、独立核对和逐主题诊断
+python3 -m solar_aggregator run --name inspection_burst
+python3 -m solar_aggregator run --name consumer_decline
+
+# 只运行独立需求推进器核对，不写运行产物
+python3 -m solar_aggregator verify --name consumer_decline
+
+# 查看指定主题逐时刻曲线、调整时间线和丢弃清单
+python3 -m solar_aggregator diagnose \
+  --run artifacts/runs/consumer_decline \
+  --topic plant-a/inspection/image-events
+```
+
+默认输出目录为 `artifacts/runs/<scenario>/`，包含：
+
+- `topic_summary.json`：逐主题事件数、载荷总量、产出速率与消费参数。
+- `tick_curves.json`：逐逻辑时刻、逐主题的积压水位和消费滞后。
+- `ledger.json`：调整、丢弃、恢复事件与逐时刻变化归因。
+- `rejects.jsonl`：`E_EVENT` 拒绝记录，含原始文件、行号和原始文本。
+- `oracle_comparison.json`：独立推进器首差异、NumPy 差值统计、容量与最高等级核对。
+- `diagnostics/<topic>.json`：逐主题诊断视图。
+- `manifest.json`：场景指纹及全部诊断文件 SHA-256。
+
+## 断点续算
+
+```bash
+python3 -m solar_aggregator run \
+  --name consumer_decline \
+  --checkpoint artifacts/checkpoints/consumer_decline.json \
+  --checkpoint-every 10 \
+  --stop-at 59
+
+python3 -m solar_aggregator resume \
+  --name consumer_decline \
+  --checkpoint artifacts/checkpoints/consumer_decline.json \
+  --checkpoint-every 10 \
+  --output artifacts/runs/consumer_decline-resumed
+
+python3 -m solar_aggregator checkpoint-info \
+  --checkpoint artifacts/checkpoints/consumer_decline.json
+```
+
+检查点保存已到达位点、待消费事件、已消费位点、当前并发/批量、丢弃计数、最高等级核对计数以及此前账目。写入采用同目录临时文件、`fsync` 和 `os.replace` 整体替换；代际号在文件锁内做 compare-and-swap，旧进程不能覆盖新进度。版本不匹配返回 `E_CHECKPOINT_VERSION`，过期代际返回 `E_CHECKPOINT_STALE`。
+
+续算结果与不中断全量重放的全部产物逐字节一致。重新使用已存在的检查点时可显式加 `--fresh-checkpoint`。
+
+## 核心口径
+
+每个逻辑时刻按以下顺序推进：
+
+1. 注入 `arrival_tick == t` 的事件。
+2. 用到达后的水位和当前消费处理速率做一次自适应判断。
+3. 消费 `min(积压, 并发 × 拉取批量, 单时刻处理上限)`。
+4. 若水位达到降级阈值或硬容量，按等级从低到高挑选可丢弃事件。
+5. 记录本时刻最终水位、最早未消费事件滞后和变化归因。
+
+`水位` 只统计当刻已到达且尚未消费/丢弃的事件。`滞后` 为 `t - oldest_pending.arrival_tick`，空队列记为 0。
+
+自适应使用整数比例：
+
+```text
+处理速率 = min(当前并发 × 当前批量, 当刻处理上限)
+整数比例 = 水位 // 处理速率
+请求倍率 = ceil(ceil(水位 / 处理速率) / 目标排空时刻数)
+目标并发 = clamp(初始并发 × 请求倍率, 并发下限, 并发上限)
+目标批量 = clamp(初始批量 × 请求倍率, 批量下限, 批量上限)
+```
+
+调整受冷却窗口约束，同一主题的两次实际调整至少间隔 `hysteresis_ticks`。积压尚大时不允许过早收缩到基线，避免扩容/缩容振荡。每次调整记录触发规则、整数比例、原值、新值和调整前后水位，多主题在同一时刻各自独立成条。
+
+降级阈值为 `floor(capacity × drop_watermark_ratio)`，触发后目标水位为 `floor(capacity × drop_target_ratio)`。候选事件先按严重度从低到高，再按到达时刻和事件 ID 排序。最高等级（`critical`）永远不进入候选清单；每个主题另有 `highest_level_reconciliation`，核对原注入、已消费、待处理和未丢弃条数。
+
+逐时刻归因同时保留 `consumption_effect`、`drop_effect`、`arrival_effect`、净变化和净回落来源，能够明确区分消费调整与降级丢弃造成的回落。恢复到正常状态会生成 `kind=consumer_control` 或 `kind=degradation` 的恢复事件。
+
+## 独立需求推进器
+
+`solar_aggregator/oracle.py` 从同一事件流独立维护队列，重新计算并发/批量目标和降级动作，不读取主推进器的水位结果。比对包含：
+
+- 每主题每时刻积压和滞后，零差异要求。
+- 每次调整的动作、原值、新值和整数比例。
+- 每次丢弃的等级、条数、触发水位和触发规则。
+- 最大/平均绝对差值、首个不一致时刻、容量越界和最高等级核对。
+
+## 拒绝规则
+
+`payload_bytes` 缺失、非整数或为负，或者 `level` 不在 `event_levels` 声明内时，一律生成 `code=E_EVENT` 的记录并且不进入事件流。不会静默补默认等级。记录保留 `source.path`、`source.line` 和 `source.raw`。
+
+## 测试
+
+```bash
+make test
+make acceptance
+```
+
+测试覆盖两条分支、独立推进器逐时刻零差异、最高等级零丢弃、容量不越界、整数比例与滞回、同 tick 多主题调整回溯、账目归因、产物字节稳定性、版本变化识别、过期写入拒绝以及中断续算逐字节一致。
+
+## 目录结构
+
+```text
+solar_aggregator/       仿真、校验、控制、账目、独立基准、检查点与 CLI
+scripts/                样本生成与端到端验收脚本
+tests/                  单元与集成验收
+data/scenarios/         确定性样本与场景声明
+artifacts/              运行产物、诊断、验收和检查点
+```
