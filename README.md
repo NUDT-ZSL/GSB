@@ -17,3 +17,37 @@
 
 验收：
 以样本内嵌的偏移与漂移率真值核对估计与残差，用误配与漏检案例检验配对剔除，核验局部重算与全量结果逐事件一致。
+
+---
+
+## 使用说明
+
+### 环境准备
+
+```bash
+pip install numpy   # Python 3，仅需 NumPy
+```
+
+### 目录结构
+
+- `generate_sample.py`：固定种子（20261205）管段样本生成脚本
+- `samples/segment_001/`：已生成样本（视频逐帧元数据、三轴加速度、设备启动时刻、冲击事件真值与注入漂移参数）
+- `alignment/`：对齐程序包（检测 `detect.py`、配对 `pair.py`、拟合 `clockfit.py`、流水线 `pipeline.py`）
+- `align.py`：命令行入口；`config.json`：默认配置；`config_revision.json`：启动时刻修订场景
+- `verify.py`：验收核对脚本；`output/`、`output_revision/`：同步结果输出目录
+
+### 运行
+
+```bash
+python3 generate_sample.py            # 重新生成样本（逐字节可重复）
+python3 align.py --config config.json # 全量对齐，输出 output/sync_result.json
+python3 align.py --config config_revision.json  # 启动时刻修订：局部重算+全量比对
+python3 verify.py                     # 验收核对（真值、剔除、局部/全量一致性）
+```
+
+### 结果文件
+
+`sync_result.json` 包含偏移与漂移率估计摘要（毫秒 / ppm）、事件配对表、
+未配对清单（含原因类别）、MAD 剔除的离群配对（保留原始观测）、残差分布
+统计、超差片段清单（含方向与固定偏移/漂移型分类）与校正后事件时间线
+（整数毫秒）。输出键排序、缩进固定，同一输入多次运行逐字节一致。
