@@ -1,0 +1,37 @@
+{
+  "config_id": "FAIL-CONFIG-SHIFT2",
+  "case_id": "gate-shift-demo-001",
+  "description": "换班窗口两次证件校验失败注入：B 班回滚 sp_team_b（含后代 sp_b_doccheck），C 班回滚 sp_team_c；两次回滚目标不同、范围不重叠。",
+  "failure_injections": [
+    {
+      "id": "FAIL-B-CERT",
+      "step_id": "ST-25",
+      "timing": "before",
+      "error_code": "CERT_VALIDATION_FAILED",
+      "reason_code": "TEAM_TRAILER_CERT_INVALID",
+      "message": "B 班拖车证件校验失败：CERT-B-7788（粤B-T3002）道路运输证有效期止于 2025-12-31，已过期，不予放行",
+      "target_savepoint": "sp_team_b",
+      "recover": true,
+      "recovery": {
+        "rollback_to": "sp_team_b",
+        "adjudicate_after_rollback": true,
+        "resume": "next_step"
+      }
+    },
+    {
+      "id": "FAIL-C-CERT",
+      "step_id": "ST-35",
+      "timing": "before",
+      "error_code": "CERT_VALIDATION_FAILED",
+      "reason_code": "TEAM_TRAILER_CERT_MISMATCH",
+      "message": "C 班拖车证件校验失败：CERT-C-4002 登记车主与预约司机何伟东不一致，证件与预约不匹配",
+      "target_savepoint": "sp_team_c",
+      "recover": true,
+      "recovery": {
+        "rollback_to": "sp_team_c",
+        "adjudicate_after_rollback": true,
+        "resume": "next_step"
+      }
+    }
+  ]
+}

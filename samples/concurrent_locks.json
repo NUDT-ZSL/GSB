@@ -1,0 +1,44 @@
+{
+  "config_id": "LOCK-SESSIONS-SHIFT2",
+  "description": "其他会话对闸口资源的并发锁请求。CC-01/CC-03 与班组持有的 X 锁冲突而排队，班组回滚释放后由锁管理器按 FIFO 获准；CC-02 申请不同贝位的 S 锁直接获准，CC-04 释放该外部锁。",
+  "concurrent_actions": [
+    {
+      "id": "CC-01",
+      "after_step": "ST-16",
+      "action": "acquire",
+      "session": "OBS-LANE-B",
+      "lock_id": "EXT-LK-LANE-03-REQ",
+      "resource": "GATE_LANE:LANE-03",
+      "mode": "X",
+      "note": "后续班组排队使用 LANE-03，与 B 班 LK-B-LANE-03(X) 不兼容"
+    },
+    {
+      "id": "CC-02",
+      "after_step": "ST-06",
+      "action": "acquire",
+      "session": "OBS-YARD-A",
+      "lock_id": "EXT-LK-YARD-A06",
+      "resource": "YARD_SLOT:BLOCK-A03-BAY06",
+      "mode": "S",
+      "note": "堆场观测会话申请相邻贝位共享锁，资源不同，直接获准"
+    },
+    {
+      "id": "CC-03",
+      "after_step": "ST-28",
+      "action": "acquire",
+      "session": "OBS-LANE-C",
+      "lock_id": "EXT-LK-LANE-05-REQ",
+      "resource": "GATE_LANE:LANE-05",
+      "mode": "X",
+      "note": "与 C 班 LK-C-LANE-05(X) 冲突排队"
+    },
+    {
+      "id": "CC-04",
+      "after_step": "ST-37",
+      "action": "release",
+      "session": "OBS-YARD-A",
+      "resource": "YARD_SLOT:BLOCK-A03-BAY06",
+      "note": "观测会话结束并释放外部锁"
+    }
+  ]
+}

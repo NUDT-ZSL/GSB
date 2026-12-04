@@ -1,0 +1,12 @@
+{
+  "script_id": "GATE-REL-SCRIPT-BAD-NESTING",
+  "script_name": "非法嵌套脚本（活动保存点重名 / 错误父保存点）",
+  "script_version": "1.0",
+  "description": "BN-03 在 sp_team_a 仍活动时再次声明同名 sp_team_a，违反活动栈内保存点名唯一；解析必须以 E_SAVEPOINT 拒收并保持栈不变。",
+  "steps": [
+    {"id": "BN-01", "op": "savepoint", "name": "sp_batch", "kind": "outer", "team": null},
+    {"id": "BN-02", "op": "savepoint", "name": "sp_team_a", "kind": "team", "team": "TEAM_A"},
+    {"id": "BN-03", "op": "savepoint", "name": "sp_team_a", "kind": "team", "team": "TEAM_A", "note": "重复声明活动保存点"},
+    {"id": "BN-04", "op": "commit"}
+  ]
+}

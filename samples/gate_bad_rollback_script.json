@@ -1,0 +1,12 @@
+{
+  "script_id": "GATE-REL-SCRIPT-BAD-ROLLBACK",
+  "script_name": "非法回滚目标脚本（指向不存在的保存点）",
+  "script_version": "1.0",
+  "description": "ST-BR-03 的 rollback_to 指向从未声明的 sp_ghost，解析阶段必须以 E_SAVEPOINT 拒收且不产生任何栈变更与执行。",
+  "steps": [
+    {"id": "BR-01", "op": "savepoint", "name": "sp_batch", "kind": "outer", "team": null},
+    {"id": "BR-02", "op": "insert", "table": "shift_batch", "values": {"batch_id": "BATCH-BAD-ROLLBACK", "shift_date": "2026-12-05", "shift_window": "11:00-13:00", "team_count": 1, "status": "OPEN", "verified_teams": "", "failed_teams": "", "row_version": 1}},
+    {"id": "BR-03", "op": "rollback_to", "name": "sp_ghost", "note": "指向不存在保存点的回滚语句"},
+    {"id": "BR-04", "op": "commit"}
+  ]
+}

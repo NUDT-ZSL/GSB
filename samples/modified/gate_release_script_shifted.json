@@ -1,0 +1,466 @@
+{
+  "script_id": "GATE-REL-SCRIPT-SHIFT2-MODIFIED",
+  "script_name": "换班窗口外拖车预约集中放行事务脚本",
+  "script_version": "1.1-drift",
+  "shift_date": "2026-12-05",
+  "description": "漂移变体：ST-15 的 sp_team_b 所属班组由 TEAM_B 改为 TEAM_B_SHIFT，且 B 班新增预约行 team_id 同步改挂 TEAM_B_SHIFT；用于验证保存点归属变化区间标记。",
+  "steps": [
+    {
+      "id": "ST-01",
+      "op": "savepoint",
+      "name": "sp_batch",
+      "kind": "outer",
+      "team": "ALL",
+      "note": "【漂移修改】外层保存点显式归属 ALL"
+    },
+    {
+      "id": "ST-02",
+      "op": "acquire_lock",
+      "lock_id": "LK-BATCH-QUEUE",
+      "resource": "GATE_QUEUE:SHIFT-20261205",
+      "mode": "X",
+      "note": "换班放行队列串行资源，归属外层保存点，班组回滚必须保留"
+    },
+    {
+      "id": "ST-03",
+      "op": "insert",
+      "table": "shift_batch",
+      "values": {
+        "batch_id": "BATCH-20261205-SHIFT2",
+        "shift_date": "2026-12-05",
+        "shift_window": "07:00-09:00",
+        "team_count": 3,
+        "status": "OPEN",
+        "verified_teams": "",
+        "failed_teams": "",
+        "row_version": 1
+      },
+      "note": "换班批次头，外层数据"
+    },
+    {
+      "id": "ST-04",
+      "op": "savepoint",
+      "name": "sp_team_a",
+      "kind": "team",
+      "team": "TEAM_A",
+      "note": "A 班组预约集合内层保存点"
+    },
+    {
+      "id": "ST-05",
+      "op": "acquire_lock",
+      "lock_id": "LK-A-LANE-02",
+      "resource": "GATE_LANE:LANE-02",
+      "mode": "X"
+    },
+    {
+      "id": "ST-06",
+      "op": "acquire_lock",
+      "lock_id": "LK-A-YARD-A03",
+      "resource": "YARD_SLOT:BLOCK-A03-BAY05",
+      "mode": "X"
+    },
+    {
+      "id": "ST-07",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-A-1001",
+        "team_id": "TEAM_A",
+        "truck_plate": "粤A-T1001",
+        "container_no": "CSNU1001234",
+        "container_type": "40HQ",
+        "gross_weight_kg": 28600,
+        "seal_no": "SL-A-1001",
+        "gate_lane": "LANE-02",
+        "cert_status": "VALID",
+        "appointment_status": "CHECKED_IN",
+        "yard_block": "BLOCK-A03",
+        "bay_slot": "BAY05",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-08",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-A-1002",
+        "team_id": "TEAM_A",
+        "truck_plate": "粤A-T1002",
+        "container_no": "TEMU2002345",
+        "container_type": "20GP",
+        "gross_weight_kg": 18200,
+        "seal_no": "SL-A-1002",
+        "gate_lane": "LANE-02",
+        "cert_status": "VALID",
+        "appointment_status": "BOOKED",
+        "yard_block": null,
+        "bay_slot": null,
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-09",
+      "op": "insert",
+      "table": "gate_check",
+      "values": {
+        "check_id": "GC-A-1001",
+        "appointment_id": "AP-A-1001",
+        "team_id": "TEAM_A",
+        "cert_doc_no": "CERT-A-1001",
+        "cert_result": "PASS",
+        "check_note": "证件齐全有效",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-10",
+      "op": "update",
+      "table": "appointment",
+      "where": {
+        "appointment_id": "AP-SEED-2001"
+      },
+      "set": {
+        "appointment_status": "CHECKED_IN",
+        "gate_lane": "LANE-02",
+        "cert_status": "VALID"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "A 班种子预约第一次修改：v3 -> v4"
+    },
+    {
+      "id": "ST-11",
+      "op": "update",
+      "table": "appointment",
+      "where": {
+        "appointment_id": "AP-SEED-2001"
+      },
+      "set": {
+        "appointment_status": "READY_RELEASE",
+        "seal_no": "SL-A-8821"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "同一行第二次修改：v4 -> v5（版本链与最近保存点）"
+    },
+    {
+      "id": "ST-12",
+      "op": "insert",
+      "table": "yard_move",
+      "values": {
+        "move_id": "YM-A-1001",
+        "appointment_id": "AP-A-1001",
+        "container_no": "CSNU1001234",
+        "yard_block": "BLOCK-A03",
+        "bay_slot": "BAY05",
+        "move_status": "PLANNED",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-13",
+      "op": "acquire_lock",
+      "lock_id": "LK-A-TRUCK-T1001",
+      "resource": "TRUCK_DOC:粤A-T1001",
+      "mode": "X"
+    },
+    {
+      "id": "ST-14",
+      "op": "release",
+      "name": "sp_team_a",
+      "note": "A 班核对完成，释放班组保存点；事务级闸口锁继续持有至提交"
+    },
+    {
+      "id": "ST-15",
+      "op": "savepoint",
+      "name": "sp_team_b",
+      "kind": "team",
+      "team": "TEAM_B_SHIFT",
+      "note": "【漂移修改】B 班组保存点改挂到换班临时班组 TEAM_B_SHIFT"
+    },
+    {
+      "id": "ST-16",
+      "op": "acquire_lock",
+      "lock_id": "LK-B-LANE-03",
+      "resource": "GATE_LANE:LANE-03",
+      "mode": "X"
+    },
+    {
+      "id": "ST-17",
+      "op": "acquire_lock",
+      "lock_id": "LK-B-YARD-B01",
+      "resource": "YARD_SLOT:BLOCK-B01-BAY02",
+      "mode": "X"
+    },
+    {
+      "id": "ST-18",
+      "op": "savepoint",
+      "name": "sp_b_doccheck",
+      "kind": "checkpoint",
+      "team": "TEAM_B",
+      "note": "B 班证件校验子保存点（sp_team_b 的后代，用于验证后代锁随祖先回滚释放）"
+    },
+    {
+      "id": "ST-19",
+      "op": "acquire_lock",
+      "lock_id": "LK-B-CERTDOC",
+      "resource": "CERT_DOC:CERT-B-7788",
+      "mode": "X"
+    },
+    {
+      "id": "ST-20",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-B-3001",
+        "team_id": "TEAM_B_SHIFT",
+        "truck_plate": "粤B-T3001",
+        "container_no": "CBHU3001234",
+        "container_type": "40HQ",
+        "gross_weight_kg": 30100,
+        "seal_no": "SL-B-3001",
+        "gate_lane": "LANE-03",
+        "cert_status": "PENDING",
+        "appointment_status": "BOOKED",
+        "yard_block": "BLOCK-B01",
+        "bay_slot": "BAY02",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-21",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-B-3002",
+        "team_id": "TEAM_B_SHIFT",
+        "truck_plate": "粤B-T3002",
+        "container_no": "TGHU3002345",
+        "container_type": "20GP",
+        "gross_weight_kg": 17600,
+        "seal_no": "SL-B-3002",
+        "gate_lane": "LANE-03",
+        "cert_status": "PENDING",
+        "appointment_status": "BOOKED",
+        "yard_block": null,
+        "bay_slot": null,
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-22",
+      "op": "insert",
+      "table": "gate_check",
+      "values": {
+        "check_id": "GC-B-3001",
+        "appointment_id": "AP-B-3001",
+        "team_id": "TEAM_B_SHIFT",
+        "cert_doc_no": "CERT-B-3001",
+        "cert_result": "PENDING",
+        "check_note": "等待证件校验",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-23",
+      "op": "update",
+      "table": "appointment",
+      "where": {
+        "appointment_id": "AP-SEED-2002"
+      },
+      "set": {
+        "appointment_status": "CHECKED_IN",
+        "gate_lane": "LANE-03",
+        "cert_status": "VALID"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "B 班种子预约第一次修改：v2 -> v3"
+    },
+    {
+      "id": "ST-24",
+      "op": "update",
+      "table": "appointment",
+      "where": {
+        "appointment_id": "AP-SEED-2002"
+      },
+      "set": {
+        "appointment_status": "READY_RELEASE",
+        "seal_no": "SL-B-9902"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "同一行第二次修改：v3 -> v4；回滚到 sp_team_b 必须还原到初始 v2 而非仅撤销最后一次"
+    },
+    {
+      "id": "ST-25",
+      "op": "cert_check",
+      "check_id": "GC-B-3002",
+      "appointment_id": "AP-B-3002",
+      "cert_doc_no": "CERT-B-7788",
+      "failure_point": "FAIL-B-CERT",
+      "note": "失败注入点：B 班拖车证件校验失败（注入配置见 failure_injections.json）"
+    },
+    {
+      "id": "ST-26",
+      "op": "release",
+      "name": "sp_team_b",
+      "note": "回滚完成后关闭 B 班保存点（栈弹出，锁已在回滚时释放）"
+    },
+    {
+      "id": "ST-27",
+      "op": "savepoint",
+      "name": "sp_team_c",
+      "kind": "team",
+      "team": "TEAM_C",
+      "note": "C 班组预约集合内层保存点"
+    },
+    {
+      "id": "ST-28",
+      "op": "acquire_lock",
+      "lock_id": "LK-C-LANE-05",
+      "resource": "GATE_LANE:LANE-05",
+      "mode": "X"
+    },
+    {
+      "id": "ST-29",
+      "op": "acquire_lock",
+      "lock_id": "LK-C-YARD-C02",
+      "resource": "YARD_SLOT:BLOCK-C02-BAY07",
+      "mode": "X"
+    },
+    {
+      "id": "ST-30",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-C-4001",
+        "team_id": "TEAM_C",
+        "truck_plate": "粤C-T4001",
+        "container_no": "MSCU4001234",
+        "container_type": "40HQ",
+        "gross_weight_kg": 29400,
+        "seal_no": "SL-C-4001",
+        "gate_lane": "LANE-05",
+        "cert_status": "VALID",
+        "appointment_status": "CHECKED_IN",
+        "yard_block": "BLOCK-C02",
+        "bay_slot": "BAY07",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-31",
+      "op": "insert",
+      "table": "appointment",
+      "values": {
+        "appointment_id": "AP-C-4002",
+        "team_id": "TEAM_C",
+        "truck_plate": "粤C-T4002",
+        "container_no": "CMAU4002345",
+        "container_type": "20GP",
+        "gross_weight_kg": 19100,
+        "seal_no": "SL-C-4002",
+        "gate_lane": "LANE-05",
+        "cert_status": "PENDING",
+        "appointment_status": "BOOKED",
+        "yard_block": null,
+        "bay_slot": null,
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-32",
+      "op": "insert",
+      "table": "gate_check",
+      "values": {
+        "check_id": "GC-C-4001",
+        "appointment_id": "AP-C-4001",
+        "team_id": "TEAM_C",
+        "cert_doc_no": "CERT-C-4001",
+        "cert_result": "PASS",
+        "check_note": "证件齐全有效",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-33",
+      "op": "update",
+      "table": "appointment",
+      "where": {
+        "appointment_id": "AP-SEED-2003"
+      },
+      "set": {
+        "appointment_status": "CHECKED_IN",
+        "gate_lane": "LANE-05",
+        "cert_status": "VALID"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "C 班种子预约修改：v1 -> v2"
+    },
+    {
+      "id": "ST-34",
+      "op": "insert",
+      "table": "yard_move",
+      "values": {
+        "move_id": "YM-C-4001",
+        "appointment_id": "AP-C-4001",
+        "container_no": "MSCU4001234",
+        "yard_block": "BLOCK-C02",
+        "bay_slot": "BAY07",
+        "move_status": "PLANNED",
+        "row_version": 1
+      }
+    },
+    {
+      "id": "ST-35",
+      "op": "cert_check",
+      "check_id": "GC-C-4002",
+      "appointment_id": "AP-C-4002",
+      "cert_doc_no": "CERT-C-4002",
+      "failure_point": "FAIL-C-CERT",
+      "note": "失败注入点：C 班拖车证件校验失败"
+    },
+    {
+      "id": "ST-36",
+      "op": "release",
+      "name": "sp_team_c",
+      "note": "回滚完成后关闭 C 班保存点"
+    },
+    {
+      "id": "ST-37",
+      "op": "update",
+      "table": "shift_batch",
+      "where": {
+        "batch_id": "BATCH-20261205-SHIFT2"
+      },
+      "set": {
+        "status": "RELEASED_PARTIAL",
+        "verified_teams": "TEAM_A",
+        "failed_teams": "TEAM_B,TEAM_C"
+      },
+      "increment": {
+        "row_version": 1
+      },
+      "note": "外层批次头收尾更新，位于 sp_batch 内、所有班组保存点之外，班组回滚不撤销"
+    },
+    {
+      "id": "ST-38",
+      "op": "release",
+      "name": "sp_batch",
+      "note": "释放外层保存点"
+    },
+    {
+      "id": "ST-39",
+      "op": "commit",
+      "note": "提交：保留 TEAM_A 已核对预约与外层批次数据"
+    }
+  ]
+}

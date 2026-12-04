@@ -1,0 +1,26 @@
+{
+  "config_id": "LOCK-SESSIONS-CONFLICT",
+  "description": "CX-01 自批次头写入后即争抢外层 LANE-01 独占锁，与 sp_batch 持有的 LK-OUTER-LANE-01(X) 不兼容且在班组回滚后仍无法解除；CX-02 争抢 B 班 LANE-02，随 sp_team_b 回滚释放而获准。",
+  "concurrent_actions": [
+    {
+      "id": "CX-01",
+      "after_step": "CT-03",
+      "action": "acquire",
+      "session": "OBS-LANE-CTRL",
+      "lock_id": "EXT-LK-LANE-01-CTRL",
+      "resource": "GATE_LANE:LANE-01",
+      "mode": "X",
+      "note": "闸口控制会话请求 LANE-01 独占；外层保存点锁保留，冲突持续"
+    },
+    {
+      "id": "CX-02",
+      "after_step": "CT-05",
+      "action": "acquire",
+      "session": "OBS-LANE-B2",
+      "lock_id": "EXT-LK-LANE-02-REQ",
+      "resource": "GATE_LANE:LANE-02",
+      "mode": "X",
+      "note": "与 B 班 LK-B-LANE-02(X) 冲突排队，B 班回滚后获准"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "script_id": "GATE-REL-SCRIPT-CONFLICT",
+  "script_name": "闸口资源锁冲突裁决脚本（外层车道被其他会话争抢）",
+  "script_version": "1.0",
+  "shift_date": "2026-12-05",
+  "description": "B 班证件失败回滚 sp_team_b 并释放班组车道锁，排队的同车道请求获准；但其他会话自 ST-03 起争抢外层 sp_batch 持有的 GATE_LANE:LANE-01(X) 且持续不兼容，裁决判定锁冲突未解除，事务整体回滚。",
+  "steps": [
+    {"id": "CT-01", "op": "savepoint", "name": "sp_batch", "kind": "outer", "team": null, "note": "外层整批保存点"},
+    {"id": "CT-02", "op": "acquire_lock", "lock_id": "LK-OUTER-LANE-01", "resource": "GATE_LANE:LANE-01", "mode": "X", "note": "外层持有 LANE-01 独占锁"},
+    {"id": "CT-03", "op": "insert", "table": "shift_batch", "values": {"batch_id": "BATCH-CONFLICT-01", "shift_date": "2026-12-05", "shift_window": "09:00-11:00", "team_count": 1, "status": "OPEN", "verified_teams": "", "failed_teams": "", "row_version": 1}},
+    {"id": "CT-04", "op": "savepoint", "name": "sp_team_b", "kind": "team", "team": "TEAM_B", "note": "B 班组保存点"},
+    {"id": "CT-05", "op": "acquire_lock", "lock_id": "LK-B-LANE-02", "resource": "GATE_LANE:LANE-02", "mode": "X"},
+    {"id": "CT-06", "op": "insert", "table": "appointment", "values": {"appointment_id": "AP-B-5001", "team_id": "TEAM_B", "truck_plate": "粤B-T5001", "container_no": "CBHU5001234", "container_type": "40HQ", "gross_weight_kg": 31200, "seal_no": "SL-B-5001", "gate_lane": "LANE-02", "cert_status": "PENDING", "appointment_status": "BOOKED", "yard_block": null, "bay_slot": null, "row_version": 1}},
+    {"id": "CT-07", "op": "update", "table": "appointment", "where": {"appointment_id": "AP-SEED-2002"}, "set": {"appointment_status": "CHECKED_IN", "gate_lane": "LANE-02", "cert_status": "VALID"}, "increment": {"row_version": 1}, "note": "v2 -> v3"},
+    {"id": "CT-08", "op": "update", "table": "appointment", "where": {"appointment_id": "AP-SEED-2002"}, "set": {"appointment_status": "READY_RELEASE", "seal_no": "SL-B-5002"}, "increment": {"row_version": 1}, "note": "v3 -> v4，二次修改"},
+    {"id": "CT-09", "op": "cert_check", "check_id": "GC-B-5002", "appointment_id": "AP-B-5001", "cert_doc_no": "CERT-B-5001", "failure_point": "FAIL-CONF-CERT", "note": "失败注入点：证件校验失败"},
+    {"id": "CT-10", "op": "release", "name": "sp_team_b", "note": "回滚后关闭班组保存点（若裁决继续才会到达）"},
+    {"id": "CT-11", "op": "update", "table": "shift_batch", "where": {"batch_id": "BATCH-CONFLICT-01"}, "set": {"status": "RELEASED_PARTIAL", "verified_teams": "", "failed_teams": "TEAM_B"}, "increment": {"row_version": 1}, "note": "剩余收尾语句（裁决整体回滚时不会执行）"},
+    {"id": "CT-12", "op": "release", "name": "sp_batch"},
+    {"id": "CT-13", "op": "commit"}
+  ]
+}
