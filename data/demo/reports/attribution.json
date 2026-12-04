@@ -1,0 +1,4091 @@
+{
+  "all_acceptance_checks_passed": true,
+  "branch_coverage_passed": true,
+  "case_id": "motion-marker-loopback-seed-20261205",
+  "conclusion": "核对结论通过：真实链路丢包相关重传 53 次、缺失 12 个，需要报修链路；RTO 过短伪重传 2 次；确认丢失伪超时 1 次；窗内乱序快重传 1 次、超窗丢弃 1 条。建议先把 RTO 初值从 24ms 上调到归因报告给出的对照值；同时必须按真值清单报修链路，不能只靠调整 RTO。并增大重组窗口以覆盖乱序深度。",
+  "counts": {
+    "deliveries": 48,
+    "duplicate_arrivals": 5,
+    "findings": 77,
+    "missing_events": 12,
+    "out_of_window": 1,
+    "retransmissions": 59,
+    "rto_events": 121
+  },
+  "findings": [
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-RTO",
+      "device_seq": 1,
+      "event_id": "EVT-0001",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 10,
+          "ack_outcome": "delivered",
+          "attempt": 0,
+          "data_delay_ms": 34,
+          "data_outcome": "delivered",
+          "plan_tag": "rto_short_slow_round_trip",
+          "reorder_delay_ms": 0,
+          "root_hint": "rto_too_short_pseudo_retransmit"
+        },
+        "planned_round_trip_ms": 44,
+        "retrans_id": "RET-00001",
+        "retransmit_time_ms": 24,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "rto_short",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 7,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 7,
+          "data_outcome": "delivered",
+          "plan_tag": "rto_anchor_retransmission_recovery",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00001",
+      "recommendation_code": "tune_rto_initial",
+      "record_ref": "RET-00001",
+      "root_cause_code": "rto_too_short_pseudo_retransmit",
+      "root_cause_zh": "RTO 过短导致伪重传"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-ACK",
+      "device_seq": 1,
+      "event_id": "EVT-0002",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 8,
+          "ack_outcome": "lost",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "delivered",
+          "plan_tag": "first_ack_injected_loss",
+          "reorder_delay_ms": 0,
+          "root_hint": "ack_loss_pseudo_timeout"
+        },
+        "retrans_id": "RET-00002",
+        "retransmit_time_ms": 1024,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "ack_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 8,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 8,
+          "data_outcome": "delivered",
+          "plan_tag": "ack_loss_anchor_retransmission_recovery",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00002",
+      "recommendation_code": "inspect_ack_path",
+      "record_ref": "RET-00002",
+      "root_cause_code": "ack_loss_pseudo_timeout",
+      "root_cause_zh": "确认丢失导致伪超时"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-LOSS",
+      "device_seq": 1,
+      "event_id": "EVT-0014",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "consecutive_data_loss_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00003",
+        "retransmit_time_ms": 2024,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "consecutive_loss_recovered",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "consecutive_data_loss_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00003",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00003",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-LOSS",
+      "device_seq": 1,
+      "event_id": "EVT-0014",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "consecutive_data_loss_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00004",
+        "retransmit_time_ms": 2072,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "consecutive_loss_recovered",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "consecutive_data_loss_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00004",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00004",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-LOSS",
+      "device_seq": 1,
+      "event_id": "EVT-0014",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "consecutive_data_loss_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00005",
+        "retransmit_time_ms": 2168,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "consecutive_loss_recovered",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 8,
+          "ack_outcome": "delivered",
+          "attempt": 3,
+          "data_delay_ms": 8,
+          "data_outcome": "delivered",
+          "plan_tag": "third_retransmission_recovers",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00005",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00005",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-REORD",
+      "device_seq": 1,
+      "event_id": "EVT-0026",
+      "evidence": {
+        "duplicate_ack_reason": "out_of_order_gap",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 4,
+          "ack_outcome": "delivered",
+          "attempt": 0,
+          "data_delay_ms": 30,
+          "data_outcome": "delivered",
+          "plan_tag": "delayed_gap_segment",
+          "reorder_delay_ms": 0,
+          "root_hint": "reorder_within_window"
+        },
+        "retrans_id": "RET-00006",
+        "retransmit_time_ms": 3018,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "reorder_block",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 3,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 3,
+          "data_outcome": "delivered",
+          "plan_tag": "reorder_block_retransmission",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "fast_retransmit"
+      },
+      "finding_id": "FND-00006",
+      "recommendation_code": "keep_fast_retrans",
+      "record_ref": "RET-00006",
+      "root_cause_code": "reorder_within_window_fast_retrans",
+      "root_cause_zh": "窗内乱序触发快速重传"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-REORD",
+      "device_seq": 5,
+      "event_id": "EVT-0030",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 3,
+          "ack_outcome": "delivered",
+          "attempt": 0,
+          "data_delay_ms": 3,
+          "data_outcome": "delivered",
+          "plan_tag": "reordered_block_seq_5",
+          "reorder_delay_ms": 0,
+          "root_hint": "reorder_out_of_window"
+        },
+        "out_of_window_records": [
+          {
+            "action": "discard_out_of_window",
+            "arrival_time_ms": 3019,
+            "attempt": 0,
+            "device_id": "DEV-REORD",
+            "device_seq": 5,
+            "event_id": "EVT-0030",
+            "out_of_window_id": "OOW-00001",
+            "payload_bytes": 418,
+            "reason": "序号超出有限重组窗口，接收端丢弃并计入越界记录",
+            "receiver_next_seq": 1,
+            "segment_id": "SEG-LOOP-B",
+            "send_seq": 30,
+            "window_end_seq": 4,
+            "window_size": 4,
+            "window_start_seq": 1
+          }
+        ],
+        "retrans_id": "RET-00007",
+        "retransmit_time_ms": 3040,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "reorder_block",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 3,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 3,
+          "data_outcome": "delivered",
+          "plan_tag": "reorder_block_retransmission",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00007",
+      "recommendation_code": "increase_reorder_window",
+      "record_ref": "RET-00007",
+      "root_cause_code": "reorder_out_of_window",
+      "root_cause_zh": "乱序超窗丢弃"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-REORD",
+      "device_seq": 6,
+      "event_id": "EVT-0031",
+      "evidence": {
+        "cascade_reason": "更早序号越窗形成缺口，接收端累计 ACK 只能确认到缺口前，本段重传由重组阻塞触发",
+        "duplicate_ack_reason": "none",
+        "earlier_out_of_window_records": [
+          {
+            "action": "discard_out_of_window",
+            "arrival_time_ms": 3019,
+            "attempt": 0,
+            "device_id": "DEV-REORD",
+            "device_seq": 5,
+            "event_id": "EVT-0030",
+            "out_of_window_id": "OOW-00001",
+            "payload_bytes": 418,
+            "reason": "序号超出有限重组窗口，接收端丢弃并计入越界记录",
+            "receiver_next_seq": 1,
+            "segment_id": "SEG-LOOP-B",
+            "send_seq": 30,
+            "window_end_seq": 4,
+            "window_size": 4,
+            "window_start_seq": 1
+          }
+        ],
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 3,
+          "ack_outcome": "delivered",
+          "attempt": 0,
+          "data_delay_ms": 3,
+          "data_outcome": "delivered",
+          "plan_tag": "reordered_block_seq_6",
+          "reorder_delay_ms": 0,
+          "root_hint": "reorder_within_window"
+        },
+        "planned_round_trip_ms": 6,
+        "retrans_id": "RET-00008",
+        "retransmit_time_ms": 3044,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "reorder_block",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 3,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 3,
+          "data_outcome": "delivered",
+          "plan_tag": "reorder_block_retransmission",
+          "reorder_delay_ms": 0,
+          "root_hint": "retransmission_recovery"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00008",
+      "recommendation_code": "increase_reorder_window",
+      "record_ref": "RET-00008",
+      "root_cause_code": "reorder_out_of_window",
+      "root_cause_zh": "乱序超窗丢弃"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-LOSS",
+      "device_seq": 2,
+      "event_id": "EVT-0032",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 10,
+          "ack_outcome": "delivered",
+          "attempt": 0,
+          "data_delay_ms": 16,
+          "data_outcome": "delivered",
+          "plan_tag": "seeded_normal",
+          "reorder_delay_ms": 4,
+          "root_hint": "normal"
+        },
+        "planned_round_trip_ms": 26,
+        "retrans_id": "RET-00009",
+        "retransmit_time_ms": 3224,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "filler",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 12,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "delivered",
+          "plan_tag": "seeded_normal",
+          "reorder_delay_ms": 0,
+          "root_hint": "normal"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00009",
+      "recommendation_code": "tune_rto_initial",
+      "record_ref": "RET-00009",
+      "root_cause_code": "rto_too_short_pseudo_retransmit",
+      "root_cause_zh": "RTO 过短导致伪重传"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-LOSS",
+      "device_seq": 12,
+      "event_id": "EVT-0042",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "seeded_data_loss",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00010",
+        "retransmit_time_ms": 3499,
+        "rto_at_trigger_ms": 49,
+        "scenario_tag": "filler",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 12,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 13,
+          "data_outcome": "delivered",
+          "plan_tag": "seeded_normal",
+          "reorder_delay_ms": 4,
+          "root_hint": "normal"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00010",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00010",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 1,
+      "event_id": "EVT-0043",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00011",
+        "retransmit_time_ms": 4024,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "loss_abandoned",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00011",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00011",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 1,
+      "event_id": "EVT-0043",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00012",
+        "retransmit_time_ms": 4072,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "loss_abandoned",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00012",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00012",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 1,
+      "event_id": "EVT-0043",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00013",
+        "retransmit_time_ms": 4168,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "loss_abandoned",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00013",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00013",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-REORD",
+      "device_seq": 9,
+      "event_id": "EVT-0046",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "seeded_data_loss",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00014",
+        "retransmit_time_ms": 4297,
+        "rto_at_trigger_ms": 47,
+        "scenario_tag": "filler",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 8,
+          "ack_outcome": "delivered",
+          "attempt": 1,
+          "data_delay_ms": 11,
+          "data_outcome": "delivered",
+          "plan_tag": "seeded_normal",
+          "reorder_delay_ms": 0,
+          "root_hint": "normal"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00014",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00014",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 1,
+      "event_id": "EVT-0043",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00015",
+        "retransmit_time_ms": 4360,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "loss_abandoned",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00015",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00015",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 2,
+      "event_id": "EVT-0050",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00016",
+        "retransmit_time_ms": 5224,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00016",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00016",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 3,
+      "event_id": "EVT-0051",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00017",
+        "retransmit_time_ms": 5249,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00017",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00017",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 2,
+      "event_id": "EVT-0050",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00018",
+        "retransmit_time_ms": 5272,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00018",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00018",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 4,
+      "event_id": "EVT-0052",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00019",
+        "retransmit_time_ms": 5274,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00019",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00019",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 3,
+      "event_id": "EVT-0051",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00020",
+        "retransmit_time_ms": 5297,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00020",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00020",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 5,
+      "event_id": "EVT-0053",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00021",
+        "retransmit_time_ms": 5299,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00021",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00021",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 4,
+      "event_id": "EVT-0052",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00022",
+        "retransmit_time_ms": 5322,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00022",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00022",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 6,
+      "event_id": "EVT-0054",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00023",
+        "retransmit_time_ms": 5324,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00023",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00023",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 5,
+      "event_id": "EVT-0053",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00024",
+        "retransmit_time_ms": 5347,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00024",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00024",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 7,
+      "event_id": "EVT-0055",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00025",
+        "retransmit_time_ms": 5349,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00025",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00025",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 2,
+      "event_id": "EVT-0050",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00026",
+        "retransmit_time_ms": 5368,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00026",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00026",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 6,
+      "event_id": "EVT-0054",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00027",
+        "retransmit_time_ms": 5372,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00027",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00027",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 8,
+      "event_id": "EVT-0056",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00028",
+        "retransmit_time_ms": 5374,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00028",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00028",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 3,
+      "event_id": "EVT-0051",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00029",
+        "retransmit_time_ms": 5393,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00029",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00029",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 7,
+      "event_id": "EVT-0055",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00030",
+        "retransmit_time_ms": 5397,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00030",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00030",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 9,
+      "event_id": "EVT-0057",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00031",
+        "retransmit_time_ms": 5399,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00031",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00031",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 4,
+      "event_id": "EVT-0052",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00032",
+        "retransmit_time_ms": 5418,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00032",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00032",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 8,
+      "event_id": "EVT-0056",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00033",
+        "retransmit_time_ms": 5422,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00033",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00033",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 10,
+      "event_id": "EVT-0058",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00034",
+        "retransmit_time_ms": 5424,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00034",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00034",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 5,
+      "event_id": "EVT-0053",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00035",
+        "retransmit_time_ms": 5443,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00035",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00035",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 9,
+      "event_id": "EVT-0057",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00036",
+        "retransmit_time_ms": 5447,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00036",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00036",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 11,
+      "event_id": "EVT-0059",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00037",
+        "retransmit_time_ms": 5449,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00037",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00037",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 6,
+      "event_id": "EVT-0054",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00038",
+        "retransmit_time_ms": 5468,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00038",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00038",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 10,
+      "event_id": "EVT-0058",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00039",
+        "retransmit_time_ms": 5472,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00039",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00039",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 12,
+      "event_id": "EVT-0060",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 0,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 0,
+          "data_delay_ms": 8,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_0",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00040",
+        "retransmit_time_ms": 5474,
+        "rto_at_trigger_ms": 24,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00040",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00040",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 7,
+      "event_id": "EVT-0055",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00041",
+        "retransmit_time_ms": 5493,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00041",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00041",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 11,
+      "event_id": "EVT-0059",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00042",
+        "retransmit_time_ms": 5497,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00042",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00042",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 8,
+      "event_id": "EVT-0056",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00043",
+        "retransmit_time_ms": 5518,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00043",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00043",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 12,
+      "event_id": "EVT-0060",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 1,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 1,
+          "data_delay_ms": 9,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_1",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00044",
+        "retransmit_time_ms": 5522,
+        "rto_at_trigger_ms": 48,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00044",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00044",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 9,
+      "event_id": "EVT-0057",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00045",
+        "retransmit_time_ms": 5543,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00045",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00045",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 2,
+      "event_id": "EVT-0050",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00046",
+        "retransmit_time_ms": 5560,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00046",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00046",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 10,
+      "event_id": "EVT-0058",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00047",
+        "retransmit_time_ms": 5568,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00047",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00047",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 3,
+      "event_id": "EVT-0051",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00048",
+        "retransmit_time_ms": 5585,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00048",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00048",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 11,
+      "event_id": "EVT-0059",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00049",
+        "retransmit_time_ms": 5593,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00049",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00049",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 4,
+      "event_id": "EVT-0052",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00050",
+        "retransmit_time_ms": 5610,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00050",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00050",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 12,
+      "event_id": "EVT-0060",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 2,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 2,
+          "data_delay_ms": 10,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_2",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00051",
+        "retransmit_time_ms": 5618,
+        "rto_at_trigger_ms": 96,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00051",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00051",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 5,
+      "event_id": "EVT-0053",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00052",
+        "retransmit_time_ms": 5635,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00052",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00052",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 6,
+      "event_id": "EVT-0054",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00053",
+        "retransmit_time_ms": 5660,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00053",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00053",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 7,
+      "event_id": "EVT-0055",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00054",
+        "retransmit_time_ms": 5685,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00054",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00054",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 8,
+      "event_id": "EVT-0056",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00055",
+        "retransmit_time_ms": 5710,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00055",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00055",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 9,
+      "event_id": "EVT-0057",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00056",
+        "retransmit_time_ms": 5735,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00056",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00056",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 10,
+      "event_id": "EVT-0058",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00057",
+        "retransmit_time_ms": 5760,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00057",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00057",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 11,
+      "event_id": "EVT-0059",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00058",
+        "retransmit_time_ms": 5785,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00058",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00058",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "retransmission_trigger",
+      "device_id": "DEV-DEAD",
+      "device_seq": 12,
+      "event_id": "EVT-0060",
+      "evidence": {
+        "duplicate_ack_reason": "none",
+        "expired_attempt": 3,
+        "expired_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 3,
+          "data_delay_ms": 11,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_3",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "retrans_id": "RET-00059",
+        "retransmit_time_ms": 5810,
+        "rto_at_trigger_ms": 192,
+        "scenario_tag": "persistent_loss",
+        "trigger_attempt_truth": {
+          "ack_delay_ms": 0,
+          "ack_outcome": "not_generated",
+          "attempt": 4,
+          "data_delay_ms": 12,
+          "data_outcome": "lost",
+          "plan_tag": "persistent_data_loss_attempt_4",
+          "reorder_delay_ms": 0,
+          "root_hint": "true_link_loss"
+        },
+        "trigger_basis": "timeout_retransmit"
+      },
+      "finding_id": "FND-00059",
+      "recommendation_code": "repair_link",
+      "record_ref": "RET-00059",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 1,
+      "event_id": "EVT-0043",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 1,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0043",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 1,
+          "original_send_order": 43,
+          "original_send_time_ms": 4000,
+          "out_of_window_count": 0,
+          "payload_bytes": 410,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 43
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 1,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0043",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 4000,
+          "last_send_time_ms": 4360,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "loss_abandoned",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 43,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00060",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 2,
+      "event_id": "EVT-0050",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 2,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0050",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 2,
+          "original_send_order": 50,
+          "original_send_time_ms": 5200,
+          "out_of_window_count": 0,
+          "payload_bytes": 452,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 50
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 2,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0050",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5200,
+          "last_send_time_ms": 5560,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 50,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00061",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 3,
+      "event_id": "EVT-0051",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 3,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0051",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 3,
+          "original_send_order": 51,
+          "original_send_time_ms": 5225,
+          "out_of_window_count": 0,
+          "payload_bytes": 470,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 51
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 3,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0051",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5225,
+          "last_send_time_ms": 5585,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 51,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00062",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 4,
+      "event_id": "EVT-0052",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 4,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0052",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 4,
+          "original_send_order": 52,
+          "original_send_time_ms": 5250,
+          "out_of_window_count": 0,
+          "payload_bytes": 237,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 52
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 4,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0052",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5250,
+          "last_send_time_ms": 5610,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 52,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00063",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 5,
+      "event_id": "EVT-0053",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 5,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0053",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 5,
+          "original_send_order": 53,
+          "original_send_time_ms": 5275,
+          "out_of_window_count": 0,
+          "payload_bytes": 479,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 53
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 5,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0053",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5275,
+          "last_send_time_ms": 5635,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 53,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00064",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 6,
+      "event_id": "EVT-0054",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 6,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0054",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 6,
+          "original_send_order": 54,
+          "original_send_time_ms": 5300,
+          "out_of_window_count": 0,
+          "payload_bytes": 253,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 54
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 6,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0054",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5300,
+          "last_send_time_ms": 5660,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 54,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00065",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 7,
+      "event_id": "EVT-0055",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 7,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0055",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 7,
+          "original_send_order": 55,
+          "original_send_time_ms": 5325,
+          "out_of_window_count": 0,
+          "payload_bytes": 198,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 55
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 7,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0055",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5325,
+          "last_send_time_ms": 5685,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 55,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00066",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 8,
+      "event_id": "EVT-0056",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 8,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0056",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 8,
+          "original_send_order": 56,
+          "original_send_time_ms": 5350,
+          "out_of_window_count": 0,
+          "payload_bytes": 477,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 56
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 8,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0056",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5350,
+          "last_send_time_ms": 5710,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 56,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00067",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 9,
+      "event_id": "EVT-0057",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 9,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0057",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 9,
+          "original_send_order": 57,
+          "original_send_time_ms": 5375,
+          "out_of_window_count": 0,
+          "payload_bytes": 340,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 57
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 9,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0057",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5375,
+          "last_send_time_ms": 5735,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 57,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00068",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 10,
+      "event_id": "EVT-0058",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 10,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0058",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 10,
+          "original_send_order": 58,
+          "original_send_time_ms": 5400,
+          "out_of_window_count": 0,
+          "payload_bytes": 105,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 58
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 10,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0058",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5400,
+          "last_send_time_ms": 5760,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 58,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00069",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 11,
+      "event_id": "EVT-0059",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 11,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0059",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 11,
+          "original_send_order": 59,
+          "original_send_time_ms": 5425,
+          "out_of_window_count": 0,
+          "payload_bytes": 259,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 59
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 11,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0059",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5425,
+          "last_send_time_ms": 5785,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 59,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00070",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "missing_event",
+      "device_id": "DEV-DEAD",
+      "device_seq": 12,
+      "event_id": "EVT-0060",
+      "evidence": {
+        "comparison": {
+          "comparison_result": "missing_after_adjudication",
+          "delivered_to_ledger": 0,
+          "device_id": "DEV-DEAD",
+          "device_seq": 12,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0060",
+          "ledger_duplicate_write": 0,
+          "original_device_seq": 12,
+          "original_send_order": 60,
+          "original_send_time_ms": 5450,
+          "out_of_window_count": 0,
+          "payload_bytes": 342,
+          "restored_delivery_time_ms": null,
+          "restored_order_stream": null,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 60
+        },
+        "retransmit_count": 4,
+        "segment_outcome": {
+          "delivery_attempt": null,
+          "device_id": "DEV-DEAD",
+          "device_seq": 12,
+          "duplicate_arrival_count": 0,
+          "event_id": "EVT-0060",
+          "failure_reason": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+          "fast_retrans_count": 0,
+          "first_delivery_time_ms": null,
+          "first_send_time_ms": 5450,
+          "last_send_time_ms": 5810,
+          "max_dup_ack_count": 0,
+          "out_of_window_count": 0,
+          "retransmit_count": 4,
+          "scenario_tag": "persistent_loss",
+          "segment_id": "SEG-LOOP-A",
+          "send_attempt_count": 5,
+          "send_seq": 60,
+          "status": "abandoned",
+          "timeout_count": 4,
+          "trigger_basis": "abandoned",
+          "trigger_history": "timeout_retransmit|timeout_retransmit|timeout_retransmit|timeout_retransmit"
+        },
+        "timeout_count": 4,
+        "truth_attempts": [
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 0,
+            "data_delay_ms": 8,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_0",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 1,
+            "data_delay_ms": 9,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_1",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 2,
+            "data_delay_ms": 10,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_2",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 3,
+            "data_delay_ms": 11,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_3",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          },
+          {
+            "ack_delay_ms": 0,
+            "ack_outcome": "not_generated",
+            "attempt": 4,
+            "data_delay_ms": 12,
+            "data_outcome": "lost",
+            "plan_tag": "persistent_data_loss_attempt_4",
+            "reorder_delay_ms": 0,
+            "root_hint": "true_link_loss"
+          }
+        ]
+      },
+      "finding_id": "FND-00071",
+      "recommendation_code": "repair_link",
+      "record_ref": "已完成 4 次重传，达到 max_retransmissions=4；最后一次 RTO 到期仍无有效确认，段标记为已放弃",
+      "root_cause_code": "true_link_loss",
+      "root_cause_zh": "链路真丢包"
+    },
+    {
+      "anomaly_type": "duplicate_delivery",
+      "device_id": "DEV-RTO",
+      "device_seq": 1,
+      "event_id": "EVT-0001",
+      "evidence": {
+        "duplicate_record": {
+          "arrival_time_ms": 34,
+          "attempt": 0,
+          "device_id": "DEV-RTO",
+          "device_seq": 1,
+          "duplicate_id": "DUP-00001",
+          "duplicate_type": "already_delivered",
+          "event_id": "EVT-0001",
+          "ledger_writes": 0,
+          "payload_bytes": 71,
+          "reason": "重复到达事件已按序号交付，接收端去重且不重复写入台账",
+          "receiver_next_seq": 2,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 1,
+          "suppressed_delivery": 1,
+          "window_end_seq": 5,
+          "window_start_seq": 2
+        },
+        "ledger_writes": 0,
+        "note": "接收端序号去重生效，该重复到达未写入分析台账",
+        "responsible_retrans_id": null
+      },
+      "finding_id": "FND-00072",
+      "recommendation_code": "tune_rto_initial",
+      "record_ref": "DUP-00001",
+      "root_cause_code": "rto_too_short_pseudo_retransmit",
+      "root_cause_zh": "RTO 过短导致伪重传"
+    },
+    {
+      "anomaly_type": "duplicate_delivery",
+      "device_id": "DEV-ACK",
+      "device_seq": 1,
+      "event_id": "EVT-0002",
+      "evidence": {
+        "duplicate_record": {
+          "arrival_time_ms": 1032,
+          "attempt": 1,
+          "device_id": "DEV-ACK",
+          "device_seq": 1,
+          "duplicate_id": "DUP-00002",
+          "duplicate_type": "already_delivered",
+          "event_id": "EVT-0002",
+          "ledger_writes": 0,
+          "payload_bytes": 152,
+          "reason": "重复到达事件已按序号交付，接收端去重且不重复写入台账",
+          "receiver_next_seq": 2,
+          "segment_id": "SEG-LOOP-A",
+          "send_seq": 2,
+          "suppressed_delivery": 1,
+          "window_end_seq": 5,
+          "window_start_seq": 2
+        },
+        "ledger_writes": 0,
+        "note": "接收端序号去重生效，该重复到达未写入分析台账",
+        "responsible_retrans_id": "RET-00002"
+      },
+      "finding_id": "FND-00073",
+      "recommendation_code": "inspect_ack_path",
+      "record_ref": "DUP-00002",
+      "root_cause_code": "ack_loss_pseudo_timeout",
+      "root_cause_zh": "确认丢失导致伪超时"
+    },
+    {
+      "anomaly_type": "duplicate_delivery",
+      "device_id": "DEV-REORD",
+      "device_seq": 1,
+      "event_id": "EVT-0026",
+      "evidence": {
+        "duplicate_record": {
+          "arrival_time_ms": 3030,
+          "attempt": 0,
+          "device_id": "DEV-REORD",
+          "device_seq": 1,
+          "duplicate_id": "DUP-00003",
+          "duplicate_type": "already_delivered",
+          "event_id": "EVT-0026",
+          "ledger_writes": 0,
+          "payload_bytes": 374,
+          "reason": "重复到达事件已按序号交付，接收端去重且不重复写入台账",
+          "receiver_next_seq": 5,
+          "segment_id": "SEG-LOOP-B",
+          "send_seq": 26,
+          "suppressed_delivery": 1,
+          "window_end_seq": 8,
+          "window_start_seq": 5
+        },
+        "ledger_writes": 0,
+        "note": "接收端序号去重生效，该重复到达未写入分析台账",
+        "responsible_retrans_id": null
+      },
+      "finding_id": "FND-00074",
+      "recommendation_code": "keep_fast_retrans",
+      "record_ref": "DUP-00003",
+      "root_cause_code": "reorder_within_window_fast_retrans",
+      "root_cause_zh": "窗内乱序触发快速重传"
+    },
+    {
+      "anomaly_type": "duplicate_delivery",
+      "device_id": "DEV-REORD",
+      "device_seq": 6,
+      "event_id": "EVT-0031",
+      "evidence": {
+        "duplicate_record": {
+          "arrival_time_ms": 3047,
+          "attempt": 1,
+          "device_id": "DEV-REORD",
+          "device_seq": 6,
+          "duplicate_id": "DUP-00004",
+          "duplicate_type": "already_delivered",
+          "event_id": "EVT-0031",
+          "ledger_writes": 0,
+          "payload_bytes": 494,
+          "reason": "重复到达事件已按序号交付，接收端去重且不重复写入台账",
+          "receiver_next_seq": 7,
+          "segment_id": "SEG-LOOP-B",
+          "send_seq": 31,
+          "suppressed_delivery": 1,
+          "window_end_seq": 10,
+          "window_start_seq": 7
+        },
+        "ledger_writes": 0,
+        "note": "接收端序号去重生效，该重复到达未写入分析台账",
+        "responsible_retrans_id": "RET-00008"
+      },
+      "finding_id": "FND-00075",
+      "recommendation_code": "increase_reorder_window",
+      "record_ref": "DUP-00004",
+      "root_cause_code": "reorder_out_of_window",
+      "root_cause_zh": "乱序超窗丢弃"
+    },
+    {
+      "anomaly_type": "duplicate_delivery",
+      "device_id": "DEV-LOSS",
+      "device_seq": 2,
+      "event_id": "EVT-0032",
+      "evidence": {
+        "duplicate_record": {
+          "arrival_time_ms": 3233,
+          "attempt": 1,
+          "device_id": "DEV-LOSS",
+          "device_seq": 2,
+          "duplicate_id": "DUP-00005",
+          "duplicate_type": "already_delivered",
+          "event_id": "EVT-0032",
+          "ledger_writes": 0,
+          "payload_bytes": 462,
+          "reason": "重复到达事件已按序号交付，接收端去重且不重复写入台账",
+          "receiver_next_seq": 3,
+          "segment_id": "SEG-LOOP-B",
+          "send_seq": 32,
+          "suppressed_delivery": 1,
+          "window_end_seq": 6,
+          "window_start_seq": 3
+        },
+        "ledger_writes": 0,
+        "note": "接收端序号去重生效，该重复到达未写入分析台账",
+        "responsible_retrans_id": "RET-00009"
+      },
+      "finding_id": "FND-00076",
+      "recommendation_code": "tune_rto_initial",
+      "record_ref": "DUP-00005",
+      "root_cause_code": "rto_too_short_pseudo_retransmit",
+      "root_cause_zh": "RTO 过短导致伪重传"
+    },
+    {
+      "anomaly_type": "out_of_window",
+      "device_id": "DEV-REORD",
+      "device_seq": 5,
+      "event_id": "EVT-0030",
+      "evidence": {
+        "out_of_window_record": {
+          "action": "discard_out_of_window",
+          "arrival_time_ms": 3019,
+          "attempt": 0,
+          "device_id": "DEV-REORD",
+          "device_seq": 5,
+          "event_id": "EVT-0030",
+          "out_of_window_id": "OOW-00001",
+          "payload_bytes": 418,
+          "reason": "序号超出有限重组窗口，接收端丢弃并计入越界记录",
+          "receiver_next_seq": 1,
+          "segment_id": "SEG-LOOP-B",
+          "send_seq": 30,
+          "window_end_seq": 4,
+          "window_size": 4,
+          "window_start_seq": 1
+        },
+        "required_window_size": 5
+      },
+      "finding_id": "FND-00077",
+      "recommendation_code": "increase_reorder_window",
+      "record_ref": "OOW-00001",
+      "root_cause_code": "reorder_out_of_window",
+      "root_cause_zh": "乱序超窗丢弃"
+    }
+  ],
+  "recommendations": [
+    {
+      "action": "将 rto_initial_ms 从 24 提高到 80 ms 后重新生成/裁决对照",
+      "config_patch": {
+        "rto_initial_ms": 80
+      },
+      "evidence": "DEV-RTO:1: RTO=24ms < 计划往返=44ms；DEV-LOSS:2: RTO=24ms < 计划往返=26ms",
+      "priority": "P1",
+      "target": "RTO 初值"
+    },
+    {
+      "action": "排查确认报文丢失；真实环境应监测 ACK 丢失率，参数对照可降低 ack_loss_rate 后重跑",
+      "config_patch": {
+        "ack_loss_rate": 0.02
+      },
+      "evidence": "存在数据已交付但 ACK 注入丢失导致的超时重传",
+      "priority": "P1",
+      "target": "ACK 回环链路"
+    },
+    {
+      "action": "按真丢包清单报修链路并检查设备发送队列；RTO 调参只能加快发现，不能恢复被丢弃事件",
+      "config_patch": {},
+      "evidence": "真丢包相关重传 53 次，缺失事件 12 个",
+      "priority": "P0",
+      "target": "物理/回环链路"
+    },
+    {
+      "action": "将 reorder_window 从 4 增大到 8，覆盖观测到的最大乱序跨度",
+      "config_patch": {
+        "reorder_window": 8
+      },
+      "evidence": "越界记录要求窗口至少覆盖序号跨度 5",
+      "priority": "P2",
+      "target": "接收端重组窗口"
+    },
+    {
+      "action": "保持 fast_retransmit_threshold=3；默认样本中它在 RTO 前成功触发",
+      "config_patch": {},
+      "evidence": "DEV-REORD:1 收到 3 个窗内乱序重复确认后执行快速重传",
+      "priority": "P3",
+      "target": "快速重传阈值"
+    }
+  ],
+  "seed": 20261205,
+  "summary": [
+    {
+      "affected_events": [
+        "EVT-0014",
+        "EVT-0042",
+        "EVT-0043",
+        "EVT-0046",
+        "EVT-0050",
+        "EVT-0051",
+        "EVT-0052",
+        "EVT-0053",
+        "EVT-0054",
+        "EVT-0055",
+        "EVT-0056",
+        "EVT-0057",
+        "EVT-0058",
+        "EVT-0059",
+        "EVT-0060"
+      ],
+      "cause_code": "true_link_loss",
+      "cause_zh": "链路真丢包",
+      "duplicate_count": 0,
+      "missing_count": 12,
+      "out_of_window_count": 0,
+      "recommendation": "报修/检查本地回环链路与采集侧发送队列，RTO 调整不能消除真实丢包。",
+      "retrans_count": 53
+    },
+    {
+      "affected_events": [
+        "EVT-0001",
+        "EVT-0032"
+      ],
+      "cause_code": "rto_too_short_pseudo_retransmit",
+      "cause_zh": "RTO 过短导致伪重传",
+      "duplicate_count": 2,
+      "missing_count": 0,
+      "out_of_window_count": 0,
+      "recommendation": "上调 RTO 初值或最小 RTO，并以非重传 RTT 样本校准估计。",
+      "retrans_count": 2
+    },
+    {
+      "affected_events": [
+        "EVT-0002"
+      ],
+      "cause_code": "ack_loss_pseudo_timeout",
+      "cause_zh": "确认丢失导致伪超时",
+      "duplicate_count": 1,
+      "missing_count": 0,
+      "out_of_window_count": 0,
+      "recommendation": "排查 ACK 回环丢失率；可保留退避，不应仅凭该现象盲目缩短 RTO。",
+      "retrans_count": 1
+    },
+    {
+      "affected_events": [
+        "EVT-0026"
+      ],
+      "cause_code": "reorder_within_window_fast_retrans",
+      "cause_zh": "窗内乱序触发快速重传",
+      "duplicate_count": 1,
+      "missing_count": 0,
+      "out_of_window_count": 0,
+      "recommendation": "保持快速重传阈值；若乱序跨度增大，同步增大重组窗口。",
+      "retrans_count": 1
+    },
+    {
+      "affected_events": [
+        "EVT-0030",
+        "EVT-0031"
+      ],
+      "cause_code": "reorder_out_of_window",
+      "cause_zh": "乱序超窗丢弃",
+      "duplicate_count": 1,
+      "missing_count": 0,
+      "out_of_window_count": 1,
+      "recommendation": "按确定性乱序深度增大 reorder_window，覆盖最大序号跨度。",
+      "retrans_count": 2
+    }
+  ],
+  "verification": [
+    {
+      "detail": "三个生成文件哈希均与清单一致",
+      "name": "generation_manifest_hash",
+      "passed": true
+    },
+    {
+      "detail": "接收交付 48 条，按事件唯一；重复到达 5 条均被抑制",
+      "name": "ledger_dedup_unique",
+      "passed": true
+    },
+    {
+      "detail": "发送清单 60 条，比对表 60 条；缺失集合与 abandoned 段一致",
+      "name": "send_restore_pairwise",
+      "passed": true
+    },
+    {
+      "detail": "59 条重传均能在真值脚本中定位对应尝试；未归因 0 条",
+      "name": "retrans_truth_alignment",
+      "passed": true
+    },
+    {
+      "detail": "DEV-RTO:1 伪 RTO 超时重传已由真值确认",
+      "name": "branch_rto_too_short_pseudo_retransmit",
+      "passed": true
+    },
+    {
+      "detail": "DEV-ACK:1 确认丢失伪超时已核对",
+      "name": "branch_ack_loss_pseudo_timeout",
+      "passed": true
+    },
+    {
+      "detail": "DEV-LOSS:1 连续丢包后恢复，重传 3 次",
+      "name": "branch_consecutive_data_loss_recovery",
+      "passed": true
+    },
+    {
+      "detail": "DEV-REORD:1 快速重传；DEV-REORD:5 越界 1 条并超时恢复",
+      "name": "branch_fast_retransmit_and_reorder_out_of_window",
+      "passed": true
+    },
+    {
+      "detail": "DEV-DEAD:1 达到上限后放弃，重传 4 次",
+      "name": "branch_persistent_loss_abandoned",
+      "passed": true
+    },
+    {
+      "detail": "send_events、retransmissions、receiver_deliveries、sequence_comparison 等表均可按设备/序号查询",
+      "name": "sqlite_traceability",
+      "passed": true
+    }
+  ],
+  "verification_passed": true
+}

@@ -1,0 +1,124 @@
+{
+  "ack_loss_rate": 0.1,
+  "backoff_factor": 2.0,
+  "base_latency_ms": 8,
+  "case_id": "motion-marker-loopback-seed-20261205",
+  "device_count": 5,
+  "device_roles": [
+    {
+      "branch": "rto_too_short_pseudo_retransmit",
+      "description": "首事件往返时延超过初始 RTO，但数据与确认均未丢失，触发伪超时重传。",
+      "device_id": "DEV-RTO",
+      "device_index": 0,
+      "role": "rto_short",
+      "segment_id": "SEG-LOOP-A"
+    },
+    {
+      "branch": "ack_loss_pseudo_timeout",
+      "description": "首事件数据到达，首个确认被注入丢弃，超时后重传并由重复到达触发新确认。",
+      "device_id": "DEV-ACK",
+      "device_index": 1,
+      "role": "ack_loss",
+      "segment_id": "SEG-LOOP-A"
+    },
+    {
+      "branch": "consecutive_data_loss_recovery",
+      "description": "原始发送与前两次重传连续被链路丢弃，第三次重传成功。",
+      "device_id": "DEV-LOSS",
+      "device_index": 2,
+      "role": "consecutive_loss_recovered",
+      "segment_id": "SEG-LOOP-B"
+    },
+    {
+      "branch": "fast_retransmit_and_reorder_out_of_window",
+      "description": "乱序块产生 3 个重复确认触发快速重传，另一个序号超出重组窗口被丢弃。",
+      "device_id": "DEV-REORD",
+      "device_index": 3,
+      "role": "reorder_window",
+      "segment_id": "SEG-LOOP-B"
+    },
+    {
+      "branch": "persistent_loss_abandoned",
+      "description": "原始发送和全部重传均被确定性丢包，达到上限后段被标记放弃。",
+      "device_id": "DEV-DEAD",
+      "device_index": 4,
+      "role": "loss_abandoned",
+      "segment_id": "SEG-LOOP-A"
+    }
+  ],
+  "events_per_device": 12,
+  "fast_retransmit_threshold": 3,
+  "filler_interval_ms": 25,
+  "filler_start_ms": 1200,
+  "generator": "motion_adjudicator.generator",
+  "latency_jitter_ms": 4,
+  "loss_rate": 0.12,
+  "max_retransmissions": 4,
+  "payload_max_bytes": 512,
+  "payload_min_bytes": 64,
+  "reorder_depth": 4,
+  "reorder_window": 4,
+  "rto_initial_ms": 24,
+  "rto_max_ms": 2000,
+  "rto_min_ms": 20,
+  "scenario_coverage": [
+    {
+      "branch": "rto_too_short_pseudo_retransmit",
+      "description": "首事件往返时延超过初始 RTO，但数据与确认均未丢失，触发伪超时重传。",
+      "device_id": "DEV-RTO",
+      "expected_event_key": "DEV-RTO:1",
+      "role": "rto_short"
+    },
+    {
+      "branch": "ack_loss_pseudo_timeout",
+      "description": "首事件数据到达，首个确认被注入丢弃，超时后重传并由重复到达触发新确认。",
+      "device_id": "DEV-ACK",
+      "expected_event_key": "DEV-ACK:1",
+      "role": "ack_loss"
+    },
+    {
+      "branch": "consecutive_data_loss_recovery",
+      "description": "原始发送与前两次重传连续被链路丢弃，第三次重传成功。",
+      "device_id": "DEV-LOSS",
+      "expected_event_key": "DEV-LOSS:1",
+      "role": "consecutive_loss_recovered"
+    },
+    {
+      "branch": "fast_retransmit_and_reorder_out_of_window",
+      "description": "乱序块产生 3 个重复确认触发快速重传，另一个序号超出重组窗口被丢弃。",
+      "device_id": "DEV-REORD",
+      "expected_event_key": "DEV-REORD:1..6",
+      "role": "reorder_window"
+    },
+    {
+      "branch": "persistent_loss_abandoned",
+      "description": "原始发送和全部重传均被确定性丢包，达到上限后段被标记放弃。",
+      "device_id": "DEV-DEAD",
+      "expected_event_key": "DEV-DEAD:1",
+      "role": "loss_abandoned"
+    }
+  ],
+  "schema_version": "motion-link-adjudicator/1.0",
+  "seed": 20261205,
+  "segments": [
+    {
+      "device_ids": [
+        "DEV-RTO",
+        "DEV-ACK",
+        "DEV-DEAD"
+      ],
+      "name": "本地回环 A 段（采集设备→分析主机）",
+      "segment_id": "SEG-LOOP-A"
+    },
+    {
+      "device_ids": [
+        "DEV-LOSS",
+        "DEV-REORD"
+      ],
+      "name": "本地回环 B 段（采集设备→分析主机）",
+      "segment_id": "SEG-LOOP-B"
+    }
+  ],
+  "send_interval_ms": 4,
+  "time_unit": "ms"
+}
