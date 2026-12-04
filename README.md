@@ -18,3 +18,62 @@
 
 验收：
 以区间真值逐条核对容量归属与重叠裁决，用解析复算核对迟到补入前后的窗口计数与均值、缺口区间和逐段对账差额归因。
+
+## 工程实现与运行
+
+本仓库已实现仅依赖 Python 3 标准库的连接与聚合内核，包代码位于 `aquafarm/`，入口为 `run_pipeline.py`。
+
+**快速开始**
+
+```bash
+# 生成固定种子样本、运行流水线、独立验收、演示重复批次拒绝和历史对比
+./run.sh
+
+# 固定种子生成两次并比较输入/结果文件的逐字节一致性
+./reproduce.sh
+
+# 语法检查、单元测试、双跑复现和验收
+bash scripts/verify_all.sh
+```
+
+也可以显式调用入口：
+
+```bash
+python3 scripts/generate_sample.py --output-dir data/input/demo --seed 20261205
+python3 run_pipeline.py run \
+  --input-dir data/input/demo \
+  --batch-id BATCH-DEMO \
+  --output-dir data/output/BATCH-DEMO \
+  --db-path data/aquafarm.sqlite3
+python3 scripts/acceptance_check.py \
+  --input-dir data/input/demo \
+  --output-dir data/output/BATCH-DEMO \
+  --db-path data/aquafarm.sqlite3
+python3 run_pipeline.py history --db-path data/aquafarm.sqlite3 --site S01
+```
+
+**输入文件**
+
+- `capacity_intervals.csv`：`segment_id,site_id,effective_start,effective_end,capacity_min,capacity_max`；时间区间按 `[start,end)` 解释，空 `effective_end` 表示开放区间。
+- `reports.csv`：`report_id,site_id,event_time,arrival_time,reading,...`。
+- `pipeline_config.json`：窗口原点、宽度、步长、迟到水位跨度、缺口阈值、异常比例和种子。
+- `tide_thresholds.json`：潮汐偏差阈值与各站点历史基线。
+
+**主要结果**
+
+- `capacity_index.json`：按站点编译的容量区间索引。
+- `capacity_assignments.csv`：每条上报的归属段、容量上下限、重叠裁决、异常、迟到和主窗口编号。
+- `windows.csv` 与 `window_revisions.csv`：最终窗口统计，以及 `pre_late_on_time_only` / `post_late_recomputed` 两版整体重算快照。
+- `late_discards.csv`、`late_site_summary.csv`、`late_span_distribution.csv`：超水位迟到丢弃与站点跨度分布。
+- `unmatched_reports.csv`：无容量区间覆盖的上报。
+- `gaps.csv`：段内空档、迟到缩短后的剩余区间和跨相邻容量段边界空档。
+- `anomaly_summary.csv`：容量段与站点两级异常条数、异常率。
+- `reconciliation_account.csv`、`reconciliation_exceptions.csv`：逐段对账账目与不平项。
+- `segment_history.csv` 与 SQLite `segment_accounts`：跨批次按站点/容量段比较迟到补入数和缺口条数。
+
+**关键裁决规则**
+
+- 重叠区间选择 `effective_start` 最晚者；同一生效时刻再按 `segment_id` 确定性裁决，并标记 `overlap_flag=true`。
+- 按站点以 `(arrival_time,report_id)` 重放，维护该站点已见最大事件时间作为水位；迟到跨度为水位减事件时间，小于等于 `late_water_span_seconds` 则补入并从原始记录整体重算窗口，否则进入迟到丢弃清单。
+- 异常读数不进入均值和极差；窗口异常占比严格超过 `anomaly_ratio_threshold` 时标记 `is_untrusted=true`，但保留 `matched_report_count`、`raw_report_count` 和异常计数。
+- SQLite 以 `batch_id` 为主键；重复批次只写入 `rejected_batch_attempts` 并在输出 `rejected_batch_ids` 中返回，不追加或累积账目。
