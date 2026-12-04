@@ -1,0 +1,375 @@
+{
+  "plan": {
+    "batches": [
+      {
+        "batch_id": "B000",
+        "shards": [
+          "S000",
+          "S001"
+        ],
+        "gpu_allocation": {
+          "S000": 1,
+          "S001": 1
+        },
+        "gpu_used": 2,
+        "gpu_quota": 12,
+        "estimated_duration": 994,
+        "batch_boundary": {
+          "starts_after_batches": [],
+          "ends_batch": "B000"
+        }
+      },
+      {
+        "batch_id": "B001",
+        "shards": [
+          "S004",
+          "S002",
+          "S003"
+        ],
+        "gpu_allocation": {
+          "S004": 4,
+          "S002": 4,
+          "S003": 2
+        },
+        "gpu_used": 10,
+        "gpu_quota": 12,
+        "estimated_duration": 828,
+        "batch_boundary": {
+          "starts_after_batches": [
+            "B000"
+          ],
+          "ends_batch": "B001"
+        }
+      },
+      {
+        "batch_id": "B002",
+        "shards": [
+          "S005",
+          "S006"
+        ],
+        "gpu_allocation": {
+          "S005": 4,
+          "S006": 2
+        },
+        "gpu_used": 6,
+        "gpu_quota": 12,
+        "estimated_duration": 1358,
+        "batch_boundary": {
+          "starts_after_batches": [
+            "B000",
+            "B001"
+          ],
+          "ends_batch": "B002"
+        }
+      },
+      {
+        "batch_id": "B003",
+        "shards": [
+          "S008",
+          "S007"
+        ],
+        "gpu_allocation": {
+          "S008": 4,
+          "S007": 2
+        },
+        "gpu_used": 6,
+        "gpu_quota": 12,
+        "estimated_duration": 720,
+        "batch_boundary": {
+          "starts_after_batches": [
+            "B000",
+            "B001",
+            "B002"
+          ],
+          "ends_batch": "B003"
+        }
+      }
+    ],
+    "dag": {
+      "nodes": {
+        "S000": {
+          "shard_id": "S000",
+          "deps": [],
+          "data_units": 100,
+          "priority": 9,
+          "iterations": 8,
+          "gpu_demand": 1,
+          "layer_hint": 0
+        },
+        "S001": {
+          "shard_id": "S001",
+          "deps": [],
+          "data_units": 71,
+          "priority": 4,
+          "iterations": 14,
+          "gpu_demand": 1,
+          "layer_hint": 0
+        },
+        "S002": {
+          "shard_id": "S002",
+          "deps": [
+            "S001"
+          ],
+          "data_units": 31,
+          "priority": 6,
+          "iterations": 8,
+          "gpu_demand": 4,
+          "layer_hint": 1
+        },
+        "S003": {
+          "shard_id": "S003",
+          "deps": [
+            "S001"
+          ],
+          "data_units": 58,
+          "priority": 1,
+          "iterations": 11,
+          "gpu_demand": 2,
+          "layer_hint": 1
+        },
+        "S004": {
+          "shard_id": "S004",
+          "deps": [
+            "S001"
+          ],
+          "data_units": 92,
+          "priority": 8,
+          "iterations": 9,
+          "gpu_demand": 4,
+          "layer_hint": 1
+        },
+        "S005": {
+          "shard_id": "S005",
+          "deps": [
+            "S003",
+            "S004"
+          ],
+          "data_units": 41,
+          "priority": 9,
+          "iterations": 12,
+          "gpu_demand": 4,
+          "layer_hint": 2
+        },
+        "S006": {
+          "shard_id": "S006",
+          "deps": [
+            "S002"
+          ],
+          "data_units": 97,
+          "priority": 7,
+          "iterations": 14,
+          "gpu_demand": 2,
+          "layer_hint": 2
+        },
+        "S007": {
+          "shard_id": "S007",
+          "deps": [
+            "S005",
+            "S006"
+          ],
+          "data_units": 28,
+          "priority": 6,
+          "iterations": 8,
+          "gpu_demand": 2,
+          "layer_hint": 3
+        },
+        "S008": {
+          "shard_id": "S008",
+          "deps": [
+            "S006"
+          ],
+          "data_units": 72,
+          "priority": 9,
+          "iterations": 10,
+          "gpu_demand": 4,
+          "layer_hint": 3
+        },
+        "S009": {
+          "shard_id": "S009",
+          "data_units": 99,
+          "priority": 4,
+          "iterations": 8,
+          "gpu_demand": 4,
+          "layer_hint": -1,
+          "deps": [
+            "S009",
+            "S010"
+          ]
+        },
+        "S010": {
+          "shard_id": "S010",
+          "data_units": 99,
+          "priority": 9,
+          "iterations": 12,
+          "gpu_demand": 4,
+          "layer_hint": -1,
+          "deps": [
+            "S009"
+          ]
+        }
+      },
+      "deps": {
+        "S000": [],
+        "S001": [],
+        "S002": [
+          "S001"
+        ],
+        "S003": [
+          "S001"
+        ],
+        "S004": [
+          "S001"
+        ],
+        "S005": [
+          "S003",
+          "S004"
+        ],
+        "S006": [
+          "S002"
+        ],
+        "S007": [
+          "S005",
+          "S006"
+        ],
+        "S008": [
+          "S006"
+        ],
+        "S009": [
+          "S009",
+          "S010"
+        ],
+        "S010": [
+          "S009"
+        ]
+      },
+      "children": {
+        "S000": [],
+        "S001": [
+          "S002",
+          "S003",
+          "S004"
+        ],
+        "S002": [
+          "S006"
+        ],
+        "S003": [
+          "S005"
+        ],
+        "S004": [
+          "S005"
+        ],
+        "S005": [
+          "S007"
+        ],
+        "S006": [
+          "S007",
+          "S008"
+        ],
+        "S007": [],
+        "S008": [],
+        "S009": [
+          "S009",
+          "S010"
+        ],
+        "S010": [
+          "S009"
+        ]
+      },
+      "cyclic": [
+        "S009",
+        "S010"
+      ],
+      "blocked": [],
+      "layers": [
+        [
+          "S000",
+          "S001"
+        ],
+        [
+          "S002",
+          "S003",
+          "S004"
+        ],
+        [
+          "S005",
+          "S006"
+        ],
+        [
+          "S007",
+          "S008"
+        ]
+      ],
+      "topo_order": [
+        "S000",
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008"
+      ],
+      "status": {
+        "S000": "schedulable",
+        "S001": "schedulable",
+        "S002": "schedulable",
+        "S003": "schedulable",
+        "S004": "schedulable",
+        "S005": "schedulable",
+        "S006": "schedulable",
+        "S007": "schedulable",
+        "S008": "schedulable",
+        "S009": "cyclic",
+        "S010": "cyclic"
+      },
+      "warnings": [
+        {
+          "type": "self_dependency",
+          "shard_id": "S009",
+          "detail": "分片 S009 依赖自身"
+        },
+        {
+          "type": "cyclic_dependency",
+          "shard_id": "S009",
+          "detail": "分片 S009 处于循环依赖 ['S009'] 中"
+        },
+        {
+          "type": "cyclic_dependency",
+          "shard_id": "S010",
+          "detail": "分片 S010 处于循环依赖 ['S009', 'S010'] 中"
+        }
+      ]
+    },
+    "warnings": [
+      {
+        "type": "self_dependency",
+        "shard_id": "S009",
+        "detail": "分片 S009 依赖自身"
+      },
+      {
+        "type": "cyclic_dependency",
+        "shard_id": "S009",
+        "detail": "分片 S009 处于循环依赖 ['S009'] 中"
+      },
+      {
+        "type": "cyclic_dependency",
+        "shard_id": "S010",
+        "detail": "分片 S010 处于循环依赖 ['S009', 'S010'] 中"
+      }
+    ],
+    "blocked": [],
+    "cyclic": [
+      "S009",
+      "S010"
+    ]
+  },
+  "issues": [
+    {
+      "type": "gpu_threshold_warning",
+      "batch_id": "B001",
+      "detail": "批次占用 10 达到/超过告警阈值 80%",
+      "suggestion": "将 ['S002'] 顺延至下一批，可把占用由 10 下调到 6"
+    }
+  ]
+}
