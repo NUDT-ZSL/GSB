@@ -17,3 +17,36 @@
 
 验收：
 在解析矩形房间上核对镜像声源到达时刻与方向，并验证双耳电平差与能量占比合理、材质修改后增量与全量重算逐样本一致。
+
+---
+
+## 实现交付与快速运行
+
+本题已在仓库内完整实现上述要求：Python 包 `ritual_binaural/`（几何镜像枚举、
+Sabine 混响与固定种子尾音、重叠保留卷积、双耳 ILD/ITD、能量/相关度/分段诊断、
+版本快照与指纹校验、材质增量重算）、仓库内命令行入口 `render_ritual.py`、
+固定种子数据生成器 `ritual_binaural/generator.py`（产物在 `data/`）、
+pytest 套件 `tests/` 与端到端验收 `ritual_binaural/acceptance.py`
+（`scripts/run_acceptance.py`）。详细说明见 `docs/USAGE.md`。
+
+```bash
+python3 scripts/check_env.py          # 确认 numpy/soundfile/pytest
+python3 render_ritual.py generate     # 重新生成固定种子题面数据（data/）
+python3 render_ritual.py validate    # 结构化校验，错误带业务码、不进入渲染
+python3 render_ritual.py render      # 生成 output/ 双耳音频、诊断报告与快照
+python3 -m pytest tests/ -q          # 21 项单元/集成测试
+python3 render_ritual.py acceptance  # 37 项端到端验收 -> output/acceptance_report.json
+
+# 单面材质修改的增量重算（受影响声源重算，其余逐样本复用）
+python3 render_ritual.py update-material \
+  --override data/override_xplus.json --prev-out output \
+  --out output/run_xplus_edit
+python3 render_ritual.py verify-snapshot \
+  --snapshot output/snapshots/snapshot_v1.json --room data/room.json
+```
+
+当前工作区已附带一次完整 `render` 产物（`output/binaural_render.wav`、
+`output/diagnostics.json`、`output/diagnostics.md`、`output/snapshots/`、
+`output/sources/`）、一次材质增量演示（`output/run_xplus_edit/`）以及
+全部通过的验收报告 `output/acceptance_report.json`（37/37）与日志
+`output/acceptance_run.log`；`tests/` 21 项全部通过。
