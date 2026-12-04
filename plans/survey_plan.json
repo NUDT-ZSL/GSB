@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "declared_tables": [
+    {
+      "name": "survey",
+      "columns": [
+        "record_id",
+        "community",
+        "age_group",
+        "submit_batch",
+        "submit_time",
+        "score"
+      ]
+    }
+  ],
+  "root": {
+    "op": "Union",
+    "children": [
+      {
+        "op": "BucketAggregate",
+        "node_id": "community_1_early",
+        "materializable": true,
+        "aggregate_keys": ["community", "age_group", "submit_batch"],
+        "output_columns": [
+          "community",
+          "age_group",
+          "submit_batch",
+          "sample_count",
+          "mean_score"
+        ],
+        "aggregates": [
+          {"function": "count", "column": "*", "alias": "sample_count"},
+          {"function": "mean", "column": "score", "alias": "mean_score"}
+        ],
+        "children": [
+          {
+            "op": "PartitionScan",
+            "table": "survey",
+            "output_columns": [
+              "community",
+              "age_group",
+              "submit_batch",
+              "submit_time",
+              "score"
+            ],
+            "partition_predicate": {
+              "community_ids": [1],
+              "time_range": {
+                "start": "2026-03-01T00:00",
+                "end": "2026-03-02T00:00"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "op": "BucketAggregate",
+        "node_id": "community_1_all",
+        "materializable": true,
+        "aggregate_keys": ["community", "age_group", "submit_batch"],
+        "output_columns": [
+          "community",
+          "age_group",
+          "submit_batch",
+          "sample_count",
+          "mean_score"
+        ],
+        "aggregates": [
+          {"function": "count", "column": "*", "alias": "sample_count"},
+          {"function": "mean", "column": "score", "alias": "mean_score"}
+        ],
+        "children": [
+          {
+            "op": "PartitionScan",
+            "table": "survey",
+            "output_columns": [
+              "community",
+              "age_group",
+              "submit_batch",
+              "submit_time",
+              "score"
+            ],
+            "partition_predicate": {
+              "community_ids": [1],
+              "time_range": {
+                "start": "2026-03-01T00:00",
+                "end": "2026-03-03T00:00"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "op": "BucketAggregate",
+        "node_id": "community_2_all",
+        "materializable": true,
+        "aggregate_keys": ["community", "age_group", "submit_batch"],
+        "output_columns": [
+          "community",
+          "age_group",
+          "submit_batch",
+          "sample_count",
+          "mean_score"
+        ],
+        "aggregates": [
+          {"function": "count", "column": "*", "alias": "sample_count"},
+          {"function": "mean", "column": "score", "alias": "mean_score"}
+        ],
+        "children": [
+          {
+            "op": "PartitionScan",
+            "table": "survey",
+            "output_columns": [
+              "community",
+              "age_group",
+              "submit_batch",
+              "submit_time",
+              "score"
+            ],
+            "partition_predicate": {
+              "community_ids": [2],
+              "time_range": {
+                "start": "2026-03-01T00:00",
+                "end": "2026-03-03T00:00"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "op": "BucketAggregate",
+        "node_id": "community_3_all",
+        "materializable": true,
+        "aggregate_keys": ["community", "age_group", "submit_batch"],
+        "output_columns": [
+          "community",
+          "age_group",
+          "submit_batch",
+          "sample_count",
+          "mean_score"
+        ],
+        "aggregates": [
+          {"function": "count", "column": "*", "alias": "sample_count"},
+          {"function": "mean", "column": "score", "alias": "mean_score"}
+        ],
+        "children": [
+          {
+            "op": "PartitionScan",
+            "table": "survey",
+            "output_columns": [
+              "community",
+              "age_group",
+              "submit_batch",
+              "submit_time",
+              "score"
+            ],
+            "partition_predicate": {
+              "community_ids": [3],
+              "time_range": {
+                "start": "2026-03-01T00:00",
+                "end": "2026-03-03T00:00"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "op": "BucketAggregate",
+        "node_id": "community_4_early",
+        "materializable": true,
+        "aggregate_keys": ["community", "age_group", "submit_batch"],
+        "output_columns": [
+          "community",
+          "age_group",
+          "submit_batch",
+          "sample_count",
+          "mean_score"
+        ],
+        "aggregates": [
+          {"function": "count", "column": "*", "alias": "sample_count"},
+          {"function": "mean", "column": "score", "alias": "mean_score"}
+        ],
+        "children": [
+          {
+            "op": "PartitionScan",
+            "table": "survey",
+            "output_columns": [
+              "community",
+              "age_group",
+              "submit_batch",
+              "submit_time",
+              "score"
+            ],
+            "partition_predicate": {
+              "community_ids": [4],
+              "time_range": {
+                "start": "2026-03-01T00:00",
+                "end": "2026-03-02T00:00"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,19 +1,188 @@
-社区调查项目按现场采集批次持续回收问卷，调查员在每轮批次合并后都要按社区、年龄段和提交批次反复执行分组汇总查询，用于判断各社区样本结构与问卷均值是否已可发布。问卷记录按社区编号与提交时段分区存放，查询的物理计划中含有可物化的分组聚合中间节点，这些节点此前被反复整体重算，出数时间随历史批次积累不断增长。麻烦在于新批次写入会改变部分社区的分区版本，某些物化汇总已不再反映最新数据，而另一些社区完全未受影响；若一律清空缓存会造成不必要的重算，若按社区编号粗放保留又会让调查员读到混批次或缺批次的统计口径。调查员需要一套本机可反复运行的执行内核，依据计划中的分区谓词与表版本向量判断汇总中间结果能否复用，并在批次写入时精确推导必须失效与重建的条目。
+# 社区调查分区感知物化汇总内核
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 用于调查样本的确定性生成与聚合统计。
-在项目目录内使用 Python 标准库 sqlite3 建立本地数据库文件存放物化结果、缓存键与版本向量，无需外部数据库服务。
-准备输入侧的计划描述文件与固定样例批次目录作为运行入口前置条件，程序应支持从命令行指定种子、批次写入序列与缓存容量配置。
+本项目提供一个本机可反复运行的执行内核：解析分组汇总查询物理计划，把可物化的分桶聚合结果、缓存键、表分区版本向量和依赖索引持久化到 SQLite；批次写入后只失效“社区集合与提交时段谓词都覆盖写入分区”的条目，其余社区/时段继续命中缓存。
 
-业务要求：
-1. 解析给定的分组汇总查询物理计划文件，树状定位其中的扫描节点与分桶聚合节点，逐节点记录扫描表名、分区谓词（社区编号集合与提交时段区间）以及聚合键顺序；计划中出现未声明的表名、分区谓词区间上下界颠倒或聚合键与输出列不符时，以 E_PLAN_STRUCT 作为 stderr 业务码输出并定位到具体节点路径。
-2. 对每个可物化的分桶聚合节点计算缓存键，键由扫描表版本号向量、规范化后的分区谓词与聚合键序列共同构成，同一查询在不同分区谓词下必须得到不同键；同时为条目登记其依赖的每个分区的旧版本号，形成可供批次写入推导的依赖索引，并输出键与依赖分区的对照清单。
-3. 模拟批次写入：每批问卷记录携带提交批次标识并覆盖若干社区编号与提交时段分区，写入后相关分区版本号推进；内核需依据物化条目登记的版本向量与分区谓词是否包含该批写入分区，推导受影响条目集合及原因，未覆盖该分区的条目必须保持可复用状态，不得被一律清空。
-4. 为缓存命中路径做严格校验：返回物化结果前逐键比对条目版本向量与当前表版本是否一致、条目分区谓词是否仍覆盖查询所需分区，任一不满足即回退按原计划重执行该查询，并记录回退原因码（版本不一致 / 谓词不覆盖）。
-5. 以按当前表版本全新重执行的结果为基准，把命中缓存返回的各社区、年龄段计数与均值逐键与之比对，输出首个不一致的查询键、分组键与差异字段，并按社区汇总命中数、回退数、失效条目数，形成一致性核查报告。
-6. 把批次写入触发的失效集合按社区分组输出清单，逐条标注依赖表分区、失效前版本号、失效后版本号与失效原因，保证同一社区未受该批影响的查询在下轮执行时仍走物化结果。
-7. 实现固定种子的调查表批次生成器与批次写入事件流，使问卷记录在社区、年龄段、提交批次上的分布以及各批写入顺序在多次运行中完全一致，为复用判定、失效集合与一致性报告提供共同输入基准。
-8. 把物化结果及其缓存键、版本向量和依赖索引持久化到本地 SQLite，进程重启后重新加载这些条目并继续按相同规则判定复用与失效，重启前后对同一批次追加得到的失效集合与命中集合必须一致。
+## 快速开始
 
-验收：
-以按最新表版本重执行的聚合结果逐社区比对命中缓存输出，并核验批次写入后的实际失效集合与按版本向量和分区谓词推导的期望集合完全吻合。
+```bash
+python3 -m pip install -r requirements.txt
+python3 main.py --reset
+python3 main.py
+python3 -m unittest discover -v
+```
+
+第一条命令从固定样例批次 `W01` 开始物化，再依次追加 `W02` 至 `W06`，生成本地数据库 `artifacts/survey_cache.sqlite3` 和完整报告 `artifacts/latest_report.json`。第二条命令不重置数据库，验证进程重启后的缓存加载与命中。
+
+也可以使用模块入口：
+
+```bash
+python3 -m survey_kernel --plan plans/survey_plan.json --batches samples/batches \
+  --seed 42 --cache-capacity 8 --through-sequence 3
+```
+
+保持 `--seed`、`--plan`、`--batches` 与数据库不变时，生成记录、批次顺序、失效集合和最终聚合结果均可重复。
+
+## 命令行参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--plan` | `plans/survey_plan.json` | 物理计划 JSON 文件 |
+| `--batches` | `samples/batches` | 批次事件 JSON 文件，或包含多个 JSON 文件的目录 |
+| `--db` | `artifacts/survey_cache.sqlite3` | 本地 SQLite 数据库 |
+| `--seed` | `42` | NumPy 确定性调查记录生成种子 |
+| `--cache-capacity` | `8` | 最多保留的活跃物化条目数；超出时按最近最少访问淘汰 |
+| `--initial-batches` | `1` | 全新数据库首次物化前先加载的批次数 |
+| `--through-sequence` | 全部 | 仅处理序号不超过该值的批次；用于分段运行和重启验证 |
+| `--reset` | 关闭 | 开始前删除既有数据库，便于干净复现 |
+| `--report` | `artifacts/latest_report.json` | JSON 报告输出路径 |
+| `--print-report` | 关闭 | 同时把完整报告打印到 stdout |
+
+成功时 stdout 输出一行摘要 JSON；计划结构错误等业务错误以 JSON 写入 stderr，并以非零码退出。例如：
+
+```json
+{"code":"E_PLAN_STRUCT","message":"partition predicate interval bounds are inverted","node_path":"$.children[0].children[0].partition_predicate.time_range","details":{"start":"2026-03-02T00:00","end":"2026-03-01T00:00"}}
+```
+
+## 物理计划格式
+
+`plans/survey_plan.json` 是完整示例。根节点必须位于 `root`、`physical_plan` 或 `plan`，支持 `children`/`inputs`/`nodes` 列表以及 `input`/`child`/`source`/`scan` 等单子节点字段。节点算子名大小写与下划线不敏感，识别常见的 `PartitionScan`、`SeqScan`、`BucketAggregate`、`HashAggregate`、`group_by` 等。
+
+声明表位于顶层 `declared_tables`、`tables`、`catalog` 或 `table_catalog`：
+
+```json
+{
+  "declared_tables": [{"name": "survey", "columns": ["community", "age_group", "score"]}],
+  "root": {
+    "op": "BucketAggregate",
+    "aggregate_keys": ["community", "age_group", "submit_batch"],
+    "output_columns": ["community", "age_group", "submit_batch", "sample_count", "mean_score"],
+    "aggregates": [
+      {"function": "count", "column": "*", "alias": "sample_count"},
+      {"function": "mean", "column": "score", "alias": "mean_score"}
+    ],
+    "children": [
+      {
+        "op": "PartitionScan",
+        "table": "survey",
+        "output_columns": ["community", "age_group", "submit_batch", "submit_time", "score"],
+        "partition_predicate": {
+          "community_ids": [1, 2],
+          "time_range": {"start": "2026-03-01T00:00", "end": "2026-03-02T00:00"}
+        }
+      }
+    ]
+  }
+}
+```
+
+提交时段使用 ISO 时间字符串和半开区间 `[start, end)`。聚合键当前支持 `community`、`age_group`、`submit_batch` 及其常见别名（如 `community_id`、`batch_id`）。
+
+解析器逐节点校验并在 `node_path` 定位以下错误：
+
+- 扫描表未出现在声明表中；
+- 分区谓词时段上界小于下界或区间为空；
+- 聚合键缺失、重复、不是输出列，或其相对顺序与输出列不一致；
+- 聚合别名、输入列或算子不受支持。
+
+任一情况均以 `E_PLAN_STRUCT` 输出到 stderr。
+
+## 批次事件与确定性生成
+
+`samples/batches/batches.json` 示例：
+
+```json
+{
+  "batches": [
+    {
+      "batch_id": "W01",
+      "sequence": 1,
+      "communities": [1, 2],
+      "time_slots": [{"start": "2026-03-01T00:00", "end": "2026-03-01T03:00"}],
+      "records_per_partition": 24
+    }
+  ]
+}
+```
+
+若未给出 `records_per_partition`，每个“社区 × 时段”分区由 NumPy 的派生种子生成 18–32 条问卷记录，年龄段分布和分数分布固定。记录写入同一分区时执行追加，不覆盖历史记录；每个被覆盖分区版本号加一。
+
+也可在事件中给出 `records` 列表直接写入记录。记录需要 `community`、`age_group`、`submit_time`、`partition_time_start`、`partition_time_end`、`score`，可选 `record_id`、`submit_batch`。显式记录与 `records_per_partition` 不能同时使用。
+
+`batch_id` 用于幂等：已应用且签名相同的批次不会再次推进版本；同一 `batch_id` 携带不同内容会返回 `E_STATE_CONFLICT`。
+
+## 缓存键与依赖索引
+
+对每个可物化的分桶聚合节点：
+
+1. 求当前分区版本向量：扫描表内、被该节点分区谓词覆盖的所有分区 `(table, community, time_start, time_end, version)`，排序规范化。
+2. 规范化社区集合（去重升序）和提交时段半开区间。
+3. 将 `table_version_vector`、`partition_predicate`、`aggregate_keys` 按固定 JSON 序列化后做 SHA-256，得到 `cache_key`。
+
+因此同一条查询在不同社区集合或不同时段谓词下必然得到不同键；同一谓词下若相关分区版本变化，键也会变化。
+
+每个条目同时向 `cache_dependencies` 登记其覆盖的每个分区的物化版本，形成按分区可查询的依赖索引。`cache_index` 报告逐条列出 `cache_key`、谓词、版本向量、依赖分区及物化版本。
+
+## 批次失效规则
+
+批次写入前记录每个被覆盖分区版本，写入后推进。对每个活跃物化条目：
+
+- 只有写入分区的社区属于条目社区集合，且时段区间与条目时段相交时，才可能失效；
+- 相交分区已有依赖：原因码为 `PARTITION_VERSION_CHANGED`，报告写入前/后版本以及物化版本；
+- 相交分区此前不存在：原因码为 `NEW_PARTITION_IN_PREDICATE`，写入前版本为 0；
+- 社区或时段不相交的条目进入 `unaffected_cache_keys`，保持活跃并继续命中。
+
+数据库同时持久化 `survey_partitions`、`survey_records`、`cache_entries`、`cache_dependencies`、`cache_invalidations` 和 `applied_batches`。关闭进程后重新打开数据库即可继续相同版本推进与失效判定。
+
+## 命中校验与一致性核查
+
+执行查询时先按当前版本计算目标键。若找到活跃条目，返回结果前严格校验：
+
+- 条目版本向量与当前覆盖分区版本向量一致；
+- 每个依赖分区的物化版本仍等于当前版本；
+- 条目规范化谓词完整覆盖当前查询谓词。
+
+校验失败时回退到按原计划重执行，并记录：
+
+- `VERSION_MISMATCH` / `版本不一致`
+- `PREDICATE_NOT_COVERED` / `谓词不覆盖`
+
+每轮命中结果都会与“按当前表版本全新执行”的聚合结果逐组键、逐字段比对。报告中的 `consistency` 包含 `cache_key`、`group_key`、`field`、缓存值、全量值，并在 `first_mismatch` 给出首个差异。
+
+## 报告字段
+
+`artifacts/latest_report.json` 包含：
+
+- `plan`：扫描节点、聚合节点、节点路径、谓词与聚合键顺序；
+- `batch_stream`：规范化后的固定批次事件及签名；
+- `rounds`：每轮各节点 `hit`/`fallback`/`miss`、回退原因码与返回结果；
+- `batch_invalidations`：每批实际失效键、未受影响键、期望失效键及是否吻合；
+- `invalidations_by_community`：按社区分组列出依赖表分区、物化版本、写前/写后版本与原因；
+- `community_summary`：按社区汇总命中数、回退数、未命中数和失效条目数；
+- `cache_index`：最终缓存键、版本向量与依赖分区对照清单；
+- `cache_evictions`：容量淘汰记录；
+- `consistency`：与全量基线的比对结果和首个不一致；
+- `state`：批次、分区、记录和活跃缓存条目状态。
+
+样例批次下可观察到：
+
+- `W02` 只失效社区 1（两个时段谓词条目）和社区 2；
+- `W03` 只失效社区 3 的全量条目，社区 4 第一天的条目不受第二天写入影响；
+- `W04` 失效社区 1 全量条目和社区 3 全量条目，社区 1 第一天条目仍命中；
+- `W06` 对同一社区/时段分区二次写入，版本从 1 推进到 2，原因为 `PARTITION_VERSION_CHANGED`。
+
+## 验收命令
+
+```bash
+# 干净跑完整批次流，确认局部失效、全量比对无差异
+python3 main.py --reset --seed 42 --cache-capacity 8
+
+# 重启后重新加载 SQLite，所有可复用条目应命中
+python3 main.py --seed 42 --cache-capacity 8
+
+# 分段追加，验证重启前后的失效判定一致
+python3 main.py --reset --through-sequence 2
+python3 main.py --through-sequence 6
+
+# 完整自动化测试
+python3 -m unittest discover -v
+```
