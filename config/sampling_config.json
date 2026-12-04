@@ -1,0 +1,41 @@
+{
+  "schema": "edge-sampling-config/v1",
+  "seed": 20260601,
+  "horizon_sec": 3600,
+  "recent_window_sec": 600,
+  "event_types": ["MEASURE", "LINK_STATE", "LINK_QOS", "FAULT", "HEARTBEAT"],
+  "paths": {
+    "events": "data/edge_events.jsonl",
+    "manifest": "data/edge_stream_manifest.json",
+    "sites": "data/sites.json",
+    "out_dir": "outputs",
+    "snapshot_dir": "outputs/snapshots"
+  },
+  "layering": {
+    "peak_cluster_sec": 120,
+    "surge_critical": 4.0,
+    "surge_high": 2.5,
+    "surge_mid": 1.5,
+    "error_critical": 0.20,
+    "error_high": 0.08,
+    "error_mid": 0.03,
+    "default_stride": 8,
+    "zero_window_stride": 32
+  },
+  "allocation": {
+    "stride_ladder": [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64],
+    "budget_scale": 1.0
+  },
+  "arbitration": {
+    "enabled": true,
+    "rule": "downstream_inherits_upstream_granularity"
+  },
+  "reconcile": {
+    "relative_tolerance": 0.1,
+    "gate_basis": "expansion",
+    "legacy_uniform_stride": 10
+  },
+  "diagnosis": {
+    "candidate_strides": [1, 2, 3, 4, 6, 8]
+  }
+}

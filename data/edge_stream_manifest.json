@@ -1,0 +1,466 @@
+{
+  "schema": "edge-stream-manifest/v1",
+  "stream_schema": "edge-event-stream/v1",
+  "seed": 20260601,
+  "generator_config": {
+    "schema": "edge-generator-config/v1",
+    "seed": 20260601,
+    "site_count": 30,
+    "horizon_sec": 3600,
+    "recent_window_sec": 600,
+    "baseline_rate_per_min": 5.0,
+    "type_weights": {
+      "MEASURE": 0.4,
+      "HEARTBEAT": 0.3,
+      "LINK_QOS": 0.14,
+      "LINK_STATE": 0.12,
+      "FAULT": 0.04
+    },
+    "error_ratios": {
+      "MEASURE": 0.015,
+      "HEARTBEAT": 0.002,
+      "LINK_QOS": 0.04,
+      "LINK_STATE": 0.06,
+      "FAULT": 0.1
+    },
+    "hierarchy_depth": 4,
+    "budget_cap": 64,
+    "budget_overrides": {
+      "S07": 80,
+      "S11": 48,
+      "S22": 80,
+      "S27": 4
+    },
+    "parent_overrides": {
+      "S22": "S11"
+    },
+    "quiet_window": [
+      {
+        "site_id": "S11",
+        "type": "LINK_STATE",
+        "reason": "上游汇聚站近窗口链路状态静默"
+      }
+    ],
+    "burst_episodes": [
+      {
+        "episode_id": "B0",
+        "kind": "root_aggregation_fault_spike",
+        "site_id": "S01",
+        "type": "FAULT",
+        "at_sec": 3400,
+        "span_sec": 60,
+        "count": 6,
+        "error_ratio": 0.9,
+        "note": "根汇聚站近期故障抬升，使其 FAULT 粒度保持 k=1，不向下游传递粗粒度"
+      },
+      {
+        "episode_id": "B1",
+        "kind": "rain_burst_featured",
+        "site_id": "S07",
+        "type": "FAULT",
+        "at_sec": 3180,
+        "span_sec": 120,
+        "count": 16,
+        "error_ratio": 0.9,
+        "note": "雨季主突发：某站点故障事件短时段集中爆发（统一低采样下会消失）"
+      },
+      {
+        "episode_id": "B2",
+        "kind": "arbitration_hard",
+        "site_id": "S22",
+        "type": "LINK_STATE",
+        "at_sec": 3300,
+        "span_sec": 75,
+        "count": 12,
+        "error_ratio": 0.9,
+        "note": "下游链路状态突发，上游同类型近窗口零样本，仲裁继承粗粒度"
+      },
+      {
+        "episode_id": "B3",
+        "kind": "budget_diag",
+        "site_id": "S27",
+        "type": "FAULT",
+        "at_sec": 3260,
+        "span_sec": 90,
+        "count": 13,
+        "error_ratio": 0.95,
+        "note": "预算硬封顶且父引用缺失的站点突发，无可行调整（E_DIAG）"
+      }
+    ],
+    "inject_registry_conflicts": true,
+    "registry_conflicts": [
+      {
+        "kind": "duplicate_site_id",
+        "site_id": "S12",
+        "note": "登记表重复录入同一站点编号"
+      },
+      {
+        "kind": "missing_parent",
+        "site_id": "S27",
+        "missing_parent": "S99",
+        "note": "父引用指向不存在的站点"
+      },
+      {
+        "kind": "hierarchy_cycle",
+        "sites": [
+          "S20",
+          "S21"
+        ],
+        "note": "两个站点互相登记为父，形成环"
+      }
+    ]
+  },
+  "files": {
+    "events": "edge_events.jsonl",
+    "sites": "sites.json"
+  },
+  "horizon_sec": 3600,
+  "recent_window_sec": 600,
+  "site_count": 30,
+  "total_events": 9338,
+  "counts": {
+    "S01": {
+      "MEASURE": 108,
+      "LINK_STATE": 27,
+      "LINK_QOS": 37,
+      "FAULT": 17,
+      "HEARTBEAT": 84
+    },
+    "S02": {
+      "MEASURE": 100,
+      "LINK_STATE": 25,
+      "LINK_QOS": 38,
+      "FAULT": 7,
+      "HEARTBEAT": 80
+    },
+    "S03": {
+      "MEASURE": 150,
+      "LINK_STATE": 39,
+      "LINK_QOS": 51,
+      "FAULT": 12,
+      "HEARTBEAT": 97
+    },
+    "S04": {
+      "MEASURE": 139,
+      "LINK_STATE": 40,
+      "LINK_QOS": 48,
+      "FAULT": 14,
+      "HEARTBEAT": 109
+    },
+    "S05": {
+      "MEASURE": 131,
+      "LINK_STATE": 42,
+      "LINK_QOS": 57,
+      "FAULT": 17,
+      "HEARTBEAT": 99
+    },
+    "S06": {
+      "MEASURE": 90,
+      "LINK_STATE": 19,
+      "LINK_QOS": 30,
+      "FAULT": 9,
+      "HEARTBEAT": 77
+    },
+    "S07": {
+      "MEASURE": 94,
+      "LINK_STATE": 32,
+      "LINK_QOS": 34,
+      "FAULT": 29,
+      "HEARTBEAT": 79
+    },
+    "S08": {
+      "MEASURE": 128,
+      "LINK_STATE": 46,
+      "LINK_QOS": 49,
+      "FAULT": 13,
+      "HEARTBEAT": 100
+    },
+    "S09": {
+      "MEASURE": 103,
+      "LINK_STATE": 45,
+      "LINK_QOS": 53,
+      "FAULT": 10,
+      "HEARTBEAT": 95
+    },
+    "S10": {
+      "MEASURE": 173,
+      "LINK_STATE": 39,
+      "LINK_QOS": 53,
+      "FAULT": 9,
+      "HEARTBEAT": 97
+    },
+    "S11": {
+      "MEASURE": 132,
+      "LINK_STATE": 23,
+      "LINK_QOS": 54,
+      "FAULT": 13,
+      "HEARTBEAT": 117
+    },
+    "S12": {
+      "MEASURE": 79,
+      "LINK_STATE": 26,
+      "LINK_QOS": 38,
+      "FAULT": 11,
+      "HEARTBEAT": 80
+    },
+    "S13": {
+      "MEASURE": 140,
+      "LINK_STATE": 34,
+      "LINK_QOS": 51,
+      "FAULT": 13,
+      "HEARTBEAT": 103
+    },
+    "S14": {
+      "MEASURE": 140,
+      "LINK_STATE": 47,
+      "LINK_QOS": 42,
+      "FAULT": 13,
+      "HEARTBEAT": 99
+    },
+    "S15": {
+      "MEASURE": 121,
+      "LINK_STATE": 41,
+      "LINK_QOS": 41,
+      "FAULT": 13,
+      "HEARTBEAT": 103
+    },
+    "S16": {
+      "MEASURE": 122,
+      "LINK_STATE": 27,
+      "LINK_QOS": 36,
+      "FAULT": 5,
+      "HEARTBEAT": 85
+    },
+    "S17": {
+      "MEASURE": 161,
+      "LINK_STATE": 31,
+      "LINK_QOS": 49,
+      "FAULT": 12,
+      "HEARTBEAT": 97
+    },
+    "S18": {
+      "MEASURE": 111,
+      "LINK_STATE": 33,
+      "LINK_QOS": 40,
+      "FAULT": 8,
+      "HEARTBEAT": 86
+    },
+    "S19": {
+      "MEASURE": 133,
+      "LINK_STATE": 38,
+      "LINK_QOS": 44,
+      "FAULT": 10,
+      "HEARTBEAT": 116
+    },
+    "S20": {
+      "MEASURE": 131,
+      "LINK_STATE": 30,
+      "LINK_QOS": 31,
+      "FAULT": 10,
+      "HEARTBEAT": 69
+    },
+    "S21": {
+      "MEASURE": 109,
+      "LINK_STATE": 32,
+      "LINK_QOS": 28,
+      "FAULT": 5,
+      "HEARTBEAT": 68
+    },
+    "S22": {
+      "MEASURE": 85,
+      "LINK_STATE": 40,
+      "LINK_QOS": 25,
+      "FAULT": 13,
+      "HEARTBEAT": 78
+    },
+    "S23": {
+      "MEASURE": 150,
+      "LINK_STATE": 39,
+      "LINK_QOS": 45,
+      "FAULT": 12,
+      "HEARTBEAT": 103
+    },
+    "S24": {
+      "MEASURE": 114,
+      "LINK_STATE": 38,
+      "LINK_QOS": 37,
+      "FAULT": 14,
+      "HEARTBEAT": 107
+    },
+    "S25": {
+      "MEASURE": 97,
+      "LINK_STATE": 33,
+      "LINK_QOS": 36,
+      "FAULT": 12,
+      "HEARTBEAT": 89
+    },
+    "S26": {
+      "MEASURE": 127,
+      "LINK_STATE": 56,
+      "LINK_QOS": 41,
+      "FAULT": 9,
+      "HEARTBEAT": 111
+    },
+    "S27": {
+      "MEASURE": 130,
+      "LINK_STATE": 47,
+      "LINK_QOS": 43,
+      "FAULT": 23,
+      "HEARTBEAT": 106
+    },
+    "S28": {
+      "MEASURE": 157,
+      "LINK_STATE": 40,
+      "LINK_QOS": 54,
+      "FAULT": 12,
+      "HEARTBEAT": 133
+    },
+    "S29": {
+      "MEASURE": 137,
+      "LINK_STATE": 37,
+      "LINK_QOS": 53,
+      "FAULT": 12,
+      "HEARTBEAT": 90
+    },
+    "S30": {
+      "MEASURE": 133,
+      "LINK_STATE": 35,
+      "LINK_QOS": 54,
+      "FAULT": 23,
+      "HEARTBEAT": 103
+    }
+  },
+  "burst_episodes": [
+    {
+      "episode_id": "B0",
+      "kind": "root_aggregation_fault_spike",
+      "note": "根汇聚站近期故障抬升，使其 FAULT 粒度保持 k=1，不向下游传递粗粒度",
+      "site_id": "S01",
+      "type": "FAULT",
+      "at_sec": 3400,
+      "span_sec": 60,
+      "window_start_sec": 3000,
+      "count": 6,
+      "error_ratio": 0.9,
+      "anchor_event_ids": [
+        "E0009292",
+        "E0009293",
+        "E0009294",
+        "E0009295",
+        "E0009296",
+        "E0009297"
+      ],
+      "peak_ts": 3462
+    },
+    {
+      "episode_id": "B1",
+      "kind": "rain_burst_featured",
+      "note": "雨季主突发：某站点故障事件短时段集中爆发（统一低采样下会消失）",
+      "site_id": "S07",
+      "type": "FAULT",
+      "at_sec": 3180,
+      "span_sec": 120,
+      "window_start_sec": 3000,
+      "count": 16,
+      "error_ratio": 0.9,
+      "anchor_event_ids": [
+        "E0009298",
+        "E0009299",
+        "E0009300",
+        "E0009301",
+        "E0009302",
+        "E0009303",
+        "E0009304",
+        "E0009305",
+        "E0009306",
+        "E0009307",
+        "E0009308",
+        "E0009309",
+        "E0009310",
+        "E0009311",
+        "E0009312",
+        "E0009313"
+      ],
+      "peak_ts": 3298
+    },
+    {
+      "episode_id": "B2",
+      "kind": "arbitration_hard",
+      "note": "下游链路状态突发，上游同类型近窗口零样本，仲裁继承粗粒度",
+      "site_id": "S22",
+      "type": "LINK_STATE",
+      "at_sec": 3300,
+      "span_sec": 75,
+      "window_start_sec": 3000,
+      "count": 12,
+      "error_ratio": 0.9,
+      "anchor_event_ids": [
+        "E0009314",
+        "E0009315",
+        "E0009316",
+        "E0009317",
+        "E0009318",
+        "E0009319",
+        "E0009320",
+        "E0009321",
+        "E0009322",
+        "E0009323",
+        "E0009324",
+        "E0009325"
+      ],
+      "peak_ts": 3373
+    },
+    {
+      "episode_id": "B3",
+      "kind": "budget_diag",
+      "note": "预算硬封顶且父引用缺失的站点突发，无可行调整（E_DIAG）",
+      "site_id": "S27",
+      "type": "FAULT",
+      "at_sec": 3260,
+      "span_sec": 90,
+      "window_start_sec": 3000,
+      "count": 13,
+      "error_ratio": 0.95,
+      "anchor_event_ids": [
+        "E0009326",
+        "E0009327",
+        "E0009328",
+        "E0009329",
+        "E0009330",
+        "E0009331",
+        "E0009332",
+        "E0009333",
+        "E0009334",
+        "E0009335",
+        "E0009336",
+        "E0009337",
+        "E0009338"
+      ],
+      "peak_ts": 3351
+    }
+  ],
+  "registry_conflicts_applied": [
+    {
+      "kind": "duplicate_site_id",
+      "site_id": "S12",
+      "note": "登记表重复录入同一站点编号",
+      "registry_row_index": 31
+    },
+    {
+      "kind": "missing_parent",
+      "site_id": "S27",
+      "missing_parent": "S99",
+      "note": "父引用指向不存在的站点",
+      "applied_to": "S27"
+    },
+    {
+      "kind": "hierarchy_cycle",
+      "sites": [
+        "S20",
+        "S21"
+      ],
+      "note": "两个站点互相登记为父，形成环"
+    }
+  ],
+  "truth_note": "counts 为构造器内嵌的逐站点逐类型原始到达计数真值；burst_episodes.anchor_event_ids 为注入触发事件标识，供偏差清单回溯。"
+}

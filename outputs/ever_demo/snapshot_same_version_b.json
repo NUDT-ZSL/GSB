@@ -1,0 +1,98 @@
+{
+  "schema": "edge-snapshot/v1",
+  "version": 99,
+  "tag": "ever-demo-b",
+  "seed": 20260601,
+  "content_hash": "91cfc79f542873921f7a11fca8bed2ef8c9b025c9c822aa210c4679a6a8e6908",
+  "summary": {
+    "demo": "same-version-b-changed"
+  },
+  "finding_counts": {},
+  "config": {
+    "schema": "edge-sampling-config/v1",
+    "seed": 20260601,
+    "horizon_sec": 3600,
+    "recent_window_sec": 600,
+    "event_types": [
+      "MEASURE",
+      "LINK_STATE",
+      "LINK_QOS",
+      "FAULT",
+      "HEARTBEAT"
+    ],
+    "paths": {
+      "events": "data/edge_events.jsonl",
+      "manifest": "data/edge_stream_manifest.json",
+      "sites": "data/sites.json",
+      "out_dir": "outputs",
+      "snapshot_dir": "outputs/snapshots"
+    },
+    "layering": {
+      "peak_cluster_sec": 120,
+      "surge_critical": 4.0,
+      "surge_high": 2.5,
+      "surge_mid": 1.5,
+      "error_critical": 0.2,
+      "error_high": 0.08,
+      "error_mid": 0.03,
+      "default_stride": 8,
+      "zero_window_stride": 32
+    },
+    "allocation": {
+      "stride_ladder": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        32,
+        40,
+        48,
+        64
+      ],
+      "budget_scale": 1.0
+    },
+    "arbitration": {
+      "enabled": true,
+      "rule": "downstream_inherits_upstream_granularity"
+    },
+    "reconcile": {
+      "relative_tolerance": 0.1,
+      "gate_basis": "expansion",
+      "legacy_uniform_stride": 10
+    },
+    "diagnosis": {
+      "candidate_strides": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        8
+      ]
+    }
+  },
+  "cells": [
+    {
+      "site_id": "S01",
+      "type": "FAULT",
+      "final_stride": 6,
+      "relative_deviation": 0.31,
+      "reconstructable": false
+    },
+    {
+      "site_id": "S02",
+      "type": "LINK_STATE",
+      "final_stride": 4,
+      "relative_deviation": 0.02,
+      "reconstructable": true
+    }
+  ]
+}

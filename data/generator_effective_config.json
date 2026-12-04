@@ -1,0 +1,108 @@
+{
+  "schema": "edge-generator-config/v1",
+  "seed": 20260601,
+  "site_count": 30,
+  "horizon_sec": 3600,
+  "recent_window_sec": 600,
+  "baseline_rate_per_min": 5.0,
+  "type_weights": {
+    "MEASURE": 0.4,
+    "HEARTBEAT": 0.3,
+    "LINK_QOS": 0.14,
+    "LINK_STATE": 0.12,
+    "FAULT": 0.04
+  },
+  "error_ratios": {
+    "MEASURE": 0.015,
+    "HEARTBEAT": 0.002,
+    "LINK_QOS": 0.04,
+    "LINK_STATE": 0.06,
+    "FAULT": 0.1
+  },
+  "hierarchy_depth": 4,
+  "budget_cap": 64,
+  "budget_overrides": {
+    "S07": 80,
+    "S11": 48,
+    "S22": 80,
+    "S27": 4
+  },
+  "parent_overrides": {
+    "S22": "S11"
+  },
+  "quiet_window": [
+    {
+      "site_id": "S11",
+      "type": "LINK_STATE",
+      "reason": "上游汇聚站近窗口链路状态静默"
+    }
+  ],
+  "burst_episodes": [
+    {
+      "episode_id": "B0",
+      "kind": "root_aggregation_fault_spike",
+      "site_id": "S01",
+      "type": "FAULT",
+      "at_sec": 3400,
+      "span_sec": 60,
+      "count": 6,
+      "error_ratio": 0.9,
+      "note": "根汇聚站近期故障抬升，使其 FAULT 粒度保持 k=1，不向下游传递粗粒度"
+    },
+    {
+      "episode_id": "B1",
+      "kind": "rain_burst_featured",
+      "site_id": "S07",
+      "type": "FAULT",
+      "at_sec": 3180,
+      "span_sec": 120,
+      "count": 16,
+      "error_ratio": 0.9,
+      "note": "雨季主突发：某站点故障事件短时段集中爆发（统一低采样下会消失）"
+    },
+    {
+      "episode_id": "B2",
+      "kind": "arbitration_hard",
+      "site_id": "S22",
+      "type": "LINK_STATE",
+      "at_sec": 3300,
+      "span_sec": 75,
+      "count": 12,
+      "error_ratio": 0.9,
+      "note": "下游链路状态突发，上游同类型近窗口零样本，仲裁继承粗粒度"
+    },
+    {
+      "episode_id": "B3",
+      "kind": "budget_diag",
+      "site_id": "S27",
+      "type": "FAULT",
+      "at_sec": 3260,
+      "span_sec": 90,
+      "count": 13,
+      "error_ratio": 0.95,
+      "note": "预算硬封顶且父引用缺失的站点突发，无可行调整（E_DIAG）"
+    }
+  ],
+  "inject_registry_conflicts": true,
+  "registry_conflicts": [
+    {
+      "kind": "duplicate_site_id",
+      "site_id": "S12",
+      "note": "登记表重复录入同一站点编号"
+    },
+    {
+      "kind": "missing_parent",
+      "site_id": "S27",
+      "missing_parent": "S99",
+      "note": "父引用指向不存在的站点"
+    },
+    {
+      "kind": "hierarchy_cycle",
+      "sites": [
+        "S20",
+        "S21"
+      ],
+      "note": "两个站点互相登记为父，形成环"
+    }
+  ]
+}
