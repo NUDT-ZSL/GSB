@@ -1,0 +1,1321 @@
+{
+  "schema_version": "course-sim-project-v1",
+  "seed": 20260418,
+  "title": "护盾/加速/过载叠加课堂推演工程",
+  "description": "固定种子课程工程包：同一教学机甲同时具有刷新型护盾、独立叠层加速和延长型过载，并含教师插入施放与规则修改。",
+  "rules": {
+    "turn_order": [
+      "existing_layers_natural_advance",
+      "remove_layers_reaching_zero",
+      "merge_events_by_logical_turn_and_arrival_order",
+      "build_snapshot_and_evidence"
+    ],
+    "duration_semantics": "在回合 t 落层且持续 n 段时，t..t+n-1 的回合末快照可见，在下一次自然推进中归零并移除。",
+    "renewal_semantics": {
+      "refresh": "替换已有层剩余段数，不增加层数。",
+      "independent": "追加新层，直到当前叠加上限。",
+      "extend": "在已有层剩余段数上叠加持续段数，不增加层数。"
+    }
+  },
+  "units": [
+    {
+      "unit_id": "U-01",
+      "name": "教学机甲-01",
+      "base_attributes": {
+        "护盾": 4,
+        "机动": 8,
+        "过载": 0,
+        "装甲": 11
+      }
+    },
+    {
+      "unit_id": "U-02",
+      "name": "教学机甲-02",
+      "base_attributes": {
+        "护盾": 2,
+        "机动": 7,
+        "过载": 1,
+        "装甲": 12
+      }
+    }
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "effects": [
+    {
+      "effect_id": "FX-SHIELD-REFRESH",
+      "effect_type": "刷新型护盾",
+      "target_unit": "U-01",
+      "attribute": "护盾",
+      "increment": 6,
+      "stack_limit": 1,
+      "duration": 3,
+      "renewal_rule": "refresh",
+      "renewal_rule_label": "刷新",
+      "source_id": "SRC-SHIELD-COMMAND",
+      "description": "同一来源再次施放时替换剩余段数，不增加层数。"
+    },
+    {
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "effect_type": "独立叠层加速",
+      "target_unit": "U-01",
+      "attribute": "机动",
+      "increment": 4,
+      "stack_limit": 3,
+      "duration": 3,
+      "renewal_rule": "independent",
+      "renewal_rule_label": "独立",
+      "source_id": "SRC-ENGINE-BOOST",
+      "description": "同一来源再次施放时追加新层，最多到叠加上限。"
+    },
+    {
+      "effect_id": "FX-OVERLOAD-EXTEND",
+      "effect_type": "延长型过载",
+      "target_unit": "U-01",
+      "attribute": "过载",
+      "increment": 7,
+      "stack_limit": 1,
+      "duration": 2,
+      "renewal_rule": "extend",
+      "renewal_rule_label": "延长",
+      "source_id": "SRC-CORE-OVERLOAD",
+      "description": "同一来源再次施放时把持续段数叠加到已有层剩余段数上。"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-CAST-001",
+      "kind": "cast",
+      "turn": 0,
+      "effect_id": "FX-SHIELD-REFRESH",
+      "unit_id": "U-01",
+      "arrival_order": 10,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-002",
+      "kind": "cast",
+      "turn": 0,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 11,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-003",
+      "kind": "cast",
+      "turn": 0,
+      "effect_id": "FX-OVERLOAD-EXTEND",
+      "unit_id": "U-01",
+      "arrival_order": 12,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-004",
+      "kind": "cast",
+      "turn": 1,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 20,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-005",
+      "kind": "cast",
+      "turn": 1,
+      "effect_id": "FX-OVERLOAD-EXTEND",
+      "unit_id": "U-01",
+      "arrival_order": 21,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-006",
+      "kind": "cast",
+      "turn": 2,
+      "effect_id": "FX-SHIELD-REFRESH",
+      "unit_id": "U-01",
+      "arrival_order": 30,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-007",
+      "kind": "cast",
+      "turn": 2,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 31,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-MOD-001",
+      "kind": "modify_effect",
+      "turn": 2,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "arrival_order": 32,
+      "origin": "teacher_insert",
+      "set": {
+        "duration": 2,
+        "stack_limit": 2
+      },
+      "reason": "教师课堂调试：缩短加速持续段数并把上限从 3 降到 2。"
+    },
+    {
+      "event_id": "E-CAST-008",
+      "kind": "cast",
+      "turn": 3,
+      "effect_id": "FX-OVERLOAD-EXTEND",
+      "unit_id": "U-01",
+      "arrival_order": 40,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-009",
+      "kind": "cast",
+      "turn": 4,
+      "effect_id": "FX-SHIELD-REFRESH",
+      "unit_id": "U-01",
+      "arrival_order": 50,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-010",
+      "kind": "cast",
+      "turn": 4,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 51,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-INSERT-CAST-002",
+      "kind": "cast",
+      "turn": 4,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 52,
+      "origin": "teacher_insert"
+    },
+    {
+      "event_id": "E-INSERT-CAST-001",
+      "kind": "cast",
+      "turn": 6,
+      "effect_id": "FX-SHIELD-REFRESH",
+      "unit_id": "U-01",
+      "arrival_order": 60,
+      "origin": "teacher_insert"
+    },
+    {
+      "event_id": "E-CAST-011",
+      "kind": "cast",
+      "turn": 7,
+      "effect_id": "FX-SPEED-INDEPENDENT",
+      "unit_id": "U-01",
+      "arrival_order": 70,
+      "origin": "scenario"
+    },
+    {
+      "event_id": "E-CAST-012",
+      "kind": "cast",
+      "turn": 10,
+      "effect_id": "FX-OVERLOAD-EXTEND",
+      "unit_id": "U-01",
+      "arrival_order": 100,
+      "origin": "scenario"
+    }
+  ],
+  "embedded_truth": {
+    "generated_from_seed": 20260418,
+    "timeline_digest": "sha256:50cea263a1198b5b0e8116c21cc74a28bbb1a3eb5b6a4c4fc989c6044c06eca4",
+    "attribute_values": [
+      {
+        "turn": 0,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 4,
+        "value": 12,
+        "layer_count": 1
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 0,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 8,
+        "value": 16,
+        "layer_count": 2
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 1,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 12,
+        "value": 20,
+        "layer_count": 3
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 2,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 8,
+        "value": 16,
+        "layer_count": 2
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 3,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 8,
+        "value": 16,
+        "layer_count": 2
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 4,
+        "value": 12,
+        "layer_count": 1
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 0,
+        "value": 8,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 0,
+        "value": 0,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 4,
+        "value": 12,
+        "layer_count": 1
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 0,
+        "value": 0,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 7,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 6,
+        "value": 10,
+        "layer_count": 1
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 4,
+        "value": 12,
+        "layer_count": 1
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 0,
+        "value": 0,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 8,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 0,
+        "value": 4,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 0,
+        "value": 8,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 0,
+        "value": 0,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 0,
+        "value": 4,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 0,
+        "value": 8,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 10,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "base_value": 4,
+        "effect_total": 0,
+        "value": 4,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "base_value": 8,
+        "effect_total": 0,
+        "value": 8,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "base_value": 0,
+        "effect_total": 7,
+        "value": 7,
+        "layer_count": 1
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-01",
+        "attribute": "装甲",
+        "base_value": 11,
+        "effect_total": 0,
+        "value": 11,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-02",
+        "attribute": "护盾",
+        "base_value": 2,
+        "effect_total": 0,
+        "value": 2,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-02",
+        "attribute": "机动",
+        "base_value": 7,
+        "effect_total": 0,
+        "value": 7,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-02",
+        "attribute": "过载",
+        "base_value": 1,
+        "effect_total": 0,
+        "value": 1,
+        "layer_count": 0
+      },
+      {
+        "turn": 11,
+        "unit_id": "U-02",
+        "attribute": "装甲",
+        "base_value": 12,
+        "effect_total": 0,
+        "value": 12,
+        "layer_count": 0
+      }
+    ],
+    "expiry_event_keys": [
+      {
+        "turn": 3,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "layer_id": "L-0002",
+        "removed_contribution": 4,
+        "value_after_turn_events": 16
+      },
+      {
+        "turn": 4,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "layer_id": "L-0004",
+        "removed_contribution": 4,
+        "value_after_turn_events": 16
+      },
+      {
+        "turn": 5,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "layer_id": "L-0005",
+        "removed_contribution": 4,
+        "value_after_turn_events": 12
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "过载",
+        "effect_id": "FX-OVERLOAD-EXTEND",
+        "layer_id": "L-0003",
+        "removed_contribution": 7,
+        "value_after_turn_events": 0
+      },
+      {
+        "turn": 6,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "layer_id": "L-0006",
+        "removed_contribution": 4,
+        "value_after_turn_events": 8
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "护盾",
+        "effect_id": "FX-SHIELD-REFRESH",
+        "layer_id": "L-0001",
+        "removed_contribution": 6,
+        "value_after_turn_events": 4
+      },
+      {
+        "turn": 9,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "layer_id": "L-0007",
+        "removed_contribution": 4,
+        "value_after_turn_events": 8
+      }
+    ],
+    "renewal_outcomes": [
+      {
+        "turn": 0,
+        "event_id": "E-CAST-001",
+        "effect_id": "FX-SHIELD-REFRESH",
+        "renewal_rule": "refresh",
+        "action": "initial_application",
+        "layer_count_before": 0,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 0,
+        "event_id": "E-CAST-002",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "initial_application",
+        "layer_count_before": 0,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 0,
+        "event_id": "E-CAST-003",
+        "effect_id": "FX-OVERLOAD-EXTEND",
+        "renewal_rule": "extend",
+        "action": "initial_application",
+        "layer_count_before": 0,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 1,
+        "event_id": "E-CAST-004",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "independent_stack_appended",
+        "layer_count_before": 1,
+        "layer_count_after": 2
+      },
+      {
+        "turn": 1,
+        "event_id": "E-CAST-005",
+        "effect_id": "FX-OVERLOAD-EXTEND",
+        "renewal_rule": "extend",
+        "action": "extend_added_duration",
+        "layer_count_before": 1,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 2,
+        "event_id": "E-CAST-006",
+        "effect_id": "FX-SHIELD-REFRESH",
+        "renewal_rule": "refresh",
+        "action": "refresh_replaced_duration",
+        "layer_count_before": 1,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 2,
+        "event_id": "E-CAST-007",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "independent_stack_appended",
+        "layer_count_before": 2,
+        "layer_count_after": 3
+      },
+      {
+        "turn": 3,
+        "event_id": "E-CAST-008",
+        "effect_id": "FX-OVERLOAD-EXTEND",
+        "renewal_rule": "extend",
+        "action": "extend_added_duration",
+        "layer_count_before": 1,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 4,
+        "event_id": "E-CAST-009",
+        "effect_id": "FX-SHIELD-REFRESH",
+        "renewal_rule": "refresh",
+        "action": "refresh_replaced_duration",
+        "layer_count_before": 1,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 4,
+        "event_id": "E-CAST-010",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "independent_stack_appended",
+        "layer_count_before": 1,
+        "layer_count_after": 2
+      },
+      {
+        "turn": 4,
+        "event_id": "E-INSERT-CAST-002",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "independent_stack_limit_reached",
+        "layer_count_before": 2,
+        "layer_count_after": 2
+      },
+      {
+        "turn": 6,
+        "event_id": "E-INSERT-CAST-001",
+        "effect_id": "FX-SHIELD-REFRESH",
+        "renewal_rule": "refresh",
+        "action": "refresh_replaced_duration",
+        "layer_count_before": 1,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 7,
+        "event_id": "E-CAST-011",
+        "effect_id": "FX-SPEED-INDEPENDENT",
+        "renewal_rule": "independent",
+        "action": "initial_application",
+        "layer_count_before": 0,
+        "layer_count_after": 1
+      },
+      {
+        "turn": 10,
+        "event_id": "E-CAST-012",
+        "effect_id": "FX-OVERLOAD-EXTEND",
+        "renewal_rule": "extend",
+        "action": "initial_application",
+        "layer_count_before": 0,
+        "layer_count_after": 1
+      }
+    ],
+    "overlimit_observations": [
+      {
+        "turn": 2,
+        "unit_id": "U-01",
+        "attribute": "机动",
+        "source_id": "SRC-ENGINE-BOOST",
+        "effect_ids": [
+          "FX-SPEED-INDEPENDENT"
+        ],
+        "limit": 2,
+        "layer_count": 3,
+        "over_limit_count": 1,
+        "layer_ids": [
+          "L-0002",
+          "L-0004",
+          "L-0005"
+        ],
+        "reason": "stack_limit_lowered_below_active_layers"
+      }
+    ]
+  }
+}

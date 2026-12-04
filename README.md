@@ -16,3 +16,80 @@
 
 验收：
 以固定种子样本的逐回合真值核对属性快照、续期对照与到期跳变，并验证修改后增量重算与全量重算逐回合一致。
+
+## 实现与运行
+
+本工作区已实现仅依赖 Python 标准库的推演内核，默认固定种子为 `20260418`。
+
+```bash
+python3 main.py
+```
+
+上述命令会：
+
+- 生成并写入 `output/course_project.json`，其中包含单位/基础属性、回合序列、效果定义、施放与修改事件、内嵌逐回合期望真值。
+- 从磁盘重新加载工程包并执行 schema 校验。
+- 按“已有层自然推进 -> 归零移除 -> 同回合事件按到达顺序处理 -> 生成快照”的顺序推演。
+- 输出逐回合属性快照、续期前后对照、到期跳变证据、剩余段数/属性时间线、超限诊断、增量重算报告和重放一致性报告。
+
+指定其他固定种子或读取已有工程包：
+
+```bash
+python3 main.py --seed 12345
+python3 main.py --project output/course_project.json --output-dir output/replay
+```
+
+按单位、属性、回合查询诊断视图：
+
+```bash
+python3 main.py --query --unit U-01 --attribute 机动 --turn 2
+```
+
+查询结果写入 `output/query_result.json`，同时打印到终端。`active_layers` 中每一层都包含来源标识、续期规则、剩余段数、落层/刷新/延长历史和规则修改时点的持续段数/上限快照。
+
+运行测试：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## 结果文件
+
+| 文件 | 内容 |
+| --- | --- |
+| `course_project.json` | 固定种子生成的完整课程工程包与内嵌真值 |
+| `event_sequence.json` | 按逻辑回合归并、明确标注“自然推进后处理”的事件序列 |
+| `attribute_snapshots.json` | 每回合、每单位、每属性的值、生效层清单和逐层加总一致性 |
+| `renewal_comparisons.json` | 每次施放/续期前后每个层实例的剩余段数与层数对照 |
+| `expiry_events.json` | 每层到期时点、移除前值、被移除层贡献、移除后值及同回合新增 |
+| `effect_timeline.json` | 逐单位逐效果逐回合的剩余段数、层来源和续期依据 |
+| `attribute_timeline.json` | 逐单位逐属性逐回合的属性值轨迹 |
+| `overlimit_diagnostics.json` | 超限来源、当前上限、实际层数和超出层数 |
+| `rule_modifications.json` | 教师修改指令及修改前后字段值 |
+| `incremental_recheck.json` | 修改回合起单单位增量重算与全量重算的逐回合比对 |
+| `replay_verification.json` | 同一工程包两次推演的时间线摘要一致性 |
+| `embedded_truth_check.json` | 属性、续期、到期与超限证据对内嵌真值的核验 |
+| `simulation_result.json` | 以上结果的汇总包 |
+
+默认样本中，教师在第 2 回合先让独立加速落下第 3 层，再插入修改把上限从 3 降为 2，因此快照明确显示 `layer_count=3`、`limit=2`、`over_limit_count=1`。第 4 回合一名层的移除与同回合新层追加同时发生，到期事件分别记录 `delta_from_removal` 与 `delta_from_same_turn_additions`，可直接区分掉层与新增。
+
+## Schema 违规
+
+加载时校验效果引用的目标单位/属性和正整数约束，包括：
+
+- `effects[i].attribute` 引用的属性不存在；
+- `effects[i].duration` 不大于零；
+- `effects[i].stack_limit` 不是正整数。
+
+违规时返回码为 `E_SCHEMA`，终端输出和 `output/schema_error.json` 均包含具体字段路径，例如：
+
+```json
+{
+  "ok": false,
+  "code": "E_SCHEMA",
+  "paths": ["effects[1].duration"],
+  "issues": [
+    {"path": "effects[1].duration", "message": "持续段数必须是大于零的整数"}
+  ]
+}
+```
