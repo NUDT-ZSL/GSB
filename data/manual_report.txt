@@ -1,0 +1,47 @@
+==============================================================================
+污水化验室补传调度 · 裁决内核回看报告
+==============================================================================
+配置: /home/liang/feedback/uid42a8691e-default-926/config/manual_switch.json
+种子: 20261205  观察区间: [0, 1000)
+持久化时间(UTC): 2026-12-04T23:23:01.465172+00:00
+
+一、任务清单拒绝条目（0 条）
+  无
+
+二、分片汇总（可由裁决表、回执表与时间线复算）
+shard_key   | request_total | success_count | duplicate_blocked_count | switch_collision_blocked_count | qualification_rejected_count | unowned_duration_seconds | timeline_segment_count
+----------- | ------------- | ------------- | ----------------------- | ------------------------------ | ---------------------------- | ------------------------ | ----------------------
+SHARD-DUAL  | 5             | 1             | 1                       | 1                              | 3                            | 200                      | 3                     
+SHARD-OTHER | 1             | 1             | 0                       | 0                              | 0                            | 0                        | 1                     
+__ALL__     | 6             | 2             | 1                       | 1                              | 3                            | 200                      | 4                     
+
+三、当前主属
+shard_key   | state   | node_id | lease_generation | lease_id           | reason_code    | reason_time
+----------- | ------- | ------- | ---------------- | ------------------ | -------------- | -----------
+SHARD-DUAL  | unowned |         |                  |                    | lease_expired  | 800        
+SHARD-OTHER | primary | other-c | 1                | M-LEASE-OTHER-C-G1 | lease_selected | 0          
+
+四、主属归属时间线
+shard_key   | segment_start | segment_end | state   | node_id | lease_generation | previous_node_id | change_time | trigger_event_id | reason_code   
+----------- | ------------- | ----------- | ------- | ------- | ---------------- | ---------------- | ----------- | ---------------- | --------------
+SHARD-DUAL  | 0             | 200         | primary | dual-a  | 1                |                  | 0           | M-EVT-LEASE-A-1  | lease_selected
+SHARD-DUAL  | 200           | 800         | primary | dual-b  | 2                | dual-a           | 200         | M-EVT-LEASE-B-2  | lease_selected
+SHARD-DUAL  | 800           | 1000        | unowned |         |                  | dual-b           | 800         | M-EVT-LEASE-B-2  | lease_expired 
+SHARD-OTHER | 0             | 1000        | primary | other-c | 1                |                  | 0           | M-EVT-LEASE-C-1  | lease_selected
+
+五、拦截清单
+request_id       | shard_key  | request_time | submit_node_id | interception_type | reason_code                         | switch_window_start | switch_window_end | winner_node_id
+---------------- | ---------- | ------------ | -------------- | ----------------- | ----------------------------------- | ------------------- | ----------------- | --------------
+M-REQ-DUAL-OLD   | SHARD-DUAL | 251          | dual-a         | switch_collision  | switch_window_dual_submission_loser | 200                 | 400               | dual-b        
+M-REQ-DUAL-STALE | SHARD-DUAL | 450          | dual-a         | ownership         | old_primary_outside_switch_window   |                     |                   |               
+M-REQ-DUAL-DUP   | SHARD-DUAL | 500          | dual-b         | duplicate         | duplicate_executed_key              |                     |                   |               
+M-REQ-DUAL-GAP   | SHARD-DUAL | 850          | dual-b         | ownership         | lease_expired                       |                     |                   |               
+
+六、已确认幂等执行集合
+idempotency_key       | shard_key   | first_request_id | first_node_id | first_time | first_receipt_no
+--------------------- | ----------- | ---------------- | ------------- | ---------- | ----------------
+OTH:T-OTHER-01:000001 | SHARD-OTHER | M-REQ-OTHER-01   | other-c       | 100        | M-RCPT-OTHER-01 
+DUAL:T-DUAL-01:005001 | SHARD-DUAL  | M-REQ-DUAL-NEW   | dual-b        | 250        | M-RCPT-DUAL-NEW 
+
+七、最近验收
+状态=PASS 独立核算不一致=0 生成器真值不一致=0

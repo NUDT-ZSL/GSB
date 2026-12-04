@@ -16,3 +16,30 @@
 
 验收：
 以独立幂等键集合核算与生成器内嵌真值逐请求核对拦截结果，并人工构造切换窗口双主提交样本，确认归属表、时间线与统计一致。
+
+## 实现交付
+
+本仓库已实现仅依赖 Python 标准库的可反复运行裁决内核，详细说明见 `docs/USAGE.md`。
+
+```bash
+bash scripts/run_demo.sh
+```
+
+分步运行：
+
+```bash
+python3 -m lab_dispatch generate --config config/default.json
+python3 -m lab_dispatch run --config config/default.json
+python3 -m lab_dispatch verify --config config/default.json
+python3 -m lab_dispatch reconcile --config config/default.json
+python3 -m unittest discover -s tests -v
+```
+
+人工切换窗口双主样本位于 `fixtures/dual_master_events.jsonl`，使用 `config/manual_switch.json` 运行：
+
+```bash
+python3 -m lab_dispatch run --config config/manual_switch.json
+python3 -m lab_dispatch verify --config config/manual_switch.json
+```
+
+关键入口：`lab_dispatch/cli.py`（命令行）、`lab_dispatch/generator.py`（确定性生成器）、`lab_dispatch/ownership.py`（候选/租约/时间线）、`lab_dispatch/kernel.py`（裁决内核）、`lab_dispatch/storage.py`（SQLite 持久化）、`lab_dispatch/audit.py`（独立幂等核算）、`tests/test_dispatch.py`（回归测试）。

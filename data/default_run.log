@@ -1,0 +1,111 @@
+[任务清单拒绝] 第 8 行: missing_fields:shard_key; 原始行={"任务编号": "T-BAD-MISSING-SHARD", "优先级": "100", "分片键": "", "幂等键前缀": "BAD", "执行周期": "300"}
+[任务清单拒绝] 第 9 行: invalid_period:第9行 执行周期 必须是正整数，实际为 'abc'; 原始行={"任务编号": "T-BAD-PERIOD", "优先级": "100", "分片键": "SHARD-UPLOAD", "幂等键前缀": "BAD", "执行周期": "abc"}
+[任务清单拒绝] 第 10 行: invalid_priority:第10行 优先级 必须是整数，实际为 'high'; 原始行={"任务编号": "T-BAD-PRIORITY", "优先级": "high", "分片键": "SHARD-UPLOAD", "幂等键前缀": "BAD", "执行周期": "300"}
+[任务清单拒绝] 第 11 行: missing_fields:idempotency_prefix; 原始行={"任务编号": "T-BAD-MISSING-PREFIX", "优先级": "100", "分片键": "SHARD-QC", "幂等键前缀": "", "执行周期": "300"}
+[任务清单拒绝] 第 12 行: duplicate_task_id_in_shard: 分片 SHARD-UPLOAD 内任务编号 T-UP-001 重复; 原始行={"任务编号": "T-UP-001", "优先级": "100", "分片键": "SHARD-UPLOAD", "幂等键前缀": "DUP-PREFIX", "执行周期": "300"}
+回看报告已写入: /home/liang/feedback/uid42a8691e-default-926/config/../data/report.txt
+==============================================================================
+污水化验室补传调度 · 裁决内核回看报告
+==============================================================================
+配置: config/default.json
+种子: 20261205  观察区间: [0, 2400)
+持久化时间(UTC): 2026-12-04T23:23:00.804555+00:00
+
+一、任务清单拒绝条目（5 条）
+  行 8: ["missing_fields:shard_key"]
+  行 9: ["invalid_period:第9行 执行周期 必须是正整数，实际为 'abc'"]
+  行 10: ["invalid_priority:第10行 优先级 必须是整数，实际为 'high'"]
+  行 11: ["missing_fields:idempotency_prefix"]
+  行 12: ["duplicate_task_id_in_shard: 分片 SHARD-UPLOAD 内任务编号 T-UP-001 重复"]
+
+二、分片汇总（可由裁决表、回执表与时间线复算）
+shard_key     | request_total | success_count | duplicate_blocked_count | switch_collision_blocked_count | qualification_rejected_count | unowned_duration_seconds | timeline_segment_count
+------------- | ------------- | ------------- | ----------------------- | ------------------------------ | ---------------------------- | ------------------------ | ----------------------
+SHARD-ARCHIVE | 10            | 6             | 1                       | 1                              | 3                            | 50                       | 5                     
+SHARD-QC      | 11            | 10            | 0                       | 1                              | 1                            | 300                      | 6                     
+SHARD-UPLOAD  | 20            | 12            | 4                       | 1                              | 4                            | 250                      | 7                     
+__ALL__       | 41            | 28            | 5                       | 3                              | 8                            | 600                      | 18                    
+
+三、当前主属
+shard_key     | state   | node_id | lease_generation | lease_id                      | reason_code    | reason_time
+------------- | ------- | ------- | ---------------- | ----------------------------- | -------------- | -----------
+SHARD-ARCHIVE | primary | node-d  | 4                | LEASE-SHARD-ARCHIVE-node-d-G4 | lease_selected | 1900       
+SHARD-QC      | unowned |         |                  |                               | lease_expired  | 2200       
+SHARD-UPLOAD  | unowned |         |                  |                               | lease_expired  | 1800       
+
+四、主属归属时间线
+shard_key     | segment_start | segment_end | state   | node_id | lease_generation | previous_node_id | change_time | trigger_event_id                       | reason_code   
+------------- | ------------- | ----------- | ------- | ------- | ---------------- | ---------------- | ----------- | -------------------------------------- | --------------
+SHARD-ARCHIVE | 0             | 800         | primary | node-d  | 1                |                  | 0           | EVT-LEASE-SHARD-ARCHIVE-node-d-G1-0    | lease_selected
+SHARD-ARCHIVE | 800           | 1450        | primary | node-e  | 2                | node-d           | 800         | EVT-LEASE-SHARD-ARCHIVE-node-e-G2-800  | lease_selected
+SHARD-ARCHIVE | 1450          | 1500        | unowned |         |                  | node-e           | 1450        | EVT-LEASE-SHARD-ARCHIVE-node-e-G2-800  | lease_expired 
+SHARD-ARCHIVE | 1500          | 1900        | primary | node-c  | 3                | node-e           | 1500        | EVT-LEASE-SHARD-ARCHIVE-node-c-G3-1500 | lease_selected
+SHARD-ARCHIVE | 1900          | 2400        | primary | node-d  | 4                | node-c           | 1900        | EVT-LEASE-SHARD-ARCHIVE-node-d-G4-1900 | lease_selected
+SHARD-QC      | 0             | 600         | primary | node-a  | 1                |                  | 0           | EVT-LEASE-SHARD-QC-node-a-G1-0         | lease_selected
+SHARD-QC      | 600           | 1300        | primary | node-b  | 2                | node-a           | 600         | EVT-LEASE-SHARD-QC-node-b-G2-600       | lease_selected
+SHARD-QC      | 1300          | 1400        | unowned |         |                  | node-b           | 1300        | EVT-LEASE-SHARD-QC-node-b-G2-600       | lease_expired 
+SHARD-QC      | 1400          | 1600        | primary | node-c  | 3                | node-b           | 1400        | EVT-NODE-node-c-UP-1400                | lease_selected
+SHARD-QC      | 1600          | 2200        | primary | node-b  | 4                | node-c           | 1600        | EVT-LEASE-SHARD-QC-node-b-G4-1600      | lease_selected
+SHARD-QC      | 2200          | 2400        | unowned |         |                  | node-b           | 2200        | EVT-LEASE-SHARD-QC-node-b-G4-1600      | lease_expired 
+SHARD-UPLOAD  | 0             | 520         | primary | node-a  | 1                |                  | 0           | EVT-LEASE-SHARD-UPLOAD-node-a-G1-0     | lease_selected
+SHARD-UPLOAD  | 520           | 1200        | primary | node-b  | 2                | node-a           | 520         | EVT-LEASE-SHARD-UPLOAD-node-b-G2-520   | lease_selected
+SHARD-UPLOAD  | 1200          | 1300        | unowned |         |                  | node-b           | 1200        | EVT-LEASE-SHARD-UPLOAD-node-b-G2-520   | lease_expired 
+SHARD-UPLOAD  | 1300          | 1600        | primary | node-a  | 3                | node-b           | 1300        | EVT-LEASE-SHARD-UPLOAD-node-a-G3-1300  | lease_selected
+SHARD-UPLOAD  | 1600          | 1650        | unowned |         |                  | node-a           | 1600        | EVT-NODE-node-a-DOWN-1600              | lease_expired 
+SHARD-UPLOAD  | 1650          | 2300        | primary | node-b  | 4                | node-a           | 1650        | EVT-LEASE-SHARD-UPLOAD-node-b-G4-1650  | lease_selected
+SHARD-UPLOAD  | 2300          | 2400        | unowned |         |                  | node-b           | 2300        | EVT-NODE-node-b-DOWN-2300              | lease_expired 
+
+五、拦截清单
+request_id           | shard_key     | request_time | submit_node_id | interception_type | reason_code                         | switch_window_start | switch_window_end | winner_node_id
+-------------------- | ------------- | ------------ | -------------- | ----------------- | ----------------------------------- | ------------------- | ----------------- | --------------
+REQ-SW-UP-001-OLD    | SHARD-UPLOAD  | 561          | node-a         | switch_collision  | switch_window_dual_submission_loser | 520                 | 600               | node-b        
+REQ-STALE-UP-001     | SHARD-UPLOAD  | 700          | node-a         | ownership         | old_primary_outside_switch_window   |                     |                   |               
+REQ-SW-ARCH-001-OLD  | SHARD-ARCHIVE | 851          | node-d         | switch_collision  | switch_window_dual_submission_loser | 800                 | 900               | node-e        
+REQ-DUP-UP-001       | SHARD-UPLOAD  | 900          | node-a         | duplicate         | duplicate_executed_key              |                     |                   |               
+REQ-STALE-ARCH-001   | SHARD-ARCHIVE | 950          | node-d         | ownership         | old_primary_outside_switch_window   |                     |                   |               
+REQ-GAP-UP-001       | SHARD-UPLOAD  | 1250         | node-a         | ownership         | lease_expired                       |                     |                   |               
+REQ-GAP-ARCH-001     | SHARD-ARCHIVE | 1475         | node-e         | ownership         | lease_expired                       |                     |                   |               
+REQ-ROUTINE-DUP-0004 | SHARD-UPLOAD  | 1560         | node-a         | duplicate         | duplicate_executed_key              |                     |                   |               
+REQ-ROUTINE-DUP-0003 | SHARD-UPLOAD  | 1594         | node-a         | duplicate         | duplicate_executed_key              |                     |                   |               
+REQ-SW-QC-001-OLD    | SHARD-QC      | 1611         | node-c         | switch_collision  | switch_window_dual_submission_loser | 1600                | 1700              | node-b        
+REQ-DEAD-UP-001      | SHARD-UPLOAD  | 1620         | node-a         | ownership         | submitter_node_down                 |                     |                   |               
+REQ-ROUTINE-DUP-0002 | SHARD-ARCHIVE | 1860         | node-c         | duplicate         | duplicate_executed_key              |                     |                   |               
+REQ-ROUTINE-DUP-0001 | SHARD-UPLOAD  | 2291         | node-b         | duplicate         | duplicate_executed_key              |                     |                   |               
+
+六、已确认幂等执行集合
+idempotency_key           | shard_key     | first_request_id    | first_node_id | first_time | first_receipt_no    
+------------------------- | ------------- | ------------------- | ------------- | ---------- | --------------------
+LAB-UP:T-UP-002:300003    | SHARD-UPLOAD  | REQ-ROUTINE-0004    | node-a        | 107        | RCPT-ROUTINE-00004  
+LAB-ARC:T-ARCH-002:300010 | SHARD-ARCHIVE | REQ-ROUTINE-0011    | node-d        | 208        | RCPT-ROUTINE-00011  
+LAB-QC:T-QC-001:300011    | SHARD-QC      | REQ-ROUTINE-0012    | node-a        | 237        | RCPT-ROUTINE-00012  
+LAB-UP:T-UP-002:300002    | SHARD-UPLOAD  | REQ-ROUTINE-0003    | node-a        | 311        | RCPT-ROUTINE-00003  
+LAB-QC:T-QC-001:300020    | SHARD-QC      | REQ-ROUTINE-0021    | node-a        | 347        | RCPT-ROUTINE-00021  
+LAB-UP:T-UP-001:300021    | SHARD-UPLOAD  | REQ-ROUTINE-0022    | node-a        | 366        | RCPT-ROUTINE-00022  
+LAB-QC:T-QC-001:300008    | SHARD-QC      | REQ-ROUTINE-0009    | node-a        | 372        | RCPT-ROUTINE-00009  
+LAB-QC:T-QC-001:300005    | SHARD-QC      | REQ-ROUTINE-0006    | node-a        | 395        | RCPT-ROUTINE-00006  
+LAB-UP:T-UP-001:009001    | SHARD-UPLOAD  | REQ-SW-UP-001-NEW   | node-b        | 560        | RCPT-SW-UP-001-NEW  
+LAB-UP:T-UP-001:300017    | SHARD-UPLOAD  | REQ-ROUTINE-0018    | node-b        | 644        | RCPT-ROUTINE-00018  
+LAB-QC:T-QC-001:300016    | SHARD-QC      | REQ-ROUTINE-0017    | node-b        | 780        | RCPT-ROUTINE-00017  
+LAB-UP:T-UP-001:009101    | SHARD-UPLOAD  | REQ-EXEC-DUP-SRC-UP | node-b        | 800        | RCPT-EXEC-DUP-SRC-UP
+LAB-QC:T-QC-001:300018    | SHARD-QC      | REQ-ROUTINE-0019    | node-b        | 842        | RCPT-ROUTINE-00019  
+LAB-ARC:T-ARCH-001:009501 | SHARD-ARCHIVE | REQ-SW-ARCH-001-NEW | node-e        | 850        | RCPT-SW-ARCH-001-NEW
+LAB-QC:T-QC-002:300014    | SHARD-QC      | REQ-ROUTINE-0015    | node-b        | 1115       | RCPT-ROUTINE-00015  
+LAB-UP:T-UP-002:300019    | SHARD-UPLOAD  | REQ-ROUTINE-0020    | node-b        | 1149       | RCPT-ROUTINE-00020  
+LAB-UP:T-UP-002:300009    | SHARD-UPLOAD  | REQ-ROUTINE-0010    | node-a        | 1333       | RCPT-ROUTINE-00010  
+LAB-UP:T-UP-001:300013    | SHARD-UPLOAD  | REQ-ROUTINE-0014    | node-a        | 1521       | RCPT-ROUTINE-00014  
+LAB-UP:T-UP-001:300007    | SHARD-UPLOAD  | REQ-ROUTINE-0008    | node-a        | 1562       | RCPT-ROUTINE-00008  
+LAB-QC:T-QC-001:009701    | SHARD-QC      | REQ-SW-QC-001-NEW   | node-b        | 1610       | RCPT-SW-QC-001-NEW  
+LAB-ARC:T-ARCH-001:300000 | SHARD-ARCHIVE | REQ-ROUTINE-0001    | node-c        | 1671       | RCPT-ROUTINE-00001  
+LAB-QC:T-QC-002:300004    | SHARD-QC      | REQ-ROUTINE-0005    | node-b        | 1711       | RCPT-ROUTINE-00005  
+LAB-ARC:T-ARCH-002:300023 | SHARD-ARCHIVE | REQ-ROUTINE-0024    | node-c        | 1712       | RCPT-ROUTINE-00024  
+LAB-UP:T-UP-001:300001    | SHARD-UPLOAD  | REQ-ROUTINE-0002    | node-b        | 1814       | RCPT-ROUTINE-00002  
+LAB-ARC:T-ARCH-001:300015 | SHARD-ARCHIVE | REQ-ROUTINE-0016    | node-d        | 1907       | RCPT-ROUTINE-00016  
+LAB-ARC:T-ARCH-001:300012 | SHARD-ARCHIVE | REQ-ROUTINE-0013    | node-d        | 2118       | RCPT-ROUTINE-00013  
+LAB-UP:T-UP-001:300022    | SHARD-UPLOAD  | REQ-ROUTINE-0023    | node-b        | 2128       | RCPT-ROUTINE-00023  
+LAB-QC:T-QC-001:300006    | SHARD-QC      | REQ-ROUTINE-0007    | node-b        | 2155       | RCPT-ROUTINE-00007  
+
+七、最近验收
+状态=PASS 独立核算不一致=0 生成器真值不一致=0
+
+验收: PASS 独立核算不一致=0 生成器真值不一致=0 复算不一致=0
+不一致清单: /home/liang/feedback/uid42a8691e-default-926/data/verification_mismatches.jsonl

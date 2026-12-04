@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "seed": 20261205,
+  "time_unit": "logical_second",
+  "paths": {
+    "tasks": "tasks.csv",
+    "events": "../data/events.jsonl",
+    "truth": "../data/generator_truth.jsonl",
+    "db": "../data/dispatch.sqlite3",
+    "report": "../data/report.txt",
+    "verification": "../data/verification_mismatches.jsonl"
+  },
+  "observation": {
+    "start": 0,
+    "end": 2400
+  },
+  "kernel": {
+    "interval_boundary": "half_open",
+    "switch_window_source": "lease_overlap",
+    "strict_unknown_task": true
+  },
+  "generator": {
+    "routine_request_count": 24,
+    "routine_duplicate_count": 4,
+    "receipt_delay_min": 1,
+    "receipt_delay_max": 12,
+    "nodes": [
+      {"node_id": "node-a", "priority": 100, "supports": ["SHARD-UPLOAD", "SHARD-QC"]},
+      {"node_id": "node-b", "priority": 90, "supports": ["SHARD-UPLOAD", "SHARD-QC"]},
+      {"node_id": "node-c", "priority": 70, "supports": ["SHARD-QC", "SHARD-ARCHIVE"]},
+      {"node_id": "node-d", "priority": 95, "supports": ["SHARD-ARCHIVE"]},
+      {"node_id": "node-e", "priority": 85, "supports": ["SHARD-ARCHIVE"]}
+    ],
+    "lifecycle": [
+      {"node_id": "node-a", "up_time": 0, "down_time": 1600, "up_again_time": 1900},
+      {"node_id": "node-b", "up_time": 0, "down_time": 2300},
+      {"node_id": "node-c", "up_time": 0, "down_time": 1100, "up_again_time": 1400},
+      {"node_id": "node-d", "up_time": 0, "down_time": 1600, "up_again_time": 1800},
+      {"node_id": "node-e", "up_time": 0}
+    ],
+    "leases": [
+      {"shard_key": "SHARD-UPLOAD", "node_id": "node-a", "generation": 1, "start_time": 0, "end_time": 600},
+      {"shard_key": "SHARD-UPLOAD", "node_id": "node-b", "generation": 2, "start_time": 520, "end_time": 1200},
+      {"shard_key": "SHARD-UPLOAD", "node_id": "node-a", "generation": 3, "start_time": 1300, "end_time": 1800},
+      {"shard_key": "SHARD-UPLOAD", "node_id": "node-b", "generation": 4, "start_time": 1650, "end_time": 2400},
+      {"shard_key": "SHARD-ARCHIVE", "node_id": "node-d", "generation": 1, "start_time": 0, "end_time": 900},
+      {"shard_key": "SHARD-ARCHIVE", "node_id": "node-e", "generation": 2, "start_time": 800, "end_time": 1450},
+      {"shard_key": "SHARD-ARCHIVE", "node_id": "node-c", "generation": 3, "start_time": 1500, "end_time": 2100},
+      {"shard_key": "SHARD-ARCHIVE", "node_id": "node-d", "generation": 4, "start_time": 1900, "end_time": 2400},
+      {"shard_key": "SHARD-QC", "node_id": "node-a", "generation": 1, "start_time": 0, "end_time": 700},
+      {"shard_key": "SHARD-QC", "node_id": "node-b", "generation": 2, "start_time": 600, "end_time": 1300},
+      {"shard_key": "SHARD-QC", "node_id": "node-c", "generation": 3, "start_time": 1200, "end_time": 1700},
+      {"shard_key": "SHARD-QC", "node_id": "node-b", "generation": 4, "start_time": 1600, "end_time": 2200}
+    ],
+    "switch_cases": [
+      {
+        "case_id": "SW-UP-001",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-001",
+        "exec_seq": 9001,
+        "window_start": 520,
+        "window_end": 600,
+        "old_node": "node-a",
+        "new_node": "node-b",
+        "new_request_id": "REQ-SW-UP-001-NEW",
+        "old_request_id": "REQ-SW-UP-001-OLD",
+        "new_time": 560,
+        "old_time": 561,
+        "receipt_delay": 4,
+        "receipt_id": "RCP-SW-UP-001-NEW",
+        "receipt_no": "RCPT-SW-UP-001-NEW"
+      },
+      {
+        "case_id": "SW-ARCH-001",
+        "shard_key": "SHARD-ARCHIVE",
+        "task_id": "T-ARCH-001",
+        "exec_seq": 9501,
+        "window_start": 800,
+        "window_end": 900,
+        "old_node": "node-d",
+        "new_node": "node-e",
+        "new_request_id": "REQ-SW-ARCH-001-NEW",
+        "old_request_id": "REQ-SW-ARCH-001-OLD",
+        "new_time": 850,
+        "old_time": 851,
+        "receipt_delay": 3,
+        "receipt_id": "RCP-SW-ARCH-001-NEW",
+        "receipt_no": "RCPT-SW-ARCH-001-NEW"
+      },
+      {
+        "case_id": "SW-QC-001",
+        "shard_key": "SHARD-QC",
+        "task_id": "T-QC-001",
+        "exec_seq": 9701,
+        "window_start": 1600,
+        "window_end": 1700,
+        "old_node": "node-c",
+        "new_node": "node-b",
+        "new_request_id": "REQ-SW-QC-001-NEW",
+        "old_request_id": "REQ-SW-QC-001-OLD",
+        "new_time": 1610,
+        "old_time": 1611,
+        "receipt_delay": 2,
+        "receipt_id": "RCP-SW-QC-001-NEW",
+        "receipt_no": "RCPT-SW-QC-001-NEW"
+      }
+    ],
+    "execution_cases": [
+      {
+        "case_id": "EXEC-DUP-SRC-UP",
+        "request_id": "REQ-EXEC-DUP-SRC-UP",
+        "receipt_id": "RCP-EXEC-DUP-SRC-UP",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-001",
+        "exec_seq": 9101,
+        "node_id": "node-b",
+        "time": 800,
+        "receipt_delay": 5,
+        "receipt_no": "RCPT-EXEC-DUP-SRC-UP"
+      }
+    ],
+    "duplicate_cases": [
+      {
+        "case_id": "DUP-UP-001",
+        "request_id": "REQ-DUP-UP-001",
+        "source_case_id": "EXEC-DUP-SRC-UP",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-001",
+        "exec_seq": 9101,
+        "node_id": "node-a",
+        "time": 900
+      }
+    ],
+    "stale_cases": [
+      {
+        "case_id": "STALE-UP-001",
+        "request_id": "REQ-STALE-UP-001",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-002",
+        "exec_seq": 9201,
+        "node_id": "node-a",
+        "time": 700,
+        "expected_reason_code": "old_primary_outside_switch_window"
+      },
+      {
+        "case_id": "STALE-ARCH-001",
+        "request_id": "REQ-STALE-ARCH-001",
+        "shard_key": "SHARD-ARCHIVE",
+        "task_id": "T-ARCH-002",
+        "exec_seq": 9601,
+        "node_id": "node-d",
+        "time": 950,
+        "expected_reason_code": "old_primary_outside_switch_window"
+      }
+    ],
+    "gap_cases": [
+      {
+        "case_id": "GAP-UP-001",
+        "request_id": "REQ-GAP-UP-001",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-002",
+        "exec_seq": 9301,
+        "node_id": "node-a",
+        "time": 1250,
+        "expected_reason_code": "lease_expired"
+      },
+      {
+        "case_id": "GAP-ARCH-001",
+        "request_id": "REQ-GAP-ARCH-001",
+        "shard_key": "SHARD-ARCHIVE",
+        "task_id": "T-ARCH-002",
+        "exec_seq": 9651,
+        "node_id": "node-e",
+        "time": 1475,
+        "expected_reason_code": "lease_expired"
+      }
+    ],
+    "dead_cases": [
+      {
+        "case_id": "DEAD-UP-001",
+        "request_id": "REQ-DEAD-UP-001",
+        "shard_key": "SHARD-UPLOAD",
+        "task_id": "T-UP-002",
+        "exec_seq": 9401,
+        "node_id": "node-a",
+        "time": 1620,
+        "expected_reason_code": "submitter_node_down"
+      }
+    ]
+  }
+}

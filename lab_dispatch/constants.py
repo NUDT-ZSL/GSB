@@ -1,0 +1,35 @@
+DECISION_ADMITTED = "ADMITTED"
+DECISION_DUPLICATE = "DUPLICATE_BLOCKED"
+DECISION_SWITCH_LOSER = "SWITCH_LOSER_BLOCKED"
+DECISION_OWNERSHIP_REJECTED = "OWNERSHIP_REJECTED"
+
+IDEM_NEW = "new"
+IDEM_DUPLICATE = "duplicate"
+
+BLOCK_DUPLICATE = "duplicate"
+BLOCK_SWITCH_COLLISION = "switch_collision"
+BLOCK_OWNERSHIP = "ownership"
+
+CATEGORY_IDEMPOTENCY = "idempotency"
+CATEGORY_QUALIFICATION = "qualification"
+
+EVENT_NODE_UP = "node_up"
+EVENT_NODE_DOWN = "node_down"
+EVENT_LEASE = "lease"
+EVENT_REQUEST = "request"
+EVENT_RECEIPT = "receipt"
+
+SUCCESS = "success"
+FAILED = "failed"
+
+REASON_DUPLICATE_EXECUTED = "duplicate_executed_key"
+REASON_SWITCH_LOSER = "switch_window_dual_submission_loser"
+REASON_OLD_OUTSIDE_WINDOW = "old_primary_outside_switch_window"
+REASON_OLD_FROZEN_IN_WINDOW = "old_primary_frozen_in_switch_window"
+REASON_NODE_UNKNOWN = "submitter_node_unknown"
+REASON_NODE_DOWN = "submitter_node_down"
+REASON_NOT_DECLARED = "submitter_shard_not_declared"
+REASON_UNOWNED_LEASE_EXPIRED = "lease_expired"
+REASON_UNOWNED_NO_ACTIVE_LEASE = "no_active_lease"
+REASON_NOT_CURRENT_OWNER = "not_current_primary"
+REASON_UNKNOWN_TASK = "unknown_task"
