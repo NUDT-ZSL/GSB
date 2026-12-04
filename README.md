@@ -18,3 +18,35 @@
 
 验收：
 以固定种子注入的丢包乱序记录为基准，用独立参考重组器逐条核对交付序列、重复集合与不可恢复集合，并验证SQLite重启后续接窗口状态一致。
+
+---
+
+# 交付实现：救援接收端恢复内核
+
+本仓库已按上述要求实现一套仅依赖 Python 3 标准库的接收端恢复内核，完整设计、语义与命令见 `docs/USAGE.md`。
+
+**一键验收（WSL Ubuntu，Python 3.9+，无需第三方包）**
+
+```bash
+bash scripts/run_demo.sh
+# 或：make demo
+```
+
+流水线依次完成：环境检查 → 固定种子生成发送记录/网络事件真值 → 主重组内核（SQLite 持久化）→ 独立参考重组器 → 逐条比对与注入真值核对 → SQLite 重启/硬崩溃续接验收 → 20 个 unittest。
+
+**常用入口**
+
+- `python3 -m rescue generate --config configs/default.json`：按 `seed/loss_rate/reorder_depth` 等生成 `data/generated/` 下的发送记录、到达轨迹与真值摘要。
+- `python3 -m rescue run --config configs/default.json --fresh`：运行主内核，状态写入 `data/state/rescue.db`，统计写入 `data/output/main_report.json`；支持 `--until-time`、`--crash-after` 模拟中断/崩溃后续接。
+- `python3 -m rescue reference --config configs/default.json`：运行独立参考重组器，产出 `data/output/reference_report.json`。
+- `python3 -m rescue compare --main data/output/main_report.json --reference data/output/reference_report.json --truth data/generated/truth_summary.json`：逐条核对交付序列、重复集合、不可恢复集合与全部事件明细，输出差异类型与序列号。
+- `python3 -m rescue verify-restart --config configs/default.json`：子进程级重启与 `exit 77` 硬崩溃恢复验收，并逐表比对 SQLite 快照。
+- `python3 -m unittest discover -s tests -t .`：运行测试套件。
+
+**固定种子基准结果（seed=20261205，80 个数据报）**
+
+- 交付 66/80，消息完整率 `0.825`；不可恢复 14 个，与注入丢包集合逐一相等。
+- 重复到达 12 次（12 个序列号），窗口内乱序缓存 59 次；重传超时触发 42 次（14 个丢包 × 上限 3），待重传请求按序列号仅保留最新一次。
+- 主内核与独立参考器比对 `match=true, mismatches=0`；截断重启与硬崩溃恢复后的报告和 SQLite 快照均与不间断运行完全一致（13/13 验收检查通过，20/20 测试通过）。
+
+**代码布局**：`rescue/generator.py`（生成器）、`rescue/kernel.py`（主内核）、`rescue/storage.py`（SQLite）、`rescue/reference.py`（独立参考器）、`rescue/compare.py`（比对）、`rescue/verification.py`（重启验收）、`rescue/cli.py`（入口）、`tests/`（测试）、`configs/default.json`（固定配置）、`scripts/`（脚本）。
