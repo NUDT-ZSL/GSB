@@ -1,0 +1,102 @@
+{
+  "algorithm_version": "gsb-1.0.0",
+  "default_fps": 12.0,
+  "template_path": "templates/WST-BOLT-INSPECT-v1.json",
+  "priors": {
+    "colors": {
+      "hand": [235, 150, 130],
+      "workpiece": [185, 170, 45],
+      "tools": {
+        "wrench": [35, 85, 220],
+        "driver": [220, 65, 45],
+        "gauge": [45, 200, 105]
+      }
+    },
+    "expected_area": {
+      "hand": 504,
+      "workpiece": 3150,
+      "tools": {
+        "wrench": 624,
+        "driver": 520,
+        "gauge": 736
+      }
+    },
+    "spatial": {
+      "workpiece": [68, 31, 62, 50],
+      "tool_zones": {
+        "wrench": [45, 10, 35, 70],
+        "driver": [45, 10, 35, 70],
+        "gauge": [45, 10, 35, 70]
+      }
+    }
+  },
+  "detection": {
+    "color_distance_max": 76.0,
+    "min_region_area": 10,
+    "min_hand_area": 36,
+    "max_components_per_class": 3,
+    "histogram_bins": 8,
+    "contact_level_thresholds": [0.08, 0.30],
+    "tool_occluded_visibility_ratio": 0.45,
+    "interaction_weights": {
+      "hand_tool": 0.40,
+      "tool_workpiece": 0.25,
+      "tool_present": 0.20,
+      "visibility": 0.10,
+      "motion": 0.05
+    }
+  },
+  "segmentation": {
+    "state_confirm_frames": 2,
+    "min_stage_frames": 4,
+    "smoothing_window": 3,
+    "enable_area_boundaries": true,
+    "area_change_threshold": 0.16,
+    "area_service_gap_frames": 3,
+    "area_weight": 0.35,
+    "state_weight": 0.65,
+    "boundary_merge_frames": 1
+  },
+  "alignment": {
+    "weights": {
+      "tool": 0.34,
+      "contact": 0.22,
+      "hand": 0.15,
+      "visibility": 0.15,
+      "interaction": 0.07,
+      "workpiece": 0.04,
+      "histogram": 0.03
+    },
+    "transition_cost": {
+      "start": 0.0,
+      "next": 0.0,
+      "backward": 0.08,
+      "skip": 0.13,
+      "undeclared": 0.18,
+      "repeat": 0.06
+    },
+    "review_cost_threshold": 0.22
+  },
+  "findings": {
+    "low_confidence_threshold": 0.62,
+    "visibility_review_threshold": 0.45,
+    "omission_weights": {
+      "feature_match": 0.30,
+      "visibility": 0.25,
+      "alignment_certainty": 0.25,
+      "transition_certainty": 0.20
+    }
+  },
+  "review": {
+    "tool_visibility_threshold": 0.45,
+    "min_low_visibility_frames": 3,
+    "merge_gap_frames": 2,
+    "alignment_cost_threshold": 0.22,
+    "severity_threshold": 0.25
+  },
+  "benchmark": {
+    "boundary_tolerance_frames": 3,
+    "min_stage_alignment_accuracy": 0.90,
+    "min_occlusion_frame_coverage": 0.90
+  }
+}
