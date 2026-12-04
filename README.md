@@ -17,3 +17,38 @@
 
 验收：
 核对完全包裹器官对的遮挡判定与层级一致，圆柱器官轮廓半径符合解析值，切面调整后局部与全量逐像素一致。
+
+---
+
+## 项目使用
+
+环境准备：
+
+```bash
+sudo apt install python3-tk          # 诊断视图窗口
+pip install -r requirements.txt      # NumPy
+```
+
+命令入口：
+
+```bash
+python3 gen_sample.py                # 固定种子(42)生成样本到 data/，可重复
+python3 main.py run                  # 全量诊断流水线，输出 report/report.json 与 PPM 图像
+python3 main.py adjust --step 1 --plane-offset 2.2   # 切面调整：局部重算并逐像素比对
+python3 main.py adjust --step 0 --set-parent 7 1     # 层级父引用调整：局部重算并逐像素比对
+python3 main.py view --step 1        # tkinter 诊断视图（左右方向键切换步骤）
+python3 main.py check                # 验收检查（5 项）
+```
+
+目录结构：
+
+- `organviz/model.py` 层级校验（E_HIER）、器官树、包围盒、顶点法线
+- `organviz/sample.py` 固定种子样本生成（球体/圆柱网格、层级、切面、相机、步骤）
+- `organviz/render.py` 逐面片漫反射着色、光栅化、逐像素器官编号与深度
+- `organviz/contour.py` 切面-三角形求交、轮廓定序闭合、断裂段与断口坐标
+- `organviz/occlusion.py` 遮挡判定表与层级不一致清单
+- `organviz/steps.py` 应可见推导、步骤状态表、回放差集与归因
+- `organviz/incremental.py` 受影响集合/像素块推导、局部重算、逐像素比对
+- `organviz/pipeline.py` 流水线编排与报告输出
+- `organviz/view.py` 诊断视图（着色+轮廓+遮挡+不一致高亮，同一份计算结果）
+- `tests/acceptance.py` 验收检查
