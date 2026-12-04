@@ -1,0 +1,131 @@
+{
+  "formatVersion": 1,
+  "seed": null,
+  "profile": "invalid_constraints",
+  "groups": [
+    {
+      "name": "invalid-service",
+      "templateLabels": {
+        "app": "invalid-service"
+      },
+      "pods": [
+        {
+          "name": "invalid-service-0",
+          "labels": {
+            "app": "invalid-service"
+          }
+        },
+        {
+          "name": "invalid-service-1",
+          "labels": {
+            "app": "invalid-service"
+          }
+        }
+      ],
+      "topologySpreadConstraints": [
+        {
+          "maxSkew": -1,
+          "whenUnsatisfiable": "Ignore",
+          "topologyKey": "",
+          "labelSelector": {
+            "matchLabels": {
+              "app": "invalid-service"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "valid-service",
+      "templateLabels": {
+        "app": "valid-service"
+      },
+      "pods": [
+        {
+          "name": "valid-service-0",
+          "labels": {
+            "app": "valid-service"
+          }
+        },
+        {
+          "name": "valid-service-1",
+          "labels": {
+            "app": "valid-service"
+          }
+        }
+      ],
+      "topologySpreadConstraints": [
+        {
+          "maxSkew": 1,
+          "whenUnsatisfiable": "DoNotSchedule",
+          "topologyKey": "topology.kubernetes.io/zone",
+          "labelSelector": {
+            "matchLabels": {
+              "app": "valid-service"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "invalid-sample-node-a",
+      "labels": {
+        "topology.kubernetes.io/zone": "berth-a"
+      },
+      "allocatablePods": 4
+    },
+    {
+      "name": "invalid-sample-node-b",
+      "labels": {
+        "topology.kubernetes.io/zone": "berth-b"
+      },
+      "allocatablePods": 4
+    }
+  ],
+  "existingPods": [
+    {
+      "name": "invalid-service-0",
+      "labels": {
+        "app": "invalid-service"
+      },
+      "nodeName": "invalid-sample-node-a"
+    },
+    {
+      "name": "valid-service-0",
+      "labels": {
+        "app": "valid-service"
+      },
+      "nodeName": "invalid-sample-node-a"
+    }
+  ],
+  "events": [
+    {
+      "t": 1,
+      "type": "rollout",
+      "group": "invalid-service",
+      "pods": [
+        {
+          "name": "invalid-service-1",
+          "labels": {
+            "app": "invalid-service"
+          }
+        }
+      ]
+    },
+    {
+      "t": 1,
+      "type": "rollout",
+      "group": "valid-service",
+      "pods": [
+        {
+          "name": "valid-service-1",
+          "labels": {
+            "app": "valid-service"
+          }
+        }
+      ]
+    }
+  ]
+}
