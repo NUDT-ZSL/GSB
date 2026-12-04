@@ -1,0 +1,32 @@
+{
+  "version": "independent-formula-truth-v1",
+  "seed": 20260517,
+  "height": 112,
+  "width": 160,
+  "parameters": {
+    "opacity": 0.62,
+    "emphasis": 1.45,
+    "levels": 7,
+    "hue_shift_limit_deg": 0.5,
+    "window": 5,
+    "low_contrast_threshold": 8.0,
+    "target_gamut": {
+      "l_min": 18.0,
+      "l_max": 91.0,
+      "chroma_max": 42.0
+    }
+  },
+  "truth_files": [
+    "truth/expected_quantization_levels.npy",
+    "truth/expected_outside_gamut.npy",
+    "truth/expected_hue_shift.npy",
+    "truth/expected_hue_violation.npy",
+    "truth/expected_contrast_after.npy"
+  ],
+  "formulas": {
+    "quantization": "level = floor(clip(50 + emphasis * (L - 50), 0, 100) / (100 / levels)); clipped to [0, levels - 1]",
+    "outside_gamut": "lossless and (L < l_min or L > l_max or chroma > chroma_max)",
+    "hue_violation": "outside_gamut and abs(wrap(mapped_hue - original_hue)) > hue_shift_limit_deg",
+    "contrast": "CIELAB L*; odd window max(L) - min(L); identifiability_index = mean(damage-window contrast) / 100"
+  }
+}

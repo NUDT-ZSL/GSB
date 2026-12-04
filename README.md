@@ -1,18 +1,143 @@
-古建彩绘修复组的修复师在方案评审前，需要把同一墙面的底色层、起甲与剥落处的补配颜料层、以及损伤标注层叠合起来看效果，可他们手里这三层数据一叠，剥落边缘的补配颜料和完好彩绘的色阶几乎并成一片，补配范围到底盖到哪儿、损伤边界在哪儿都分不清；而如果简单拉高饱和或加对比，完好区域的青绿又会偏成蓝绿，修复组不敢拿这样的图去和文保专家定补配方案。背景输入是固定种子生成的三层整数 RGB 图层、损伤掩码与损伤类别标注（起甲、剥落、空鼓）、一套色域映射参数（目标色域边界、损伤量化级数、损伤强调系数），修复师要的是一张能看清补配覆盖与损伤边界的融合呈图、一张损伤区域的量化色阶图，以及能说明无损区域颜色有没有被拉偏的度量。
+# 古建彩绘修复评审流水线
 
-任务环境与准备：
-在 WSL Ubuntu 上准备 Python 3 运行环境，并安装 NumPy，用于图层数组运算与 CIELAB 空间计算。
-在工作目录下从零建立程序入口与样本输出目录，运行后按固定种子生成三层整数 RGB 图层、损伤掩码、类别标注与区域真值，无需外部文件或网络。
+本项目在纯 Python + NumPy 环境中完成古建彩绘三层 RGB 数据的确定性生成、校验、融合、CIELAB 损伤量化、无损区色相约束色域映射、局部对比度评估、增量重算、快照续算和结构化评审报告输出。程序不依赖网络或外部素材。
 
-业务要求：
-1. 实现确定性样本生成与加载：按固定种子生成底色层、补配颜料层与损伤层三张整数 RGB 图像（含已知色块、渐变抹灰带、噪声纹理与半透明笔触），同时产出与之逐像素对齐的损伤掩码、损伤类别标注与解析区域真值；加载时校验三层图尺寸一致、掩码取值只允许无损与三类损伤，尺寸不一致或掩码越界返回 E_MASK 并指出图层与坐标。
-2. 按不透明度与损伤掩码完成多层颜料融合：无损区域仅由底色层与颜料层混合，损伤区域按掩码取损伤层覆盖并保留类别标签，输出融合图像、逐像素区域类别图与无损/各类损伤的像素计数；同一输入重复融合须逐像素相同，不随图层读取顺序变化。
-3. 在 CIELAB 空间对损伤区域做色域拉伸与分级量化：按强调系数沿损伤区域拉亮暗对比，再依量化级数把损伤像素分配到阶梯色阶，输出量化色阶图、每级像素归属与量化边界判定记录；量化级数为零或强调系数越界返回 E_PARAM，并给出参数名。
-4. 对无损区域施加色相保持约束的色域映射：把目标色域外的无损像素拉回边界同时限制度数偏移上限，输出映射后无损像素、色相偏移量与超限像素清单（含坐标与原色相角），超限不静默裁掉而须在清单中体现。
-5. 对比损伤区域量化前后的局部对比度：按小窗口求量化前后局部对比度并汇总为损伤可辨识度指标，输出低对比度区域标记与坐标清单，供修复师判断强调系数是否该调；指标须能由量化前后两张图独立手工复算。
-6. 掩码或强调系数改动后做局部重算：改动只影响相关损伤区域与参数作用范围，输出增量重算结果与全量重算的逐像素差异索引；若差异非空须列出差异像素与所在区域类别，并与全量重算结果独立对照。
-7. 提供诊断视图与参数快照：持久化已提交的映射参数与量化色阶图，输出诊断视图列出各级色阶像素数、无损区色相偏移分布与低对比度标记位置；中断后按已持久化快照续算，须按参数版本识别是否失效。
-8. 输出结构化评审报告：汇总区域类别统计、损伤量化各级归属数、无损色相超限清单、可辨识度指标与低对比度标记，附输入样本种子与映射参数快照标识；报告字段须与前述各步实际输出一致，不得引入未计算的量。
+## 运行
 
-验收：
-以生成真值核对量化级归属与色相超限，复算损伤对比度指标，并验证局部重算与全量重算逐像素索引一致。
+```bash
+python3 -m pip install -r requirements.txt
+python3 main.py
+```
+
+默认命令等价于 `python3 main.py all`，会在 `sample_output/` 生成固定种子样本，在 `output/` 生成全部结果。主要参数：
+
+```bash
+python3 main.py all \
+  --seed 20260517 \
+  --width 160 --height 112 \
+  --opacity 0.62 \
+  --emphasis 1.45 --levels 7 \
+  --hue-shift-limit 0.5 \
+  --window 5 --low-contrast-threshold 8.0 \
+  --target-l-min 18 --target-l-max 91 --target-chroma-max 42
+```
+
+也可单独执行：
+
+```bash
+python3 main.py generate
+python3 main.py run --stop-after-quantization
+python3 main.py resume
+python3 main.py verify
+python3 main.py all
+```
+
+`run --stop-after-quantization` 在量化阶段提交快照后停止；`resume` 从已提交快照继续计算色域映射、对比度和报告。快照版本由算法版本、种子、图层尺寸和全部映射参数共同哈希，参数失效时抛出 `E_SNAPSHOT_STALE`。
+
+## 输出
+
+```text
+sample_output/
+  base_layer.npy / .png
+  retouch_layer.npy / .png
+  damage_layer.npy / .png
+  damage_mask.npy / .png
+  category_labels.npy
+  damage_mask_classes.png
+  region_truth.npz
+  sample_manifest.json
+output/
+  fusion/         融合图、边界叠加图、区域类别图和像素计数
+  quantization/   量化图、增强图、级图、边界数组和逐像素边界判定 CSV
+  gamut/          映射后无损图、色相偏移、色域外记录和超限清单
+  contrast/       量化前后局部对比度、低对比度掩码、区域和坐标清单
+  incremental/    掩码改动、强调系数改动的增量结果与全量逐像素对照
+  snapshot/       已提交参数、量化数组、量化色阶图和续算校验
+  verification/   参数相关生成真值数组与核对结果
+  diagnostics/    诊断 JSON、HTML 视图和并列诊断拼图
+  report/         结构化 JSON、Markdown 和 HTML 评审报告
+```
+
+优先查看：
+
+- `output/diagnostics/diagnostic_view.html`
+- `output/report/review_report.json`
+- `output/report/review_report.md`
+- `output/fusion/fused_boundary_overlay.png`
+- `output/quantization/level_map.png`
+
+## 逐像素口径
+
+### 多层融合
+
+无损像素：
+
+```text
+fused = round((1 - opacity) * base + opacity * retouch)
+```
+
+损伤像素：
+
+```text
+fused = damage_layer
+region_class = damage_mask
+```
+
+掩码类别固定为 `0=lossless`、`1=blistering/起甲`、`2=peeling/剥落`、`3=hollowing/空鼓`。同一输入的融合顺序不影响结果。
+
+### 损伤量化
+
+1. sRGB 转 CIELAB。
+2. 对损伤像素做亮度拉伸：
+
+```text
+L_stretched = clip(50 + emphasis * (L - 50), 0, 100)
+```
+
+3. 量化边界为 `0, 100/levels, ..., 100`，归属规则为 `lower <= L_stretched < upper`，`L=100` 归入最后一级。
+4. 每级保留原 `a*、b*`，把 `L*` 设为级中心，再转回 sRGB。`boundary_decision_records.csv` 逐像素记录边界与归属。
+
+`levels=0` 或 `emphasis` 不在 `[0.5, 3.0]` 时抛出 `E_PARAM`，错误对象包含参数名。
+
+### 色相约束色域映射
+
+目标色域由 CIELAB 亮度上下界和最大彩度组成。色域外无损像素被拉回亮度/彩度边界；Lab 映射本身保持原色相，转回 sRGB 后计算实际色相偏移：
+
+```text
+shift = abs(wrap_180(mapped_hue - original_hue))
+```
+
+超过 `hue_shift_limit_deg` 的像素不会被静默删除，完整记录在 `gamut/hue_violations.json` 与 `.csv`，含坐标、原色相角、映射色相角与实际偏移。
+
+### 局部对比度
+
+对增强图与量化图的 CIELAB `L*`，在损伤像素中心取 `window × window` 奇数窗口，边界采用边缘复制：
+
+```text
+contrast(x,y) = max(L*) - min(L*) in local window
+identifiability_index = mean(contrast_after over damage pixels) / 100
+```
+
+任一损伤像素的量化后局部对比度低于阈值即标记。`contrast_before.npy`、`contrast_after.npy` 与 CSV 可供手工独立复算。
+
+### 局部重算
+
+- 掩码改动只重算改动像素、其色域映射结果和受窗口影响的邻域。
+- 强调系数改动只重算全部损伤像素及其窗口邻域；无损区域的融合与色域映射数组保持不变。
+- `recomputed_scope.npy` 给出实际重算范围。
+- `diff_index.json` 对融合、类别、量化、级图、映射、色相偏移、局部对比度和低对比度掩码逐像素比较；若存在差异，会列出坐标与所在类别。验收场景中差异计数为 0。
+
+## 输入校验
+
+- 三层 RGB 必须为 `HxWx3` 整数数组且尺寸一致。
+- 掩码和类别标注只允许 `0..3`。
+- 尺寸不一致或掩码越界抛出 `E_MASK`，包含 `layer`、首个越界坐标和最多 32 个越界坐标。
+- 类别标注必须与掩码逐像素一致。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖样本确定性、E_MASK 图层与坐标、融合可重复性、E_PARAM 参数名、生成真值量化核对、色相超限清单、手工复算对比度、掩码/强调系数增量重算、快照续算与失效识别，以及端到端报告和中断恢复。
