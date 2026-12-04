@@ -1,0 +1,142 @@
+{
+  "name": "晚高峰已知瓶颈与故障样本",
+  "seed": 20261205,
+  "nodes": [
+    {
+      "id": "SRC_A",
+      "name": "A线入库口",
+      "kind": "source"
+    },
+    {
+      "id": "SRC_B",
+      "name": "B线入库口",
+      "kind": "source"
+    },
+    {
+      "id": "J_A",
+      "name": "A线上游节点",
+      "kind": "junction"
+    },
+    {
+      "id": "J_MERGE",
+      "name": "双线汇合节点",
+      "kind": "junction"
+    },
+    {
+      "id": "D1",
+      "name": "1号分拣口",
+      "kind": "sorting",
+      "device": {
+        "id": "SORT_D1",
+        "node": "D1",
+        "name": "1号分拣设备",
+        "rate": 1,
+        "capacity": 4,
+        "priority": 1,
+        "queue_mode": "priority"
+      }
+    },
+    {
+      "id": "D2",
+      "name": "2号分拣口",
+      "kind": "sorting",
+      "device": {
+        "id": "SORT_D2",
+        "node": "D2",
+        "name": "2号分拣设备（快速）",
+        "rate": 2,
+        "capacity": 2,
+        "priority": 2,
+        "queue_mode": "priority"
+      }
+    },
+    {
+      "id": "D3",
+      "name": "3号分拣口",
+      "kind": "sorting",
+      "device": {
+        "id": "SORT_D3",
+        "node": "D3",
+        "name": "3号分拣设备",
+        "rate": 1,
+        "capacity": 5,
+        "priority": 3,
+        "queue_mode": "priority"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_A1",
+      "from": "SRC_A",
+      "to": "J_A",
+      "length": 6,
+      "speed": 2,
+      "capacity": 3,
+      "name": "A线前段"
+    },
+    {
+      "id": "E_A2",
+      "from": "J_A",
+      "to": "J_MERGE",
+      "length": 10,
+      "speed": 2,
+      "capacity": 3,
+      "name": "A线后段"
+    },
+    {
+      "id": "E_B1",
+      "from": "SRC_B",
+      "to": "J_MERGE",
+      "length": 8,
+      "speed": 2,
+      "capacity": 3,
+      "name": "B线汇入段"
+    },
+    {
+      "id": "E_M1",
+      "from": "J_MERGE",
+      "to": "D1",
+      "length": 12,
+      "speed": 2,
+      "capacity": 2,
+      "name": "汇合后主送1号口"
+    },
+    {
+      "id": "E_M2",
+      "from": "J_MERGE",
+      "to": "D2",
+      "length": 14,
+      "speed": 2,
+      "capacity": 3,
+      "name": "主送2号口线路"
+    },
+    {
+      "id": "E_M3",
+      "from": "J_MERGE",
+      "to": "D3",
+      "length": 18,
+      "speed": 2,
+      "capacity": 3,
+      "name": "主送3号口线路"
+    },
+    {
+      "id": "E_BP12",
+      "from": "D1",
+      "to": "D2",
+      "length": 6,
+      "speed": 2,
+      "capacity": 2,
+      "name": "1号口绕行2号口"
+    },
+    {
+      "id": "E_BP13",
+      "from": "D1",
+      "to": "D3",
+      "length": 10,
+      "speed": 2,
+      "capacity": 2,
+      "name": "1号口绕行3号口"
+    }
+  ]
+}
