@@ -17,3 +17,17 @@
 
 验收：
 以暗角真值核对平场后四角对中心亮度比回到 1 附近，以颗粒轮廓真值核对暗区边缘残差补偿后显著下降且亮区不恶化，暗角参数变更后局部与全量重算逐像素一致。
+
+---
+
+## 实现与运行（本工作区）
+
+完整项目已在本仓库从零实现，详细说明见 `USAGE.md`。
+
+- 一键端到端：`bash run_batch.sh`（环境检查 → 固定种子生成 → sample/faulty 批处理 → 事件局部/全量比对 → 验收）
+- 交互界面：`bash run_gui.sh`（或 `python3 -m orevision.cli gui`，支持 `--smoke` 自检）
+- 分步入口：`python3 -m orevision.cli {generate,batch,event,verify,gui}`，配置统一在 `config/default.json`
+- 测试：`bash run_tests.sh`（6 项，含确定性、E_INPUT 四类错误、管线指标、事件逐像素一致、GUI 冒烟）
+- 最终验收：`output/sample_batch/reports/acceptance_report.json` 为 `ACCEPTED`
+  （平场后角/中心比最大偏差 0.067、增益真值中位 RMSE 2.2%、暗区边缘残差下降 63%、
+  事件局部 vs 全量 max_abs_diff=0）。
