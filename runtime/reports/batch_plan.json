@@ -1,0 +1,988 @@
+{
+  "report": "batch_plan",
+  "schema": "retail-backfill-batch-plan/v1",
+  "input": "samples/generated",
+  "seed": 20261205,
+  "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+  "bandwidth_cap_bytes": 850000,
+  "rate_policy": {
+    "read_budget_bytes": 1062422,
+    "batch_bandwidth_bytes": 850000,
+    "backfill_rate_bytes_per_sec": 2000000,
+    "digest_length": 64,
+    "digest_algorithm": "sha256",
+    "logical_batch_seconds": 1.0,
+    "max_attempts": 5
+  },
+  "priority_order": [
+    "T04",
+    "T02",
+    "T07",
+    "T01",
+    "T03",
+    "T05",
+    "T06"
+  ],
+  "batch_count": 6,
+  "total_planned_bytes": 4426760,
+  "batches": [
+    {
+      "batch_seq": 1,
+      "batch_id": "B-0001",
+      "logical_start": 0.0,
+      "logical_end": 1.0,
+      "terminal_ids": [
+        "T04",
+        "T02"
+      ],
+      "shard_ids": [
+        "SH-T04-005",
+        "SH-T04-006",
+        "SH-T04-007",
+        "SH-T04-008",
+        "SH-T04-009",
+        "SH-T04-010",
+        "SH-T04-011",
+        "SH-T04-012",
+        "SH-T04-013",
+        "SH-T02-007",
+        "SH-T02-008",
+        "SH-T02-009"
+      ],
+      "shard_count": 12,
+      "bandwidth_requested_bytes": 838461,
+      "bandwidth_bytes": 838461,
+      "budget_split": false,
+      "rate_limit_bps": 838461,
+      "terminal_rates_bps": {
+        "T04": 624972,
+        "T02": 213489
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T04",
+          "T02",
+          "T07",
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "active_priority_order": [
+          "T04",
+          "T02",
+          "T07",
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T04",
+          "T02"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 838461,
+        "bandwidth_batch_shard_ids": [
+          "SH-T04-005",
+          "SH-T04-006",
+          "SH-T04-007",
+          "SH-T04-008",
+          "SH-T04-009",
+          "SH-T04-010",
+          "SH-T04-011",
+          "SH-T04-012",
+          "SH-T04-013",
+          "SH-T02-007",
+          "SH-T02-008",
+          "SH-T02-009"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=838461字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T04",
+            "urgency_weight": 100,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 9,
+            "current_unresolved_count": 9,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T04-005",
+              "SH-T04-006",
+              "SH-T04-007",
+              "SH-T04-008",
+              "SH-T04-009",
+              "SH-T04-010",
+              "SH-T04-011",
+              "SH-T04-012",
+              "SH-T04-013"
+            ],
+            "entered_bytes": 624972,
+            "assigned_rate_bps": 624972,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 9 个未修复分片按序号升序进入本批，合计 624972 字节。"
+          },
+          {
+            "terminal_id": "T02",
+            "urgency_weight": 100,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 6,
+            "current_unresolved_count": 6,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T02-007",
+              "SH-T02-008",
+              "SH-T02-009"
+            ],
+            "entered_bytes": 213489,
+            "assigned_rate_bps": 213489,
+            "decision": "PARTIALLY_ENTERED_BANDWIDTH_SPLIT",
+            "reason": "本批已装入该终端 3/6 片；剩余分片受单批带宽上限 850000 字节截断，进入后续批次。",
+            "deferred_shard_ids": [
+              "SH-T02-010",
+              "SH-T02-011",
+              "SH-T02-012"
+            ]
+          },
+          {
+            "terminal_id": "T07",
+            "urgency_weight": 90,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 5,
+            "current_unresolved_count": 5,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T07-006",
+              "SH-T07-007",
+              "SH-T07-008",
+              "SH-T07-009",
+              "SH-T07-010"
+            ],
+            "deferred_bytes": 462869
+          },
+          {
+            "terminal_id": "T01",
+            "urgency_weight": 80,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 8,
+            "current_unresolved_count": 8,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T01-006",
+              "SH-T01-007",
+              "SH-T01-008",
+              "SH-T01-009",
+              "SH-T01-010",
+              "SH-T01-011",
+              "SH-T01-012",
+              "SH-T01-013"
+            ],
+            "deferred_bytes": 648551
+          },
+          {
+            "terminal_id": "T03",
+            "urgency_weight": 60,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 10,
+            "current_unresolved_count": 10,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T03-006",
+              "SH-T03-007",
+              "SH-T03-008",
+              "SH-T03-009",
+              "SH-T03-010",
+              "SH-T03-011",
+              "SH-T03-012",
+              "SH-T03-013",
+              "SH-T03-014",
+              "SH-T03-015"
+            ],
+            "deferred_bytes": 731333
+          },
+          {
+            "terminal_id": "T05",
+            "urgency_weight": 50,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 7,
+            "current_unresolved_count": 7,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T05-006",
+              "SH-T05-007",
+              "SH-T05-008",
+              "SH-T05-009",
+              "SH-T05-010",
+              "SH-T05-011",
+              "SH-T05-012"
+            ],
+            "deferred_bytes": 727671
+          },
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 12,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T06-005",
+              "SH-T06-006",
+              "SH-T06-007",
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ],
+            "deferred_bytes": 870990
+          }
+        ]
+      }
+    },
+    {
+      "batch_seq": 2,
+      "batch_id": "B-0002",
+      "logical_start": 1.0,
+      "logical_end": 2.0,
+      "terminal_ids": [
+        "T02",
+        "T07",
+        "T01"
+      ],
+      "shard_ids": [
+        "SH-T02-010",
+        "SH-T02-011",
+        "SH-T02-012",
+        "SH-T07-006",
+        "SH-T07-007",
+        "SH-T07-008",
+        "SH-T07-009",
+        "SH-T07-010",
+        "SH-T01-006"
+      ],
+      "shard_count": 9,
+      "bandwidth_requested_bytes": 681464,
+      "bandwidth_bytes": 681464,
+      "budget_split": false,
+      "rate_limit_bps": 681464,
+      "terminal_rates_bps": {
+        "T02": 146885,
+        "T07": 462869,
+        "T01": 71710
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T02",
+          "T07",
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "active_priority_order": [
+          "T02",
+          "T07",
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T02",
+          "T07",
+          "T01"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 681464,
+        "bandwidth_batch_shard_ids": [
+          "SH-T02-010",
+          "SH-T02-011",
+          "SH-T02-012",
+          "SH-T07-006",
+          "SH-T07-007",
+          "SH-T07-008",
+          "SH-T07-009",
+          "SH-T07-010",
+          "SH-T01-006"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=681464字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T02",
+            "urgency_weight": 100,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 6,
+            "current_unresolved_count": 3,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T02-010",
+              "SH-T02-011",
+              "SH-T02-012"
+            ],
+            "entered_bytes": 146885,
+            "assigned_rate_bps": 146885,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 3 个未修复分片按序号升序进入本批，合计 146885 字节。"
+          },
+          {
+            "terminal_id": "T07",
+            "urgency_weight": 90,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 5,
+            "current_unresolved_count": 5,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T07-006",
+              "SH-T07-007",
+              "SH-T07-008",
+              "SH-T07-009",
+              "SH-T07-010"
+            ],
+            "entered_bytes": 462869,
+            "assigned_rate_bps": 462869,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 5 个未修复分片按序号升序进入本批，合计 462869 字节。"
+          },
+          {
+            "terminal_id": "T01",
+            "urgency_weight": 80,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 8,
+            "current_unresolved_count": 8,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T01-006"
+            ],
+            "entered_bytes": 71710,
+            "assigned_rate_bps": 71710,
+            "decision": "PARTIALLY_ENTERED_BANDWIDTH_SPLIT",
+            "reason": "本批已装入该终端 1/8 片；剩余分片受单批带宽上限 850000 字节截断，进入后续批次。",
+            "deferred_shard_ids": [
+              "SH-T01-007",
+              "SH-T01-008",
+              "SH-T01-009",
+              "SH-T01-010",
+              "SH-T01-011",
+              "SH-T01-012",
+              "SH-T01-013"
+            ]
+          },
+          {
+            "terminal_id": "T03",
+            "urgency_weight": 60,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 10,
+            "current_unresolved_count": 10,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T03-006",
+              "SH-T03-007",
+              "SH-T03-008",
+              "SH-T03-009",
+              "SH-T03-010",
+              "SH-T03-011",
+              "SH-T03-012",
+              "SH-T03-013",
+              "SH-T03-014",
+              "SH-T03-015"
+            ],
+            "deferred_bytes": 731333
+          },
+          {
+            "terminal_id": "T05",
+            "urgency_weight": 50,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 7,
+            "current_unresolved_count": 7,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T05-006",
+              "SH-T05-007",
+              "SH-T05-008",
+              "SH-T05-009",
+              "SH-T05-010",
+              "SH-T05-011",
+              "SH-T05-012"
+            ],
+            "deferred_bytes": 727671
+          },
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 12,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T06-005",
+              "SH-T06-006",
+              "SH-T06-007",
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ],
+            "deferred_bytes": 870990
+          }
+        ]
+      }
+    },
+    {
+      "batch_seq": 3,
+      "batch_id": "B-0003",
+      "logical_start": 2.0,
+      "logical_end": 3.0,
+      "terminal_ids": [
+        "T01",
+        "T03"
+      ],
+      "shard_ids": [
+        "SH-T01-007",
+        "SH-T01-008",
+        "SH-T01-009",
+        "SH-T01-010",
+        "SH-T01-011",
+        "SH-T01-012",
+        "SH-T01-013",
+        "SH-T03-006",
+        "SH-T03-007"
+      ],
+      "shard_count": 9,
+      "bandwidth_requested_bytes": 675689,
+      "bandwidth_bytes": 675689,
+      "budget_split": false,
+      "rate_limit_bps": 675689,
+      "terminal_rates_bps": {
+        "T01": 576841,
+        "T03": 98848
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "active_priority_order": [
+          "T01",
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T01",
+          "T03"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 675689,
+        "bandwidth_batch_shard_ids": [
+          "SH-T01-007",
+          "SH-T01-008",
+          "SH-T01-009",
+          "SH-T01-010",
+          "SH-T01-011",
+          "SH-T01-012",
+          "SH-T01-013",
+          "SH-T03-006",
+          "SH-T03-007"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=675689字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T01",
+            "urgency_weight": 80,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 8,
+            "current_unresolved_count": 7,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T01-007",
+              "SH-T01-008",
+              "SH-T01-009",
+              "SH-T01-010",
+              "SH-T01-011",
+              "SH-T01-012",
+              "SH-T01-013"
+            ],
+            "entered_bytes": 576841,
+            "assigned_rate_bps": 576841,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 7 个未修复分片按序号升序进入本批，合计 576841 字节。"
+          },
+          {
+            "terminal_id": "T03",
+            "urgency_weight": 60,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 10,
+            "current_unresolved_count": 10,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T03-006",
+              "SH-T03-007"
+            ],
+            "entered_bytes": 98848,
+            "assigned_rate_bps": 98848,
+            "decision": "PARTIALLY_ENTERED_BANDWIDTH_SPLIT",
+            "reason": "本批已装入该终端 2/10 片；剩余分片受单批带宽上限 850000 字节截断，进入后续批次。",
+            "deferred_shard_ids": [
+              "SH-T03-008",
+              "SH-T03-009",
+              "SH-T03-010",
+              "SH-T03-011",
+              "SH-T03-012",
+              "SH-T03-013",
+              "SH-T03-014",
+              "SH-T03-015"
+            ]
+          },
+          {
+            "terminal_id": "T05",
+            "urgency_weight": 50,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 7,
+            "current_unresolved_count": 7,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T05-006",
+              "SH-T05-007",
+              "SH-T05-008",
+              "SH-T05-009",
+              "SH-T05-010",
+              "SH-T05-011",
+              "SH-T05-012"
+            ],
+            "deferred_bytes": 727671
+          },
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 12,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T06-005",
+              "SH-T06-006",
+              "SH-T06-007",
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ],
+            "deferred_bytes": 870990
+          }
+        ]
+      }
+    },
+    {
+      "batch_seq": 4,
+      "batch_id": "B-0004",
+      "logical_start": 3.0,
+      "logical_end": 4.0,
+      "terminal_ids": [
+        "T03",
+        "T05"
+      ],
+      "shard_ids": [
+        "SH-T03-008",
+        "SH-T03-009",
+        "SH-T03-010",
+        "SH-T03-011",
+        "SH-T03-012",
+        "SH-T03-013",
+        "SH-T03-014",
+        "SH-T03-015",
+        "SH-T05-006",
+        "SH-T05-007"
+      ],
+      "shard_count": 10,
+      "bandwidth_requested_bytes": 824574,
+      "bandwidth_bytes": 824574,
+      "budget_split": false,
+      "rate_limit_bps": 824574,
+      "terminal_rates_bps": {
+        "T03": 632485,
+        "T05": 192089
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "active_priority_order": [
+          "T03",
+          "T05",
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T03",
+          "T05"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 824574,
+        "bandwidth_batch_shard_ids": [
+          "SH-T03-008",
+          "SH-T03-009",
+          "SH-T03-010",
+          "SH-T03-011",
+          "SH-T03-012",
+          "SH-T03-013",
+          "SH-T03-014",
+          "SH-T03-015",
+          "SH-T05-006",
+          "SH-T05-007"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=824574字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T03",
+            "urgency_weight": 60,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 10,
+            "current_unresolved_count": 8,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T03-008",
+              "SH-T03-009",
+              "SH-T03-010",
+              "SH-T03-011",
+              "SH-T03-012",
+              "SH-T03-013",
+              "SH-T03-014",
+              "SH-T03-015"
+            ],
+            "entered_bytes": 632485,
+            "assigned_rate_bps": 632485,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 8 个未修复分片按序号升序进入本批，合计 632485 字节。"
+          },
+          {
+            "terminal_id": "T05",
+            "urgency_weight": 50,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 7,
+            "current_unresolved_count": 7,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T05-006",
+              "SH-T05-007"
+            ],
+            "entered_bytes": 192089,
+            "assigned_rate_bps": 192089,
+            "decision": "PARTIALLY_ENTERED_BANDWIDTH_SPLIT",
+            "reason": "本批已装入该终端 2/7 片；剩余分片受单批带宽上限 850000 字节截断，进入后续批次。",
+            "deferred_shard_ids": [
+              "SH-T05-008",
+              "SH-T05-009",
+              "SH-T05-010",
+              "SH-T05-011",
+              "SH-T05-012"
+            ]
+          },
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 12,
+            "online": true,
+            "entered_shard_ids": [],
+            "entered_bytes": 0,
+            "assigned_rate_bps": 0,
+            "decision": "DEFERRED_BANDWIDTH",
+            "reason": "更高优先级终端已填满单批带宽上限 850000 字节；该终端在后续批次按同一顺序进入。",
+            "deferred_shard_ids": [
+              "SH-T06-005",
+              "SH-T06-006",
+              "SH-T06-007",
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ],
+            "deferred_bytes": 870990
+          }
+        ]
+      }
+    },
+    {
+      "batch_seq": 5,
+      "batch_id": "B-0005",
+      "logical_start": 4.0,
+      "logical_end": 5.0,
+      "terminal_ids": [
+        "T05",
+        "T06"
+      ],
+      "shard_ids": [
+        "SH-T05-008",
+        "SH-T05-009",
+        "SH-T05-010",
+        "SH-T05-011",
+        "SH-T05-012",
+        "SH-T06-005",
+        "SH-T06-006",
+        "SH-T06-007"
+      ],
+      "shard_count": 8,
+      "bandwidth_requested_bytes": 737272,
+      "bandwidth_bytes": 737272,
+      "budget_split": false,
+      "rate_limit_bps": 737272,
+      "terminal_rates_bps": {
+        "T05": 535582,
+        "T06": 201690
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T05",
+          "T06"
+        ],
+        "active_priority_order": [
+          "T05",
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T05",
+          "T06"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 737272,
+        "bandwidth_batch_shard_ids": [
+          "SH-T05-008",
+          "SH-T05-009",
+          "SH-T05-010",
+          "SH-T05-011",
+          "SH-T05-012",
+          "SH-T06-005",
+          "SH-T06-006",
+          "SH-T06-007"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=737272字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T05",
+            "urgency_weight": 50,
+            "lag_level": "L3_HIGH",
+            "initial_lag_count": 7,
+            "current_unresolved_count": 5,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T05-008",
+              "SH-T05-009",
+              "SH-T05-010",
+              "SH-T05-011",
+              "SH-T05-012"
+            ],
+            "entered_bytes": 535582,
+            "assigned_rate_bps": 535582,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 5 个未修复分片按序号升序进入本批，合计 535582 字节。"
+          },
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 12,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T06-005",
+              "SH-T06-006",
+              "SH-T06-007"
+            ],
+            "entered_bytes": 201690,
+            "assigned_rate_bps": 201690,
+            "decision": "PARTIALLY_ENTERED_BANDWIDTH_SPLIT",
+            "reason": "本批已装入该终端 3/12 片；剩余分片受单批带宽上限 850000 字节截断，进入后续批次。",
+            "deferred_shard_ids": [
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batch_seq": 6,
+      "batch_id": "B-0006",
+      "logical_start": 5.0,
+      "logical_end": 6.0,
+      "terminal_ids": [
+        "T06"
+      ],
+      "shard_ids": [
+        "SH-T06-008",
+        "SH-T06-009",
+        "SH-T06-010",
+        "SH-T06-011",
+        "SH-T06-012",
+        "SH-T06-013",
+        "SH-T06-014",
+        "SH-T06-015",
+        "SH-T06-016"
+      ],
+      "shard_count": 9,
+      "bandwidth_requested_bytes": 669300,
+      "bandwidth_bytes": 669300,
+      "budget_split": false,
+      "rate_limit_bps": 669300,
+      "terminal_rates_bps": {
+        "T06": 669300
+      },
+      "decision": {
+        "ordering_rule": "urgency_weight DESC, lag_count DESC, lag_level_rank DESC, terminal_id ASC",
+        "priority_order_all_unresolved": [
+          "T06"
+        ],
+        "active_priority_order": [
+          "T06"
+        ],
+        "selected_terminal_order": [
+          "T06"
+        ],
+        "bandwidth_cap_bytes": 850000,
+        "bandwidth_requested_bytes": 669300,
+        "bandwidth_batch_shard_ids": [
+          "SH-T06-008",
+          "SH-T06-009",
+          "SH-T06-010",
+          "SH-T06-011",
+          "SH-T06-012",
+          "SH-T06-013",
+          "SH-T06-014",
+          "SH-T06-015",
+          "SH-T06-016"
+        ],
+        "budget_available_before_bytes": 1000000000000000000000000000000,
+        "budget_split": false,
+        "split_deferred_bytes": 0,
+        "basis": "排序键=紧迫度权重降序、同权重落后分片数降序、落后等级降序、终端编号升序；本批带宽上限=850000字节，候选带宽批=669300字节；规划时预算可用=1000000000000000000000000000000字节；选择顺序=全局优先级前缀；先带宽截断，再预算截断；分片内按提交逻辑序号升序",
+        "admission_decisions": [
+          {
+            "terminal_id": "T06",
+            "urgency_weight": 30,
+            "lag_level": "L4_CRITICAL",
+            "initial_lag_count": 12,
+            "current_unresolved_count": 9,
+            "online": true,
+            "entered_shard_ids": [
+              "SH-T06-008",
+              "SH-T06-009",
+              "SH-T06-010",
+              "SH-T06-011",
+              "SH-T06-012",
+              "SH-T06-013",
+              "SH-T06-014",
+              "SH-T06-015",
+              "SH-T06-016"
+            ],
+            "entered_bytes": 669300,
+            "assigned_rate_bps": 669300,
+            "decision": "ENTERED_FULL",
+            "reason": "该终端全部 9 个未修复分片按序号升序进入本批，合计 669300 字节。"
+          }
+        ]
+      }
+    }
+  ],
+  "note": "该视图先满足单批带宽；运行命令再叠加源站预算、事件、重试与摘要核对。"
+}

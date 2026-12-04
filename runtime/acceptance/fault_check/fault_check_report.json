@@ -1,0 +1,113 @@
+{
+  "report": "fault_injection_check",
+  "base_dir": "/home/liang/feedback/uid42a8691e-default-910/runtime/acceptance/fault_check",
+  "passed_count": 6,
+  "total_count": 6,
+  "all_passed": true,
+  "cases": [
+    {
+      "case": "truncate_checkpoint",
+      "expected_code": "E_CHECKPOINT_TRUNCATED",
+      "passed": true,
+      "observed_code": "E_CHECKPOINT_TRUNCATED",
+      "message": "检查点已截断或 JSON 损坏: Expecting value（行 1）",
+      "details": {
+        "path": "/home/liang/feedback/uid42a8691e-default-910/runtime/acceptance/fault_check/checkpoints/truncated.json",
+        "line": 1,
+        "column": 111
+      }
+    },
+    {
+      "case": "version_mismatch_snapshot",
+      "expected_code": "E_CHECKPOINT_VERSION_MISMATCH",
+      "passed": true,
+      "observed_code": "E_CHECKPOINT_VERSION_MISMATCH",
+      "message": "检查点版本不匹配，必须整段重算，不能复用旧状态",
+      "details": {
+        "path": "/home/liang/feedback/uid42a8691e-default-910/runtime/acceptance/fault_check/checkpoints/version-mismatch.json",
+        "expected_checkpoint_version": "rb-checkpoint/1",
+        "actual_checkpoint_version": "rb-checkpoint/old",
+        "expected_schema_version": 1,
+        "actual_schema_version": 0
+      }
+    },
+    {
+      "case": "over_limit_budget",
+      "expected_code": "E_BUDGET_OVER_LIMIT",
+      "passed": true,
+      "observed_code": "E_BUDGET_OVER_LIMIT",
+      "message": "批次 B-FAULT-0001 冻结后超过源站读取预算上限",
+      "details": {
+        "batch_id": "B-FAULT-0001",
+        "requested_freeze": 101,
+        "cap": 100,
+        "consumed": 0,
+        "frozen": 0,
+        "available": 100,
+        "would_be_used": 101
+      }
+    },
+    {
+      "case": "dependency_cycle",
+      "expected_code": "E_DEPENDENCY_CYCLE",
+      "passed": true,
+      "observed_code": "E_DEPENDENCY_CYCLE",
+      "message": "检测到终端回填依赖成环: TC1 -> TC2 -> TC1",
+      "details": {
+        "cycle_path": [
+          "TC1",
+          "TC2",
+          "TC1"
+        ],
+        "edge_count": 2
+      }
+    },
+    {
+      "case": "duplicate_shard_manifest",
+      "expected_code": "E_MANIFEST_DUPLICATE_SHARD",
+      "passed": true,
+      "observed_code": "E_MANIFEST_DUPLICATE_SHARD",
+      "message": "重复分片标识 SH-DUP：内核拒绝静默覆盖已有索引",
+      "details": {
+        "shard_id": "SH-DUP",
+        "first_terminal_id": "T1",
+        "duplicate_terminal_id": "T2",
+        "first_commit_seq": 1,
+        "duplicate_commit_seq": 2,
+        "manifest_index": 2,
+        "parsed_entries": [
+          {
+            "shard_id": "SH-DUP",
+            "terminal_id": "T1",
+            "category": "image",
+            "bytes": 10,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "commit_seq": 1
+          },
+          {
+            "shard_id": "SH-DUP",
+            "terminal_id": "T2",
+            "category": "image",
+            "bytes": 11,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "commit_seq": 2
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid_digest_length",
+      "expected_code": "E_DIGEST_LENGTH_INVALID",
+      "passed": true,
+      "observed_code": "E_DIGEST_LENGTH_INVALID",
+      "message": "分片 SH-BAD 的摘要长度非法：期望 64 个十六进制字符，实际 5",
+      "details": {
+        "shard_id": "SH-BAD",
+        "expected_length": 64,
+        "actual_length": 5,
+        "parsed_entries": []
+      }
+    }
+  ],
+  "sample_data_modified": false
+}
