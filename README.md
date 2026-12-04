@@ -17,3 +17,58 @@
 
 验收：
 逐照片核对分级与缺口集合、损坏区间与预算约束下的批次顺序，并验证中断续做和增量全量重算结果一致。
+
+---
+
+## 使用说明
+
+### 环境
+
+- Python 3（标准库 `sqlite3`）与 NumPy，全部输入来自仓库内生成的样本文件，离线运行。
+
+### 生成样本
+
+```bash
+python3 generate_samples.py --outdir samples
+```
+
+固定种子产出：`ledger.json`（照片台账）、`copies.json`（副本放置清单）、
+`events.json`（校验事件序列）、`events_extra.json`（续做期间到达的增量事件）、
+`truth.json`（副本可用性真值）。
+
+### 命令行入口
+
+```bash
+# 全量规划：输出 classification / intervals / batches / gaps 四份 JSON
+python3 -m recovery.cli plan \
+    --ledger samples/ledger.json --copies samples/copies.json \
+    --events samples/events.json --budget 2000000000 \
+    --outdir out --db out/state.db
+
+# 按批次提交执行进度（可中断）
+python3 -m recovery.cli commit --db out/state.db --batch 1
+
+# 中断续做：应用新事件、更新介质健康状态后重算剩余计划
+python3 -m recovery.cli resume \
+    --ledger samples/ledger.json --copies samples/copies.json \
+    --events samples/events.json --budget 2000000000 \
+    --outdir out --db out/state.db --new-events samples/events_extra.json
+
+# 独立复算：与主流程比对，并核对增量/全量重算一致性
+python3 -m recovery.cli recheck \
+    --ledger samples/ledger.json --copies samples/copies.json \
+    --events samples/events.json --new-events samples/events_extra.json \
+    --outdir out
+```
+
+参数缺失或文件不存在时，向 stderr 写入 `{"error": "E_INPUT", ...}` JSON 行并以
+非零码退出；成功退出码为 0。
+
+### 验收
+
+```bash
+./run_acceptance.sh
+```
+
+逐照片核对分级与缺口集合、损坏区间、预算约束下的批次顺序，并验证中断续做
+与增量/全量重算结果一致。
