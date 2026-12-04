@@ -1,0 +1,363 @@
+{
+  "workdir": "data/demo",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "numpy": "2.5.5"
+  },
+  "generation": {
+    "path": "data/demo/catalog/archive_catalog.txt",
+    "seed": 20261204,
+    "record_count": 12000,
+    "byte_size": 421647,
+    "sha256": "e345fbd11e12c89a073282ac63cb58ff956934226a232b9e5abb73a7bf062c75",
+    "config": {
+      "id_start": 1,
+      "id_width": 6,
+      "include_header": true,
+      "max_terms": 4,
+      "min_terms": 1,
+      "record_count": 12000,
+      "security_weights": {
+        "confidential": 0.06,
+        "internal": 0.25,
+        "public": 0.55,
+        "secret": 0.12,
+        "top_secret": 0.02
+      },
+      "seed": 20261204,
+      "term_weights": null,
+      "terms": [
+        "经济",
+        "合同",
+        "人事",
+        "财务",
+        "基建",
+        "司法",
+        "民生",
+        "教育",
+        "医疗",
+        "交通",
+        "能源",
+        "档案"
+      ],
+      "year_max": 2024,
+      "year_min": 1985,
+      "year_mode": "ordered"
+    }
+  },
+  "reproducible_byte_identical": true,
+  "catalog": {
+    "valid_records": 12000,
+    "invalid_entries": 0,
+    "terms": 12,
+    "invalid_reason_counts": {},
+    "term_statistics_json": "data/demo/catalog/term_statistics.json"
+  },
+  "dirty_sample": {
+    "path": "data/demo/samples/catalog_invalid_sample.txt",
+    "valid_records": 3,
+    "invalid_entries": 7,
+    "invalid_reason_counts": {
+      "bad_archive_id": 1,
+      "duplicate_conflict": 2,
+      "invalid_security": 1,
+      "missing_archive_id": 1,
+      "year_out_of_range": 2
+    },
+    "invalid_lines": [
+      {
+        "line_no": 6,
+        "archive_no": null,
+        "terms": [
+          "财务"
+        ],
+        "reasons": [
+          "missing_archive_id"
+        ]
+      },
+      {
+        "line_no": 7,
+        "archive_no": "100003",
+        "terms": [
+          "财务"
+        ],
+        "reasons": [
+          "year_out_of_range"
+        ]
+      },
+      {
+        "line_no": 9,
+        "archive_no": "100005",
+        "terms": [
+          "司法"
+        ],
+        "reasons": [
+          "invalid_security"
+        ]
+      },
+      {
+        "line_no": 12,
+        "archive_no": "not-an-id",
+        "terms": [
+          "医疗"
+        ],
+        "reasons": [
+          "bad_archive_id"
+        ]
+      },
+      {
+        "line_no": 13,
+        "archive_no": "100007",
+        "terms": [
+          "交通"
+        ],
+        "reasons": [
+          "year_out_of_range"
+        ]
+      },
+      {
+        "line_no": 10,
+        "archive_no": "100006",
+        "terms": [
+          "教育"
+        ],
+        "reasons": [
+          "duplicate_conflict"
+        ]
+      },
+      {
+        "line_no": 11,
+        "archive_no": "100006",
+        "terms": [
+          "医疗",
+          "教育"
+        ],
+        "reasons": [
+          "duplicate_conflict"
+        ]
+      }
+    ]
+  },
+  "index": {
+    "index_dir": "data/demo/index",
+    "term_count": 12,
+    "block_count": 867,
+    "comp_total_bytes": 28447,
+    "raw_total_bytes": 110368,
+    "accounting_csv": "data/demo/index/block_accounting.csv",
+    "deep_validation_code": "OK",
+    "block_size": 32
+  },
+  "queries": [
+    {
+      "query_id": "Q01-经济合同-年份窗口",
+      "terms": [
+        "经济",
+        "合同"
+      ],
+      "year_window": [
+        2000,
+        2010
+      ],
+      "levels": [
+        "public"
+      ],
+      "combine": "intersect",
+      "hits": 53,
+      "jump_hits": 53,
+      "reference_hits": 53,
+      "blocks_decompressed": 41,
+      "blocks_total": 145,
+      "ratio": 0.282759,
+      "compressed_bytes": 1353,
+      "skipped_blocks": 104,
+      "consistent": true
+    },
+    {
+      "query_id": "Q02-人事-近年公开内部",
+      "terms": [
+        "人事"
+      ],
+      "year_window": [
+        2015,
+        2024
+      ],
+      "levels": [
+        "public",
+        "internal"
+      ],
+      "combine": "intersect",
+      "hits": 477,
+      "jump_hits": 477,
+      "reference_hits": 477,
+      "blocks_decompressed": 19,
+      "blocks_total": 71,
+      "ratio": 0.267606,
+      "compressed_bytes": 615,
+      "skipped_blocks": 52,
+      "consistent": true
+    },
+    {
+      "query_id": "Q03-基建交通-早年并集",
+      "terms": [
+        "基建",
+        "交通"
+      ],
+      "year_window": [
+        1990,
+        2005
+      ],
+      "levels": [
+        "public"
+      ],
+      "combine": "union",
+      "hits": 926,
+      "jump_hits": 926,
+      "reference_hits": 926,
+      "blocks_decompressed": 60,
+      "blocks_total": 145,
+      "ratio": 0.413793,
+      "compressed_bytes": 1980,
+      "skipped_blocks": 85,
+      "consistent": true
+    },
+    {
+      "query_id": "Q04-医疗-档案号区间跳跃",
+      "terms": [
+        "医疗"
+      ],
+      "year_window": [
+        1985,
+        2024
+      ],
+      "levels": [
+        "public"
+      ],
+      "combine": "intersect",
+      "hits": 303,
+      "jump_hits": 303,
+      "reference_hits": 303,
+      "blocks_decompressed": 19,
+      "blocks_total": 72,
+      "ratio": 0.263889,
+      "compressed_bytes": 627,
+      "skipped_blocks": 53,
+      "consistent": true
+    },
+    {
+      "query_id": "Q05-教育民生司法-三词交集",
+      "terms": [
+        "教育",
+        "民生",
+        "司法"
+      ],
+      "year_window": [
+        2005,
+        2015
+      ],
+      "levels": [
+        "public"
+      ],
+      "combine": "intersect",
+      "hits": 9,
+      "jump_hits": 9,
+      "reference_hits": 9,
+      "blocks_decompressed": 63,
+      "blocks_total": 213,
+      "ratio": 0.295775,
+      "compressed_bytes": 2079,
+      "skipped_blocks": 150,
+      "consistent": true
+    },
+    {
+      "query_id": "Q06-能源财务-全密级并集",
+      "terms": [
+        "能源",
+        "财务"
+      ],
+      "year_window": [
+        1985,
+        2024
+      ],
+      "levels": [
+        "public",
+        "internal",
+        "secret",
+        "confidential",
+        "top_secret"
+      ],
+      "combine": "union",
+      "hits": 4362,
+      "jump_hits": 4362,
+      "reference_hits": 4362,
+      "blocks_decompressed": 149,
+      "blocks_total": 149,
+      "ratio": 1.0,
+      "compressed_bytes": 4872,
+      "skipped_blocks": 0,
+      "consistent": true
+    }
+  ],
+  "handcheck": {
+    "total": 11,
+    "all_match": true,
+    "report": "data/demo/jump_handcheck.md"
+  },
+  "drills": {
+    "jump_corruption": {
+      "name": "jump_table_max_tamper",
+      "index_dir": "data/demo/corrupt_jump_index",
+      "term": "经济",
+      "block_index": 36,
+      "block_id": "term_00009:b00036",
+      "true_block_range": [
+        6200,
+        6381
+      ],
+      "e_index_code": "E_INDEX",
+      "consistency_status": "mismatch",
+      "category": "jump_range_error",
+      "first_diff_doc": 6200,
+      "diagnosis_block": 36,
+      "diagnosis_category": "jump_range_error",
+      "fallback": true,
+      "jump_hit_count": 0,
+      "reference_hit_count": 32,
+      "ledger_seq": 7,
+      "passed": true
+    },
+    "decode_corruption": {
+      "name": "compressed_frame_byte_flip",
+      "index_dir": "data/demo/corrupt_decode_index",
+      "term": "医疗",
+      "block_index": 2,
+      "block_id": "term_00002:b00002",
+      "true_block_range": [
+        271,
+        444
+      ],
+      "corrupt_byte_position": 66,
+      "deep_check_code": "E_DECODE",
+      "consistency_status": "mismatch",
+      "category": "decode_error",
+      "first_diff_doc": 271,
+      "diagnosis_block": 2,
+      "diagnosis_category": "decode_error",
+      "fallback": true,
+      "jump_hit_count": 0,
+      "reference_hit_count": 32,
+      "ledger_seq": 8,
+      "passed": true
+    }
+  },
+  "reports": {
+    "query_report_json": "data/demo/reports/query_report.json",
+    "query_report_md": "data/demo/reports/query_report.md",
+    "term_summary_csv": "data/demo/reports/term_summary.csv",
+    "term_summary_md": "data/demo/reports/term_summary.md",
+    "entry_count": 8,
+    "term_count": 11
+  },
+  "ledger": "data/demo/ledger/access_ledger.jsonl"
+}
