@@ -1,0 +1,365 @@
+{
+  "schema": "luxeval.change/v1",
+  "change_id": "CHG-NIGHT-20261205-01",
+  "title": "新布展调光方案夜间批量下发风险排演样本",
+  "change_type": "dimming_reparam",
+  "seed": 20261205,
+  "issued_at_tick": 3600,
+  "time_unit": "logical_tick",
+  "targets": [
+    {
+      "kind": "terminal",
+      "terminal_id": "LT-A-CTRL",
+      "from_version": "v7",
+      "to_version": "v8",
+      "change_type": "controller_param"
+    },
+    {
+      "kind": "terminal",
+      "terminal_id": "LT-B00",
+      "from_version": "v4",
+      "to_version": "v5",
+      "change_type": "controller_param"
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_A1",
+      "from_version": "v12",
+      "to_version": "v13",
+      "level_ratio": 0.6
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_A2",
+      "from_version": "v08",
+      "to_version": "v09",
+      "level_ratio": 1.25
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_B1",
+      "from_version": "v20",
+      "to_version": "v21",
+      "level_ratio": 0.55
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_B2",
+      "from_version": "v11",
+      "to_version": "v12",
+      "level_ratio": 0.85
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_C1",
+      "from_version": "v05",
+      "to_version": "v06",
+      "level_ratio": 1.1
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_C2",
+      "from_version": "v03",
+      "to_version": "v04",
+      "level_ratio": 0.92
+    },
+    {
+      "kind": "channel",
+      "channel_id": "CH_LEGACY",
+      "from_version": "v02",
+      "to_version": "v03",
+      "level_ratio": 0.4
+    }
+  ],
+  "policy": {
+    "state_horizon_tick": 8800,
+    "confirm_timeout_periods": 3,
+    "stale_after_periods": 2,
+    "risk": {
+      "breach_ratio": 0.08,
+      "amplitude_full_scale": 0.3,
+      "duration_full_ticks": 3600,
+      "high_score": 70.0,
+      "medium_score": 40.0
+    },
+    "approval": {
+      "high_risk_block_count": 3,
+      "high_risk_conditional_count": 1,
+      "hist_nonconfirm_high": 0.3,
+      "hist_dev_high": 0.3,
+      "hist_elevated_nonconfirm": 0.15,
+      "hist_elevated_dev": 0.2,
+      "rollback_intolerable_block": 1,
+      "watch_score_min": 20.0
+    },
+    "rollback": {
+      "confirm_timeout_ticks": 900,
+      "horizon_tick": 15600,
+      "tolerance_ratio": 0.05,
+      "step_alert_ratio": 0.08
+    }
+  },
+  "rollback_script": {
+    "script_id": "RB-NIGHT-20261205-01",
+    "description": "按中继依赖顺序的 15 步终端回滚剧本",
+    "steps": [
+      {
+        "step_no": 1,
+        "step_id": "RB1",
+        "at_tick": 12600,
+        "depends_on": [],
+        "title": "回滚 A 区控制中继 LT-A-CTRL 配置版本",
+        "bindings": [
+          {
+            "terminal_id": "LT-A-CTRL",
+            "channel_id": null,
+            "changed_version": "v8",
+            "baseline_version": "v7",
+            "restore_version": "v7"
+          }
+        ]
+      },
+      {
+        "step_no": 2,
+        "step_id": "RB2",
+        "at_tick": 12700,
+        "depends_on": [],
+        "title": "回滚沉浸厅总线中继 LT-B00 固件与 CH_B2 档位",
+        "bindings": [
+          {
+            "terminal_id": "LT-B00",
+            "channel_id": null,
+            "changed_version": "v5",
+            "baseline_version": "v4",
+            "restore_version": "v4"
+          },
+          {
+            "terminal_id": "LT-B00",
+            "channel_id": "CH_B2",
+            "changed_version": "v12",
+            "baseline_version": "v11",
+            "restore_version": "v11"
+          }
+        ]
+      },
+      {
+        "step_no": 3,
+        "step_id": "RB3",
+        "at_tick": 12900,
+        "depends_on": [
+          "RB1"
+        ],
+        "title": "回滚 LT-A01 / CH_A1 至 v12",
+        "bindings": [
+          {
+            "terminal_id": "LT-A01",
+            "channel_id": "CH_A1",
+            "changed_version": "v13",
+            "baseline_version": "v12",
+            "restore_version": "v12"
+          }
+        ]
+      },
+      {
+        "step_no": 4,
+        "step_id": "RB4",
+        "at_tick": 13000,
+        "depends_on": [
+          "RB1"
+        ],
+        "title": "回滚 LT-A05 / CH_A1 至 v12",
+        "bindings": [
+          {
+            "terminal_id": "LT-A05",
+            "channel_id": "CH_A1",
+            "changed_version": "v13",
+            "baseline_version": "v12",
+            "restore_version": "v12"
+          }
+        ]
+      },
+      {
+        "step_no": 5,
+        "step_id": "RB5",
+        "at_tick": 13100,
+        "depends_on": [
+          "RB2"
+        ],
+        "title": "经已回滚中继回滚 LT-B03 / CH_B2 至 v11",
+        "bindings": [
+          {
+            "terminal_id": "LT-B03",
+            "channel_id": "CH_B2",
+            "changed_version": "v12",
+            "baseline_version": "v11",
+            "restore_version": "v11"
+          }
+        ]
+      },
+      {
+        "step_no": 6,
+        "step_id": "RB6",
+        "at_tick": 13200,
+        "depends_on": [],
+        "title": "回滚 LT-B01 / CH_B1 至 v20",
+        "bindings": [
+          {
+            "terminal_id": "LT-B01",
+            "channel_id": "CH_B1",
+            "changed_version": "v21",
+            "baseline_version": "v20",
+            "restore_version": "v20"
+          }
+        ]
+      },
+      {
+        "step_no": 7,
+        "step_id": "RB7",
+        "at_tick": 13300,
+        "depends_on": [],
+        "title": "回滚间接下游 LT-A06 / CH_AUX-A 至 v1",
+        "bindings": [
+          {
+            "terminal_id": "LT-A06",
+            "channel_id": "CH_AUX-A",
+            "changed_version": "v2",
+            "baseline_version": "v1",
+            "restore_version": "v1"
+          }
+        ]
+      },
+      {
+        "step_no": 8,
+        "step_id": "RB8",
+        "at_tick": 13400,
+        "depends_on": [
+          "RB6"
+        ],
+        "title": "回滚 LT-B02 / CH_B1 至 v20",
+        "bindings": [
+          {
+            "terminal_id": "LT-B02",
+            "channel_id": "CH_B1",
+            "changed_version": "v21",
+            "baseline_version": "v20",
+            "restore_version": "v20"
+          }
+        ]
+      },
+      {
+        "step_no": 9,
+        "step_id": "RB9",
+        "at_tick": 13500,
+        "depends_on": [],
+        "title": "回滚 LT-B04 / CH_B2 至 v11",
+        "bindings": [
+          {
+            "terminal_id": "LT-B04",
+            "channel_id": "CH_B2",
+            "changed_version": "v12",
+            "baseline_version": "v11",
+            "restore_version": "v11"
+          }
+        ]
+      },
+      {
+        "step_no": 10,
+        "step_id": "RB10",
+        "at_tick": 13600,
+        "depends_on": [],
+        "title": "回滚 LT-C01 / CH_C1 至 v05",
+        "bindings": [
+          {
+            "terminal_id": "LT-C01",
+            "channel_id": "CH_C1",
+            "changed_version": "v06",
+            "baseline_version": "v05",
+            "restore_version": "v05"
+          }
+        ]
+      },
+      {
+        "step_no": 11,
+        "step_id": "RB11",
+        "at_tick": 13700,
+        "depends_on": [],
+        "title": "回滚 LT-C02 / CH_C2 至 v03",
+        "bindings": [
+          {
+            "terminal_id": "LT-C02",
+            "channel_id": "CH_C2",
+            "changed_version": "v04",
+            "baseline_version": "v03",
+            "restore_version": "v03"
+          }
+        ]
+      },
+      {
+        "step_no": 12,
+        "step_id": "RB12",
+        "at_tick": 13800,
+        "depends_on": [],
+        "title": "回滚 LT-A03 / CH_A2 至 v08（前向已超时未生效）",
+        "bindings": [
+          {
+            "terminal_id": "LT-A03",
+            "channel_id": "CH_A2",
+            "changed_version": "v09",
+            "baseline_version": "v08",
+            "restore_version": "v08"
+          }
+        ]
+      },
+      {
+        "step_no": 13,
+        "step_id": "RB13",
+        "at_tick": 13900,
+        "depends_on": [],
+        "title": "回滚 LT-A04 / CH_A2 至 v08（评估时仍未确认）",
+        "bindings": [
+          {
+            "terminal_id": "LT-A04",
+            "channel_id": "CH_A2",
+            "changed_version": "v09",
+            "baseline_version": "v08",
+            "restore_version": "v08"
+          }
+        ]
+      },
+      {
+        "step_no": 14,
+        "step_id": "RB14",
+        "at_tick": 14000,
+        "depends_on": [
+          "RB1"
+        ],
+        "title": "回滚 LT-A02 / CH_A2 至 v08（无回滚确认，预期超时残留）",
+        "bindings": [
+          {
+            "terminal_id": "LT-A02",
+            "channel_id": "CH_A2",
+            "changed_version": "v09",
+            "baseline_version": "v08",
+            "restore_version": "v08"
+          }
+        ]
+      },
+      {
+        "step_no": 15,
+        "step_id": "RB15",
+        "at_tick": 14100,
+        "depends_on": [],
+        "title": "回滚 LT-LG01 / CH_LEGACY（通道已停用，预期通道不存在失败）",
+        "bindings": [
+          {
+            "terminal_id": "LT-LG01",
+            "channel_id": "CH_LEGACY",
+            "changed_version": "v03",
+            "baseline_version": "v02",
+            "restore_version": "v02"
+          }
+        ]
+      }
+    ]
+  }
+}
