@@ -1,0 +1,87 @@
+# 验收报告
+
+总体结果：通过
+
+- ✅ **reference LOD L0 matches Ply-01**：V=1089, T=2048, E=0.000000, bound=0.000
+- ✅ **reference LOD L1 matches Ply-01**：V=289, T=512, E=0.050504, bound=0.100
+- ✅ **reference LOD L2 matches Ply-01**：V=81, T=128, E=0.092955, bound=0.240
+- ✅ **reference LOD L3 matches Ply-01**：V=25, T=32, E=0.133527, bound=0.520
+- ✅ **reference LOD L4 matches Ply-01**：V=9, T=8, E=0.186091, bound=1.150
+- ✅ **reference LOD L0 matches Ply-02**：V=1089, T=2048, E=0.000000, bound=0.000
+- ✅ **reference LOD L1 matches Ply-02**：V=289, T=512, E=0.053574, bound=0.100
+- ✅ **reference LOD L2 matches Ply-02**：V=81, T=128, E=0.107927, bound=0.240
+- ✅ **reference LOD L3 matches Ply-02**：V=25, T=32, E=0.137305, bound=0.520
+- ✅ **reference LOD L4 matches Ply-02**：V=9, T=8, E=0.183551, bound=1.150
+- ✅ **reference LOD L0 matches Ply-03**：V=1089, T=2048, E=0.000000, bound=0.000
+- ✅ **reference LOD L1 matches Ply-03**：V=289, T=512, E=0.048224, bound=0.100
+- ✅ **reference LOD L2 matches Ply-03**：V=81, T=128, E=0.095730, bound=0.240
+- ✅ **reference LOD L3 matches Ply-03**：V=25, T=32, E=0.137174, bound=0.520
+- ✅ **reference LOD L4 matches Ply-03**：V=9, T=8, E=0.211142, bound=1.150
+- ✅ **reference LOD L0 matches Ply-04**：V=1089, T=2048, E=0.000000, bound=0.000
+- ✅ **reference LOD L1 matches Ply-04**：V=289, T=512, E=0.049494, bound=0.100
+- ✅ **reference LOD L2 matches Ply-04**：V=81, T=128, E=0.092205, bound=0.240
+- ✅ **reference LOD L3 matches Ply-04**：V=25, T=32, E=0.140303, bound=0.520
+- ✅ **reference LOD L4 matches Ply-04**：V=9, T=8, E=0.185572, bound=1.150
+- ✅ **reference LOD L0 matches Ply-05**：V=1089, T=2048, E=0.000000, bound=0.000
+- ✅ **reference LOD L1 matches Ply-05**：V=289, T=512, E=0.040496, bound=0.100
+- ✅ **reference LOD L2 matches Ply-05**：V=81, T=128, E=0.094021, bound=0.240
+- ✅ **reference LOD L3 matches Ply-05**：V=25, T=32, E=0.130807, bound=0.520
+- ✅ **reference LOD L4 matches Ply-05**：V=9, T=8, E=0.199541, bound=1.150
+- ✅ **fixed seed and marker count**：seed=20261205, markers=4
+- ✅ **snapshot integrity R1_strict_1px**：files=55, checksums verified
+- ✅ **analytic screen-error and selection recomputation R1_strict_1px**：16 frames x 5 layers independently recomputed
+- ✅ **snapshot integrity R2_balanced_2p5px**：files=61, checksums verified
+- ✅ **analytic screen-error and selection recomputation R2_balanced_2p5px**：16 frames x 5 layers independently recomputed
+- ✅ **snapshot integrity R3_smooth_5px**：files=61, checksums verified
+- ✅ **analytic screen-error and selection recomputation R3_smooth_5px**：16 frames x 5 layers independently recomputed
+- ✅ **damage coverage geometry DM-01**：layer=1, triangles=39, boundary_edges=19, radius=1.2
+- ✅ **damage forced L0 and highlight DM-01 R1_strict_1px frame004(near)**：damage=True, overlay_px=162641, contour_yellow_px=6675
+- ✅ **damage forced L0 and highlight DM-01 R1_strict_1px frame000(far)**：damage=True, overlay_px=7075, contour_yellow_px=2060
+- ✅ **damage forced L0 and highlight DM-01 R2_balanced_2p5px frame004(near)**：damage=True, overlay_px=162641, contour_yellow_px=6675
+- ✅ **damage forced L0 and highlight DM-01 R2_balanced_2p5px frame000(far)**：damage=True, overlay_px=7075, contour_yellow_px=2075
+- ✅ **damage forced L0 and highlight DM-01 R3_smooth_5px frame004(near)**：damage=True, overlay_px=162641, contour_yellow_px=6675
+- ✅ **damage forced L0 and highlight DM-01 R3_smooth_5px frame000(far)**：damage=True, overlay_px=7075, contour_yellow_px=2075
+- ✅ **damage coverage geometry DM-02**：layer=2, triangles=45, boundary_edges=21, radius=1.35
+- ✅ **damage forced L0 and highlight DM-02 R1_strict_1px frame008(near)**：damage=True, overlay_px=250581, contour_yellow_px=3094
+- ✅ **damage forced L0 and highlight DM-02 R1_strict_1px frame013(far)**：damage=True, overlay_px=7951, contour_yellow_px=2158
+- ✅ **damage forced L0 and highlight DM-02 R2_balanced_2p5px frame008(near)**：damage=True, overlay_px=250581, contour_yellow_px=3094
+- ✅ **damage forced L0 and highlight DM-02 R2_balanced_2p5px frame013(far)**：damage=True, overlay_px=7951, contour_yellow_px=2161
+- ✅ **damage forced L0 and highlight DM-02 R3_smooth_5px frame008(near)**：damage=True, overlay_px=250581, contour_yellow_px=2946
+- ✅ **damage forced L0 and highlight DM-02 R3_smooth_5px frame013(far)**：damage=True, overlay_px=7951, contour_yellow_px=2172
+- ✅ **damage coverage geometry DM-03**：layer=3, triangles=29, boundary_edges=15, radius=1.1
+- ✅ **damage forced L0 and highlight DM-03 R1_strict_1px frame010(near)**：damage=True, overlay_px=102747, contour_yellow_px=6447
+- ✅ **damage forced L0 and highlight DM-03 R1_strict_1px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1874
+- ✅ **damage forced L0 and highlight DM-03 R2_balanced_2p5px frame010(near)**：damage=True, overlay_px=102747, contour_yellow_px=6447
+- ✅ **damage forced L0 and highlight DM-03 R2_balanced_2p5px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1896
+- ✅ **damage forced L0 and highlight DM-03 R3_smooth_5px frame010(near)**：damage=True, overlay_px=102747, contour_yellow_px=6459
+- ✅ **damage forced L0 and highlight DM-03 R3_smooth_5px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1901
+- ✅ **damage coverage geometry DM-04**：layer=0, triangles=40, boundary_edges=18, radius=1.25
+- ✅ **damage forced L0 and highlight DM-04 R1_strict_1px frame012(near)**：damage=True, overlay_px=203870, contour_yellow_px=6341
+- ✅ **damage forced L0 and highlight DM-04 R1_strict_1px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1874
+- ✅ **damage forced L0 and highlight DM-04 R2_balanced_2p5px frame012(near)**：damage=True, overlay_px=203870, contour_yellow_px=6341
+- ✅ **damage forced L0 and highlight DM-04 R2_balanced_2p5px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1896
+- ✅ **damage forced L0 and highlight DM-04 R3_smooth_5px frame012(near)**：damage=True, overlay_px=203870, contour_yellow_px=6341
+- ✅ **damage forced L0 and highlight DM-04 R3_smooth_5px frame014(far)**：damage=True, overlay_px=7544, contour_yellow_px=1901
+- ✅ **morph line interpolation R1_strict_1px f014 L4**：L0->L1, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R1_strict_1px f015 L4**：L1->L0, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f001 L4**：L2->L1, w=0.50, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f003 L4**：L1->L0, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f005 L4**：L0->L1, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f007 L4**：L1->L0, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f011 L4**：L0->L1, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f012 L4**：L1->L0, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f013 L4**：L0->L2, w=0.50, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R2_balanced_2p5px f015 L4**：L2->L1, w=0.50, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f002 L4**：L3->L1, w=0.65, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f005 L4**：L1->L2, w=0.65, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f006 L4**：L2->L1, w=0.65, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f008 L4**：L1->L0, w=0.65, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f009 L4**：L0->L1, w=0.65, vertices=1089, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f013 L4**：L1->L3, w=0.65, vertices=289, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f014 L4**：L3->L4, w=0.65, vertices=25, max_error=0.00e+00
+- ✅ **morph line interpolation R3_smooth_5px f015 L4**：L4->L3, w=0.65, vertices=25, max_error=0.00e+00
+- ✅ **actual sequence contains morph transitions**：events=18
+- ✅ **synthetic adjacent/non-adjacent morph correspondence**：max_error=0.00e+00, correspondence=289
+- ✅ **round comparison persisted**：rows=80, differences=15
+- ✅ **diagnostic HTML view**：path=output/diagnostic.html, bytes=696821
+- ✅ **snapshot directories are complete and non-overwriting**：round_dirs=['R2_balanced_2p5px', 'R1_strict_1px', 'R3_smooth_5px']
