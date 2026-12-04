@@ -1,0 +1,2832 @@
+{
+  "break_attributions": [
+    {
+      "affected_component": "C03.door",
+      "affected_entities": [
+        "C03",
+        "G02"
+      ],
+      "affected_entity": "C03",
+      "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+      "blocking_gates": [
+        "G02"
+      ],
+      "broken_edge": {
+        "dst": "C03.door",
+        "src": "C03.seal_sensor"
+      },
+      "code": "MISSING_PREREQUISITE",
+      "downgrade_action": "DISABLED",
+      "downstream_components": [
+        "C03.indicator",
+        "G02.gangway"
+      ],
+      "edge_id": "DEP-0008",
+      "involved_entities": [
+        "C03"
+      ],
+      "missing_prerequisite": "C03.seal_sensor"
+    },
+    {
+      "affected_entities": [
+        "C02",
+        "G02"
+      ],
+      "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+      "blocking_gates": [
+        "G02"
+      ],
+      "code": "CYCLE_DEPENDENCY",
+      "cycle_edges": [
+        {
+          "dst": "C02.door",
+          "edge_id": "DEP-0004",
+          "src": "C02.lock"
+        },
+        {
+          "dst": "C02.lock",
+          "edge_id": "DEP-0006",
+          "src": "C02.door"
+        }
+      ],
+      "cycle_id": "CYC-01",
+      "downgrade_action": "DISABLED",
+      "downstream_components": [
+        "C02.indicator",
+        "G02.ramp"
+      ],
+      "edge_ids": [
+        "DEP-0004",
+        "DEP-0006"
+      ],
+      "involved_entities": [
+        "C02"
+      ],
+      "nodes": [
+        "C02.door",
+        "C02.lock"
+      ]
+    }
+  ],
+  "dangling_sources": [
+    {
+      "blocking_gate": "G02",
+      "chain": [
+        {
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "kind": "shore_ramp",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "C02.door",
+          "kind": "cabin_door",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "cid": "C02.lock",
+          "kind": "door_lock",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "component": "G02.ramp",
+      "component_name": "侧舷口舷梯",
+      "conclusion": "登船口 G02 的接桥表现无法放下：依赖链命中循环依赖，环内组件已降级禁用",
+      "event_seq": 1,
+      "final_state": "blocked",
+      "gate_entity": "G02",
+      "gate_name": "2号登船口·侧舷口",
+      "kind": "shore_ramp",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "CYCLE_DEPENDENCY",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_gangway",
+          "kind": "gangway",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_gangway",
+      "component_name": "VIP 专用跳板",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 1,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "gangway",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_ramp",
+          "kind": "shore_ramp",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_ramp",
+      "component_name": "VIP 专用舷梯",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 1,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "shore_ramp",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权"
+    },
+    {
+      "blocking_gate": "G01",
+      "chain": [
+        {
+          "cid": "G01.ramp",
+          "edge_id": "DEP-0018",
+          "kind": "shore_ramp",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "G01.barrier",
+          "kind": "gate_barrier",
+          "reason_code": "AUTH_REVOKED",
+          "reason_label": "登船口授权未生效",
+          "state": "ineligible",
+          "state_label": "当前时刻不满足激活条件"
+        }
+      ],
+      "component": "G01.ramp",
+      "component_name": "岸侧舷梯",
+      "conclusion": "登船口 G01 授权未生效，挡杆/前置链路未启用，接桥被阻挡",
+      "event_seq": 2,
+      "final_state": "blocked",
+      "gate_entity": "G01",
+      "gate_name": "1号登船口·主栈桥口",
+      "kind": "shore_ramp",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "AUTH_REVOKED",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回"
+    },
+    {
+      "blocking_gate": "G02",
+      "chain": [
+        {
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "kind": "shore_ramp",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "C02.door",
+          "kind": "cabin_door",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "cid": "C02.lock",
+          "kind": "door_lock",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "component": "G02.ramp",
+      "component_name": "侧舷口舷梯",
+      "conclusion": "登船口 G02 的接桥表现无法放下：依赖链命中循环依赖，环内组件已降级禁用",
+      "event_seq": 2,
+      "final_state": "blocked",
+      "gate_entity": "G02",
+      "gate_name": "2号登船口·侧舷口",
+      "kind": "shore_ramp",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "CYCLE_DEPENDENCY",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_gangway",
+          "kind": "gangway",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_gangway",
+      "component_name": "VIP 专用跳板",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 2,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "gangway",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_ramp",
+          "kind": "shore_ramp",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_ramp",
+      "component_name": "VIP 专用舷梯",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 2,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "shore_ramp",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回"
+    },
+    {
+      "blocking_gate": "G01",
+      "chain": [
+        {
+          "cid": "G01.gangway",
+          "edge_id": "DEP-0016",
+          "kind": "gangway",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "G01.barrier",
+          "kind": "gate_barrier",
+          "reason_code": "AUTH_REVOKED",
+          "reason_label": "登船口授权未生效",
+          "state": "ineligible",
+          "state_label": "当前时刻不满足激活条件"
+        }
+      ],
+      "component": "G01.gangway",
+      "component_name": "固定旅客跳板",
+      "conclusion": "登船口 G01 授权未生效，挡杆/前置链路未启用，接桥被阻挡",
+      "event_seq": 3,
+      "final_state": "blocked",
+      "gate_entity": "G01",
+      "gate_name": "1号登船口·主栈桥口",
+      "kind": "gangway",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "AUTH_REVOKED",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露"
+    },
+    {
+      "blocking_gate": "G02",
+      "chain": [
+        {
+          "cid": "G02.gangway",
+          "edge_id": "DEP-0023",
+          "kind": "gangway",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "kind": "cabin_door",
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "cid": "C03.seal_sensor",
+          "kind": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "component": "G02.gangway",
+      "component_name": "侧舷口跳板",
+      "conclusion": "登船口 G02 的接桥表现悬空：依赖链存在缺失前置组件，断裂边已归因",
+      "event_seq": 3,
+      "final_state": "blocked",
+      "gate_entity": "G02",
+      "gate_name": "2号登船口·侧舷口",
+      "kind": "gangway",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "MISSING_PREREQUISITE",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_gangway",
+          "kind": "gangway",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_gangway",
+      "component_name": "VIP 专用跳板",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 3,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "gangway",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露"
+    },
+    {
+      "blocking_gate": "G03",
+      "chain": [
+        {
+          "cid": "G03.vip_ramp",
+          "kind": "shore_ramp",
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "component": "G03.vip_ramp",
+      "component_name": "VIP 专用舷梯",
+      "conclusion": "登船口 G03 的互斥组件优先级相同，裁决失败（E_CONFLICT），无接桥组件启用",
+      "event_seq": 3,
+      "final_state": "mutex_conflict",
+      "gate_entity": "G03",
+      "gate_name": "3号登船口·VIP专用口",
+      "kind": "shore_ramp",
+      "reason_code": "MUTEX_PRIORITY_TIE",
+      "root_code": "MUTEX_PRIORITY_TIE",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露"
+    },
+    {
+      "blocking_gate": "G02",
+      "chain": [
+        {
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "kind": "shore_ramp",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "cid": "C02.door",
+          "kind": "cabin_door",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "cid": "C02.lock",
+          "kind": "door_lock",
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "component": "G02.ramp",
+      "component_name": "侧舷口舷梯",
+      "conclusion": "登船口 G02 的接桥表现无法放下：依赖链命中循环依赖，环内组件已降级禁用",
+      "event_seq": 6,
+      "final_state": "blocked",
+      "gate_entity": "G02",
+      "gate_name": "2号登船口·侧舷口",
+      "kind": "shore_ramp",
+      "reason_code": "PREREQUISITE_NOT_ENABLED",
+      "root_code": "CYCLE_DEPENDENCY",
+      "tick_index": 7,
+      "tick_title": "复查复算：低潮下重新切换 C02/G02，循环依赖阻挡舷梯"
+    }
+  ],
+  "mutex_arbitrations": [
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": null,
+      "final_enabled": [],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 0,
+      "tick_title": "初始基线（事件发生前，所有切换关闭、授权收回）",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": null,
+      "final_enabled": [],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 0,
+      "tick_title": "初始基线（事件发生前，所有切换关闭、授权收回）",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": null,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 0,
+      "tick_title": "初始基线（事件发生前，所有切换关闭、授权收回）",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 0,
+      "final_enabled": [
+        "G01.gangway"
+      ],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "RESOLVED_PRIORITY",
+      "rule": "priority",
+      "tick_index": 1,
+      "tick_title": "首班靠泊：高潮位，G01 授权并切换 C01/G01",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G01.gangway"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 0,
+      "final_enabled": [],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 1,
+      "tick_title": "首班靠泊：高潮位，G01 授权并切换 C01/G01",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": 0,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 1,
+      "tick_title": "首班靠泊：高潮位，G01 授权并切换 C01/G01",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 1,
+      "final_enabled": [
+        "G01.ramp"
+      ],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "RESOLVED_PRIORITY",
+      "rule": "priority",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G01.ramp"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 1,
+      "final_enabled": [
+        "G02.ramp"
+      ],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "SINGLE_CANDIDATE",
+      "rule": "priority",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G02.ramp"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": "E_CONFLICT",
+      "conflicting_components": [
+        "G03.vip_gangway",
+        "G03.vip_ramp"
+      ],
+      "entity_id": "G03",
+      "event_seq": 1,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "E_CONFLICT",
+      "rule": "priority",
+      "tick_index": 2,
+      "tick_title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 2,
+      "final_enabled": [
+        "G01.ramp"
+      ],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "RESOLVED_PRIORITY",
+      "rule": "priority",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G01.ramp"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 2,
+      "final_enabled": [
+        "G02.ramp"
+      ],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "SINGLE_CANDIDATE",
+      "rule": "priority",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G02.ramp"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": "E_CONFLICT",
+      "conflicting_components": [
+        "G03.vip_gangway",
+        "G03.vip_ramp"
+      ],
+      "entity_id": "G03",
+      "event_seq": 2,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "E_CONFLICT",
+      "rule": "priority",
+      "tick_index": 3,
+      "tick_title": "授权撤销：G01、G03 登船口授权同时收回",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 3,
+      "final_enabled": [
+        "G01.gangway"
+      ],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "RESOLVED_PRIORITY",
+      "rule": "priority",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G01.gangway"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 3,
+      "final_enabled": [
+        "G02.gangway"
+      ],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "SINGLE_CANDIDATE",
+      "rule": "priority",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G02.gangway"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": "E_CONFLICT",
+      "conflicting_components": [
+        "G03.vip_gangway",
+        "G03.vip_ramp"
+      ],
+      "entity_id": "G03",
+      "event_seq": 3,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "E_CONFLICT",
+      "rule": "priority",
+      "tick_index": 4,
+      "tick_title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露",
+      "tide": "high",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 4,
+      "final_enabled": [
+        "G01.gangway"
+      ],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "RESOLVED_PRIORITY",
+      "rule": "priority",
+      "tick_index": 5,
+      "tick_title": "同刻多实体复位：转中潮，恢复 G01/G03 授权并关停 G02/G03、C02/C04",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G01.gangway"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 4,
+      "final_enabled": [],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 5,
+      "tick_title": "同刻多实体复位：转中潮，恢复 G01/G03 授权并关停 G02/G03、C02/C04",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": 4,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 5,
+      "tick_title": "同刻多实体复位：转中潮，恢复 G01/G03 授权并关停 G02/G03、C02/C04",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 5,
+      "final_enabled": [],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 6,
+      "tick_title": "收班：转低潮，关停 C01/G01 并撤销 G01 授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 5,
+      "final_enabled": [],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 6,
+      "tick_title": "收班：转低潮，关停 C01/G01 并撤销 G01 授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": 5,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 6,
+      "tick_title": "收班：转低潮，关停 C01/G01 并撤销 G01 授权",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 6,
+      "final_enabled": [],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 7,
+      "tick_title": "复查复算：低潮下重新切换 C02/G02，循环依赖阻挡舷梯",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": true,
+          "ineligible_reason": null,
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "TIDE_MISMATCH",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 6,
+      "final_enabled": [
+        "G02.ramp"
+      ],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "SINGLE_CANDIDATE",
+      "rule": "priority",
+      "tick_index": 7,
+      "tick_title": "复查复算：低潮下重新切换 C02/G02，循环依赖阻挡舷梯",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": "G02.ramp"
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": 6,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 7,
+      "tick_title": "复查复算：低潮下重新切换 C02/G02，循环依赖阻挡舷梯",
+      "tide": "low",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G01.gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "固定旅客跳板",
+          "priority": 10,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.ramp",
+          "cost": 4,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "岸侧舷梯",
+          "priority": 8,
+          "structural_defects": []
+        },
+        {
+          "cid": "G01.temp_bridge",
+          "cost": 2,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "应急临时跳板",
+          "priority": 3,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G01",
+      "event_seq": 7,
+      "final_enabled": [],
+      "group_id": "G01.bridge",
+      "group_name": "G01 接桥方式互斥组（固定跳板 / 舷梯 / 应急临时跳板）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 8,
+      "tick_title": "全部复位：中潮，所有切换关闭、授权收回",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G02.ramp",
+          "cost": 3,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口舷梯",
+          "priority": 6,
+          "structural_defects": []
+        },
+        {
+          "cid": "G02.gangway",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "侧舷口跳板",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G02",
+      "event_seq": 7,
+      "final_enabled": [],
+      "group_id": "G02.bridge",
+      "group_name": "G02 接桥方式互斥组（舷梯 / 跳板，按潮位择一）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 8,
+      "tick_title": "全部复位：中潮，所有切换关闭、授权收回",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    },
+    {
+      "candidates": [
+        {
+          "cid": "G03.vip_gangway",
+          "cost": 6,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用跳板",
+          "priority": 7,
+          "structural_defects": []
+        },
+        {
+          "cid": "G03.vip_ramp",
+          "cost": 5,
+          "eligible": false,
+          "ineligible_reason": "SWITCH_OFF",
+          "name": "VIP 专用舷梯",
+          "priority": 7,
+          "structural_defects": []
+        }
+      ],
+      "conflict_code": null,
+      "conflicting_components": [],
+      "entity_id": "G03",
+      "event_seq": 7,
+      "final_enabled": [],
+      "group_id": "G03.vip_bridge",
+      "group_name": "G03 VIP 接桥互斥组（VIP 跳板 / VIP 舷梯）",
+      "outcome": "IDLE",
+      "rule": "priority",
+      "tick_index": 8,
+      "tick_title": "全部复位：中潮，所有切换关闭、授权收回",
+      "tide": "mid",
+      "tie_policy": "E_CONFLICT",
+      "winner": null
+    }
+  ],
+  "schema": "ferry-dock-attribution/v1",
+  "seed": 20261205,
+  "tick_diagnostics": [
+    {
+      "blocked_components": [],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": false,
+          "G03": false
+        },
+        "switch": {
+          "C01": false,
+          "C02": false,
+          "C03": false,
+          "C04": false,
+          "G01": false,
+          "G02": false,
+          "G03": false
+        },
+        "tide": "mid",
+        "tide_cm": 121,
+        "tide_label": "中潮"
+      },
+      "disabled_components": [],
+      "event_seq": null,
+      "tick_index": 0,
+      "title": "初始基线（事件发生前，所有切换关闭、授权收回）"
+    },
+    {
+      "blocked_components": [],
+      "context": {
+        "auth": {
+          "G01": true,
+          "G02": false,
+          "G03": false
+        },
+        "switch": {
+          "C01": true,
+          "C02": false,
+          "C03": false,
+          "C04": false,
+          "G01": true,
+          "G02": false,
+          "G03": false
+        },
+        "tide": "high",
+        "tide_cm": 209,
+        "tide_label": "高潮"
+      },
+      "disabled_components": [],
+      "event_seq": 0,
+      "tick_index": 1,
+      "title": "首班靠泊：高潮位，G01 授权并切换 C01/G01"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C02.indicator",
+            "edge_id": "DEP-0005",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "C02.indicator",
+          "edge_id": "DEP-0005",
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G02.ramp",
+            "edge_id": "DEP-0025",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "entity_id": "G02",
+          "group_id": null,
+          "kind": "shore_ramp",
+          "name": "侧舷口舷梯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": true,
+          "G02": true,
+          "G03": true
+        },
+        "switch": {
+          "C01": true,
+          "C02": true,
+          "C03": true,
+          "C04": true,
+          "G01": true,
+          "G02": true,
+          "G03": true
+        },
+        "tide": "low",
+        "tide_cm": 25,
+        "tide_label": "低潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.door",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.lock",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "door_lock",
+          "name": "舱门电磁锁",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_gangway",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "gangway",
+          "name": "VIP 专用跳板",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_ramp",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "shore_ramp",
+          "name": "VIP 专用舷梯",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "event_seq": 1,
+      "tick_index": 2,
+      "title": "同刻多实体切换：低潮下 G02/G03 与 C02/C03/C04 同时切换并授权"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C02.indicator",
+            "edge_id": "DEP-0005",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "C02.indicator",
+          "edge_id": "DEP-0005",
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G01.ramp",
+            "edge_id": "DEP-0018",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G01.barrier"
+          },
+          "blocking_prerequisite": "G01.barrier",
+          "business_code": null,
+          "cid": "G01.ramp",
+          "edge_id": "DEP-0018",
+          "entity_id": "G01",
+          "group_id": null,
+          "kind": "shore_ramp",
+          "name": "岸侧舷梯",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G01.signal",
+            "edge_id": "DEP-0019",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G01.barrier"
+          },
+          "blocking_prerequisite": "G01.barrier",
+          "business_code": null,
+          "cid": "G01.signal",
+          "edge_id": "DEP-0019",
+          "entity_id": "G01",
+          "group_id": null,
+          "kind": "signal_light",
+          "name": "放行信号灯",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G02.ramp",
+            "edge_id": "DEP-0025",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "entity_id": "G02",
+          "group_id": null,
+          "kind": "shore_ramp",
+          "name": "侧舷口舷梯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G03.signal",
+            "edge_id": "DEP-0029",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G03.barrier"
+          },
+          "blocking_prerequisite": "G03.barrier",
+          "business_code": null,
+          "cid": "G03.signal",
+          "edge_id": "DEP-0029",
+          "entity_id": "G03",
+          "group_id": null,
+          "kind": "signal_light",
+          "name": "放行信号灯",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": true,
+          "G03": false
+        },
+        "switch": {
+          "C01": true,
+          "C02": true,
+          "C03": true,
+          "C04": true,
+          "G01": true,
+          "G02": true,
+          "G03": true
+        },
+        "tide": "low",
+        "tide_cm": 25,
+        "tide_label": "低潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.door",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.lock",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "door_lock",
+          "name": "舱门电磁锁",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_gangway",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "gangway",
+          "name": "VIP 专用跳板",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_ramp",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "shore_ramp",
+          "name": "VIP 专用舷梯",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "event_seq": 2,
+      "tick_index": 3,
+      "title": "授权撤销：G01、G03 登船口授权同时收回"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C02.indicator",
+            "edge_id": "DEP-0005",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "C02.indicator",
+          "edge_id": "DEP-0005",
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G01.gangway",
+            "edge_id": "DEP-0016",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G01.barrier"
+          },
+          "blocking_prerequisite": "G01.barrier",
+          "business_code": null,
+          "cid": "G01.gangway",
+          "edge_id": "DEP-0016",
+          "entity_id": "G01",
+          "group_id": null,
+          "kind": "gangway",
+          "name": "固定旅客跳板",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G01.signal",
+            "edge_id": "DEP-0019",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G01.barrier"
+          },
+          "blocking_prerequisite": "G01.barrier",
+          "business_code": null,
+          "cid": "G01.signal",
+          "edge_id": "DEP-0019",
+          "entity_id": "G01",
+          "group_id": null,
+          "kind": "signal_light",
+          "name": "放行信号灯",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G02.gangway",
+            "edge_id": "DEP-0023",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "G02.gangway",
+          "edge_id": "DEP-0023",
+          "entity_id": "G02",
+          "group_id": null,
+          "kind": "gangway",
+          "name": "侧舷口跳板",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G03.signal",
+            "edge_id": "DEP-0029",
+            "edge_status": "valid",
+            "prerequisite_basis": null,
+            "prerequisite_reason": "AUTH_REVOKED",
+            "prerequisite_state": "ineligible",
+            "src": "G03.barrier"
+          },
+          "blocking_prerequisite": "G03.barrier",
+          "business_code": null,
+          "cid": "G03.signal",
+          "edge_id": "DEP-0029",
+          "entity_id": "G03",
+          "group_id": null,
+          "kind": "signal_light",
+          "name": "放行信号灯",
+          "prerequisite_state": "ineligible",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": true,
+          "G03": false
+        },
+        "switch": {
+          "C01": true,
+          "C02": true,
+          "C03": true,
+          "C04": true,
+          "G01": true,
+          "G02": true,
+          "G03": true
+        },
+        "tide": "high",
+        "tide_cm": 209,
+        "tide_label": "高潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.door",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.lock",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "door_lock",
+          "name": "舱门电磁锁",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_gangway",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "gangway",
+          "name": "VIP 专用跳板",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        },
+        {
+          "basis": {
+            "code": "E_CONFLICT",
+            "conflicting_components": [
+              "G03.vip_gangway",
+              "G03.vip_ramp"
+            ],
+            "group_id": "G03.vip_bridge"
+          },
+          "blocking_prerequisite": null,
+          "business_code": "E_CONFLICT",
+          "cid": "G03.vip_ramp",
+          "edge_id": null,
+          "entity_id": "G03",
+          "group_id": "G03.vip_bridge",
+          "kind": "shore_ramp",
+          "name": "VIP 专用舷梯",
+          "prerequisite_state": null,
+          "reason_code": "MUTEX_PRIORITY_TIE",
+          "reason_label": "互斥组件优先级相同且无法裁决",
+          "state": "mutex_conflict",
+          "state_label": "互斥无法裁决(E_CONFLICT)"
+        }
+      ],
+      "event_seq": 3,
+      "tick_index": 4,
+      "title": "潮位转高：G02 跳板分支激活，缺失前置断裂暴露"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": true,
+          "G02": true,
+          "G03": true
+        },
+        "switch": {
+          "C01": true,
+          "C02": false,
+          "C03": true,
+          "C04": false,
+          "G01": true,
+          "G02": false,
+          "G03": false
+        },
+        "tide": "mid",
+        "tide_cm": 121,
+        "tide_label": "中潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "event_seq": 4,
+      "tick_index": 5,
+      "title": "同刻多实体复位：转中潮，恢复 G01/G03 授权并关停 G02/G03、C02/C04"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": true,
+          "G03": true
+        },
+        "switch": {
+          "C01": false,
+          "C02": false,
+          "C03": true,
+          "C04": false,
+          "G01": false,
+          "G02": false,
+          "G03": false
+        },
+        "tide": "low",
+        "tide_cm": 25,
+        "tide_label": "低潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "event_seq": 5,
+      "tick_index": 6,
+      "title": "收班：转低潮，关停 C01/G01 并撤销 G01 授权"
+    },
+    {
+      "blocked_components": [
+        {
+          "basis": {
+            "dst": "C02.indicator",
+            "edge_id": "DEP-0005",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "C02.indicator",
+          "edge_id": "DEP-0005",
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "C03.indicator",
+            "edge_id": "DEP-0009",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+              "defect": "MISSING_PREREQUISITE",
+              "edge_id": "DEP-0008",
+              "missing_cid": "C03.seal_sensor",
+              "ref": "DEP-0008"
+            },
+            "prerequisite_reason": "MISSING_PREREQUISITE",
+            "prerequisite_state": "disabled_defect",
+            "src": "C03.door"
+          },
+          "blocking_prerequisite": "C03.door",
+          "business_code": null,
+          "cid": "C03.indicator",
+          "edge_id": "DEP-0009",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "status_indicator",
+          "name": "舱门状态指示灯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        },
+        {
+          "basis": {
+            "dst": "G02.ramp",
+            "edge_id": "DEP-0025",
+            "edge_status": "valid",
+            "prerequisite_basis": {
+              "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+              "defect": "CYCLE_DEPENDENCY",
+              "edge_ids": [
+                "DEP-0004",
+                "DEP-0006"
+              ],
+              "ref": "CYC-01"
+            },
+            "prerequisite_reason": "CYCLE_DEPENDENCY",
+            "prerequisite_state": "disabled_defect",
+            "src": "C02.door"
+          },
+          "blocking_prerequisite": "C02.door",
+          "business_code": null,
+          "cid": "G02.ramp",
+          "edge_id": "DEP-0025",
+          "entity_id": "G02",
+          "group_id": null,
+          "kind": "shore_ramp",
+          "name": "侧舷口舷梯",
+          "prerequisite_state": "disabled_defect",
+          "reason_code": "PREREQUISITE_NOT_ENABLED",
+          "reason_label": "依赖的前置组件在本时刻未启用",
+          "state": "blocked",
+          "state_label": "前置未启用而被阻挡"
+        }
+      ],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": true,
+          "G03": true
+        },
+        "switch": {
+          "C01": false,
+          "C02": true,
+          "C03": true,
+          "C04": false,
+          "G01": false,
+          "G02": true,
+          "G03": false
+        },
+        "tide": "low",
+        "tide_cm": 25,
+        "tide_label": "低潮"
+      },
+      "disabled_components": [
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.door",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "环上组件互为前置，拓扑序无法建立，环内组件整体降级禁用",
+            "defect": "CYCLE_DEPENDENCY",
+            "edge_ids": [
+              "DEP-0004",
+              "DEP-0006"
+            ],
+            "ref": "CYC-01"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C02.lock",
+          "edge_id": null,
+          "entity_id": "C02",
+          "group_id": null,
+          "kind": "door_lock",
+          "name": "舱门电磁锁",
+          "prerequisite_state": null,
+          "reason_code": "CYCLE_DEPENDENCY",
+          "reason_label": "依赖图存在循环依赖",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        },
+        {
+          "basis": {
+            "basis": "组件 C03.door 声明的前置 C03.seal_sensor 未在实体组件清单中挂载",
+            "defect": "MISSING_PREREQUISITE",
+            "edge_id": "DEP-0008",
+            "missing_cid": "C03.seal_sensor",
+            "ref": "DEP-0008"
+          },
+          "blocking_prerequisite": null,
+          "business_code": null,
+          "cid": "C03.door",
+          "edge_id": "DEP-0008",
+          "entity_id": "C03",
+          "group_id": null,
+          "kind": "cabin_door",
+          "name": "客舱舱门",
+          "prerequisite_state": null,
+          "reason_code": "MISSING_PREREQUISITE",
+          "reason_label": "声明的前置组件未挂载（缺失前置）",
+          "state": "disabled_defect",
+          "state_label": "依赖缺陷降级禁用"
+        }
+      ],
+      "event_seq": 6,
+      "tick_index": 7,
+      "title": "复查复算：低潮下重新切换 C02/G02，循环依赖阻挡舷梯"
+    },
+    {
+      "blocked_components": [],
+      "context": {
+        "auth": {
+          "G01": false,
+          "G02": false,
+          "G03": false
+        },
+        "switch": {
+          "C01": false,
+          "C02": false,
+          "C03": false,
+          "C04": false,
+          "G01": false,
+          "G02": false,
+          "G03": false
+        },
+        "tide": "mid",
+        "tide_cm": 121,
+        "tide_label": "中潮"
+      },
+      "disabled_components": [],
+      "event_seq": 7,
+      "tick_index": 8,
+      "title": "全部复位：中潮，所有切换关闭、授权收回"
+    }
+  ]
+}
