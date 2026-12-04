@@ -16,3 +16,49 @@
 
 验收：
 以种子内嵌割点真值核对割点判定与移除后连通分量数，用独立并查集复算；链路事件后增量重算与全量重算逐节点一致。
+
+---
+
+## 组件说明（Python 3，仅标准库，本机离线运行）
+
+### 目录结构
+
+- `generate_topology.py`：入口 1，固定种子生成拓扑声明、流量矩阵、故障事件与内嵌割点真值
+- `analyze_topology.py`：入口 2，全量解析、割点判定、带宽损失、备用路由、加固优先级与事件增量对账
+- `diagnose_node.py`：入口 3，指定节点的移除影响诊断视图，支持按事件前缀回溯数据版本
+- `verify_acceptance.py`：独立验收脚本，并查集/Tarjan 复算、零权重带宽与增量一致性核对
+- `ferrynet/`：核心包
+  - `generator.py` 固定种子生成器（含生成期自检）
+  - `parser.py` 行式声明解析、双向边去重、孤立节点告警
+  - `graphalg.py` 并查集、BFS 分量、Tarjan 割点与交叉比对
+  - `bandwidth.py` 多源最宽路径与逐码头带宽损失（权重 0 边不计带宽）
+  - `routes.py` 备用路由枚举与排序（跳数、瓶颈带宽、是否经过其他割点）
+  - `hardening.py` 加固优先级、冗余边建议端点与割点影响集合重叠分析
+  - `events.py` 事件驱动增量重算与全量逐节点对账
+  - `diagnose.py` / `report.py` 诊断视图与文本报告渲染
+
+### 声明格式（行式，关键字驱动）
+
+- `META SEED <种子>`
+- `NODE <节点标识> <角色> <名称>`，角色含 `SHORE_SERVICE / PONTOON_RELAY / FERRY_TERMINAL / GATE / SHIP_TERMINAL`
+- `ARC <源> <目的> <带宽Mbps> <权重> <冗余0|1> <链路类型>`；同一节点对的双向行去重为一条无向边，并保留全部原始声明行号
+- `FLOW <逻辑时刻> <节点> <Mbps>`，按逻辑时刻排列的验票回传流量
+- `EVENT <逻辑时刻> <事件标识> <节点> <DOWN|UP>`
+- `TRUTH <节点> <是否割点0|1> <移除后连通分量数>`，生成器内嵌真值
+
+### 运行方式
+
+```bash
+python3 generate_topology.py                 # 生成 samples/topology.seed.decl
+python3 analyze_topology.py                  # 输出 reports/ 下文本与 JSON 报告
+python3 analyze_topology.py --view-node R1   # 全量分析并附带 R1 诊断视图
+python3 diagnose_node.py R2 --events 1       # 只应用前 1 条事件的历史版本视图
+python3 verify_acceptance.py                 # 独立验收，全部 PASS 时退出码为 0
+```
+
+### 关键设计
+
+- 割点判定对每个节点执行移除重算，并查集与 BFS 两套分量实现逐节点交叉比对；Tarjan 作为第三方独立实现参与生成期真值与验收复算
+- 增量重算只重算事件牵连连通分量内的节点（DOWN 取事件节点原分量，UP 取其邻居分量并集），范围外节点复用局部结构指纹；每轮仍与全量重算逐节点对账，分歧时报告首个分歧节点、字段与事件标识
+- 带宽只统计 `weight > 0` 的链路，零权重链路保留连通性但不进入最宽路径计算
+- 诊断视图带 `data_version`（声明版本、种子与已应用事件的哈希前缀），拓扑或事件前缀变化后版本号随之更新，便于回溯

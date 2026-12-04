@@ -1,0 +1,20 @@
+"""渡轮码头回传网络离线分析组件（仅依赖 Python 标准库）。"""
+
+__version__ = "1.0.0"
+DECL_VERSION = 1
+
+ROLE_SHORE = "SHORE_SERVICE"
+ROLE_RELAY = "PONTOON_RELAY"
+ROLE_TERMINAL = "FERRY_TERMINAL"
+ROLE_GATE = "GATE"
+ROLE_SHIP = "SHIP_TERMINAL"
+
+DEVICE_ROLES = (ROLE_GATE, ROLE_SHIP)
+
+ROLE_LABELS = {
+    ROLE_SHORE: "岸基服务",
+    ROLE_RELAY: "浮趸中继",
+    ROLE_TERMINAL: "渡轮码头",
+    ROLE_GATE: "闸机",
+    ROLE_SHIP: "船载终端",
+}
