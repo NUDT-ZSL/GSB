@@ -1,0 +1,280 @@
+{
+  "script": "scripts/acceptance_check.py",
+  "seed": "20240715",
+  "total_checks": 54,
+  "passed": 54,
+  "failed": 0,
+  "failures": [],
+  "checks": [
+    {
+      "name": "非法种子被拒绝 exit=3 ('abc')",
+      "ok": true,
+      "detail": "rc=3 stderr=拒绝执行（退出码 3）：非法种子 'abc'：种子必须是非负整数（允许范围 0..2147483647），不能是负数、小数或非数字文本。"
+    },
+    {
+      "name": "非法种子被拒绝 exit=3 ('-3')",
+      "ok": true,
+      "detail": "rc=3 stderr=拒绝执行（退出码 3）：非法种子 '-3'：种子必须是非负整数（允许范围 0..2147483647），不能是负数、小数或非数字文本。"
+    },
+    {
+      "name": "非法种子被拒绝 exit=3 ('12.5')",
+      "ok": true,
+      "detail": "rc=3 stderr=拒绝执行（退出码 3）：非法种子 '12.5'：种子必须是非负整数（允许范围 0..2147483647），不能是负数、小数或非数字文本。"
+    },
+    {
+      "name": "非法种子被拒绝 exit=3 ('99999999999999999999999')",
+      "ok": true,
+      "detail": "rc=3 stderr=拒绝执行（退出码 3）：非法种子 99999999999999999999999：超出允许范围 0..2147483647。"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (malformed.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：候选索引声明 /tmp/gsb_accept_hgapkz5a/malformed.json 不是合法 JSON：第 1 行第 3 列：Expecting property name enclosed in double quotes"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (unknown_col.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：索引 'bad' 包含未知列 'nope'；允许列：['batch_no', 'element', 'obs_time', 'reading', 'record_id', 'station_code']。"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (empty_cols.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：索引 'bad' 的 columns 必须是非空数组。"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (dup_col.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：索引 'bad' 的列 'station_code' 在同一声明中重复。"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (dup_name.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：索引名重复：'dup'；候选索引名必须唯一。"
+    },
+    {
+      "name": "非法索引声明被拒绝 exit=4 (empty_list.json)",
+      "ok": true,
+      "detail": "rc=4 stderr=拒绝执行（退出码 4）：候选索引声明不能为空：至少需要一条复合索引声明。"
+    },
+    {
+      "name": "复现性生成 a (seed=20240715) rc=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "复现性生成 b (seed=20240715) rc=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "复现性生成 c (seed=20240716) rc=0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "同一种子样本字节级完全复现",
+      "ok": true,
+      "detail": "len=1961752 vs 1961752"
+    },
+    {
+      "name": "不同种子产生不同样本",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "CLI 阶段 generate 退出码 0",
+      "ok": true,
+      "detail": "rc=0\nstdout_tail=[阶段1 生成] 种子=20240715 初始记录=7515 迟到记录=300 批次=8 查询模板=14\n[阶段1 生成] 数据库=/home/liang/feedback/uid42a8691e-default-936/data/glacier.db\n[阶段1 生成] 候选索引声明 6 条：idx_station_time_element, idx_station_element_time, idx_station_time, idx_element_station_time, idx_cover_profile, idx_batch_time\n\nstderr="
+    },
+    {
+      "name": "CLI 阶段 adjudicate 退出码 0",
+      "ok": true,
+      "detail": "rc=0\nstdout_tail=on_time     代价=33256   \n  [索引] Q12-S005-SUMMER-WIND         命中=19    路径=idx_station_element_time     代价=398     \n  [索引] Q13-ALL-PREFIX-BROAD-ICE     命中=4314  路径=idx_element_station_time     代价=77953   \n  [索引] Q14-PREFIX01-JULY-ICE        命中=28    路径=idx_cover_profile            代价=553     \n[阶段2 裁决] 明细已写入诊断表 adj_run，并输出 /home/liang/feedback/uid42a8691e-default-936/reports/adjudication_initial.json\n\nstderr="
+    },
+    {
+      "name": "CLI 阶段 verify 退出码 0",
+      "ok": true,
+      "detail": "rc=0\nstdout_tail=DJULY-ICE   基准=1035  选定=1035  顺序一致=True 路径对应=True\n  [核对 PASS] Q12-S005-SUMMER-WIND         基准=19    选定=19    顺序一致=True 路径对应=True\n  [核对 PASS] Q13-ALL-PREFIX-BROAD-ICE     基准=4314  选定=4314  顺序一致=True 路径对应=True\n  [核对 PASS] Q14-PREFIX01-JULY-ICE        基准=28    选定=28    顺序一致=True 路径对应=True\n[阶段3 核对] 全部 14 条查询命中集合与排序键逐条一致，报告=/home/liang/feedback/uid42a8691e-default-936/reports/verification_initial.json\n\nstderr="
+    },
+    {
+      "name": "CLI 阶段 reevaluate 退出码 0",
+      "ok": true,
+      "detail": "rc=0\nstdout_tail=dx_element_station_time -> idx_element_station_time（路径不变） 重估一致=True 顺序稳定=True\n[阶段4 重估] 受影响查询 5 条：Q05-S001-YEAR-ICE, Q07-PREFIX00-MIDJUN-AUG-AIR, Q09-S001-JUN-ICE-LATE, Q10-S002-JUN-ICE-LATE, Q13-ALL-PREFIX-BROAD-ICE\n[阶段4 重估] 增量重估与全量重算逐查询一致=True；跨快照相对顺序稳定=True；迟到后核对全部通过=True\n[阶段4 重估] 对照报告=/home/liang/feedback/uid42a8691e-default-936/reports/reevaluate.json；历史裁决可按 query_id + 批次号检索（`run.py history`）\n\nstderr="
+    },
+    {
+      "name": "样本规模 7515 初始 + 300 迟到 + 8 批次",
+      "ok": true,
+      "detail": "initial=7515 late=300 total=7815 batches=8"
+    },
+    {
+      "name": "站点密度明显偏斜（首站占比>35%，末两站<60 条）",
+      "ok": true,
+      "detail": "top=GLAC-ALP-001 share=0.426 tail2=40"
+    },
+    {
+      "name": "查询模板 14 条且全部含三类谓词",
+      "ok": true,
+      "detail": "templates=14"
+    },
+    {
+      "name": "退化查询 Q03-PREFIX01-SEASON-ICE 走顺序扫描（degenerate_full_time_range）",
+      "ok": true,
+      "detail": "chosen=SEQSCAN reason=degenerate_full_time_range"
+    },
+    {
+      "name": "退化查询 Q04-EMPTY-PREFIX-NARROW 走顺序扫描（degenerate_empty_station_prefix）",
+      "ok": true,
+      "detail": "chosen=SEQSCAN reason=degenerate_empty_station_prefix"
+    },
+    {
+      "name": "退化查询 Q05-S001-YEAR-ICE 走顺序扫描（degenerate_full_time_range）",
+      "ok": true,
+      "detail": "chosen=SEQSCAN reason=degenerate_full_time_range"
+    },
+    {
+      "name": "非退化查询 Q01-S001-JULY-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_station_element_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q02-PREFIX00-JULY-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_element_station_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q06-S002-JUL-AUG-SNOW 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_station_element_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q07-PREFIX00-MIDJUN-AUG-AIR 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_element_station_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q08-S004-MIDJULY-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_cover_profile eligible=True"
+    },
+    {
+      "name": "非退化查询 Q09-S001-JUN-ICE-LATE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_cover_profile eligible=True"
+    },
+    {
+      "name": "非退化查询 Q10-S002-JUN-ICE-LATE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_cover_profile eligible=True"
+    },
+    {
+      "name": "非退化查询 Q11-ALL-PREFIX-MIDJULY-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_element_station_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q12-S005-SUMMER-WIND 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_station_element_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q13-ALL-PREFIX-BROAD-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_element_station_time eligible=True"
+    },
+    {
+      "name": "非退化查询 Q14-PREFIX01-JULY-ICE 选定索引且首列前缀确被覆盖",
+      "ok": true,
+      "detail": "chosen=idx_cover_profile eligible=True"
+    },
+    {
+      "name": "覆盖判定分支齐全（前缀范围/折叠等值/等值/范围终止/残余过滤/首列未覆盖/无谓词列）",
+      "ok": true,
+      "detail": "missing=[] roles=['equality_seek', 'leading_equality_seek', 'leading_prefix_collapsed_equality', 'leading_prefix_range', 'leading_uncovered', 'prefix_collapsed_equality_seek', 'range_terminator', 'range_terminator_prefix', 'residual_index_filter', 'unpredicated_column']"
+    },
+    {
+      "name": "空前缀下所有站点首列索引判定首列未覆盖",
+      "ok": true,
+      "detail": "['idx_station_time_element', 'idx_station_element_time', 'idx_station_time', 'idx_cover_profile']"
+    },
+    {
+      "name": "单站前缀折叠为等值且 element/time 形成完整 seek 前缀",
+      "ok": true,
+      "detail": "{\"station_code\": \"leading_prefix_collapsed_equality\", \"element\": \"equality_seek\", \"obs_time\": \"range_terminator\"}"
+    },
+    {
+      "name": "报告裁决可由代价构成重新选择且结果唯一一致",
+      "ok": true,
+      "detail": "mismatch=[]"
+    },
+    {
+      "name": "全部代价构成算术自洽且 total_cost 可复算",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "初始核对报告 all_matched=True",
+      "ok": true,
+      "detail": "failure_count=0"
+    },
+    {
+      "name": "14 条查询命中集合/排序键/路径对应全部通过且差异清单为空",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "诊断表 verification_run B06 14 条全部 matched",
+      "ok": true,
+      "detail": "rows=14 matched=14"
+    },
+    {
+      "name": "B08 独立全量重算与持久化重估裁决逐查询路径/代价一致",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "受影响查询圈定与迟到记录谓词交集独立计算一致",
+      "ok": true,
+      "detail": "report=['Q05-S001-YEAR-ICE', 'Q07-PREFIX00-MIDJUN-AUG-AIR', 'Q09-S001-JUN-ICE-LATE', 'Q10-S002-JUN-ICE-LATE', 'Q13-ALL-PREFIX-BROAD-ICE'] independent=['Q05-S001-YEAR-ICE', 'Q07-PREFIX00-MIDJUN-AUG-AIR', 'Q09-S001-JUN-ICE-LATE', 'Q10-S002-JUN-ICE-LATE', 'Q13-ALL-PREFIX-BROAD-ICE']"
+    },
+    {
+      "name": "重估报告声明增量=全量一致且跨快照顺序稳定",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reeval_compare 14 行且 consistent/order_stable 全为 1",
+      "ok": true,
+      "detail": "rows=14"
+    },
+    {
+      "name": "跨快照顺序不变性：剔除新增迟到记录后键序列与 B06 完全相同",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "history --query --json 可检索 Q09 的 B06/B08 两批裁决",
+      "ok": true,
+      "detail": "rc=0 batches={8, 6}"
+    },
+    {
+      "name": "history 文本表输出 rc=0 且含两个批次",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "adj_run 跨批次追加 28 行（14 查询 x 2 快照）",
+      "ok": true,
+      "detail": "count=28"
+    },
+    {
+      "name": "`run.py all --force` 一键四阶段退出码 0",
+      "ok": true,
+      "detail": "rc=0\n02-JUN-ICE-LATE        新增迟到命中=47   路径 idx_cover_profile -> idx_cover_profile（路径不变） 重估一致=True 顺序稳定=True\n  [受影响] Q13-ALL-PREFIX-BROAD-ICE     新增迟到命中=185  路径 idx_element_station_time -> idx_element_station_time（路径不变） 重估一致=True 顺序稳定=True\n[阶段4 重估] 受影响查询 5 条：Q05-S001-YEAR-ICE, Q07-PREFIX00-MIDJUN-AUG-AIR, Q09-S001-JUN-ICE-LATE, Q10-S002-JUN-ICE-LATE, Q13-ALL-PREFIX-BROAD-ICE\n[阶段4 重估] 增量重估与全量重算逐查询一致=True；跨快照相对顺序稳定=True；迟到后核对全部通过=True\n[阶段4 重估] 对照报告=/home/liang/feedback/uid42a8691e-default-936/reports/reevaluate.json；历史裁决可按 query_id + 批次号检索（`run.py history`）\n==============================================================================\n四阶段全部完成：报告位于 reports/，诊断表位于 data/glacier.db。\n独立验收：python3 scripts/acceptance_check.py\n==============================================================================\n\n"
+    },
+    {
+      "name": "一键流程产物核对全通过",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

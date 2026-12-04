@@ -1,0 +1,36 @@
+{
+  "declarations_version": 1,
+  "description": "冰川观测查询的候选复合索引声明；裁决器对每条查询逐列判断前缀覆盖与回表代价。",
+  "indexes": [
+    {
+      "name": "idx_station_time_element",
+      "columns": ["station_code", "obs_time", "element"],
+      "note": "站点前缀 -> 时段范围 -> 要素等值的经典顺序；时段范围会终止 seek 前缀，要素转为索引残余过滤。"
+    },
+    {
+      "name": "idx_station_element_time",
+      "columns": ["station_code", "element", "obs_time"],
+      "note": "站点前缀折叠为单站等值后，要素等值可继续扩展 seek，时段作为范围终止列。"
+    },
+    {
+      "name": "idx_station_time",
+      "columns": ["station_code", "obs_time"],
+      "note": "仅覆盖站点与时段；要素谓词不在索引中，索引侧幸存行必须回表评估。"
+    },
+    {
+      "name": "idx_element_station_time",
+      "columns": ["element", "station_code", "obs_time"],
+      "note": "要素等值打头，适合空前缀或全站点宽前缀查询；站点前缀为多值范围时终止 seek。"
+    },
+    {
+      "name": "idx_cover_profile",
+      "columns": ["station_code", "obs_time", "element", "reading", "batch_no"],
+      "note": "覆盖索引：投影列全部在索引中（record_id 由 rowid 隐式携带），命中行无需回表取数。"
+    },
+    {
+      "name": "idx_batch_time",
+      "columns": ["batch_no", "obs_time"],
+      "note": "对照候选：首列 batch_no 不被任何观测查询谓词覆盖，所有查询下首列覆盖判定均失败。"
+    }
+  ]
+}
