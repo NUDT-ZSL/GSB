@@ -1,0 +1,262 @@
+{
+  "schema": "dockyard-gw-kernel/result/1.0",
+  "seed": "20261204",
+  "event_count": 180,
+  "pool_params": {
+    "max_connections": 2,
+    "max_per_connection": 1,
+    "idle_timeout_ms": 120,
+    "time_unit": "ms"
+  },
+  "time_horizon_t": 6266,
+  "counts": {
+    "events": 180,
+    "parse_ok": 151,
+    "parse_failed": 29,
+    "route_routed": 122,
+    "rejected_sni_not_registered": 18,
+    "rejected_cert_no_usable": 11,
+    "pool_assignments": 123,
+    "reuse_decisions": 67,
+    "create_decisions": 56,
+    "queue_enqueues": 46,
+    "connection_opens": 56,
+    "connections_idle_reclaimed": 55,
+    "connections_closed_by_outage": 1,
+    "transfers_total": 13,
+    "transfers_redirected": 13,
+    "transfers_unreachable": 0
+  },
+  "accounting_identities": {
+    "sum_backend_reuse_counts": 67,
+    "ledger_reuse_decisions": 67,
+    "reuse_identity_ok": true,
+    "sum_backend_create_counts": 56,
+    "ledger_create_decisions": 56,
+    "create_identity_ok": true,
+    "trace_count": 180,
+    "event_count": 180,
+    "trace_identity_ok": true,
+    "ledger_lseq_contiguous": true
+  },
+  "invariants": {
+    "max_open_observed": 2,
+    "max_connections_limit": 2,
+    "open_cap_never_exceeded": true,
+    "max_per_connection_concurrency_observed": 1,
+    "per_conn_cap_never_exceeded": true
+  },
+  "backend_accounts": [
+    {
+      "backend_id": "BE-HULL-ULTRA",
+      "backend_name": "船体超声检测汇聚后端",
+      "static_weight": 5,
+      "pool_params": {
+        "max_connections": 2,
+        "max_per_connection": 1,
+        "idle_timeout_ms": 120
+      },
+      "assignments": 44,
+      "reuse_decisions": 35,
+      "create_decisions": 9,
+      "reuse_count_on_connections": 35,
+      "reuse_rate": 0.795455,
+      "connection_opens": 9,
+      "connections_closed_idle_timeout": 9,
+      "connections_closed_backend_outage": 0,
+      "cap_touch_count": 31,
+      "max_queue_wait_ms": 658,
+      "peak_open_conns": 2,
+      "peak_total_concurrency": 2,
+      "avg_reuse_per_connection": 3.889,
+      "transfer_out_count": 5,
+      "transfer_redirected_out": 5,
+      "transfer_unreachable_out": 0,
+      "transfer_in_count": 3,
+      "transfer_wait_max_ms": 247,
+      "mapped_events": 46,
+      "cert_rejections_attributed": 0,
+      "diagnosis": {
+        "diagnosis_codes": [
+          "POOL_CAPACITY_INSUFFICIENT",
+          "OUTAGE_TRANSFER_WAIT"
+        ],
+        "primary_diagnosis": "POOL_CAPACITY_INSUFFICIENT",
+        "diagnosis_text": "主导成因：连接池容量不足导致复用偏低与排队（严重度评分 197.9）。并发触顶入队 31 次，峰值连接 2/2，峰值并发 2/2，最长等待 658ms，复用率 0.795455，每连接平均复用 3.89 次；瞬断转投请求在该后端最长排队 247ms（转入 3 条），本后端作为瞬断源转出 5 条、不可达 0 条。 全部信号（按强度）：POOL_CAPACITY_INSUFFICIENT, OUTAGE_TRANSFER_WAIT。",
+        "tuning_suggestion": "尝试调大 --max-connections 或 --max-concurrency；若回收频繁导致新建潮，可适当调大 --idle-timeout。"
+      }
+    },
+    {
+      "backend_id": "BE-HULL-IMAGE",
+      "backend_name": "船体图像检测汇聚后端",
+      "static_weight": 4,
+      "pool_params": {
+        "max_connections": 2,
+        "max_per_connection": 1,
+        "idle_timeout_ms": 120
+      },
+      "assignments": 21,
+      "reuse_decisions": 9,
+      "create_decisions": 12,
+      "reuse_count_on_connections": 9,
+      "reuse_rate": 0.428571,
+      "connection_opens": 12,
+      "connections_closed_idle_timeout": 11,
+      "connections_closed_backend_outage": 1,
+      "cap_touch_count": 4,
+      "max_queue_wait_ms": 291,
+      "peak_open_conns": 2,
+      "peak_total_concurrency": 2,
+      "avg_reuse_per_connection": 0.75,
+      "transfer_out_count": 6,
+      "transfer_redirected_out": 6,
+      "transfer_unreachable_out": 0,
+      "transfer_in_count": 0,
+      "transfer_wait_max_ms": 0,
+      "mapped_events": 26,
+      "cert_rejections_attributed": 0,
+      "diagnosis": {
+        "diagnosis_codes": [
+          "POOL_CAPACITY_INSUFFICIENT"
+        ],
+        "primary_diagnosis": "POOL_CAPACITY_INSUFFICIENT",
+        "diagnosis_text": "主导成因：连接池容量不足导致复用偏低与排队（严重度评分 52.5）。并发触顶入队 4 次，峰值连接 2/2，峰值并发 2/2，最长等待 291ms，复用率 0.428571，每连接平均复用 0.75 次；本后端发生瞬断并转出 6 条请求，转投后未在目标端形成显著等待。",
+        "tuning_suggestion": "尝试调大 --max-connections 或 --max-concurrency；若回收频繁导致新建潮，可适当调大 --idle-timeout。"
+      }
+    },
+    {
+      "backend_id": "BE-CONSOLIDATE",
+      "backend_name": "检测资料综合后端",
+      "static_weight": 3,
+      "pool_params": {
+        "max_connections": 2,
+        "max_per_connection": 1,
+        "idle_timeout_ms": 120
+      },
+      "assignments": 29,
+      "reuse_decisions": 18,
+      "create_decisions": 11,
+      "reuse_count_on_connections": 18,
+      "reuse_rate": 0.62069,
+      "connection_opens": 11,
+      "connections_closed_idle_timeout": 11,
+      "connections_closed_backend_outage": 0,
+      "cap_touch_count": 10,
+      "max_queue_wait_ms": 249,
+      "peak_open_conns": 2,
+      "peak_total_concurrency": 2,
+      "avg_reuse_per_connection": 1.636,
+      "transfer_out_count": 0,
+      "transfer_redirected_out": 0,
+      "transfer_unreachable_out": 0,
+      "transfer_in_count": 6,
+      "transfer_wait_max_ms": 122,
+      "mapped_events": 27,
+      "cert_rejections_attributed": 4,
+      "diagnosis": {
+        "diagnosis_codes": [
+          "MAPPING_CERT_GAP",
+          "POOL_CAPACITY_INSUFFICIENT",
+          "OUTAGE_TRANSFER_WAIT"
+        ],
+        "primary_diagnosis": "POOL_CAPACITY_INSUFFICIENT",
+        "diagnosis_text": "主导成因：连接池容量不足导致复用偏低与排队（严重度评分 80.5）。归属该后端的“服务已登记但无可用证书”拒绝 4 条（占其映射事件 4/27=14.8%），这些连接未进入连接池；并发触顶入队 10 次，峰值连接 2/2，峰值并发 2/2，最长等待 249ms，复用率 0.62069，每连接平均复用 1.64 次；瞬断转投请求在该后端最长排队 122ms（转入 6 条），本后端作为瞬断源转出 0 条、不可达 0 条。 全部信号（按强度）：POOL_CAPACITY_INSUFFICIENT, MAPPING_CERT_GAP, OUTAGE_TRANSFER_WAIT。",
+        "tuning_suggestion": "尝试调大 --max-connections 或 --max-concurrency；若回收频繁导致新建潮，可适当调大 --idle-timeout。"
+      }
+    },
+    {
+      "backend_id": "BE-ARCHIVE",
+      "backend_name": "归档检索后端",
+      "static_weight": 2,
+      "pool_params": {
+        "max_connections": 2,
+        "max_per_connection": 1,
+        "idle_timeout_ms": 120
+      },
+      "assignments": 17,
+      "reuse_decisions": 2,
+      "create_decisions": 15,
+      "reuse_count_on_connections": 2,
+      "reuse_rate": 0.117647,
+      "connection_opens": 15,
+      "connections_closed_idle_timeout": 15,
+      "connections_closed_backend_outage": 0,
+      "cap_touch_count": 1,
+      "max_queue_wait_ms": 73,
+      "peak_open_conns": 2,
+      "peak_total_concurrency": 2,
+      "avg_reuse_per_connection": 0.133,
+      "transfer_out_count": 0,
+      "transfer_redirected_out": 0,
+      "transfer_unreachable_out": 0,
+      "transfer_in_count": 4,
+      "transfer_wait_max_ms": 73,
+      "mapped_events": 13,
+      "cert_rejections_attributed": 0,
+      "diagnosis": {
+        "diagnosis_codes": [
+          "POOL_CAPACITY_INSUFFICIENT",
+          "OUTAGE_TRANSFER_WAIT"
+        ],
+        "primary_diagnosis": "POOL_CAPACITY_INSUFFICIENT",
+        "diagnosis_text": "主导成因：连接池容量不足导致复用偏低与排队（严重度评分 26.6）。并发触顶入队 1 次，峰值连接 2/2，峰值并发 2/2，最长等待 73ms，复用率 0.117647，每连接平均复用 0.13 次；瞬断转投请求在该后端最长排队 73ms（转入 4 条），本后端作为瞬断源转出 0 条、不可达 0 条。 全部信号（按强度）：POOL_CAPACITY_INSUFFICIENT, OUTAGE_TRANSFER_WAIT。",
+        "tuning_suggestion": "尝试调大 --max-connections 或 --max-concurrency；若回收频繁导致新建潮，可适当调大 --idle-timeout。"
+      }
+    },
+    {
+      "backend_id": "BE-STANDBY",
+      "backend_name": "冷备接入后端",
+      "static_weight": 1,
+      "pool_params": {
+        "max_connections": 2,
+        "max_per_connection": 1,
+        "idle_timeout_ms": 120
+      },
+      "assignments": 12,
+      "reuse_decisions": 3,
+      "create_decisions": 9,
+      "reuse_count_on_connections": 3,
+      "reuse_rate": 0.25,
+      "connection_opens": 9,
+      "connections_closed_idle_timeout": 9,
+      "connections_closed_backend_outage": 0,
+      "cap_touch_count": 0,
+      "max_queue_wait_ms": 0,
+      "peak_open_conns": 2,
+      "peak_total_concurrency": 2,
+      "avg_reuse_per_connection": 0.333,
+      "transfer_out_count": 2,
+      "transfer_redirected_out": 2,
+      "transfer_unreachable_out": 0,
+      "transfer_in_count": 0,
+      "transfer_wait_max_ms": 0,
+      "mapped_events": 21,
+      "cert_rejections_attributed": 7,
+      "diagnosis": {
+        "diagnosis_codes": [
+          "MAPPING_CERT_GAP",
+          "POOL_CAPACITY_INSUFFICIENT"
+        ],
+        "primary_diagnosis": "MAPPING_CERT_GAP",
+        "diagnosis_text": "主导成因：映射/证书缺失导致拒绝偏多（严重度评分 104.0）。归属该后端的“服务已登记但无可用证书”拒绝 7 条（占其映射事件 7/21=33.3%），这些连接未进入连接池；并发触顶入队 0 次，峰值连接 2/2，峰值并发 2/2，最长等待 0ms，复用率 0.25，每连接平均复用 0.33 次；本后端发生瞬断并转出 2 条请求，转投后未在目标端形成显著等待。 全部信号（按强度）：MAPPING_CERT_GAP, POOL_CAPACITY_INSUFFICIENT。",
+        "tuning_suggestion": "检查映射表证书批次的 enabled 标记与有效期窗口，补齐当前时刻可用证书，或修正未登记 SNI。"
+      }
+    }
+  ],
+  "global_diagnosis": "解析失败 29 条（畸形 ClientHello，需终端侧排查）；服务名未登记拒绝 18 条（映射表缺 SNI）；有服务名但无可用证书拒绝 11 条（证书批次/有效期/启用标记问题，涉及后端 ['BE-CONSOLIDATE', 'BE-STANDBY']）；池容量压力后端 ['BE-HULL-ULTRA', 'BE-HULL-IMAGE', 'BE-CONSOLIDATE', 'BE-ARCHIVE', 'BE-STANDBY']；瞬断转投等待后端 ['BE-HULL-ULTRA', 'BE-CONSOLIDATE', 'BE-ARCHIVE']，不可达转投 0 条。建议按后端诊断分别调整映射证书与池参数，并使用 tools/compare_runs.py 对比参数调整前后账目。",
+  "artifact_sha256": {
+    "backend_accounts.json": "5d5a4a6d7cf4455ed7d4970f3d3261d84ceb657eb9ff37eb24721c1a3190677e",
+    "connection_traces.jsonl": "a87f17d7701bd5627178b5f6cbb7340ba57d958c63af5515f8886efbe1b5de3f",
+    "connections.jsonl": "bd78985f0130ed3cbae25a6a5a5d341b005dbb74c693a854529da7469b71429a",
+    "generation_manifest.json": "5c331d983ccc6169c3edaa41e122a81a6be68fcb6e37b789a06e4aad2b2777dc",
+    "health.json": "b73ebacb581b4f257ad562caf20b43262165679b7608fb228929486818aaeea8",
+    "input_events.jsonl": "53d052a7ecf72f6cee871e0f5ea3dc9f4e31610f9c5d8e6dc5f13d94d4b298b3",
+    "mapping.json": "95711650d46df78eafb45b6a629da457219cbe74bbb45d32a826604a1175033c",
+    "parse_records.jsonl": "d6d09552e92da26371cc18eeaf2802169f9cb3d9e568489d1ba06829062ae3a5",
+    "pool_events.jsonl": "65736a9da0267c8da06575f8c5c096867f4f2e3a49ede56dab49ca80ab760783",
+    "pool_params.json": "65e8e6a9302280a57dba7e35b31e95bd2a75a98ed44287f2173e6f0b7ab5bf14",
+    "report.md": "4dba795bb03ea5087b24eb2066099418b3589ffa35cffcff1b9556ddf444f219",
+    "route_records.jsonl": "09f94d68d09c71f2e70fd3b11f592668e4703105d2c27968cad70e81321e8306",
+    "transfers.jsonl": "18b65e7c48e272fb651f915489e49f1c2fd9b280973756516687516b715494b3"
+  }
+}

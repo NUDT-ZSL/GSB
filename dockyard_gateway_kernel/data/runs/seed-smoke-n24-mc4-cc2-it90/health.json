@@ -1,0 +1,49 @@
+{
+  "schema": "dockyard-gw-kernel/1.0",
+  "seed": "smoke",
+  "time_unit": "ms",
+  "failover_rule": "瞬断时刻把受影响请求按健康后端 weight 做确定性加权选择（sha256 定点抽样）",
+  "backends": [
+    {
+      "backend_id": "BE-HULL-ULTRA",
+      "name": "船体超声检测汇聚后端",
+      "weight": 5
+    },
+    {
+      "backend_id": "BE-HULL-IMAGE",
+      "name": "船体图像检测汇聚后端",
+      "weight": 4
+    },
+    {
+      "backend_id": "BE-CONSOLIDATE",
+      "name": "检测资料综合后端",
+      "weight": 3
+    },
+    {
+      "backend_id": "BE-ARCHIVE",
+      "name": "归档检索后端",
+      "weight": 2
+    },
+    {
+      "backend_id": "BE-STANDBY",
+      "name": "冷备接入后端",
+      "weight": 1
+    }
+  ],
+  "outages": [
+    {
+      "outage_id": "OUT-01",
+      "backend_id": "BE-HULL-IMAGE",
+      "start_t": 299,
+      "end_t": 432,
+      "cause": "network-jitter"
+    },
+    {
+      "outage_id": "OUT-02",
+      "backend_id": "BE-HULL-ULTRA",
+      "start_t": 370,
+      "end_t": 521,
+      "cause": "power-flap"
+    }
+  ]
+}
