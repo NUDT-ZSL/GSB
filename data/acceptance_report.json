@@ -1,0 +1,162 @@
+{
+  "seed": 20261205,
+  "port": 8765,
+  "dataDir": "/home/liang/feedback/uid42a8691e-default-897/data",
+  "replaySummary": {
+    "seed": 20261205,
+    "stepCount": 37,
+    "totalHttpRequests": 52,
+    "updateRequests": 44,
+    "acceptedCount": 24,
+    "conflictCount": 20,
+    "invalidParamCount": 0,
+    "refetchCount": 8,
+    "retryCount": 15,
+    "retrySucceededCount": 15,
+    "retryFailedCount": 0,
+    "finalVersions": {
+      "TURBINE-HL-01": 11,
+      "TURBINE-HL-02": 5,
+      "TURBINE-ZZ-03": 11
+    },
+    "expectedFinalVersions": {
+      "TURBINE-HL-01": 11,
+      "TURBINE-HL-02": 5,
+      "TURBINE-ZZ-03": 11
+    },
+    "versionsMatchExpected": true,
+    "finalContentConsistent": true,
+    "contentChecks": [
+      {
+        "objectId": "TURBINE-HL-01",
+        "finalVersion": 11,
+        "finalFingerprint": "sha256:779535c7a7ca3917",
+        "lastSuccessfulDecisionId": "D-000044",
+        "lastSuccessfulRequestSeq": 52,
+        "lastSuccessfulFingerprint": "sha256:779535c7a7ca3917",
+        "matchesLastSuccess": true
+      },
+      {
+        "objectId": "TURBINE-HL-02",
+        "finalVersion": 5,
+        "finalFingerprint": "sha256:7914d26bf78c6a5b",
+        "lastSuccessfulDecisionId": "D-000042",
+        "lastSuccessfulRequestSeq": 50,
+        "lastSuccessfulFingerprint": "sha256:7914d26bf78c6a5b",
+        "matchesLastSuccess": true
+      },
+      {
+        "objectId": "TURBINE-ZZ-03",
+        "finalVersion": 11,
+        "finalFingerprint": "sha256:abbe99c0eafd2f6c",
+        "lastSuccessfulDecisionId": "D-000039",
+        "lastSuccessfulRequestSeq": 46,
+        "lastSuccessfulFingerprint": "sha256:abbe99c0eafd2f6c",
+        "matchesLastSuccess": true
+      }
+    ],
+    "verdictMismatchCount": 0,
+    "replayDeterministicAgainstSeed": true
+  },
+  "restart": {
+    "afterFirstRestart": {
+      "TURBINE-HL-01": 11,
+      "TURBINE-HL-02": 5,
+      "TURBINE-ZZ-03": 11
+    },
+    "afterSecondRestartAndUpdate": 13
+  },
+  "checks": [
+    {
+      "name": "准备干净 data 目录并生成 manifest.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "服务启动并通过 /api/health",
+      "ok": true,
+      "detail": "{\"objectCount\": 0, \"ok\": true, \"schemaVersion\": 1, \"service\": \"resource-version-store\", \"status\": \"ok\", \"time\": \"2026-12-05T00:35:00.041+08:00\"}"
+    },
+    {
+      "name": "导入清单返回 201 且 3 个对象初始版本均为 1",
+      "ok": true,
+      "detail": "HTTP 201: {\"batchId\": \"IMPORT-20261205T003500.047+0800\", \"code\": \"MANIFEST_IMPORTED\", \"imported\": [{\"name\": \"1号水轮机（混流式 HL260）\", \"objectId\": \"TURBINE-HL-01\", \"resourceVersion\": 1, \"summary\": {\"fingerprint\": \"sha256:64f84ab50d21145f\", \"headlineValues\": {\"bearingTemperatureThreshold\": 65.0, \"pressureThreshold\": "
+    },
+    {
+      "name": "种子序列逐条裁决与预期完全一致",
+      "ok": true,
+      "detail": "mismatches=[]"
+    },
+    {
+      "name": "过期版本更新被拒返回 409（含 currentVersion/submittedVersion/auditId）",
+      "ok": true,
+      "detail": "conflictCount=20"
+    },
+    {
+      "name": "冲突后重新拉取并重试全部成功且版本递增",
+      "ok": true,
+      "detail": "retry=15, ok=15"
+    },
+    {
+      "name": "回放最终各对象版本与种子推演一致",
+      "ok": true,
+      "detail": "{\"TURBINE-HL-01\": 11, \"TURBINE-HL-02\": 5, \"TURBINE-ZZ-03\": 11}"
+    },
+    {
+      "name": "重试成功后最终配置等于最后一次成功写入内容",
+      "ok": true,
+      "detail": "[{\"objectId\": \"TURBINE-HL-01\", \"finalVersion\": 11, \"finalFingerprint\": \"sha256:779535c7a7ca3917\", \"lastSuccessfulDecisionId\": \"D-000044\", \"lastSuccessfulRequestSeq\": 52, \"lastSuccessfulFingerprint\": \"sha256:779535c7a7ca3917\", \"matchesLastSuccess\": true}, {\"objectId\": \"TURBINE-HL-02\", \"finalVersion\": 5, \"finalFingerprint\": \"sha256:7914d26bf78c6a5b\", \"lastSuccessfulDecisionId\": \"D-000042\", \"lastSuccessfulRequestSeq\": 50, \"lastSuccessfulFingerprint\": \"sha256:7914d26bf78c6a5b\", \"matchesLastSuccess\": true}, {\"objectId\": \"TURBINE-ZZ-03\", \"finalVersion\": 11, \"finalFingerprint\": \"sha256:abbe99c0eafd2f6c\", \"lastSuccessfulDecisionId\": \"D-000039\", \"lastSuccessfulRequestSeq\": 46, \"lastSuccessfulFingerprint\": \"sha256:abbe99c0eafd2f6c\", \"matchesLastSuccess\": true}]"
+    },
+    {
+      "name": "审计接口按对象返回完整冲突序列且与 409 响应一一对应",
+      "ok": true,
+      "detail": "o1 audits=7"
+    },
+    {
+      "name": "诊断视图包含每次更新的提交版本/当时版本/结论/生效版本",
+      "ok": true,
+      "detail": "o1 decisions=17 expected=17"
+    },
+    {
+      "name": "诊断视图确认当前内容与最后成功写入一致",
+      "ok": true,
+      "detail": "last=D-000044"
+    },
+    {
+      "name": "服务重启后从 store.json 恢复版本且不回退",
+      "ok": true,
+      "detail": "before={'TURBINE-HL-01': 11, 'TURBINE-HL-02': 5, 'TURBINE-ZZ-03': 11} after={'TURBINE-HL-01': 11, 'TURBINE-HL-02': 5, 'TURBINE-ZZ-03': 11}"
+    },
+    {
+      "name": "重启后冲突审计序列仍可按对象查询",
+      "ok": true,
+      "detail": "before=7 after=7"
+    },
+    {
+      "name": "重启后更新基于恢复版本继续递增（不回退初始版本）",
+      "ok": true,
+      "detail": "HTTP 200, newVersion=12, expected=12"
+    },
+    {
+      "name": "第二次重启后 marker 版本与内容仍在",
+      "ok": true,
+      "detail": "version=12, vib=6.37"
+    },
+    {
+      "name": "第二次重启后再次更新版本继续 +1",
+      "ok": true,
+      "detail": "newVersion=13"
+    },
+    {
+      "name": "损坏/未知schema拒绝启动(corrupt-json)",
+      "ok": true,
+      "detail": "exit=2, 期望包含 'JSON 语法损坏'；输出片段: ['[FATAL] 服务拒绝启动：存储文件校验失败 /tmp/rvs-corrupt-corrupt-json-jb0e4v6r/store.json：JSON 语法损坏（第 1 行第 3 列：Expecting property name enclosed in double quotes）', '[FATAL] 请检查存储文件 /tmp/rvs-corrupt-corrupt-json-jb0e4v6r/store.json（损坏或 schema 版本未知）；服务未加载任何部分数据，修复或移除该文件后再启动。']"
+    },
+    {
+      "name": "损坏/未知schema拒绝启动(unknown-schema)",
+      "ok": true,
+      "detail": "exit=2, 期望包含 '未知 schema 版本 999'；输出片段: ['[FATAL] 服务拒绝启动：存储文件校验失败 /tmp/rvs-corrupt-unknown-schema-s567uv7_/store.json：未知 schema 版本 999（本服务支持 1），拒绝加载', '[FATAL] 请检查存储文件 /tmp/rvs-corrupt-unknown-schema-s567uv7_/store.json（损坏或 schema 版本未知）；服务未加载任何部分数据，修复或移除该文件后再启动。']"
+    }
+  ],
+  "passed": true
+}

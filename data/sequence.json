@@ -1,0 +1,1862 @@
+{
+  "seed": 20261205,
+  "generator": "rvs.seed.generate_sequence",
+  "logicalOrder": "steps 按 logicalTime 升序即回放执行顺序（串行发送保证逐条可复现）",
+  "terminals": [
+    "terminal-A",
+    "terminal-B",
+    "terminal-C",
+    "terminal-D"
+  ],
+  "terminalRetryPolicy": {
+    "terminal-A": true,
+    "terminal-B": true,
+    "terminal-C": true,
+    "terminal-D": false
+  },
+  "objectIds": [
+    "TURBINE-HL-01",
+    "TURBINE-HL-02",
+    "TURBINE-ZZ-03"
+  ],
+  "stepCount": 37,
+  "steps": [
+    {
+      "seq": 0,
+      "logicalTime": 1.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-A",
+      "resourceVersion": 1,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.61,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 64.8,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "终端A保存新的振动报警阈值（基线 v1 -> v2）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 1,
+            "effectiveVersion": 2
+          }
+        ],
+        "serverVersionAfter": 2
+      }
+    },
+    {
+      "seq": 1,
+      "logicalTime": 2.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-B",
+      "resourceVersion": 1,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 3.81,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "终端B使用半小时前加载的 v1 整体覆盖 o1，被版本校验拦截（409）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 2
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 3,
+            "refetchVersion": 2
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 2,
+      "logicalTime": 3.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-C",
+      "resourceVersion": 1,
+      "config": {
+        "name": "2号水轮机（混流式 HL320）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.35,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.6,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 68.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.6,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 300.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "终端C更新 2 号水轮机振动阈值（v1 -> v2）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 1,
+            "effectiveVersion": 2
+          }
+        ],
+        "serverVersionAfter": 2
+      }
+    },
+    {
+      "seq": 3,
+      "logicalTime": 4.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-A",
+      "resourceVersion": 1,
+      "config": {
+        "name": "2号水轮机（混流式 HL320）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.48,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.6,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 68.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.6,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 300.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "终端A对 o2 携带旧 v1 提交 -> 409，拉取后重试成功（v2 -> v3）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 2
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 3,
+            "refetchVersion": 2
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 4,
+      "logicalTime": 5.0,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 1,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.13,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D更新 3 号水轮机（v1 -> v2，D 不自动重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 1,
+            "effectiveVersion": 2
+          }
+        ],
+        "serverVersionAfter": 2
+      }
+    },
+    {
+      "seq": 5,
+      "logicalTime": 6.0,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-B",
+      "resourceVersion": 1,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.81,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "终端B对 o3 旧版本提交 -> 409，拉取后重试成功（v2 -> v3）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 2
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 2,
+            "effectiveVersion": 3,
+            "refetchVersion": 2
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 6,
+      "logicalTime": 7.0,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 2,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.31,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D仍持自己的 v2 视图，但 o3 已被 B 推进到 v3 -> 409 且不重试",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 3
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 7,
+      "logicalTime": 8.0,
+      "kind": "refetch",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "终端D重新拉取 o3 当前版本 v3",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 3,
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 8,
+      "logicalTime": 9.0,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 3,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.18,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D用最新 v3 提交 -> 成功 v4，o3 最终内容为 D 的提交",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 3,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 4
+          }
+        ],
+        "serverVersionAfter": 4
+      }
+    },
+    {
+      "seq": 9,
+      "logicalTime": 10.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-D",
+      "resourceVersion": 1,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.43,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D对 o1 使用更早的 v1 覆盖 -> 409（冲突审计第 1 条）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 3
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 10,
+      "logicalTime": 11.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-D",
+      "resourceVersion": 1,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.04,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D未刷新再次用 v1 覆盖 o1 -> 连续第 2 次 409（审计完整保留序列）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 3
+          }
+        ],
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 11,
+      "logicalTime": 12.0,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-D",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "终端D重新拉取 o1 当前版本 v3",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 3,
+        "serverVersionAfter": 3
+      }
+    },
+    {
+      "seq": 12,
+      "logicalTime": 13.0,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-D",
+      "resourceVersion": 3,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.28,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 67.4,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "终端D用 v3 重试 o1 -> 成功 v4，o1 最终内容为 D 的提交",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 3,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 4
+          }
+        ],
+        "serverVersionAfter": 4
+      }
+    },
+    {
+      "seq": 13,
+      "logicalTime": 13.57,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-D",
+      "resourceVersion": 4,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.12,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "随机交错 #1：terminal-D 对 TURBINE-HL-01 提交（携带 v4，策略=不重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 4,
+            "currentVersionAtDecision": 4,
+            "effectiveVersion": 5
+          }
+        ],
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 14,
+      "logicalTime": 14.37,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-C",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #2：terminal-C 拉取 TURBINE-HL-01 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 5,
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 15,
+      "logicalTime": 15.947,
+      "kind": "update",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-C",
+      "resourceVersion": 2,
+      "config": {
+        "name": "2号水轮机（混流式 HL320）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.06,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.6,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 68.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.6,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 300.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #3：terminal-C 对 TURBINE-HL-02 提交（携带 v2，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 3
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 3,
+            "currentVersionAtDecision": 3,
+            "effectiveVersion": 4,
+            "refetchVersion": 3
+          }
+        ],
+        "serverVersionAfter": 4
+      }
+    },
+    {
+      "seq": 16,
+      "logicalTime": 16.576,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 4,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.95,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "随机交错 #4：terminal-D 对 TURBINE-ZZ-03 提交（携带 v4，策略=不重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 4,
+            "currentVersionAtDecision": 4,
+            "effectiveVersion": 5
+          }
+        ],
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 17,
+      "logicalTime": 17.085,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-A",
+      "resourceVersion": 1,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.51,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #5：terminal-A 对 TURBINE-ZZ-03 提交（携带 v1，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 5,
+            "effectiveVersion": 5
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 5,
+            "effectiveVersion": 6,
+            "refetchVersion": 5
+          }
+        ],
+        "serverVersionAfter": 6
+      }
+    },
+    {
+      "seq": 18,
+      "logicalTime": 18.398,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 5,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 3.74,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "随机交错 #6：terminal-D 对 TURBINE-ZZ-03 提交（携带 v5，策略=不重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 6,
+            "effectiveVersion": 6
+          }
+        ],
+        "serverVersionAfter": 6
+      }
+    },
+    {
+      "seq": 19,
+      "logicalTime": 19.385,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-B",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #7：terminal-B 拉取 TURBINE-HL-01 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 5,
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 20,
+      "logicalTime": 20.405,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-C",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #8：terminal-C 拉取 TURBINE-HL-01 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 5,
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 21,
+      "logicalTime": 21.33,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-C",
+      "resourceVersion": 1,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.22,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #9：terminal-C 对 TURBINE-ZZ-03 提交（携带 v1，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 1,
+            "currentVersionAtDecision": 6,
+            "effectiveVersion": 6
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 6,
+            "currentVersionAtDecision": 6,
+            "effectiveVersion": 7,
+            "refetchVersion": 6
+          }
+        ],
+        "serverVersionAfter": 7
+      }
+    },
+    {
+      "seq": 22,
+      "logicalTime": 22.753,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-D",
+      "resourceVersion": 5,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.2,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": false,
+      "note": "随机交错 #10：terminal-D 对 TURBINE-ZZ-03 提交（携带 v5，策略=不重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 7,
+            "effectiveVersion": 7
+          }
+        ],
+        "serverVersionAfter": 7
+      }
+    },
+    {
+      "seq": 23,
+      "logicalTime": 23.719,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-B",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #11：terminal-B 拉取 TURBINE-HL-01 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 5,
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 24,
+      "logicalTime": 24.521,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-A",
+      "resourceVersion": 2,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.48,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #12：terminal-A 对 TURBINE-HL-01 提交（携带 v2，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 2,
+            "currentVersionAtDecision": 5,
+            "effectiveVersion": 5
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 5,
+            "effectiveVersion": 6,
+            "refetchVersion": 5
+          }
+        ],
+        "serverVersionAfter": 6
+      }
+    },
+    {
+      "seq": 25,
+      "logicalTime": 25.258,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-C",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #13：terminal-C 拉取 TURBINE-HL-02 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 4,
+        "serverVersionAfter": 4
+      }
+    },
+    {
+      "seq": 26,
+      "logicalTime": 26.452,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-A",
+      "resourceVersion": 6,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.24,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #14：terminal-A 对 TURBINE-ZZ-03 提交（携带 v6，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 6,
+            "currentVersionAtDecision": 7,
+            "effectiveVersion": 7
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 7,
+            "currentVersionAtDecision": 7,
+            "effectiveVersion": 8,
+            "refetchVersion": 7
+          }
+        ],
+        "serverVersionAfter": 8
+      }
+    },
+    {
+      "seq": 27,
+      "logicalTime": 27.487,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-B",
+      "resourceVersion": 5,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.46,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #15：terminal-B 对 TURBINE-HL-01 提交（携带 v5，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 6,
+            "effectiveVersion": 6
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 6,
+            "currentVersionAtDecision": 6,
+            "effectiveVersion": 7,
+            "refetchVersion": 6
+          }
+        ],
+        "serverVersionAfter": 7
+      }
+    },
+    {
+      "seq": 28,
+      "logicalTime": 28.844,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-B",
+      "resourceVersion": 7,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.69,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #16：terminal-B 对 TURBINE-HL-01 提交（携带 v7，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 7,
+            "currentVersionAtDecision": 7,
+            "effectiveVersion": 8
+          }
+        ],
+        "serverVersionAfter": 8
+      }
+    },
+    {
+      "seq": 29,
+      "logicalTime": 29.799,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-A",
+      "resourceVersion": 6,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.21,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #17：terminal-A 对 TURBINE-HL-01 提交（携带 v6，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 6,
+            "currentVersionAtDecision": 8,
+            "effectiveVersion": 8
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 8,
+            "currentVersionAtDecision": 8,
+            "effectiveVersion": 9,
+            "refetchVersion": 8
+          }
+        ],
+        "serverVersionAfter": 9
+      }
+    },
+    {
+      "seq": 30,
+      "logicalTime": 30.759,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-B",
+      "resourceVersion": 3,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.29,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #18：terminal-B 对 TURBINE-ZZ-03 提交（携带 v3，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 3,
+            "currentVersionAtDecision": 8,
+            "effectiveVersion": 8
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 8,
+            "currentVersionAtDecision": 8,
+            "effectiveVersion": 9,
+            "refetchVersion": 8
+          }
+        ],
+        "serverVersionAfter": 9
+      }
+    },
+    {
+      "seq": 31,
+      "logicalTime": 31.664,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-C",
+      "resourceVersion": 7,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.43,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #19：terminal-C 对 TURBINE-ZZ-03 提交（携带 v7，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 7,
+            "currentVersionAtDecision": 9,
+            "effectiveVersion": 9
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 9,
+            "currentVersionAtDecision": 9,
+            "effectiveVersion": 10,
+            "refetchVersion": 9
+          }
+        ],
+        "serverVersionAfter": 10
+      }
+    },
+    {
+      "seq": 32,
+      "logicalTime": 33.248,
+      "kind": "update",
+      "objectId": "TURBINE-ZZ-03",
+      "terminalId": "terminal-B",
+      "resourceVersion": 9,
+      "config": {
+        "name": "3号水轮机（轴流式 ZZ500）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 4.0,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 8.0,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 70.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 1.8,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 214.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #20：terminal-B 对 TURBINE-ZZ-03 提交（携带 v9，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 9,
+            "currentVersionAtDecision": 10,
+            "effectiveVersion": 10
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 10,
+            "currentVersionAtDecision": 10,
+            "effectiveVersion": 11,
+            "refetchVersion": 10
+          }
+        ],
+        "serverVersionAfter": 11
+      }
+    },
+    {
+      "seq": 33,
+      "logicalTime": 33.686,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-A",
+      "resourceVersion": 9,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.22,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #21：terminal-A 对 TURBINE-HL-01 提交（携带 v9，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 200,
+            "submittedVersion": 9,
+            "currentVersionAtDecision": 9,
+            "effectiveVersion": 10
+          }
+        ],
+        "serverVersionAfter": 10
+      }
+    },
+    {
+      "seq": 34,
+      "logicalTime": 35.092,
+      "kind": "refetch",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-C",
+      "resourceVersion": null,
+      "config": null,
+      "retryOnConflict": false,
+      "note": "随机交错 #22：terminal-C 拉取 TURBINE-HL-02 最新版本",
+      "expected": {
+        "kind": "refetch",
+        "httpStatus": 200,
+        "currentVersion": 4,
+        "serverVersionAfter": 4
+      }
+    },
+    {
+      "seq": 35,
+      "logicalTime": 36.531,
+      "kind": "update",
+      "objectId": "TURBINE-HL-02",
+      "terminalId": "terminal-A",
+      "resourceVersion": 3,
+      "config": {
+        "name": "2号水轮机（混流式 HL320）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 6.19,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.6,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 68.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.6,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 300.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #23：terminal-A 对 TURBINE-HL-02 提交（携带 v3，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 3,
+            "currentVersionAtDecision": 4,
+            "effectiveVersion": 4
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 4,
+            "currentVersionAtDecision": 4,
+            "effectiveVersion": 5,
+            "refetchVersion": 4
+          }
+        ],
+        "serverVersionAfter": 5
+      }
+    },
+    {
+      "seq": 36,
+      "logicalTime": 37.039,
+      "kind": "update",
+      "objectId": "TURBINE-HL-01",
+      "terminalId": "terminal-C",
+      "resourceVersion": 5,
+      "config": {
+        "name": "1号水轮机（混流式 HL260）",
+        "monitoringParameters": {
+          "vibrationThreshold": {
+            "value": 5.54,
+            "unit": "mm/s",
+            "label": "振动报警阈值"
+          },
+          "vibrationTripThreshold": {
+            "value": 7.1,
+            "unit": "mm/s",
+            "label": "振动跳闸阈值"
+          },
+          "bearingTemperatureThreshold": {
+            "value": 65.0,
+            "unit": "°C",
+            "label": "轴承温度报警阈值"
+          },
+          "pressureThreshold": {
+            "value": 2.4,
+            "unit": "MPa",
+            "label": "蜗壳压力报警阈值"
+          },
+          "nominalSpeed": {
+            "value": 375.0,
+            "unit": "r/min",
+            "label": "额定转速"
+          }
+        }
+      },
+      "retryOnConflict": true,
+      "note": "随机交错 #24：terminal-C 对 TURBINE-HL-01 提交（携带 v5，策略=冲突后重试）",
+      "expected": {
+        "kind": "update",
+        "attempts": [
+          {
+            "attempt": 0,
+            "kind": "primary",
+            "httpStatus": 409,
+            "submittedVersion": 5,
+            "currentVersionAtDecision": 10,
+            "effectiveVersion": 10
+          },
+          {
+            "attempt": 1,
+            "kind": "retry",
+            "httpStatus": 200,
+            "submittedVersion": 10,
+            "currentVersionAtDecision": 10,
+            "effectiveVersion": 11,
+            "refetchVersion": 10
+          }
+        ],
+        "serverVersionAfter": 11
+      }
+    }
+  ]
+}
