@@ -1,18 +1,105 @@
-音乐研究机构的档案员在整理同一部作品的多份历史演奏录音时，发现乐谱上位置确定的音符在每份录音里出现的时刻各不相同：有人把前奏拉宽，有人在装饰音处抢拍，录音整体速度随情绪缓慢漂移。档案员需要把每份录音的乐器进入与音符起音逐一定位，再挂回到乐谱的小节与音符上，才能比较不同演奏版本在速度与装饰处理上的差异。目前只能靠人耳反复听并手写时刻，工作量集中且结论难以复核。本地环境只有乐谱标记文本、演奏录音和一份按固定种子构造的合成演奏样本及其事件真值，需要一套离线工具完成从包络检测、节拍追踪、小节划分到音符对齐的全流程，并留下可回看的分析记录。
+# 乐谱演奏离线对齐工具
 
-任务环境与准备：
-准备 Python 3 运行环境并安装 NumPy，用于合成 PCM 生成、短时傅里叶变换与包络计算。
-在仓库内提供固定种子的乐谱标记与合成演奏样本配置文件，运行入口为本地命令行程序，输出样本、分析结果与快照到指定目录。
+本仓库把固定种子的合成演奏、包络起音检测、可变速度节拍追踪、小节映射、音符对齐、真值评估与快照回看串成一条可复核的离线流程。只依赖 Python 3 与 NumPy，不访问网络或外部服务。
 
-业务要求：
-1. 实现按固定种子构造合成演奏录音与乐谱真值的生成器：输入乐谱标记（音符音高、时值、小节线、乐器声部）、基础速度、速度起伏曲线与装饰音插入规则，输出单声道或多轨 PCM 采样序列，同时写出每个音符的真实起音采样点、音高、小节编号与乐器标识；同一配置重复运行输出逐字节一致，供后续各环节核对。
-2. 从演奏录音计算短时傅里叶变换与 onset 强度包络，采用多频带谱通量并对包络做自适应阈值与峰值拾取，检出乐器进入与音符起音事件，输出每个事件的起始与结束采样点、峰值强度及所属频带证据；需处理同一乐器连续快速音符在包络上黏连的情况，给出可区分的相邻起音。
-3. 在 onset 序列上用动态规划估计节拍周期与相位，以局部速度可变的代价函数允许节拍周期随时间缓慢漂移，输出逐拍时刻、每拍周期估计与置信度，并在速度变化剧烈的区段标记低置信拍；不得把装饰音起音直接当作节拍候选。
-4. 依据节拍网格与乐谱小节线追踪小节边界，按每小节拍数与拍位约束将拍分配到小节，输出小节编号、对应时间区间与边界偏差，并在录音存在弱起、延长音或漏拍时给出该小节边界的不确定标记。
-5. 将检测到的起音事件与乐谱音符按时间邻近、音高与声部特征做匹配，允许一音符对应多个装饰起音、一事件对应候选音符的歧义情形，输出事件-音符对齐关系、置信度与未匹配事件清单及未匹配原因分类。
-6. 在人工构造的速度渐变、装饰音密集与多声部重叠段落上核对起音检测与节拍追踪，输出逐段漏检数、误检数、起音时刻误差与小节边界偏差统计，并区分误差来源于包络阈值、节拍周期估计还是音符匹配环节。
-7. 导出乐谱标记与对齐结果供研究员回看：每条检测事件列出对应音符、小节编号、乐器与匹配证据，每个小节列出实际拍时刻与乐谱拍位的对照；导出内容与内部分析结果逐字段一致，缺少真值或证据时不得写入无依据的结论。
-8. 将节拍网格与检测事件时间线按录音标识持久化为本地快照，研究员可对同一作品的不同演奏录音回看各自快照并做并列比对；快照需识别录音版本或参数变化，变化时重建对应快照而不是混用旧网格。重复分析同一录音需返回同一快照标识。
+## 快速开始
 
-验收：
-以内嵌真值逐事件核对起音与小节边界，统计渐变速度下的漏检误检与边界偏差，并确认固定种子重跑与快照回看结果一致。
+```bash
+python3 -m venv .venv
+.venv/bin/pip install numpy
+
+# 完整演示：生成 PCM/真值、分析、导出、评估、写快照
+.venv/bin/python -m archive_aligner demo
+
+# 重跑一致性、参数隔离与验收检查
+.venv/bin/python -m archive_aligner verify
+
+# 测试
+.venv/bin/pytest -q
+```
+
+也可以用 `./run_aligner.py` 或 `./main.py` 替代 `python -m archive_aligner`。固定种子配置位于 `configs/demo_score.json`。
+
+## 命令
+
+```bash
+# 确定性生成（同一配置重复运行逐字节一致）
+python -m archive_aligner generate \
+  --config configs/demo_score.json \
+  --out artifacts/demo/generated
+
+# 分析一份录音并写内容寻址快照
+python -m archive_aligner analyze \
+  --score artifacts/demo/generated/score.json \
+  --audio artifacts/demo/generated/performance.wav \
+  --config configs/demo_score.json \
+  --out artifacts/demo/analysis \
+  --snapshot-dir artifacts/demo/snapshots \
+  --label demo-synthetic-performance
+
+# 用内嵌真值评估
+python -m archive_aligner evaluate \
+  --truth artifacts/demo/generated/truth.json \
+  --analysis artifacts/demo/analysis/analysis.json \
+  --out artifacts/demo/evaluation
+
+# 快照回看与并列比对
+python -m archive_aligner snapshots list --dir artifacts/demo/snapshots
+python -m archive_aligner snapshots show --dir artifacts/demo/snapshots --id <snapshot-id>
+python -m archive_aligner snapshots compare \
+  --dir artifacts/demo/snapshots \
+  --ids <snapshot-id-a>,<snapshot-id-b>
+```
+
+所有命令成功时返回 0，异常时返回 1 并向 stderr 输出 `ERROR: ...`。
+
+## 实现要点
+
+- **确定性合成**：输入音高、时值、小节线、声部、速度曲线与装饰音规则；使用固定种子、确定性相位与 PCM 量化。输出单声道混音、可选分轨、逐事件真值、速度先验和小节边界。
+- **起音检测**：1024 点 Hann 窗 STFT、128 采样 hop、六个频带的正半波谱通量、MAD 自适应阈值、局部极大峰、最小峰距与预回波/窄带持续音伪峰抑制。事件保留起止采样、峰值、频带证据与音高候选。
+- **节拍追踪**：乐谱速度曲线只作先验，先用候选起音做相位搜索，再在局部候选帧上运行动态规划；转移代价允许逐拍周期漂移，并降低非拍位起音与装饰起音的权重。弱支持、较大网格偏移或突变周期会标记低置信拍。
+- **小节映射**：按乐谱 `start_beat/end_beat/beats` 将实测拍分配到小节。弱起、低置信、长音、漏拍或网格外拍位写入不确定标记。
+- **音符对齐**：时间邻近、音高候选、声部音色证据和起音强度联合打分；一个乐谱音符可拥有多个前置装饰起音。保留候选集、歧义标记、未匹配事件及稳定原因分类。
+- **评估与导出**：逐事件匹配真值，逐段统计漏检、误检、起音误差与边界偏差，并把误差来源归入 `onset_envelope`、`beat_period_estimation` 或 `note_matching`。`export/review.json` 与 `analysis.json` 共用同一内存结果，CSV 从同一事件/拍/小节数据导出。
+- **快照**：标识由音频 SHA-256、乐谱 SHA-256、有效分析参数 SHA-256、分析器版本与快照 schema 共同决定。同一输入返回同一标识；音频或参数变化会生成新快照，绝不复用旧网格。
+
+## 输出结构
+
+```text
+artifacts/demo/
+  generated/
+    performance.wav
+    stems/{piano,flute,cello,violin}.wav
+    score.json
+    truth.json
+    generation_manifest.json
+  analysis/
+    analysis.json
+    export/{events.csv,beats.csv,measures.csv,review.json}
+  evaluation/
+    evaluation.json
+    evaluation.md
+  snapshots/
+    <snapshot-id>.json
+  demo_summary.json
+
+artifacts/verification/
+  generate_a/ generate_b/
+  analysis_a/ analysis_b/ analysis_changed_params/
+  evaluation/
+  snapshots/
+  verification.json
+```
+
+`analysis.json` 保存完整包络、事件、节拍、小节、对齐和参数。`review.json` 保存研究员回看所需的事件时间线、逐拍网格与小节对照；若真值或证据缺失，评估不会编造结论，而是保留未匹配/未评估状态。
+
+## 验收样例
+
+最终 `artifacts/verification/verification.json` 会核对：
+
+- 两次固定种子生成的 WAV、乐谱、真值与清单逐字节一致；
+- 两次分析的 `analysis.json` 逐字节一致且快照标识相同；
+- 修改分析参数后生成不同快照标识，旧快照仍保留；
+- 内嵌真值事件全部匹配、关系错误为 0，起音与边界误差在 60/80 ms 容差内；
+- 分段统计覆盖速度渐变、装饰音密集、多声部重叠与快速连奏四类段落。
+
