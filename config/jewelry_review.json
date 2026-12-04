@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0",
+  "project": "jewelry-defect-reinspection",
+  "description": "珠宝镶嵌件缺陷候选复检与偏好配对组件配置：固定种子、样本参数、复检规则、配对与评估阈值均从本文件读取。",
+  "seed": 20261204,
+  "paths": {
+    "image_dir": "data/images",
+    "ground_truth_dir": "data/ground_truth",
+    "reference_dir": "data/reference",
+    "output_dir": "outputs"
+  },
+  "category_catalog": {
+    "chip": {"zh": "崩边", "code": "CHIP"},
+    "scratch": {"zh": "划痕", "code": "SCRATCH"},
+    "surface_flaw": {"zh": "表面瑕疵", "code": "SURFACE_FLAW"}
+  },
+  "reason_catalog": {
+    "REJ_LOW_CONFIDENCE": {"rule_id": "R-CONF-01", "zh": "置信度低于下限"},
+    "REJ_CATEGORY_MISMATCH": {"rule_id": "R-CAT-01", "zh": "候选类别与预标注参考类别不一致"},
+    "REJ_NO_REFERENCE": {"rule_id": "R-CAT-01", "zh": "候选框位未匹配到任何预标注参考框"},
+    "REJ_BOX_OVERLAP_EXCEEDED": {"rule_id": "R-IOU-01", "zh": "同组候选框位重叠超过类别上限"}
+  },
+  "sample": {
+    "image_size": 512,
+    "image_format": "png",
+    "background_rgb": [19, 21, 27],
+    "gem_radius_fraction": 0.43,
+    "palette_rgb": [
+      [26, 122, 116],
+      [148, 32, 54],
+      [30, 66, 142],
+      [98, 62, 152],
+      [22, 122, 82],
+      [186, 138, 42]
+    ],
+    "scenarios": [
+      {"image_id": "GEM-0001", "scenario": "normal_mixed", "seed_offset": 101},
+      {"image_id": "GEM-0002", "scenario": "scratch_near_facet_edge", "seed_offset": 202},
+      {"image_id": "GEM-0003", "scenario": "tiny_chip", "seed_offset": 303},
+      {"image_id": "GEM-0004", "scenario": "reflection_covers_scratch", "seed_offset": 404},
+      {"image_id": "GEM-0005", "scenario": "contradiction_chip_scratch", "seed_offset": 505},
+      {"image_id": "GEM-0006", "scenario": "overlap_flaw_crack", "seed_offset": 606},
+      {"image_id": "GEM-0007", "scenario": "multiple_scratches", "seed_offset": 707},
+      {"image_id": "GEM-0008", "scenario": "chip_cluster", "seed_offset": 808},
+      {"image_id": "GEM-0009", "scenario": "surface_flaws", "seed_offset": 909},
+      {"image_id": "GEM-0010", "scenario": "reflection_noise_only", "seed_offset": 1010},
+      {"image_id": "GEM-0011", "scenario": "degenerate_combo", "seed_offset": 1111},
+      {"image_id": "GEM-0012", "scenario": "normal_mixed_2", "seed_offset": 1212}
+    ]
+  },
+  "synthesis": {
+    "sensor_noise_sigma": 3.0,
+    "facet_line_width": 2,
+    "facet_line_darkening": 0.30,
+    "facet_line_lightening": 0.22,
+    "reflection_count_range": [1, 3],
+    "sparkle_count_range": [18, 46],
+    "chip_size_range": [11, 22],
+    "chip_tiny_size_range": [5, 8],
+    "scratch_length_range": [48, 150],
+    "scratch_width_range": [1.1, 2.4],
+    "scratch_near_edge_gap_range": [3.0, 7.0],
+    "surface_flaw_radius_range": [16, 40],
+    "reflection_radius_range": [12, 34]
+  },
+  "detection": {
+    "denoise_radius": 1,
+    "color_base_radius": 6,
+    "local_blur_radius": 26,
+    "color_scale": 22.0,
+    "color_global_scale": 34.0,
+    "color_local_mix": 1.0,
+    "texture_radius": 3,
+    "texture_scale": 12.0,
+    "gradient_scale": 26.0,
+    "gradient_weight_in_texture": 0.45,
+    "min_cluster_pixels": 12,
+    "min_component_mean_saliency": 0.0,
+    "max_region_side_px": 180,
+    "split_cell_px": 80,
+    "profiles": [
+      {
+        "name": "balanced_cue",
+        "color_weight": 1.00,
+        "texture_weight": 0.90,
+        "saliency_threshold": 1.00,
+        "erode_radius": 1,
+        "box_pad": 3,
+        "scratch_aspect_min": 2.6,
+        "chip_dark_ratio_min": 0.28,
+        "chip_texture_min": 9.0
+      },
+      {
+        "name": "edge_texture",
+        "color_weight": 0.70,
+        "texture_weight": 1.35,
+        "saliency_threshold": 0.62,
+        "morph_open_radius": 0,
+        "erode_radius": 0,
+        "box_pad": 2,
+        "scratch_aspect_min": 2.0,
+        "chip_dark_ratio_min": 0.22,
+        "chip_texture_min": 7.0
+      },
+      {
+        "name": "color_blob",
+        "color_weight": 1.35,
+        "texture_weight": 0.55,
+        "saliency_threshold": 1.05,
+        "erode_radius": 1,
+        "box_pad": 5,
+        "scratch_aspect_min": 2.9,
+        "chip_dark_ratio_min": 0.32,
+        "chip_texture_min": 11.0
+      }
+    ],
+    "confidence_model": {
+      "base": 0.30,
+      "saliency_weight": 0.34,
+      "color_weight": 0.18,
+      "texture_weight": 0.12,
+      "feature_bonus": 0.06,
+      "max_confidence": 0.98
+    },
+    "category_rules": {
+      "compact_aspect_max": 2.35,
+      "chip_min_area": 14,
+      "flaw_min_radius_like": 12
+    }
+  },
+  "grouping": {
+    "iou_link": 0.30,
+    "center_link_fraction": 0.06,
+    "gap_link_px": 6,
+    "contain_min_iom": 0.85,
+    "contain_area_ratio_min": 0.60,
+    "max_group_span_px": 170,
+    "split_iou_link": 0.30,
+    "split_center_px": 30,
+    "review_pair_iou": 0.45
+  },
+  "rules": [
+    {
+      "rule_id": "R-CONF-01",
+      "rule_type": "confidence_floor",
+      "title": "候选置信度下限（可按类别覆盖）",
+      "enabled": true,
+      "reason_code": "REJ_LOW_CONFIDENCE",
+      "params": {
+        "default_min_confidence": 0.60,
+        "by_category": {"chip": 0.55, "scratch": 0.60, "surface_flaw": 0.62}
+      }
+    },
+    {
+      "rule_id": "R-CAT-01",
+      "rule_type": "reference_category_match",
+      "title": "候选类别必须与预标注参考框类别一致",
+      "enabled": true,
+      "reason_code": "REJ_CATEGORY_MISMATCH",
+      "no_reference_reason_code": "REJ_NO_REFERENCE",
+      "params": {
+        "match_iou_min": 0.15,
+        "center_fallback": true,
+        "center_fallback_max_side_px": 90
+      }
+    },
+    {
+      "rule_id": "R-IOU-01",
+      "rule_type": "overlap_upper_limit_group_peers",
+      "title": "同组候选框位交并比不得超过按类别设定的重叠上限",
+      "enabled": true,
+      "reason_code": "REJ_BOX_OVERLAP_EXCEEDED",
+      "params": {
+        "peer_scope": "same_group",
+        "default_max_iou": 0.92,
+        "max_iou_by_category": {"chip": 0.90, "scratch": 0.92, "surface_flaw": 0.90}
+      }
+    }
+  ],
+  "pairing": {
+    "score_weights": {"confidence": 0.42, "reference_iou": 0.26, "evidence": 0.20, "localization": 0.12},
+    "emit_all_pairs": true,
+    "pair_id_prefix": "PAIR"
+  },
+  "evaluation": {
+    "gt_iou_match": 0.40,
+    "gt_center_fallback": true,
+    "accept_precision_min": 0.95,
+    "reason_consistency_min": 0.90
+  },
+  "reproducibility": {
+    "workspace_runs": ["run_a", "run_b"],
+    "compare_dimensions": ["candidate_ids", "decisions", "rejection_reasons", "pair_relations", "artifact_hashes"]
+  }
+}
