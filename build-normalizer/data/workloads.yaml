@@ -1,0 +1,358 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-baseline-pod
+spec:
+  containers:
+  - image: registry.local/build/builder:1.4.0
+    name: builder
+    resources:
+      requests:
+        cpu: '2'
+        ephemeral-storage: 10Gi
+        memory: 2Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-mixed-units-deploy
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/compiler:1.4.0
+        name: compiler
+        resources:
+          requests:
+            cpu: 1500m
+            ephemeral-storage: 2Gi
+            memory: 512Mi
+---
+apiVersion: apps/v1beta1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-legacy-no-storage
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/legacy-builder:1.4.0
+        name: legacy-builder
+        resources:
+          requests:
+            cpu: '1'
+            memory: 1.5G
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-decimal-cronjob
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: registry.local/build/nightly:1.4.0
+            name: nightly
+            resources:
+              requests:
+                cpu: '0.25'
+                ephemeral-storage: 512Mi
+                memory: 250M
+  schedule: 0 */6 * * *
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-cpu-l1
+spec:
+  containers:
+  - image: registry.local/build/task:1.4.0
+    name: task
+    resources:
+      requests:
+        cpu: '6'
+        ephemeral-storage: 1Gi
+        memory: 1Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-mem-l2
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/heavy:1.4.0
+        name: heavy
+        resources:
+          requests:
+            cpu: '1'
+            ephemeral-storage: 1Gi
+            memory: 20Gi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-storage-l3
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: registry.local/build/packager:1.4.0
+            name: packager
+            resources:
+              requests:
+                cpu: '1'
+                ephemeral-storage: 100Gi
+                memory: 1Gi
+  schedule: 0 */6 * * *
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-boundary-ok
+spec:
+  containers:
+  - image: registry.local/build/at-limit:1.4.0
+    name: at-limit
+    resources:
+      requests:
+        cpu: '4'
+        ephemeral-storage: 20Gi
+        memory: 8Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-default-fields
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/minimal:1.4.0
+        name: minimal
+        resources:
+          requests: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-e-unit
+spec:
+  containers:
+  - image: registry.local/build/broken-unit:1.4.0
+    name: broken-unit
+    resources:
+      requests:
+        cpu: 500u
+        memory: 1Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-e-invalid
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/broken-value:1.4.0
+        name: broken-value
+        resources:
+          requests:
+            cpu: '1'
+            memory: not-a-size
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-e-missing
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: registry.local/build/no-resources:1.4.0
+            name: no-resources
+  schedule: 0 */6 * * *
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    build-equivalence-group: equiv-a
+    managed-by: build-normalizer
+  name: wl-equiv-a-pod
+spec:
+  containers:
+  - image: registry.local/build/equiv:1.4.0
+    name: equiv
+    resources:
+      requests:
+        cpu: 1500m
+        ephemeral-storage: 2Gi
+        memory: 1Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    build-equivalence-group: equiv-a
+    managed-by: build-normalizer
+  name: wl-equiv-a-deploy
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/equiv:1.4.0
+        name: equiv
+        resources:
+          requests:
+            cpu: '1.5'
+            ephemeral-storage: 2048Mi
+            memory: 1024Mi
+---
+apiVersion: apps/v1beta1
+kind: Deployment
+metadata:
+  labels:
+    build-equivalence-group: equiv-b
+    managed-by: build-normalizer
+  name: wl-equiv-b-legacy
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/equiv:1.4.0
+        name: equiv
+        resources:
+          requests:
+            cpu: '1'
+            memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    build-equivalence-group: equiv-b
+    managed-by: build-normalizer
+  name: wl-equiv-b-modern
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/equiv:1.4.0
+        name: equiv
+        resources:
+          requests:
+            cpu: 1000m
+            ephemeral-storage: 5Gi
+            memory: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-random-00
+spec:
+  containers:
+  - image: registry.local/build/rnd-builder-0:1.4.0
+    name: rnd-builder-0
+    resources:
+      requests:
+        cpu: 100m
+        ephemeral-storage: 10Gi
+        memory: 4Gi
+  restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-random-01
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/rnd-builder-1:1.4.0
+        name: rnd-builder-1
+        resources:
+          requests:
+            cpu: 100m
+            ephemeral-storage: 5Gi
+            memory: 4Gi
+---
+apiVersion: apps/v1beta1
+kind: Deployment
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-random-02
+spec:
+  template:
+    spec:
+      containers:
+      - image: registry.local/build/rnd-builder-2:1.4.0
+        name: rnd-builder-2
+        resources:
+          requests:
+            cpu: 250m
+            ephemeral-storage: 15Gi
+            memory: 256Mi
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    managed-by: build-normalizer
+  name: wl-random-03
+spec:
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - image: registry.local/build/rnd-builder-3:1.4.0
+            name: rnd-builder-3
+            resources:
+              requests:
+                cpu: 500m
+                ephemeral-storage: 5Gi
+                memory: 128Mi
+  schedule: 0 */6 * * *

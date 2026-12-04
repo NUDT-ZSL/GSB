@@ -1,0 +1,852 @@
+workload_count: 17
+workloads:
+- apiVersion: v1
+  containers:
+  - container_index: 0
+    container_name: builder
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '2'
+        source: spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 10Gi
+        source: spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 2Gi
+        source: spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 2000
+        unit: millicores
+        value: 2000
+      ephemeral_storage:
+        requested_value: 10240
+        unit: MiB
+        value: 10240
+      memory:
+        requested_value: 2048
+        unit: MiB
+        value: 2048
+  equivalence_group: null
+  kind: Pod
+  name: wl-baseline-pod
+  workload_id: wl-baseline-pod
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: compiler
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 1500m
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 2Gi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 512Mi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1500
+        unit: millicores
+        value: 1500
+      ephemeral_storage:
+        requested_value: 2048
+        unit: MiB
+        value: 2048
+      memory:
+        requested_value: 512
+        unit: MiB
+        value: 512
+  equivalence_group: null
+  kind: Deployment
+  name: wl-mixed-units-deploy
+  workload_id: wl-mixed-units-deploy
+- apiVersion: apps/v1beta1
+  containers:
+  - container_index: 0
+    container_name: legacy-builder
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '1'
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: apiVersion apps/v1beta1 不支持 ephemeral-storage，按全局默认值兜底填充，语义差异已记录到版本兼容报告
+        change_type: default_fill
+        defaulted: true
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: null
+        source: rules.yaml#/defaults/ephemeral_storage
+        supported_by_version: false
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1.5G
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1000
+        unit: millicores
+        value: 1000
+      ephemeral_storage:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+      memory:
+        requested_value: 1431
+        unit: MiB
+        value: 1431
+  equivalence_group: null
+  kind: Deployment
+  name: wl-legacy-no-storage
+  workload_id: wl-legacy-no-storage
+- apiVersion: batch/v1
+  containers:
+  - container_index: 0
+    container_name: nightly
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '0.25'
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 512Mi
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 250M
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 250
+        unit: millicores
+        value: 250
+      ephemeral_storage:
+        requested_value: 512
+        unit: MiB
+        value: 512
+      memory:
+        requested_value: 238
+        unit: MiB
+        value: 238
+  equivalence_group: null
+  kind: CronJob
+  name: wl-decimal-cronjob
+  workload_id: wl-decimal-cronjob
+- apiVersion: v1
+  containers:
+  - container_index: 0
+    container_name: task
+    field_provenance:
+      cpu:
+        change_reason: cpu 请求 6000 millicores 超过上限 4000 millicores，比值 1.50，达到 1.5 倍阈值，超额等级 L1，已截取至上限
+        change_type: overage_clamped
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '6'
+        source: spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 1Gi
+        source: spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1Gi
+        source: spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 1
+    requests:
+      cpu:
+        requested_value: 6000
+        unit: millicores
+        value: 4000
+      ephemeral_storage:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: null
+  kind: Pod
+  name: wl-cpu-l1
+  workload_id: wl-cpu-l1
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: heavy
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '1'
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 1Gi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: memory 请求 20480 MiB 超过上限 8192 MiB，比值 2.50，达到 2 倍阈值，超额等级 L2，已截取至上限
+        change_type: overage_clamped
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 20Gi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 1
+    requests:
+      cpu:
+        requested_value: 1000
+        unit: millicores
+        value: 1000
+      ephemeral_storage:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+      memory:
+        requested_value: 20480
+        unit: MiB
+        value: 8192
+  equivalence_group: null
+  kind: Deployment
+  name: wl-mem-l2
+  workload_id: wl-mem-l2
+- apiVersion: batch/v1
+  containers:
+  - container_index: 0
+    container_name: packager
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '1'
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: ephemeral-storage 请求 102400 MiB 超过上限 20480 MiB，比值 5.00，达到 4 倍阈值，超额等级 L3，已截取至上限
+        change_type: overage_clamped
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 100Gi
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1Gi
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 1
+    requests:
+      cpu:
+        requested_value: 1000
+        unit: millicores
+        value: 1000
+      ephemeral_storage:
+        requested_value: 102400
+        unit: MiB
+        value: 20480
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: null
+  kind: CronJob
+  name: wl-storage-l3
+  workload_id: wl-storage-l3
+- apiVersion: v1
+  containers:
+  - container_index: 0
+    container_name: at-limit
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '4'
+        source: spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 20Gi
+        source: spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 8Gi
+        source: spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 4000
+        unit: millicores
+        value: 4000
+      ephemeral_storage:
+        requested_value: 20480
+        unit: MiB
+        value: 20480
+      memory:
+        requested_value: 8192
+        unit: MiB
+        value: 8192
+  equivalence_group: null
+  kind: Pod
+  name: wl-boundary-ok
+  workload_id: wl-boundary-ok
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: minimal
+    field_provenance:
+      cpu:
+        change_reason: 字段缺失，按整形规则配置的默认值填充
+        change_type: default_fill
+        defaulted: true
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: null
+        source: rules.yaml#/defaults/cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 字段缺失，按整形规则配置的默认值填充
+        change_type: default_fill
+        defaulted: true
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: null
+        source: rules.yaml#/defaults/ephemeral_storage
+        supported_by_version: true
+      memory:
+        change_reason: 字段缺失，按整形规则配置的默认值填充
+        change_type: default_fill
+        defaulted: true
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: null
+        source: rules.yaml#/defaults/memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 500
+        unit: millicores
+        value: 500
+      ephemeral_storage:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+      memory:
+        requested_value: 512
+        unit: MiB
+        value: 512
+  equivalence_group: null
+  kind: Deployment
+  name: wl-default-fields
+  workload_id: wl-default-fields
+- apiVersion: v1
+  containers:
+  - container_index: 0
+    container_name: equiv
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 1500m
+        source: spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 2Gi
+        source: spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1Gi
+        source: spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1500
+        unit: millicores
+        value: 1500
+      ephemeral_storage:
+        requested_value: 2048
+        unit: MiB
+        value: 2048
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: equiv-a
+  kind: Pod
+  name: wl-equiv-a-pod
+  workload_id: wl-equiv-a-pod
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: equiv
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '1.5'
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 2048Mi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1024Mi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1500
+        unit: millicores
+        value: 1500
+      ephemeral_storage:
+        requested_value: 2048
+        unit: MiB
+        value: 2048
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: equiv-a
+  kind: Deployment
+  name: wl-equiv-a-deploy
+  workload_id: wl-equiv-a-deploy
+- apiVersion: apps/v1beta1
+  containers:
+  - container_index: 0
+    container_name: equiv
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: '1'
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: apiVersion apps/v1beta1 不支持 ephemeral-storage，按全局默认值兜底填充，语义差异已记录到版本兼容报告
+        change_type: default_fill
+        defaulted: true
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: null
+        source: rules.yaml#/defaults/ephemeral_storage
+        supported_by_version: false
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1Gi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1000
+        unit: millicores
+        value: 1000
+      ephemeral_storage:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: equiv-b
+  kind: Deployment
+  name: wl-equiv-b-legacy
+  workload_id: wl-equiv-b-legacy
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: equiv
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 1000m
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 5Gi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 1Gi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 1000
+        unit: millicores
+        value: 1000
+      ephemeral_storage:
+        requested_value: 5120
+        unit: MiB
+        value: 5120
+      memory:
+        requested_value: 1024
+        unit: MiB
+        value: 1024
+  equivalence_group: equiv-b
+  kind: Deployment
+  name: wl-equiv-b-modern
+  workload_id: wl-equiv-b-modern
+- apiVersion: v1
+  containers:
+  - container_index: 0
+    container_name: rnd-builder-0
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 100m
+        source: spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 10Gi
+        source: spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 4Gi
+        source: spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 100
+        unit: millicores
+        value: 100
+      ephemeral_storage:
+        requested_value: 10240
+        unit: MiB
+        value: 10240
+      memory:
+        requested_value: 4096
+        unit: MiB
+        value: 4096
+  equivalence_group: null
+  kind: Pod
+  name: wl-random-00
+  workload_id: wl-random-00
+- apiVersion: apps/v1
+  containers:
+  - container_index: 0
+    container_name: rnd-builder-1
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 100m
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 5Gi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 4Gi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 100
+        unit: millicores
+        value: 100
+      ephemeral_storage:
+        requested_value: 5120
+        unit: MiB
+        value: 5120
+      memory:
+        requested_value: 4096
+        unit: MiB
+        value: 4096
+  equivalence_group: null
+  kind: Deployment
+  name: wl-random-01
+  workload_id: wl-random-01
+- apiVersion: apps/v1beta1
+  containers:
+  - container_index: 0
+    container_name: rnd-builder-2
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 250m
+        source: spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 15Gi
+        source: spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: false
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 256Mi
+        source: spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 250
+        unit: millicores
+        value: 250
+      ephemeral_storage:
+        requested_value: 15360
+        unit: MiB
+        value: 15360
+      memory:
+        requested_value: 256
+        unit: MiB
+        value: 256
+  equivalence_group: null
+  kind: Deployment
+  name: wl-random-02
+  workload_id: wl-random-02
+- apiVersion: batch/v1
+  containers:
+  - container_index: 0
+    container_name: rnd-builder-3
+    field_provenance:
+      cpu:
+        change_reason: 单位换算为内部模型 millicores，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        manifest_key: cpu
+        raw_value: 500m
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.cpu
+        supported_by_version: true
+      ephemeral_storage:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        manifest_key: ephemeral-storage
+        raw_value: 5Gi
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+        supported_by_version: true
+      memory:
+        change_reason: 单位换算为内部模型 MiB，未超过上限
+        change_type: unit_conversion
+        defaulted: false
+        field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        manifest_key: memory
+        raw_value: 128Mi
+        source: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.memory
+        supported_by_version: true
+    overage_count: 0
+    requests:
+      cpu:
+        requested_value: 500
+        unit: millicores
+        value: 500
+      ephemeral_storage:
+        requested_value: 5120
+        unit: MiB
+        value: 5120
+      memory:
+        requested_value: 128
+        unit: MiB
+        value: 128
+  equivalence_group: null
+  kind: CronJob
+  name: wl-random-03
+  workload_id: wl-random-03

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "build-normalizer rules",
+  "type": "object",
+  "required": ["defaults", "limits", "overage_levels", "versions"],
+  "additionalProperties": false,
+  "properties": {
+    "defaults": {
+      "type": "object",
+      "required": ["cpu", "memory", "ephemeral_storage"],
+      "additionalProperties": false,
+      "properties": {
+        "cpu": { "type": "string", "minLength": 1 },
+        "memory": { "type": "string", "minLength": 1 },
+        "ephemeral_storage": { "type": "string", "minLength": 1 }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "required": ["cpu", "memory", "ephemeral_storage"],
+      "additionalProperties": false,
+      "properties": {
+        "cpu": { "type": "string", "minLength": 1 },
+        "memory": { "type": "string", "minLength": 1 },
+        "ephemeral_storage": { "type": "string", "minLength": 1 }
+      }
+    },
+    "overage_levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["level", "multiplier"],
+        "additionalProperties": false,
+        "properties": {
+          "level": { "type": "integer", "minimum": 1 },
+          "multiplier": { "type": "string", "pattern": "^\\d+(\\.\\d+)?$" }
+        }
+      }
+    },
+    "versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["api_version", "kinds", "pod_spec_path", "resources_supported"],
+        "additionalProperties": false,
+        "properties": {
+          "api_version": { "type": "string", "minLength": 1 },
+          "kinds": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "pod_spec_path": { "type": "string", "minLength": 1 },
+          "resources_supported": {
+            "type": "array",
+            "items": { "enum": ["cpu", "memory", "ephemeral_storage"] },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

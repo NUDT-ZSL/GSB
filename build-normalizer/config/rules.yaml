@@ -1,0 +1,37 @@
+# 整形规则配置：默认值、上限阈值与各 apiVersion 的解析规则。
+# 阈值与默认值使用与清单一致的书写习惯，由整形工具精确换算后使用。
+defaults:
+  cpu: "500m"
+  memory: "512Mi"
+  ephemeral_storage: "1Gi"
+
+limits:
+  cpu: "4"            # 4 核 = 4000 毫核
+  memory: "8Gi"       # 8192 MiB
+  ephemeral_storage: "20Gi"
+
+overage_levels:
+  - level: 1
+    multiplier: "1.5"
+  - level: 2
+    multiplier: "2"
+  - level: 3
+    multiplier: "4"
+
+versions:
+  - api_version: v1
+    kinds: [Pod]
+    pod_spec_path: spec
+    resources_supported: [cpu, memory, ephemeral_storage]
+  - api_version: apps/v1beta1
+    kinds: [Deployment]
+    pod_spec_path: spec.template.spec
+    resources_supported: [cpu, memory]
+  - api_version: apps/v1
+    kinds: [Deployment]
+    pod_spec_path: spec.template.spec
+    resources_supported: [cpu, memory, ephemeral_storage]
+  - api_version: batch/v1
+    kinds: [CronJob]
+    pod_spec_path: spec.jobTemplate.spec.template.spec
+    resources_supported: [cpu, memory, ephemeral_storage]

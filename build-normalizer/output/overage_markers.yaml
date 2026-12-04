@@ -1,0 +1,35 @@
+marker_count: 3
+markers:
+- apiVersion: v1
+  clamped_value: 4000
+  container_index: 0
+  container_name: task
+  field_path: spec.containers[0].resources.requests.cpu
+  overage_level: 1
+  reason: cpu 请求 6000 millicores 超过上限 4000 millicores，比值 1.50，达到 1.5 倍阈值，超额等级 L1，已截取至上限
+  requested_value: 6000
+  resource: cpu
+  unit: millicores
+  workload_id: wl-cpu-l1
+- apiVersion: apps/v1
+  clamped_value: 8192
+  container_index: 0
+  container_name: heavy
+  field_path: spec.template.spec.containers[0].resources.requests.memory
+  overage_level: 2
+  reason: memory 请求 20480 MiB 超过上限 8192 MiB，比值 2.50，达到 2 倍阈值，超额等级 L2，已截取至上限
+  requested_value: 20480
+  resource: memory
+  unit: MiB
+  workload_id: wl-mem-l2
+- apiVersion: batch/v1
+  clamped_value: 20480
+  container_index: 0
+  container_name: packager
+  field_path: spec.jobTemplate.spec.template.spec.containers[0].resources.requests.ephemeral-storage
+  overage_level: 3
+  reason: ephemeral-storage 请求 102400 MiB 超过上限 20480 MiB，比值 5.00，达到 4 倍阈值，超额等级 L3，已截取至上限
+  requested_value: 102400
+  resource: ephemeral_storage
+  unit: MiB
+  workload_id: wl-storage-l3

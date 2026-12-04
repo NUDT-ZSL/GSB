@@ -1,0 +1,60 @@
+errored_workloads:
+- wl-e-invalid
+- wl-e-missing
+- wl-e-unit
+group_count: 2
+groups:
+- baseline_workload_id: wl-equiv-a-deploy
+  equivalence_group: equiv-a
+  members:
+  - apiVersion: apps/v1
+    consistent_with_baseline: true
+    field_differences: []
+    internal_model:
+      equiv:
+        cpu: 1500
+        ephemeral_storage: 2048
+        memory: 1024
+    kind: Deployment
+    workload_id: wl-equiv-a-deploy
+  - apiVersion: v1
+    consistent_with_baseline: true
+    field_differences: []
+    internal_model:
+      equiv:
+        cpu: 1500
+        ephemeral_storage: 2048
+        memory: 1024
+    kind: Pod
+    workload_id: wl-equiv-a-pod
+  status: consistent
+- baseline_workload_id: wl-equiv-b-modern
+  equivalence_group: equiv-b
+  members:
+  - apiVersion: apps/v1beta1
+    consistent_with_baseline: false
+    field_differences:
+    - baseline_value: 5120
+      container_name: equiv
+      member_value: 1024
+      reason: apiVersion apps/v1beta1 不支持 ephemeral-storage，旧版静默缺失该语义，整形时按默认值兜底，与等价组基线存在语义差异
+      resource: ephemeral_storage
+      unit: MiB
+    internal_model:
+      equiv:
+        cpu: 1000
+        ephemeral_storage: 1024
+        memory: 1024
+    kind: Deployment
+    workload_id: wl-equiv-b-legacy
+  - apiVersion: apps/v1
+    consistent_with_baseline: true
+    field_differences: []
+    internal_model:
+      equiv:
+        cpu: 1000
+        ephemeral_storage: 5120
+        memory: 1024
+    kind: Deployment
+    workload_id: wl-equiv-b-modern
+  status: semantic_difference
