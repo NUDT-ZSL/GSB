@@ -1,0 +1,494 @@
+{
+  "checks": [
+    {
+      "detail": "actual=['append_events.json', 'batch_arrivals.json', 'platform_config.json', 'quota_declarations.json', 'scenarios/full_overlap/batch_arrivals.json', 'scenarios/full_overlap/expectations.json', 'scenarios/full_overlap/platform_config.json', 'scenarios/full_overlap/quota_declarations.json', 'scenarios/full_overlap/stripe_metadata.json', 'scenarios/guarantee_exhausted/batch_arrivals.json', 'scenarios/guarantee_exhausted/expectations.json', 'scenarios/guarantee_exhausted/platform_config.json', 'scenarios/guarantee_exhausted/quota_declarations.json', 'scenarios/guarantee_exhausted/stripe_metadata.json', 'scenarios/over_cap/batch_arrivals.json', 'scenarios/over_cap/expectations.json', 'scenarios/over_cap/platform_config.json', 'scenarios/over_cap/quota_declarations.json', 'scenarios/over_cap/stripe_metadata.json', 'stripe_metadata.json'] expected=['append_events.json', 'batch_arrivals.json', 'platform_config.json', 'quota_declarations.json', 'scenarios/full_overlap/batch_arrivals.json', 'scenarios/full_overlap/expectations.json', 'scenarios/full_overlap/platform_config.json', 'scenarios/full_overlap/quota_declarations.json', 'scenarios/full_overlap/stripe_metadata.json', 'scenarios/guarantee_exhausted/batch_arrivals.json', 'scenarios/guarantee_exhausted/expectations.json', 'scenarios/guarantee_exhausted/platform_config.json', 'scenarios/guarantee_exhausted/quota_declarations.json', 'scenarios/guarantee_exhausted/stripe_metadata.json', 'scenarios/over_cap/batch_arrivals.json', 'scenarios/over_cap/expectations.json', 'scenarios/over_cap/platform_config.json', 'scenarios/over_cap/quota_declarations.json', 'scenarios/over_cap/stripe_metadata.json', 'stripe_metadata.json']",
+      "name": "确定性: 文件清单一致",
+      "ok": true
+    },
+    {
+      "detail": "mismatches=[]",
+      "name": "确定性: 重复生成逐字节一致（含场景与追加事件）",
+      "ok": true
+    },
+    {
+      "detail": "count=3",
+      "name": "归一: 共 3 条修正记录",
+      "ok": true
+    },
+    {
+      "detail": "{\"constraint\": \"权重必须为正整数（归一后 weight >= 1）\", \"corrected\": 1, \"declaration_id\": \"Q-INS03-001\", \"field\": \"weight\", \"instrument_id\": \"INS-03\", \"original\": {\"value\": 0, \"weight_scale\": 1}, \"rule\": \"clamp_positive_integer\"}",
+      "name": "归一: INS-03 权重 0 修正为 1 且标注约束",
+      "ok": true
+    },
+    {
+      "detail": "{\"constraint\": \"保障份额 200 块不得超过上限 120 块\", \"corrected\": {\"unit\": \"blocks\", \"value\": 120}, \"declaration_id\": \"Q-INS03-001\", \"field\": \"guarantee\", \"instrument_id\": \"INS-03\", \"original\": {\"blocks\": 200, \"unit\": \"blocks\", \"value\": 200}, \"rule\": \"clamp_guarantee_to_cap\"}",
+      "name": "归一: INS-03 保障 200>上限120 裁剪为 120",
+      "ok": true
+    },
+    {
+      "detail": "{\"constraint\": \"权重必须为正整数（归一后 weight >= 1）\", \"corrected\": 1, \"declaration_id\": \"Q-INS04-001\", \"field\": \"weight\", \"instrument_id\": \"INS-04\", \"original\": {\"value\": -2, \"weight_scale\": 1}, \"rule\": \"clamp_positive_integer\"}",
+      "name": "归一: INS-04 负权重 -2 修正为 1",
+      "ok": true
+    },
+    {
+      "detail": "actual=2 expected=2",
+      "name": "归一: INS-02 权重刻度 20/10 -> 2",
+      "ok": true
+    },
+    {
+      "detail": "actual=48 expected=48",
+      "name": "归一: INS-02 保障 3 条带 -> 48 块",
+      "ok": true
+    },
+    {
+      "detail": "actual=240 expected=240",
+      "name": "归一: INS-02 上限 15 条带 -> 240 块",
+      "ok": true
+    },
+    {
+      "detail": "actual=64 expected=64",
+      "name": "归一: INS-04 保障 256 KiB -> 64 块",
+      "ok": true
+    },
+    {
+      "detail": "actual=192 expected=192",
+      "name": "归一: INS-04 上限 768 KiB -> 192 块",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "归一: 未修正声明原样保留（INS-01/05/06 无修正字段）",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "merge: 轮次数一致",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B003', 'B001', 'B002'}), [0, 3], 5, 4, 16, ['INS-01', 'INS-02', 'INS-03'], 'partial_intersection')] expected=[(frozenset({'B003', 'B001', 'B002'}), [0, 3], 5, 4, 16, ['INS-01', 'INS-02', 'INS-03'], 'partial_intersection')]",
+      "name": "merge: 第 1 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B006', 'B005', 'B004'}), [4, 7], 5, 4, 16, ['INS-01', 'INS-02', 'INS-04'], 'partial_intersection'), (frozenset({'B007'}), [10, 10], 1, 1, 0, ['INS-06'], 'single')] expected=[(frozenset({'B006', 'B005', 'B004'}), [4, 7], 5, 4, 16, ['INS-01', 'INS-02', 'INS-04'], 'partial_intersection'), (frozenset({'B007'}), [10, 10], 1, 1, 0, ['INS-06'], 'single')]",
+      "name": "merge: 第 2 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B008', 'B009'}), [0, 4], 5, 5, 0, ['INS-05'], 'adjacent_only'), (frozenset({'B011', 'B010'}), [7, 11], 5, 5, 0, ['INS-03', 'INS-06'], 'adjacent_only')] expected=[(frozenset({'B008', 'B009'}), [0, 4], 5, 5, 0, ['INS-05'], 'adjacent_only'), (frozenset({'B011', 'B010'}), [7, 11], 5, 5, 0, ['INS-03', 'INS-06'], 'adjacent_only')]",
+      "name": "merge: 第 3 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B012', 'B014'}), [1, 2], 2, 2, 0, ['INS-01', 'INS-02'], 'adjacent_only'), (frozenset({'B015', 'B013'}), [8, 9], 2, 2, 0, ['INS-04', 'INS-06'], 'adjacent_only')] expected=[(frozenset({'B012', 'B014'}), [1, 2], 2, 2, 0, ['INS-01', 'INS-02'], 'adjacent_only'), (frozenset({'B015', 'B013'}), [8, 9], 2, 2, 0, ['INS-04', 'INS-06'], 'adjacent_only')]",
+      "name": "merge: 第 4 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B019'}), [0, 0], 1, 1, 0, ['INS-04'], 'single'), (frozenset({'B016'}), [3, 3], 1, 1, 0, ['INS-02'], 'single'), (frozenset({'B018', 'B017'}), [8, 10], 3, 3, 0, ['INS-01', 'INS-05'], 'adjacent_only')] expected=[(frozenset({'B019'}), [0, 0], 1, 1, 0, ['INS-04'], 'single'), (frozenset({'B016'}), [3, 3], 1, 1, 0, ['INS-02'], 'single'), (frozenset({'B018', 'B017'}), [8, 10], 3, 3, 0, ['INS-01', 'INS-05'], 'adjacent_only')]",
+      "name": "merge: 第 5 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=[(frozenset({'B020', 'B024', 'B023'}), [0, 7], 10, 8, 32, ['INS-03', 'INS-04', 'INS-05'], 'partial_intersection'), (frozenset({'B022', 'B021'}), [10, 11], 2, 2, 0, ['INS-01', 'INS-02'], 'adjacent_only')] expected=[(frozenset({'B020', 'B024', 'B023'}), [0, 7], 10, 8, 32, ['INS-03', 'INS-04', 'INS-05'], 'partial_intersection'), (frozenset({'B022', 'B021'}), [10, 11], 2, 2, 0, ['INS-01', 'INS-02'], 'adjacent_only')]",
+      "name": "merge: 第 6 轮合并真值一致（组/区间/前后条带/节省块/仪器/形态）",
+      "ok": true
+    },
+    {
+      "detail": "actual=1 expected=1",
+      "name": "合并: 第 1 轮重叠+相邻链合成单个组",
+      "ok": true
+    },
+    {
+      "detail": "{\"after_stripe_count\": 4, \"before_stripe_count\": 5, \"group_id\": \"R1-001\", \"instrument_ids\": [\"INS-01\", \"INS-02\", \"INS-03\"], \"member_batch_ids\": [\"B001\", \"B002\", \"B003\"], \"members\": [{\"batch_id\": \"B001\", \"block_count\": 16, \"instrument_id\": \"INS-01\", \"stripe_interval\": [0, 0], \"stripe_span\": 1, \"wavelength_nm\": [400.0, 425.0]}, {\"batch_id\": \"B002\", \"block_count\": 16, \"instrument_id\": \"INS-02\", \"stripe_interval\": [0, 0], \"stripe_span\": 1, \"wavelength_nm\": [400.0, 425.0]}, {\"batch_id\": \"B003\", \"block_count\": 40, \"instrument_id\": \"INS-03\", \"stripe_interval\": [1, 3], \"stripe_span\": 3, \"wavelength_nm\": [431.25, 493.75]}], \"overlap_relation\": \"partial_intersection\", \"pair_relations\": [{\"batch_a\": \"B001\", \"batch_b\": \"B002\", \"relation\": \"full\"}, {\"batch_a\": \"B001\", \"batch_b\": \"B003\", \"relation\": \"adjacent\"}, {\"batch_a\": \"B002\", \"batch_b\": \"B003\", \"relation\": \"adjacent\"}], \"round\": 1, \"saved_blocks\": 16, \"saved_stripes\": 1, \"stripe_indices\": [0, 1, 2, 3], \"stripe_interval\": [0, 3]}",
+      "name": "合并: 第 1 轮组 [0,3] 前后条带 5->4、节省 16 块、覆盖三家仪器、形态 partial_intersection",
+      "ok": true
+    },
+    {
+      "detail": "[{\"batch_a\": \"B001\", \"batch_b\": \"B002\", \"relation\": \"full\"}, {\"batch_a\": \"B001\", \"batch_b\": \"B003\", \"relation\": \"adjacent\"}, {\"batch_a\": \"B002\", \"batch_b\": \"B003\", \"relation\": \"adjacent\"}]",
+      "name": "合并: 组内 B001/B002 完全重叠在成对关系中记录为 full",
+      "ok": true
+    },
+    {
+      "detail": "{\"after_stripe_count\": 4, \"before_stripe_count\": 5, \"group_id\": \"R2-001\", \"instrument_ids\": [\"INS-01\", \"INS-02\", \"INS-04\"], \"member_batch_ids\": [\"B004\", \"B005\", \"B006\"], \"members\": [{\"batch_id\": \"B004\", \"block_count\": 16, \"instrument_id\": \"INS-01\", \"stripe_interval\": [4, 4], \"stripe_span\": 1, \"wavelength_nm\": [500.0, 525.0]}, {\"batch_id\": \"B005\", \"block_count\": 20, \"instrument_id\": \"INS-02\", \"stripe_interval\": [4, 5], \"stripe_span\": 2, \"wavelength_nm\": [503.125, 534.375]}, {\"batch_id\": \"B006\", \"block_count\": 32, \"instrument_id\": \"INS-04\", \"stripe_interval\": [6, 7], \"stripe_span\": 2, \"wavelength_nm\": [550.0, 600.0]}], \"overlap_relation\": \"partial_intersection\", \"pair_relations\": [{\"batch_a\": \"B004\", \"batch_b\": \"B005\", \"relation\": \"partial\"}, {\"batch_a\": \"B004\", \"batch_b\": \"B006\", \"relation\": \"disjoint\"}, {\"batch_a\": \"B005\", \"batch_b\": \"B006\", \"relation\": \"adjacent\"}], \"round\": 2, \"saved_blocks\": 16, \"saved_stripes\": 1, \"stripe_indices\": [4, 5, 6, 7], \"stripe_interval\": [4, 7]}",
+      "name": "合并: 第2轮 B004/B005 部分相交（含相邻链 B006）记录为 partial_intersection",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "合并: B007 完全不重叠独立成组 [10,10]",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "样本: 三种区间形态标签齐全",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "账目: 每轮派出量之和 == 实际派出批次块数之和",
+      "ok": true
+    },
+    {
+      "detail": "{\"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 524, \"total_tenant_used_blocks\": 524, \"all_within_cap\": true}",
+      "name": "账目: 租户累计 == 各轮派出之和 且全部不超上限",
+      "ok": true
+    },
+    {
+      "detail": "actual=524 expected=524",
+      "name": "账目: 主样本总派出块数 524",
+      "ok": true
+    },
+    {
+      "detail": "actual={'INS-05', 'INS-06', 'INS-03', 'INS-04', 'INS-02'} expected={'INS-05', 'INS-04', 'INS-02', 'INS-06', 'INS-03'}",
+      "name": "账目: 低剩余保障标记集合",
+      "ok": true
+    },
+    {
+      "detail": "actual=128 expected=128",
+      "name": "账目: INS-03 超上限申请块数 128",
+      "ok": true
+    },
+    {
+      "detail": "actual={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B009': 4, 'B010': 4, 'B011': 3, 'B012': 4, 'B013': 4, 'B014': 5, 'B015': 5, 'B016': 5, 'B017': 5, 'B018': 5, 'B019': 5, 'B021': 6, 'B022': 6, 'B023': 6, 'B024': 6} expected={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B011': 3, 'B009': 4, 'B010': 4, 'B012': 4, 'B013': 4, 'B014': 5, 'B015': 5, 'B016': 5, 'B017': 5, 'B018': 5, 'B019': 5, 'B021': 6, 'B022': 6, 'B023': 6, 'B024': 6}",
+      "name": "主时序: 23 个批次派出轮次与规则推演一致",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "主时序: B020 因 cap_exceeded 延后且为终态",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "状态: 已派出批次无重复（状态表与轮次顺序一致）",
+      "ok": true
+    },
+    {
+      "detail": "GA1 dispatch_round=1",
+      "name": "场景[guarantee_exhausted]#1 batch_round GA1",
+      "ok": true
+    },
+    {
+      "detail": "GB1 dispatch_round=1",
+      "name": "场景[guarantee_exhausted]#2 batch_round GB1",
+      "ok": true
+    },
+    {
+      "detail": "R1 INS-A.guarantee_alloc_blocks=32",
+      "name": "场景[guarantee_exhausted]#3 round_allocation INS-A",
+      "ok": true
+    },
+    {
+      "detail": "R1 INS-B.surplus_alloc_blocks=32",
+      "name": "场景[guarantee_exhausted]#4 round_allocation INS-B",
+      "ok": true
+    },
+    {
+      "detail": "R1 dispatched_blocks=64",
+      "name": "场景[guarantee_exhausted]#5 round_dispatched_blocks 1",
+      "ok": true
+    },
+    {
+      "detail": "merge group of GA1.overlap_relation='full_overlap'",
+      "name": "场景[guarantee_exhausted]#6 merge_group_by_batch GA1",
+      "ok": true
+    },
+    {
+      "detail": "merge group of GB1.saved_blocks=32",
+      "name": "场景[guarantee_exhausted]#7 merge_group_by_batch GB1",
+      "ok": true
+    },
+    {
+      "detail": "GA2 dispatch_round=2",
+      "name": "场景[guarantee_exhausted]#8 batch_round GA2",
+      "ok": true
+    },
+    {
+      "detail": "GB2 dispatch_round=2",
+      "name": "场景[guarantee_exhausted]#9 batch_round GB2",
+      "ok": true
+    },
+    {
+      "detail": "R2 INS-A.surplus_alloc_blocks=32",
+      "name": "场景[guarantee_exhausted]#10 round_allocation INS-A",
+      "ok": true
+    },
+    {
+      "detail": "R2 INS-B.surplus_alloc_blocks=16",
+      "name": "场景[guarantee_exhausted]#11 round_allocation INS-B",
+      "ok": true
+    },
+    {
+      "detail": "R2 dispatched_blocks=48",
+      "name": "场景[guarantee_exhausted]#12 round_dispatched_blocks 2",
+      "ok": true
+    },
+    {
+      "detail": "INS-A.used_blocks=64",
+      "name": "场景[guarantee_exhausted]#13 ledger_field INS-A",
+      "ok": true
+    },
+    {
+      "detail": "INS-A.remaining_guarantee_blocks=0",
+      "name": "场景[guarantee_exhausted]#14 ledger_field INS-A",
+      "ok": true
+    },
+    {
+      "detail": "INS-B.used_blocks=48",
+      "name": "场景[guarantee_exhausted]#15 ledger_field INS-B",
+      "ok": true
+    },
+    {
+      "detail": "{\"all_within_cap\": true, \"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 112, \"total_tenant_used_blocks\": 112}",
+      "name": "场景[guarantee_exhausted]#16 identity_ok ",
+      "ok": true
+    },
+    {
+      "detail": "{\"all_within_cap\": true, \"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 112, \"total_tenant_used_blocks\": 112}",
+      "name": "场景[guarantee_exhausted]#17 all_within_cap ",
+      "ok": true
+    },
+    {
+      "detail": "OC-B1 dispatch_round=1",
+      "name": "场景[over_cap]#1 batch_round OC-B1",
+      "ok": true
+    },
+    {
+      "detail": "OC-B2 reason=cap_exceeded",
+      "name": "场景[over_cap]#2 batch_reason OC-B2",
+      "ok": true
+    },
+    {
+      "detail": "OC-B3 dispatch_round=2",
+      "name": "场景[over_cap]#3 batch_round OC-B3",
+      "ok": true
+    },
+    {
+      "detail": "deferred_count=1",
+      "name": "场景[over_cap]#4 deferred_count ",
+      "ok": true
+    },
+    {
+      "detail": "OC-1.used_blocks=64",
+      "name": "场景[over_cap]#5 ledger_field OC-1",
+      "ok": true
+    },
+    {
+      "detail": "OC-1.cap_blocks=64",
+      "name": "场景[over_cap]#6 ledger_field OC-1",
+      "ok": true
+    },
+    {
+      "detail": "OC-1.over_cap_blocks=32",
+      "name": "场景[over_cap]#7 ledger_field OC-1",
+      "ok": true
+    },
+    {
+      "detail": "OC-1.low_remaining_guarantee=True",
+      "name": "场景[over_cap]#8 ledger_field OC-1",
+      "ok": true
+    },
+    {
+      "detail": "{\"all_within_cap\": true, \"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 64, \"total_tenant_used_blocks\": 64}",
+      "name": "场景[over_cap]#9 identity_ok ",
+      "ok": true
+    },
+    {
+      "detail": "{\"all_within_cap\": true, \"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 64, \"total_tenant_used_blocks\": 64}",
+      "name": "场景[over_cap]#10 all_within_cap ",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-A.overlap_relation='full_overlap'",
+      "name": "场景[full_overlap]#1 merge_group_by_batch FO1-A",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO2-A.overlap_relation='full_overlap'",
+      "name": "场景[full_overlap]#2 merge_group_by_batch FO2-A",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-A.before_stripe_count=4",
+      "name": "场景[full_overlap]#3 merge_group_by_batch FO1-A",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-A.after_stripe_count=2",
+      "name": "场景[full_overlap]#4 merge_group_by_batch FO1-A",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-A.saved_blocks=32",
+      "name": "场景[full_overlap]#5 merge_group_by_batch FO1-A",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-B.overlap_relation='partial_intersection'",
+      "name": "场景[full_overlap]#6 merge_group_by_batch FO1-B",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO2-B.overlap_relation='partial_intersection'",
+      "name": "场景[full_overlap]#7 merge_group_by_batch FO2-B",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-B.stripe_interval=[1, 2]",
+      "name": "场景[full_overlap]#8 merge_group_by_batch FO1-B",
+      "ok": true
+    },
+    {
+      "detail": "merge group of FO1-B.saved_blocks=16",
+      "name": "场景[full_overlap]#9 merge_group_by_batch FO1-B",
+      "ok": true
+    },
+    {
+      "detail": "FO1-A dispatch_round=1",
+      "name": "场景[full_overlap]#10 batch_round FO1-A",
+      "ok": true
+    },
+    {
+      "detail": "FO2-A dispatch_round=1",
+      "name": "场景[full_overlap]#11 batch_round FO2-A",
+      "ok": true
+    },
+    {
+      "detail": "FO1-B dispatch_round=2",
+      "name": "场景[full_overlap]#12 batch_round FO1-B",
+      "ok": true
+    },
+    {
+      "detail": "FO2-B dispatch_round=2",
+      "name": "场景[full_overlap]#13 batch_round FO2-B",
+      "ok": true
+    },
+    {
+      "detail": "{\"all_within_cap\": true, \"round_sum_equals_dispatched_batch_sum\": true, \"tenant_used_sum_equals_round_dispatched_sum\": true, \"total_dispatched_blocks\": 92, \"total_tenant_used_blocks\": 92}",
+      "name": "场景[full_overlap]#14 identity_ok ",
+      "ok": true
+    },
+    {
+      "detail": "41/41",
+      "name": "场景: 三个专项样本期望全部满足（41/41）",
+      "ok": true
+    },
+    {
+      "detail": "actual=(4, 'paused') expected=(4, 'paused')",
+      "name": "重启: 暂停点 next_round=4 且状态 paused",
+      "ok": true
+    },
+    {
+      "detail": "actual={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B011': 3} expected={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B011': 3}",
+      "name": "重启: 暂停前已派出 9 批且轮次为 1-3",
+      "ok": true
+    },
+    {
+      "detail": "actual={'B001': {'batch_id': 'B001', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B002': {'batch_id': 'B002', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B003': {'batch_id': 'B003', 'block_count': 40, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'outcome': 'dispatched'}, 'B004': {'batch_id': 'B004', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B005': {'batch_id': 'B005', 'block_count': 20, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B006': {'batch_id': 'B006', 'block_count': 32, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B007': {'batch_id': 'B007', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B008': {'batch_id': 'B008', 'block_count': 16, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B009': {'batch_id': 'B009', 'block_count': 64, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B010': {'batch_id': 'B010', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B011': {'batch_id': 'B011', 'block_count': 64, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'outcome': 'dispatched'}, 'B012': {'batch_id': 'B012', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B013': {'batch_id': 'B013', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B014': {'batch_id': 'B014', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'mixed', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B015': {'batch_id': 'B015', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B016': {'batch_id': 'B016', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B017': {'batch_id': 'B017', 'block_count': 32, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B018': {'batch_id': 'B018', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B019': {'batch_id': 'B019', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B020': {'batch_id': 'B020', 'block_count': 128, 'dispatch_round': None, 'enqueued_round': 6, 'history': [{'detail': '派出后累计 232 块超过上限 120 块（本轮前已用 104 块，批次申请 128 块）', 'reason': 'cap_exceeded', 'round': 6}], 'instrument_id': 'INS-03', 'last_reason': 'cap_exceeded', 'outcome': 'deferred'}, 'B021': {'batch_id': 'B021', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B022': {'batch_id': 'B022', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B023': {'batch_id': 'B023', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B024': {'batch_id': 'B024', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}} expected={'B001': {'batch_id': 'B001', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B002': {'batch_id': 'B002', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B003': {'batch_id': 'B003', 'block_count': 40, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'outcome': 'dispatched'}, 'B004': {'batch_id': 'B004', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B005': {'batch_id': 'B005', 'block_count': 20, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B006': {'batch_id': 'B006', 'block_count': 32, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B007': {'batch_id': 'B007', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B008': {'batch_id': 'B008', 'block_count': 16, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B009': {'batch_id': 'B009', 'block_count': 64, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B010': {'batch_id': 'B010', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B011': {'batch_id': 'B011', 'block_count': 64, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'outcome': 'dispatched'}, 'B012': {'batch_id': 'B012', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B013': {'batch_id': 'B013', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B014': {'batch_id': 'B014', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'mixed', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B015': {'batch_id': 'B015', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-06', 'outcome': 'dispatched'}, 'B016': {'batch_id': 'B016', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B017': {'batch_id': 'B017', 'block_count': 32, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}, 'B018': {'batch_id': 'B018', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B019': {'batch_id': 'B019', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B020': {'batch_id': 'B020', 'block_count': 128, 'dispatch_round': None, 'enqueued_round': 6, 'history': [{'detail': '派出后累计 232 块超过上限 120 块（本轮前已用 104 块，批次申请 128 块）', 'reason': 'cap_exceeded', 'round': 6}], 'instrument_id': 'INS-03', 'last_reason': 'cap_exceeded', 'outcome': 'deferred'}, 'B021': {'batch_id': 'B021', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'outcome': 'dispatched'}, 'B022': {'batch_id': 'B022', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'outcome': 'dispatched'}, 'B023': {'batch_id': 'B023', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-04', 'outcome': 'dispatched'}, 'B024': {'batch_id': 'B024', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'outcome': 'dispatched'}}",
+      "name": "重启恢复: 逐批次派出时序/延后清单与全量一致",
+      "ok": true
+    },
+    {
+      "detail": "actual=[{'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 320, 'remaining_guarantee_before_blocks': 96, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 240, 'remaining_guarantee_before_blocks': 48, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 40, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 40, 'guarantee_alloc_blocks': 40, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 40, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 120, 'remaining_guarantee_before_blocks': 120, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 0, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-02', 'INS-03'], 'member_batch_ids': ['B001', 'B002', 'B003'], 'members': [{'batch_id': 'B001', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}, {'batch_id': 'B002', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}, {'batch_id': 'B003', 'block_count': 40, 'instrument_id': 'INS-03', 'stripe_interval': [1, 3], 'stripe_span': 3, 'wavelength_nm': [431.25, 493.75]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B001', 'batch_b': 'B002', 'relation': 'full'}, {'batch_a': 'B001', 'batch_b': 'B003', 'relation': 'adjacent'}, {'batch_a': 'B002', 'batch_b': 'B003', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [0, 1, 2, 3], 'stripe_interval': [0, 3]}], 'dispatched': [{'arrival_round': 1, 'batch_id': 'B001', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 1, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 1, 'batch_id': 'B002', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'sequence': 2, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 1, 'batch_id': 'B003', 'block_count': 40, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'sequence': 3, 'start_block': 20, 'wavelength_nm': [431.25, 493.75]}], 'dispatched_order': ['B001', 'B002', 'B003'], 'round': 1, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 304, 'remaining_guarantee_blocks': 80, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 224, 'remaining_guarantee_blocks': 32, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 80, 'used_blocks': 40, 'used_guarantee_blocks': 40}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 192, 'remaining_guarantee_blocks': 64, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 400, 'remaining_guarantee_blocks': 80, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 96, 'remaining_guarantee_blocks': 32, 'used_blocks': 0, 'used_guarantee_blocks': 0}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 304, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 20, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 20, 'guarantee_alloc_blocks': 20, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 20, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 224, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 32, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 32, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 32, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 192, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 96, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-02', 'INS-04'], 'member_batch_ids': ['B004', 'B005', 'B006'], 'members': [{'batch_id': 'B004', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [4, 4], 'stripe_span': 1, 'wavelength_nm': [500.0, 525.0]}, {'batch_id': 'B005', 'block_count': 20, 'instrument_id': 'INS-02', 'stripe_interval': [4, 5], 'stripe_span': 2, 'wavelength_nm': [503.125, 534.375]}, {'batch_id': 'B006', 'block_count': 32, 'instrument_id': 'INS-04', 'stripe_interval': [6, 7], 'stripe_span': 2, 'wavelength_nm': [550.0, 600.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B004', 'batch_b': 'B005', 'relation': 'partial'}, {'batch_a': 'B004', 'batch_b': 'B006', 'relation': 'disjoint'}, {'batch_a': 'B005', 'batch_b': 'B006', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [4, 5, 6, 7], 'stripe_interval': [4, 7]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-002', 'instrument_ids': ['INS-06'], 'member_batch_ids': ['B007'], 'members': [{'batch_id': 'B007', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [10], 'stripe_interval': [10, 10]}], 'dispatched': [{'arrival_round': 2, 'batch_id': 'B004', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 4, 'start_block': 64, 'wavelength_nm': [500.0, 525.0]}, {'arrival_round': 2, 'batch_id': 'B005', 'block_count': 20, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'sequence': 5, 'start_block': 66, 'wavelength_nm': [503.125, 534.375]}, {'arrival_round': 2, 'batch_id': 'B006', 'block_count': 32, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 6, 'start_block': 96, 'wavelength_nm': [550.0, 600.0]}, {'arrival_round': 2, 'batch_id': 'B007', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'sequence': 7, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}], 'dispatched_order': ['B004', 'B005', 'B006', 'B007'], 'round': 2, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 64, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 80, 'used_blocks': 40, 'used_guarantee_blocks': 40}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 160, 'remaining_guarantee_blocks': 32, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 400, 'remaining_guarantee_blocks': 80, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 16, 'used_blocks': 16, 'used_guarantee_blocks': 16}}}, {'allocations': [{'budget_blocks': 64, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 64, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 64, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 40, 'used_guarantee_before_blocks': 40, 'weight': 0, 'weight_scale': 1}, {'budget_blocks': 64, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 80, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 80, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 400, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 0, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B009', 'block_count': 64, 'detail': '本轮分配预算剩余 48 块，不足以容纳批次 64 块（权重 5，保障 64 块，盈余 0 块）', 'instrument_id': 'INS-05', 'reason': 'round_share_insufficient', 'sequence': 9, 'terminal': False}, {'batch_id': 'B010', 'block_count': 16, 'detail': '本轮分配预算剩余 0 块，不足以容纳批次 16 块（权重 1，保障 0 块，盈余 0 块）', 'instrument_id': 'INS-06', 'reason': 'round_share_insufficient', 'sequence': 10, 'terminal': False}], 'dispatch_merge_groups': [{'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-001', 'instrument_ids': ['INS-05'], 'member_batch_ids': ['B008'], 'members': [{'batch_id': 'B008', 'block_count': 16, 'instrument_id': 'INS-05', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [0], 'stripe_interval': [0, 0]}, {'after_stripe_count': 4, 'before_stripe_count': 4, 'group_id': 'D-002', 'instrument_ids': ['INS-03'], 'member_batch_ids': ['B011'], 'members': [{'batch_id': 'B011', 'block_count': 64, 'instrument_id': 'INS-03', 'stripe_interval': [7, 10], 'stripe_span': 4, 'wavelength_nm': [575.0, 675.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [7, 8, 9, 10], 'stripe_interval': [7, 10]}], 'dispatched': [{'arrival_round': 3, 'batch_id': 'B008', 'block_count': 16, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'sequence': 8, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 3, 'batch_id': 'B011', 'block_count': 64, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'sequence': 11, 'start_block': 112, 'wavelength_nm': [575.0, 675.0]}], 'dispatched_order': ['B008', 'B011'], 'round': 3, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 64, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 160, 'remaining_guarantee_blocks': 32, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 384, 'remaining_guarantee_blocks': 64, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 16, 'used_blocks': 16, 'used_guarantee_blocks': 16}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 288, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 15, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 12, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 12, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 204, 'remaining_guarantee_before_blocks': 12, 'surplus_alloc_blocks': 3, 'surplus_eligible_cap_blocks': 4, 'used_before_blocks': 36, 'used_guarantee_before_blocks': 36, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 160, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 64, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 64, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 64, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 384, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 17, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 1, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B014', 'block_count': 16, 'detail': '本轮分配预算剩余 15 块，不足以容纳批次 16 块（权重 2，保障 12 块，盈余 3 块）', 'instrument_id': 'INS-02', 'reason': 'round_share_insufficient', 'sequence': 14, 'terminal': False}, {'batch_id': 'B015', 'block_count': 16, 'detail': '本轮分配预算剩余 1 块，不足以容纳批次 16 块（权重 1，保障 16 块，盈余 1 块）', 'instrument_id': 'INS-06', 'reason': 'round_share_insufficient', 'sequence': 15, 'terminal': False}], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-05'], 'member_batch_ids': ['B012', 'B009'], 'members': [{'batch_id': 'B009', 'block_count': 64, 'instrument_id': 'INS-05', 'stripe_interval': [1, 4], 'stripe_span': 4, 'wavelength_nm': [425.0, 525.0]}, {'batch_id': 'B012', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [1, 1], 'stripe_span': 1, 'wavelength_nm': [425.0, 450.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B012', 'batch_b': 'B009', 'relation': 'partial'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [1, 2, 3, 4], 'stripe_interval': [1, 4]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-002', 'instrument_ids': ['INS-04'], 'member_batch_ids': ['B013'], 'members': [{'batch_id': 'B013', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [8, 8], 'stripe_span': 1, 'wavelength_nm': [600.0, 625.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [8], 'stripe_interval': [8, 8]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-003', 'instrument_ids': ['INS-06'], 'member_batch_ids': ['B010'], 'members': [{'batch_id': 'B010', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [11, 11], 'stripe_span': 1, 'wavelength_nm': [675.0, 700.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [11], 'stripe_interval': [11, 11]}], 'dispatched': [{'arrival_round': 3, 'batch_id': 'B009', 'block_count': 64, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'sequence': 9, 'start_block': 16, 'wavelength_nm': [425.0, 525.0]}, {'arrival_round': 3, 'batch_id': 'B010', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'sequence': 10, 'start_block': 176, 'wavelength_nm': [675.0, 700.0]}, {'arrival_round': 4, 'batch_id': 'B012', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 12, 'start_block': 16, 'wavelength_nm': [425.0, 450.0]}, {'arrival_round': 4, 'batch_id': 'B013', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 13, 'start_block': 128, 'wavelength_nm': [600.0, 625.0]}], 'dispatched_order': ['B009', 'B010', 'B012', 'B013'], 'round': 4, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 272, 'remaining_guarantee_blocks': 48, 'used_blocks': 48, 'used_guarantee_blocks': 48}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 144, 'remaining_guarantee_blocks': 16, 'used_blocks': 48, 'used_guarantee_blocks': 48}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 320, 'remaining_guarantee_blocks': 0, 'used_blocks': 80, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 64, 'remaining_guarantee_blocks': 0, 'used_blocks': 32, 'used_guarantee_blocks': 32}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 272, 'remaining_guarantee_before_blocks': 48, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 48, 'used_guarantee_before_blocks': 48, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 32, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 12, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 12, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 204, 'remaining_guarantee_before_blocks': 12, 'surplus_alloc_blocks': 20, 'surplus_eligible_cap_blocks': 20, 'used_before_blocks': 36, 'used_guarantee_before_blocks': 36, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 144, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 48, 'used_guarantee_before_blocks': 48, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 32, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 320, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 32, 'surplus_eligible_cap_blocks': 32, 'used_before_blocks': 80, 'used_guarantee_before_blocks': 80, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 64, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-001', 'instrument_ids': ['INS-04'], 'member_batch_ids': ['B019'], 'members': [{'batch_id': 'B019', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [0], 'stripe_interval': [0, 0]}, {'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-002', 'instrument_ids': ['INS-02'], 'member_batch_ids': ['B014', 'B016'], 'members': [{'batch_id': 'B014', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [2, 2], 'stripe_span': 1, 'wavelength_nm': [450.0, 475.0]}, {'batch_id': 'B016', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [3, 3], 'stripe_span': 1, 'wavelength_nm': [475.0, 500.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B014', 'batch_b': 'B016', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [2, 3], 'stripe_interval': [2, 3]}, {'after_stripe_count': 3, 'before_stripe_count': 4, 'group_id': 'D-003', 'instrument_ids': ['INS-01', 'INS-05', 'INS-06'], 'member_batch_ids': ['B017', 'B015', 'B018'], 'members': [{'batch_id': 'B015', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [9, 9], 'stripe_span': 1, 'wavelength_nm': [625.0, 650.0]}, {'batch_id': 'B017', 'block_count': 32, 'instrument_id': 'INS-05', 'stripe_interval': [8, 9], 'stripe_span': 2, 'wavelength_nm': [600.0, 650.0]}, {'batch_id': 'B018', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B017', 'batch_b': 'B015', 'relation': 'partial'}, {'batch_a': 'B017', 'batch_b': 'B018', 'relation': 'adjacent'}, {'batch_a': 'B015', 'batch_b': 'B018', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [8, 9, 10], 'stripe_interval': [8, 10]}], 'dispatched': [{'arrival_round': 4, 'batch_id': 'B014', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'mixed', 'instrument_id': 'INS-02', 'sequence': 14, 'start_block': 32, 'wavelength_nm': [450.0, 475.0]}, {'arrival_round': 4, 'batch_id': 'B015', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-06', 'sequence': 15, 'start_block': 144, 'wavelength_nm': [625.0, 650.0]}, {'arrival_round': 5, 'batch_id': 'B016', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'sequence': 16, 'start_block': 48, 'wavelength_nm': [475.0, 500.0]}, {'arrival_round': 5, 'batch_id': 'B017', 'block_count': 32, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'sequence': 17, 'start_block': 128, 'wavelength_nm': [600.0, 650.0]}, {'arrival_round': 5, 'batch_id': 'B018', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 18, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}, {'arrival_round': 5, 'batch_id': 'B019', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 19, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}], 'dispatched_order': ['B014', 'B015', 'B016', 'B017', 'B018', 'B019'], 'round': 5, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 256, 'remaining_guarantee_blocks': 32, 'used_blocks': 64, 'used_guarantee_blocks': 64}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 172, 'remaining_guarantee_blocks': 0, 'used_blocks': 68, 'used_guarantee_blocks': 48}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 128, 'remaining_guarantee_blocks': 0, 'used_blocks': 64, 'used_guarantee_blocks': 64}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 0, 'used_blocks': 112, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 48, 'remaining_guarantee_blocks': 0, 'used_blocks': 48, 'used_guarantee_blocks': 32}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 256, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 64, 'used_guarantee_before_blocks': 64, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 172, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 68, 'used_guarantee_before_blocks': 48, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 128, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 16, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 104, 'used_guarantee_before_blocks': 104, 'weight': 0, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 128, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 64, 'used_guarantee_before_blocks': 64, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 288, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 112, 'used_guarantee_before_blocks': 80, 'weight': 5, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B020', 'block_count': 128, 'detail': '派出后累计 232 块超过上限 120 块（本轮前已用 104 块，批次申请 128 块）', 'instrument_id': 'INS-03', 'reason': 'cap_exceeded', 'sequence': 20, 'terminal': True}], 'dispatch_merge_groups': [{'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-001', 'instrument_ids': ['INS-04', 'INS-05'], 'member_batch_ids': ['B024', 'B023'], 'members': [{'batch_id': 'B023', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [4, 4], 'stripe_span': 1, 'wavelength_nm': [500.0, 525.0]}, {'batch_id': 'B024', 'block_count': 16, 'instrument_id': 'INS-05', 'stripe_interval': [3, 3], 'stripe_span': 1, 'wavelength_nm': [475.0, 500.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B024', 'batch_b': 'B023', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [3, 4], 'stripe_interval': [3, 4]}, {'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-002', 'instrument_ids': ['INS-01', 'INS-02'], 'member_batch_ids': ['B022', 'B021'], 'members': [{'batch_id': 'B021', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [11, 11], 'stripe_span': 1, 'wavelength_nm': [675.0, 700.0]}, {'batch_id': 'B022', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B022', 'batch_b': 'B021', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [10, 11], 'stripe_interval': [10, 11]}], 'dispatched': [{'arrival_round': 6, 'batch_id': 'B021', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 21, 'start_block': 176, 'wavelength_nm': [675.0, 700.0]}, {'arrival_round': 6, 'batch_id': 'B022', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'sequence': 22, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}, {'arrival_round': 6, 'batch_id': 'B023', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-04', 'sequence': 23, 'start_block': 64, 'wavelength_nm': [500.0, 525.0]}, {'arrival_round': 6, 'batch_id': 'B024', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'sequence': 24, 'start_block': 48, 'wavelength_nm': [475.0, 500.0]}], 'dispatched_order': ['B021', 'B022', 'B023', 'B024'], 'round': 6, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 240, 'remaining_guarantee_blocks': 16, 'used_blocks': 80, 'used_guarantee_blocks': 80}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 156, 'remaining_guarantee_blocks': 0, 'used_blocks': 84, 'used_guarantee_blocks': 48}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 112, 'remaining_guarantee_blocks': 0, 'used_blocks': 80, 'used_guarantee_blocks': 64}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 272, 'remaining_guarantee_blocks': 0, 'used_blocks': 128, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 48, 'remaining_guarantee_blocks': 0, 'used_blocks': 48, 'used_guarantee_blocks': 32}}}] expected=[{'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 320, 'remaining_guarantee_before_blocks': 96, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 240, 'remaining_guarantee_before_blocks': 48, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 40, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 40, 'guarantee_alloc_blocks': 40, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 40, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 120, 'remaining_guarantee_before_blocks': 120, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 0, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-02', 'INS-03'], 'member_batch_ids': ['B001', 'B002', 'B003'], 'members': [{'batch_id': 'B001', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}, {'batch_id': 'B002', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}, {'batch_id': 'B003', 'block_count': 40, 'instrument_id': 'INS-03', 'stripe_interval': [1, 3], 'stripe_span': 3, 'wavelength_nm': [431.25, 493.75]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B001', 'batch_b': 'B002', 'relation': 'full'}, {'batch_a': 'B001', 'batch_b': 'B003', 'relation': 'adjacent'}, {'batch_a': 'B002', 'batch_b': 'B003', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [0, 1, 2, 3], 'stripe_interval': [0, 3]}], 'dispatched': [{'arrival_round': 1, 'batch_id': 'B001', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 1, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 1, 'batch_id': 'B002', 'block_count': 16, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'sequence': 2, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 1, 'batch_id': 'B003', 'block_count': 40, 'dispatch_round': 1, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'sequence': 3, 'start_block': 20, 'wavelength_nm': [431.25, 493.75]}], 'dispatched_order': ['B001', 'B002', 'B003'], 'round': 1, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 304, 'remaining_guarantee_blocks': 80, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 224, 'remaining_guarantee_blocks': 32, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 80, 'used_blocks': 40, 'used_guarantee_blocks': 40}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 192, 'remaining_guarantee_blocks': 64, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 400, 'remaining_guarantee_blocks': 80, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 96, 'remaining_guarantee_blocks': 32, 'used_blocks': 0, 'used_guarantee_blocks': 0}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 304, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 20, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 20, 'guarantee_alloc_blocks': 20, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 20, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 224, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 32, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 32, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 32, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 192, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 96, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-02', 'INS-04'], 'member_batch_ids': ['B004', 'B005', 'B006'], 'members': [{'batch_id': 'B004', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [4, 4], 'stripe_span': 1, 'wavelength_nm': [500.0, 525.0]}, {'batch_id': 'B005', 'block_count': 20, 'instrument_id': 'INS-02', 'stripe_interval': [4, 5], 'stripe_span': 2, 'wavelength_nm': [503.125, 534.375]}, {'batch_id': 'B006', 'block_count': 32, 'instrument_id': 'INS-04', 'stripe_interval': [6, 7], 'stripe_span': 2, 'wavelength_nm': [550.0, 600.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B004', 'batch_b': 'B005', 'relation': 'partial'}, {'batch_a': 'B004', 'batch_b': 'B006', 'relation': 'disjoint'}, {'batch_a': 'B005', 'batch_b': 'B006', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [4, 5, 6, 7], 'stripe_interval': [4, 7]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-002', 'instrument_ids': ['INS-06'], 'member_batch_ids': ['B007'], 'members': [{'batch_id': 'B007', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [10], 'stripe_interval': [10, 10]}], 'dispatched': [{'arrival_round': 2, 'batch_id': 'B004', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 4, 'start_block': 64, 'wavelength_nm': [500.0, 525.0]}, {'arrival_round': 2, 'batch_id': 'B005', 'block_count': 20, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-02', 'sequence': 5, 'start_block': 66, 'wavelength_nm': [503.125, 534.375]}, {'arrival_round': 2, 'batch_id': 'B006', 'block_count': 32, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 6, 'start_block': 96, 'wavelength_nm': [550.0, 600.0]}, {'arrival_round': 2, 'batch_id': 'B007', 'block_count': 16, 'dispatch_round': 2, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'sequence': 7, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}], 'dispatched_order': ['B004', 'B005', 'B006', 'B007'], 'round': 2, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 64, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 80, 'used_blocks': 40, 'used_guarantee_blocks': 40}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 160, 'remaining_guarantee_blocks': 32, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 400, 'remaining_guarantee_blocks': 80, 'used_blocks': 0, 'used_guarantee_blocks': 0}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 16, 'used_blocks': 16, 'used_guarantee_blocks': 16}}}, {'allocations': [{'budget_blocks': 64, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 64, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 64, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 40, 'used_guarantee_before_blocks': 40, 'weight': 0, 'weight_scale': 1}, {'budget_blocks': 64, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 80, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 80, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 400, 'remaining_guarantee_before_blocks': 80, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 0, 'used_guarantee_before_blocks': 0, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 0, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B009', 'block_count': 64, 'detail': '本轮分配预算剩余 48 块，不足以容纳批次 64 块（权重 5，保障 64 块，盈余 0 块）', 'instrument_id': 'INS-05', 'reason': 'round_share_insufficient', 'sequence': 9, 'terminal': False}, {'batch_id': 'B010', 'block_count': 16, 'detail': '本轮分配预算剩余 0 块，不足以容纳批次 16 块（权重 1，保障 0 块，盈余 0 块）', 'instrument_id': 'INS-06', 'reason': 'round_share_insufficient', 'sequence': 10, 'terminal': False}], 'dispatch_merge_groups': [{'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-001', 'instrument_ids': ['INS-05'], 'member_batch_ids': ['B008'], 'members': [{'batch_id': 'B008', 'block_count': 16, 'instrument_id': 'INS-05', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [0], 'stripe_interval': [0, 0]}, {'after_stripe_count': 4, 'before_stripe_count': 4, 'group_id': 'D-002', 'instrument_ids': ['INS-03'], 'member_batch_ids': ['B011'], 'members': [{'batch_id': 'B011', 'block_count': 64, 'instrument_id': 'INS-03', 'stripe_interval': [7, 10], 'stripe_span': 4, 'wavelength_nm': [575.0, 675.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [7, 8, 9, 10], 'stripe_interval': [7, 10]}], 'dispatched': [{'arrival_round': 3, 'batch_id': 'B008', 'block_count': 16, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'sequence': 8, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}, {'arrival_round': 3, 'batch_id': 'B011', 'block_count': 64, 'dispatch_round': 3, 'funding_tier': 'guarantee', 'instrument_id': 'INS-03', 'sequence': 11, 'start_block': 112, 'wavelength_nm': [575.0, 675.0]}], 'dispatched_order': ['B008', 'B011'], 'round': 3, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 64, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 160, 'remaining_guarantee_blocks': 32, 'used_blocks': 32, 'used_guarantee_blocks': 32}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 384, 'remaining_guarantee_blocks': 64, 'used_blocks': 16, 'used_guarantee_blocks': 16}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 80, 'remaining_guarantee_blocks': 16, 'used_blocks': 16, 'used_guarantee_blocks': 16}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 288, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 15, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 12, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 12, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 204, 'remaining_guarantee_before_blocks': 12, 'surplus_alloc_blocks': 3, 'surplus_eligible_cap_blocks': 4, 'used_before_blocks': 36, 'used_guarantee_before_blocks': 36, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 160, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 64, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 64, 'guarantee_alloc_blocks': 64, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 64, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 384, 'remaining_guarantee_before_blocks': 64, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 17, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 80, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 1, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 16, 'used_guarantee_before_blocks': 16, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B014', 'block_count': 16, 'detail': '本轮分配预算剩余 15 块，不足以容纳批次 16 块（权重 2，保障 12 块，盈余 3 块）', 'instrument_id': 'INS-02', 'reason': 'round_share_insufficient', 'sequence': 14, 'terminal': False}, {'batch_id': 'B015', 'block_count': 16, 'detail': '本轮分配预算剩余 1 块，不足以容纳批次 16 块（权重 1，保障 16 块，盈余 1 块）', 'instrument_id': 'INS-06', 'reason': 'round_share_insufficient', 'sequence': 15, 'terminal': False}], 'dispatch_merge_groups': [{'after_stripe_count': 4, 'before_stripe_count': 5, 'group_id': 'D-001', 'instrument_ids': ['INS-01', 'INS-05'], 'member_batch_ids': ['B012', 'B009'], 'members': [{'batch_id': 'B009', 'block_count': 64, 'instrument_id': 'INS-05', 'stripe_interval': [1, 4], 'stripe_span': 4, 'wavelength_nm': [425.0, 525.0]}, {'batch_id': 'B012', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [1, 1], 'stripe_span': 1, 'wavelength_nm': [425.0, 450.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B012', 'batch_b': 'B009', 'relation': 'partial'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [1, 2, 3, 4], 'stripe_interval': [1, 4]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-002', 'instrument_ids': ['INS-04'], 'member_batch_ids': ['B013'], 'members': [{'batch_id': 'B013', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [8, 8], 'stripe_span': 1, 'wavelength_nm': [600.0, 625.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [8], 'stripe_interval': [8, 8]}, {'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-003', 'instrument_ids': ['INS-06'], 'member_batch_ids': ['B010'], 'members': [{'batch_id': 'B010', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [11, 11], 'stripe_span': 1, 'wavelength_nm': [675.0, 700.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [11], 'stripe_interval': [11, 11]}], 'dispatched': [{'arrival_round': 3, 'batch_id': 'B009', 'block_count': 64, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-05', 'sequence': 9, 'start_block': 16, 'wavelength_nm': [425.0, 525.0]}, {'arrival_round': 3, 'batch_id': 'B010', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-06', 'sequence': 10, 'start_block': 176, 'wavelength_nm': [675.0, 700.0]}, {'arrival_round': 4, 'batch_id': 'B012', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 12, 'start_block': 16, 'wavelength_nm': [425.0, 450.0]}, {'arrival_round': 4, 'batch_id': 'B013', 'block_count': 16, 'dispatch_round': 4, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 13, 'start_block': 128, 'wavelength_nm': [600.0, 625.0]}], 'dispatched_order': ['B009', 'B010', 'B012', 'B013'], 'round': 4, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 272, 'remaining_guarantee_blocks': 48, 'used_blocks': 48, 'used_guarantee_blocks': 48}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 204, 'remaining_guarantee_blocks': 12, 'used_blocks': 36, 'used_guarantee_blocks': 36}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 144, 'remaining_guarantee_blocks': 16, 'used_blocks': 48, 'used_guarantee_blocks': 48}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 320, 'remaining_guarantee_blocks': 0, 'used_blocks': 80, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 64, 'remaining_guarantee_blocks': 0, 'used_blocks': 32, 'used_guarantee_blocks': 32}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 272, 'remaining_guarantee_before_blocks': 48, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 48, 'used_guarantee_before_blocks': 48, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 32, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 12, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 12, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 204, 'remaining_guarantee_before_blocks': 12, 'surplus_alloc_blocks': 20, 'surplus_eligible_cap_blocks': 20, 'used_before_blocks': 36, 'used_guarantee_before_blocks': 36, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 144, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 48, 'used_guarantee_before_blocks': 48, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 32, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 32, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 320, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 32, 'surplus_eligible_cap_blocks': 32, 'used_before_blocks': 80, 'used_guarantee_before_blocks': 80, 'weight': 5, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 96, 'declaration_id': 'Q-INS06-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 32, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-06', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 64, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 32, 'used_guarantee_before_blocks': 32, 'weight': 1, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [], 'dispatch_merge_groups': [{'after_stripe_count': 1, 'before_stripe_count': 1, 'group_id': 'D-001', 'instrument_ids': ['INS-04'], 'member_batch_ids': ['B019'], 'members': [{'batch_id': 'B019', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [0, 0], 'stripe_span': 1, 'wavelength_nm': [400.0, 425.0]}], 'overlap_relation': 'single', 'pair_relations': [], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [0], 'stripe_interval': [0, 0]}, {'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-002', 'instrument_ids': ['INS-02'], 'member_batch_ids': ['B014', 'B016'], 'members': [{'batch_id': 'B014', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [2, 2], 'stripe_span': 1, 'wavelength_nm': [450.0, 475.0]}, {'batch_id': 'B016', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [3, 3], 'stripe_span': 1, 'wavelength_nm': [475.0, 500.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B014', 'batch_b': 'B016', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [2, 3], 'stripe_interval': [2, 3]}, {'after_stripe_count': 3, 'before_stripe_count': 4, 'group_id': 'D-003', 'instrument_ids': ['INS-01', 'INS-05', 'INS-06'], 'member_batch_ids': ['B017', 'B015', 'B018'], 'members': [{'batch_id': 'B015', 'block_count': 16, 'instrument_id': 'INS-06', 'stripe_interval': [9, 9], 'stripe_span': 1, 'wavelength_nm': [625.0, 650.0]}, {'batch_id': 'B017', 'block_count': 32, 'instrument_id': 'INS-05', 'stripe_interval': [8, 9], 'stripe_span': 2, 'wavelength_nm': [600.0, 650.0]}, {'batch_id': 'B018', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'partial_intersection', 'pair_relations': [{'batch_a': 'B017', 'batch_b': 'B015', 'relation': 'partial'}, {'batch_a': 'B017', 'batch_b': 'B018', 'relation': 'adjacent'}, {'batch_a': 'B015', 'batch_b': 'B018', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 16, 'saved_stripes': 1, 'stripe_indices': [8, 9, 10], 'stripe_interval': [8, 10]}], 'dispatched': [{'arrival_round': 4, 'batch_id': 'B014', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'mixed', 'instrument_id': 'INS-02', 'sequence': 14, 'start_block': 32, 'wavelength_nm': [450.0, 475.0]}, {'arrival_round': 4, 'batch_id': 'B015', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-06', 'sequence': 15, 'start_block': 144, 'wavelength_nm': [625.0, 650.0]}, {'arrival_round': 5, 'batch_id': 'B016', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'sequence': 16, 'start_block': 48, 'wavelength_nm': [475.0, 500.0]}, {'arrival_round': 5, 'batch_id': 'B017', 'block_count': 32, 'dispatch_round': 5, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'sequence': 17, 'start_block': 128, 'wavelength_nm': [600.0, 650.0]}, {'arrival_round': 5, 'batch_id': 'B018', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 18, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}, {'arrival_round': 5, 'batch_id': 'B019', 'block_count': 16, 'dispatch_round': 5, 'funding_tier': 'guarantee', 'instrument_id': 'INS-04', 'sequence': 19, 'start_block': 0, 'wavelength_nm': [400.0, 425.0]}], 'dispatched_order': ['B014', 'B015', 'B016', 'B017', 'B018', 'B019'], 'round': 5, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 256, 'remaining_guarantee_blocks': 32, 'used_blocks': 64, 'used_guarantee_blocks': 64}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 172, 'remaining_guarantee_blocks': 0, 'used_blocks': 68, 'used_guarantee_blocks': 48}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 128, 'remaining_guarantee_blocks': 0, 'used_blocks': 64, 'used_guarantee_blocks': 64}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 288, 'remaining_guarantee_blocks': 0, 'used_blocks': 112, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 48, 'remaining_guarantee_blocks': 0, 'used_blocks': 48, 'used_guarantee_blocks': 32}}}, {'allocations': [{'budget_blocks': 16, 'cap_blocks': 320, 'declaration_id': 'Q-INS01-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 96, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-01', 'normalized_weight': 3, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 256, 'remaining_guarantee_before_blocks': 32, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 64, 'used_guarantee_before_blocks': 64, 'weight': 3, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 240, 'declaration_id': 'Q-INS02-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 48, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-02', 'normalized_weight': 2, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 172, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 68, 'used_guarantee_before_blocks': 48, 'weight': 20, 'weight_scale': 10}, {'budget_blocks': 16, 'cap_blocks': 120, 'declaration_id': 'Q-INS03-001', 'demand_blocks': 128, 'guarantee_alloc_blocks': 16, 'guarantee_blocks': 120, 'guarantee_claim_blocks': 16, 'instrument_id': 'INS-03', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 16, 'remaining_guarantee_before_blocks': 16, 'surplus_alloc_blocks': 0, 'surplus_eligible_cap_blocks': 0, 'used_before_blocks': 104, 'used_guarantee_before_blocks': 104, 'weight': 0, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 192, 'declaration_id': 'Q-INS04-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 64, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-04', 'normalized_weight': 1, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 128, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 64, 'used_guarantee_before_blocks': 64, 'weight': -2, 'weight_scale': 1}, {'budget_blocks': 16, 'cap_blocks': 400, 'declaration_id': 'Q-INS05-001', 'demand_blocks': 16, 'guarantee_alloc_blocks': 0, 'guarantee_blocks': 80, 'guarantee_claim_blocks': 0, 'instrument_id': 'INS-05', 'normalized_weight': 5, 'quota_valid_from_round': 1, 'remaining_cap_before_blocks': 288, 'remaining_guarantee_before_blocks': 0, 'surplus_alloc_blocks': 16, 'surplus_eligible_cap_blocks': 16, 'used_before_blocks': 112, 'used_guarantee_before_blocks': 80, 'weight': 5, 'weight_scale': 1}], 'capacity_blocks': 128, 'deferred': [{'batch_id': 'B020', 'block_count': 128, 'detail': '派出后累计 232 块超过上限 120 块（本轮前已用 104 块，批次申请 128 块）', 'instrument_id': 'INS-03', 'reason': 'cap_exceeded', 'sequence': 20, 'terminal': True}], 'dispatch_merge_groups': [{'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-001', 'instrument_ids': ['INS-04', 'INS-05'], 'member_batch_ids': ['B024', 'B023'], 'members': [{'batch_id': 'B023', 'block_count': 16, 'instrument_id': 'INS-04', 'stripe_interval': [4, 4], 'stripe_span': 1, 'wavelength_nm': [500.0, 525.0]}, {'batch_id': 'B024', 'block_count': 16, 'instrument_id': 'INS-05', 'stripe_interval': [3, 3], 'stripe_span': 1, 'wavelength_nm': [475.0, 500.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B024', 'batch_b': 'B023', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [3, 4], 'stripe_interval': [3, 4]}, {'after_stripe_count': 2, 'before_stripe_count': 2, 'group_id': 'D-002', 'instrument_ids': ['INS-01', 'INS-02'], 'member_batch_ids': ['B022', 'B021'], 'members': [{'batch_id': 'B021', 'block_count': 16, 'instrument_id': 'INS-01', 'stripe_interval': [11, 11], 'stripe_span': 1, 'wavelength_nm': [675.0, 700.0]}, {'batch_id': 'B022', 'block_count': 16, 'instrument_id': 'INS-02', 'stripe_interval': [10, 10], 'stripe_span': 1, 'wavelength_nm': [650.0, 675.0]}], 'overlap_relation': 'adjacent_only', 'pair_relations': [{'batch_a': 'B022', 'batch_b': 'B021', 'relation': 'adjacent'}], 'round': None, 'saved_blocks': 0, 'saved_stripes': 0, 'stripe_indices': [10, 11], 'stripe_interval': [10, 11]}], 'dispatched': [{'arrival_round': 6, 'batch_id': 'B021', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'guarantee', 'instrument_id': 'INS-01', 'sequence': 21, 'start_block': 176, 'wavelength_nm': [675.0, 700.0]}, {'arrival_round': 6, 'batch_id': 'B022', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-02', 'sequence': 22, 'start_block': 160, 'wavelength_nm': [650.0, 675.0]}, {'arrival_round': 6, 'batch_id': 'B023', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-04', 'sequence': 23, 'start_block': 64, 'wavelength_nm': [500.0, 525.0]}, {'arrival_round': 6, 'batch_id': 'B024', 'block_count': 16, 'dispatch_round': 6, 'funding_tier': 'surplus', 'instrument_id': 'INS-05', 'sequence': 24, 'start_block': 48, 'wavelength_nm': [475.0, 500.0]}], 'dispatched_order': ['B021', 'B022', 'B023', 'B024'], 'round': 6, 'tenants_after': {'INS-01': {'cap_blocks': 320, 'guarantee_blocks': 96, 'remaining_cap_blocks': 240, 'remaining_guarantee_blocks': 16, 'used_blocks': 80, 'used_guarantee_blocks': 80}, 'INS-02': {'cap_blocks': 240, 'guarantee_blocks': 48, 'remaining_cap_blocks': 156, 'remaining_guarantee_blocks': 0, 'used_blocks': 84, 'used_guarantee_blocks': 48}, 'INS-03': {'cap_blocks': 120, 'guarantee_blocks': 120, 'remaining_cap_blocks': 16, 'remaining_guarantee_blocks': 16, 'used_blocks': 104, 'used_guarantee_blocks': 104}, 'INS-04': {'cap_blocks': 192, 'guarantee_blocks': 64, 'remaining_cap_blocks': 112, 'remaining_guarantee_blocks': 0, 'used_blocks': 80, 'used_guarantee_blocks': 64}, 'INS-05': {'cap_blocks': 400, 'guarantee_blocks': 80, 'remaining_cap_blocks': 272, 'remaining_guarantee_blocks': 0, 'used_blocks': 128, 'used_guarantee_blocks': 80}, 'INS-06': {'cap_blocks': 96, 'guarantee_blocks': 32, 'remaining_cap_blocks': 48, 'remaining_guarantee_blocks': 0, 'used_blocks': 48, 'used_guarantee_blocks': 32}}}]",
+      "name": "重启恢复: 逐轮记录（分配/顺序/合并/快照）完全一致",
+      "ok": true
+    },
+    {
+      "detail": "actual={'INS-01': {'used_blocks': 80}, 'INS-02': {'used_blocks': 84}, 'INS-03': {'used_blocks': 104}, 'INS-04': {'used_blocks': 80}, 'INS-05': {'used_blocks': 128}, 'INS-06': {'used_blocks': 48}} expected={'INS-01': {'used_blocks': 80}, 'INS-02': {'used_blocks': 84}, 'INS-03': {'used_blocks': 104}, 'INS-04': {'used_blocks': 80}, 'INS-05': {'used_blocks': 128}, 'INS-06': {'used_blocks': 48}}",
+      "name": "重启恢复: 最终租户占用状态一致",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "重启恢复: 无同一批次重复派出",
+      "ok": true
+    },
+    {
+      "detail": "actual={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B011': 3} expected={'B001': 1, 'B002': 1, 'B003': 1, 'B004': 2, 'B005': 2, 'B006': 2, 'B007': 2, 'B008': 3, 'B011': 3}",
+      "name": "重启恢复: 恢复前后第 1-3 轮批次轮次不变",
+      "ok": true
+    },
+    {
+      "detail": "[]",
+      "name": "追加: 局部重算与全量重算逐项一致",
+      "ok": true
+    },
+    {
+      "detail": "actual=([1, 2, 3], 4) expected=([1, 2, 3], 4)",
+      "name": "追加: 冻结轮次为 1-3、重算自第 4 轮起",
+      "ok": true
+    },
+    {
+      "detail": "['INS-01', 'INS-06', 'INS-07']",
+      "name": "追加: 受影响仪器识别为 INS-01/INS-06/INS-07",
+      "ok": true
+    },
+    {
+      "detail": "{\"code\": 0, \"message\": \"ok\", \"data\": {\"instrument_id\": \"INS-01\", \"round\": 2, \"capacity_blocks\": 128, \"merged_stripe_intervals\": [{\"group_id\": \"D-001\", \"stripe_interval\": [4, 7], \"stripe_indices\": [4, 5, 6, 7], \"overlap_relation\": \"partial_intersection\", \"before_stripe_count\": 5, \"after_stripe_count\": 4, \"saved_blocks\": 16, \"member_batch_ids\": [\"B004\", \"B005\", \"B006\"], \"instrument_ids\": [\"INS-01\", \"INS-02\", \"INS-04\"]}], \"dispatched_batch_ids\": [\"B004\"], \"dispatched_blocks\": 16, \"dispatched_fundin",
+      "name": "查询: INS-01 第2轮 code=0 且返回合并区间/派出量/剩余份额",
+      "ok": true
+    },
+    {
+      "detail": "actual=10 expected=10",
+      "name": "查询: 不存在仪器返回业务码 10",
+      "ok": true
+    },
+    {
+      "detail": "actual=11 expected=11",
+      "name": "查询: 超出已推进轮次返回业务码 11",
+      "ok": true
+    },
+    {
+      "detail": "actual=11 expected=11",
+      "name": "查询: 第7轮（仅推进到6轮）返回业务码 11",
+      "ok": true
+    },
+    {
+      "detail": "actual=2 expected=2",
+      "name": "查询: 非法轮次返回业务码 2",
+      "ok": true
+    },
+    {
+      "detail": "actual=13 expected=13",
+      "name": "查询: 状态缺失返回业务码 13",
+      "ok": true
+    },
+    {
+      "detail": "{\"code\": 0, \"data\": {\"capacity_blocks\": 128, \"deferred_in_round\": [{\"batch_id\": \"B020\", \"block_count\": 128, \"detail\": \"\\u6d3e\\u51fa\\u540e\\u7d2f\\u8ba1 232 \\u5757\\u8d85\\u8fc7\\u4e0a\\u9650 120 \\u5757\\uff08\\u672c\\u8f6e\\u524d\\u5df2\\u7528 104 \\u5757\\uff0c\\u6279\\u6b21\\u7533\\u8bf7 128 \\u5757\\uff09\", \"instrum",
+      "name": "查询(HTTP): /query 正常返回 code=0",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "查询(HTTP): 未知仪器返回 code=10 且 HTTP 不抛错",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "查询(HTTP): /health 存活",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "查询(CLI): 正常查询退出码 0 且 JSON code=0",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "查询(CLI): 未知仪器退出码 10 且 JSON code=10",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "幂等: 已完成状态重复运行不改变时序报告",
+      "ok": true
+    }
+  ],
+  "failed": 0,
+  "failures": [],
+  "passed": 97,
+  "temp_root": "/tmp/calib_accept_n1hsq8gt",
+  "total": 97
+}
