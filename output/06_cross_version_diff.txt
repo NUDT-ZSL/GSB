@@ -1,0 +1,1086 @@
+========================================================================================
+三 Schema 版本归一对照与跨版本差异清单
+========================================================================================
+对照输入: 同一份确定性事件序列；三个配置归一后的规范会话/资源模型。
+版本顺序: v1 / v2 / v3；语义不一致项=0；归一匹配项=74；可解释 schema 表层差异项=88；总体一致=是
+
+一、归一后行为与语义字段对照
+[NORMALIZED_MATCH] normalized_session session=TREE-S01 field=terminal_id
+  v1 归一取值: TERM-NORTH-01
+  v2 归一取值: TERM-NORTH-01
+  v3 归一取值: TERM-NORTH-01
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S01 field=lease_ms
+  v1 归一取值: 300000
+  v2 归一取值: 300000
+  v3 归一取值: 300000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S01 field=warning_ms
+  v1 归一取值: 30000
+  v2 归一取值: 30000
+  v3 归一取值: 30000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S01 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:north-upload', 'UPLOAD_CHANNEL'), ('res:lock:north-device', 'DEVICE_LOCK'), ('res:snapshot:north-canopy', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:north-upload', 'UPLOAD_CHANNEL'), ('res:lock:north-device', 'DEVICE_LOCK'), ('res:snapshot:north-canopy', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:north-upload', 'UPLOAD_CHANNEL'), ('res:lock:north-device', 'DEVICE_LOCK'), ('res:snapshot:north-canopy', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S01 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:north-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:north-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:north-canopy'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:north-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:north-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:north-canopy'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:north-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:north-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:north-canopy'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S01 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 1, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 9, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 21, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 27, 'ACTIVE', 'ACTIVE'), ('CHUNK', 55000, 47, 'ACTIVE', 'ACTIVE'), ('RENEWAL', 60000, 48, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 51, 'ACTIVE', 'ACTIVE'), ('CHUNK', 70000, 53, 'ACTIVE', 'ACTIVE'), ('CHUNK', 90000, 58, 'ACTIVE', 'ACTIVE'), ('CHUNK', 110000, 60, 'ACTIVE', 'ACTIVE'))
+  v2 归一取值: (('ACTIVATION', 0, 1, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 9, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 21, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 27, 'ACTIVE', 'ACTIVE'), ('CHUNK', 55000, 47, 'ACTIVE', 'ACTIVE'), ('RENEWAL', 60000, 48, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 51, 'ACTIVE', 'ACTIVE'), ('CHUNK', 70000, 53, 'ACTIVE', 'ACTIVE'), ('CHUNK', 90000, 58, 'ACTIVE', 'ACTIVE'), ('CHUNK', 110000, 60, 'ACTIVE', 'ACTIVE'))
+  v3 归一取值: (('ACTIVATION', 0, 1, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 9, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 21, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 27, 'ACTIVE', 'ACTIVE'), ('CHUNK', 55000, 47, 'ACTIVE', 'ACTIVE'), ('RENEWAL', 60000, 48, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 51, 'ACTIVE', 'ACTIVE'), ('CHUNK', 70000, 53, 'ACTIVE', 'ACTIVE'), ('CHUNK', 90000, 58, 'ACTIVE', 'ACTIVE'), ('CHUNK', 110000, 60, 'ACTIVE', 'ACTIVE'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S01 field=timeout_attribution
+  v1 归一取值: None
+  v2 归一取值: None
+  v3 归一取值: None
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S01 field=release_list
+  v1 归一取值: ()
+  v2 归一取值: ()
+  v3 归一取值: ()
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S02 field=terminal_id
+  v1 归一取值: TERM-EAST-02
+  v2 归一取值: TERM-EAST-02
+  v3 归一取值: TERM-EAST-02
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S02 field=lease_ms
+  v1 归一取值: 60000
+  v2 归一取值: 60000
+  v3 归一取值: 60000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S02 field=warning_ms
+  v1 归一取值: 10000
+  v2 归一取值: 10000
+  v3 归一取值: 10000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S02 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:east-upload', 'UPLOAD_CHANNEL'), ('res:lock:east-device', 'DEVICE_LOCK'), ('res:snapshot:east-canopy', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:east-upload', 'UPLOAD_CHANNEL'), ('res:lock:east-device', 'DEVICE_LOCK'), ('res:snapshot:east-canopy', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:east-upload', 'UPLOAD_CHANNEL'), ('res:lock:east-device', 'DEVICE_LOCK'), ('res:snapshot:east-canopy', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S02 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S02 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 2, 'DORMANT', 'ACTIVE'), ('CHUNK', 8000, 8, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 15000, 15, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 28, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 34, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 36, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 44, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 45, 'ACTIVE', 'ACTIVE'), ('STATE', 50000, 46, 'ACTIVE', 'EXPIRING'), ('CHUNK', 55000, 46, 'EXPIRING', 'EXPIRING'), ('STATE', 60000, 49, 'EXPIRING', 'TIMEOUT'), ('STATE', 60000, 49, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 0, 2, 'DORMANT', 'ACTIVE'), ('CHUNK', 8000, 8, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 15000, 15, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 28, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 34, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 36, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 44, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 45, 'ACTIVE', 'ACTIVE'), ('STATE', 50000, 46, 'ACTIVE', 'EXPIRING'), ('CHUNK', 55000, 46, 'EXPIRING', 'EXPIRING'), ('STATE', 60000, 49, 'EXPIRING', 'TIMEOUT'), ('STATE', 60000, 49, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 0, 2, 'DORMANT', 'ACTIVE'), ('CHUNK', 8000, 8, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 15000, 15, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 28, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 34, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 36, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 44, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 45, 'ACTIVE', 'ACTIVE'), ('STATE', 50000, 46, 'ACTIVE', 'EXPIRING'), ('CHUNK', 55000, 46, 'EXPIRING', 'EXPIRING'), ('STATE', 60000, 49, 'EXPIRING', 'TIMEOUT'), ('STATE', 60000, 49, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S02 field=timeout_attribution
+  v1 归一取值: (60000, 60000, 49, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 15, 2, ('REL-010', 'REL-011', 'REL-012'))
+  v2 归一取值: (60000, 60000, 49, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 15, 2, ('REL-010', 'REL-011', 'REL-012'))
+  v3 归一取值: (60000, 60000, 49, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 15, 2, ('REL-010', 'REL-011', 'REL-012'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S02 field=release_list
+  v1 归一取值: (('REL-010', 'TREE-S02', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-011', 'TREE-S02', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-012', 'TREE-S02', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0))
+  v2 归一取值: (('REL-010', 'TREE-S02', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-011', 'TREE-S02', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-012', 'TREE-S02', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0))
+  v3 归一取值: (('REL-010', 'TREE-S02', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:east-upload', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-011', 'TREE-S02', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:east-device', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0), ('REL-012', 'TREE-S02', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:east-canopy', 49, 60000, 'ACTUAL_RELEASE', ('TREE-S02',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S03 field=terminal_id
+  v1 归一取值: TERM-WEST-03
+  v2 归一取值: TERM-WEST-03
+  v3 归一取值: TERM-WEST-03
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S03 field=lease_ms
+  v1 归一取值: 45000
+  v2 归一取值: 45000
+  v3 归一取值: 45000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S03 field=warning_ms
+  v1 归一取值: 5000
+  v2 归一取值: 5000
+  v3 归一取值: 5000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S03 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:west-upload', 'UPLOAD_CHANNEL'), ('res:lock:west-device', 'DEVICE_LOCK'), ('res:snapshot:west-canopy', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:west-upload', 'UPLOAD_CHANNEL'), ('res:lock:west-device', 'DEVICE_LOCK'), ('res:snapshot:west-canopy', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:west-upload', 'UPLOAD_CHANNEL'), ('res:lock:west-device', 'DEVICE_LOCK'), ('res:snapshot:west-canopy', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S03 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S03 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 3, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 11, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 23, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 29, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 30000, 35, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 37, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 38, 'ACTIVE', 'ACTIVE'), ('STATE', 40000, 40, 'ACTIVE', 'EXPIRING'), ('CHUNK', 40000, 40, 'EXPIRING', 'EXPIRING'), ('STATE', 45000, 41, 'EXPIRING', 'TIMEOUT'), ('STATE', 45000, 41, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 0, 3, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 11, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 23, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 29, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 30000, 35, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 37, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 38, 'ACTIVE', 'ACTIVE'), ('STATE', 40000, 40, 'ACTIVE', 'EXPIRING'), ('CHUNK', 40000, 40, 'EXPIRING', 'EXPIRING'), ('STATE', 45000, 41, 'EXPIRING', 'TIMEOUT'), ('STATE', 45000, 41, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 0, 3, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 11, 'ACTIVE', 'ACTIVE'), ('CHUNK', 20000, 23, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 29, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 30000, 35, 'ACTIVE', 'ACTIVE'), ('CHUNK', 30000, 37, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 38, 'ACTIVE', 'ACTIVE'), ('STATE', 40000, 40, 'ACTIVE', 'EXPIRING'), ('CHUNK', 40000, 40, 'EXPIRING', 'EXPIRING'), ('STATE', 45000, 41, 'EXPIRING', 'TIMEOUT'), ('STATE', 45000, 41, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S03 field=timeout_attribution
+  v1 归一取值: (45000, 45000, 41, 'renewal', 'BOUNDARY_RENEWAL_AT_DEADLINE', 41, None, 35, 3, ('REL-007', 'REL-008', 'REL-009'))
+  v2 归一取值: (45000, 45000, 41, 'renewal', 'BOUNDARY_RENEWAL_AT_DEADLINE', 41, None, 35, 3, ('REL-007', 'REL-008', 'REL-009'))
+  v3 归一取值: (45000, 45000, 41, 'renewal', 'BOUNDARY_RENEWAL_AT_DEADLINE', 41, None, 35, 3, ('REL-007', 'REL-008', 'REL-009'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S03 field=release_list
+  v1 归一取值: (('REL-007', 'TREE-S03', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-008', 'TREE-S03', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-009', 'TREE-S03', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0))
+  v2 归一取值: (('REL-007', 'TREE-S03', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-008', 'TREE-S03', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-009', 'TREE-S03', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0))
+  v3 归一取值: (('REL-007', 'TREE-S03', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:west-upload', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-008', 'TREE-S03', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:west-device', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0), ('REL-009', 'TREE-S03', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:west-canopy', 41, 45000, 'ACTUAL_RELEASE', ('TREE-S03',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S04 field=terminal_id
+  v1 归一取值: TERM-GATE-04
+  v2 归一取值: TERM-GATE-04
+  v3 归一取值: TERM-GATE-04
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S04 field=lease_ms
+  v1 归一取值: 30000
+  v2 归一取值: 30000
+  v3 归一取值: 30000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S04 field=warning_ms
+  v1 归一取值: 5000
+  v2 归一取值: 5000
+  v3 归一取值: 5000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S04 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'), ('res:snapshot:gate-s04', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'), ('res:snapshot:gate-s04', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'), ('res:snapshot:gate-s04', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S04 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S04 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 4, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 10, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 13, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 14, 'ACTIVE', 'ACTIVE'), ('CHUNK', 18000, 20, 'ACTIVE', 'ACTIVE'), ('STATE', 25000, 31, 'ACTIVE', 'EXPIRING'), ('CHUNK', 26000, 31, 'EXPIRING', 'EXPIRING'), ('STATE', 30000, 32, 'EXPIRING', 'TIMEOUT'), ('STATE', 30000, 32, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 0, 4, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 10, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 13, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 14, 'ACTIVE', 'ACTIVE'), ('CHUNK', 18000, 20, 'ACTIVE', 'ACTIVE'), ('STATE', 25000, 31, 'ACTIVE', 'EXPIRING'), ('CHUNK', 26000, 31, 'EXPIRING', 'EXPIRING'), ('STATE', 30000, 32, 'EXPIRING', 'TIMEOUT'), ('STATE', 30000, 32, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 0, 4, 'DORMANT', 'ACTIVE'), ('CHUNK', 10000, 10, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 13, 'ACTIVE', 'ACTIVE'), ('CHUNK', 14000, 14, 'ACTIVE', 'ACTIVE'), ('CHUNK', 18000, 20, 'ACTIVE', 'ACTIVE'), ('STATE', 25000, 31, 'ACTIVE', 'EXPIRING'), ('CHUNK', 26000, 31, 'EXPIRING', 'EXPIRING'), ('STATE', 30000, 32, 'EXPIRING', 'TIMEOUT'), ('STATE', 30000, 32, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S04 field=timeout_attribution
+  v1 归一取值: (30000, 30000, 32, 'timeout', 'SAME_TIME_TIMEOUT_PREEMPTED_RENEWAL', 33, 33, None, 4, ('REL-004', 'REL-005', 'REL-006'))
+  v2 归一取值: (30000, 30000, 32, 'timeout', 'SAME_TIME_TIMEOUT_PREEMPTED_RENEWAL', 33, 33, None, 4, ('REL-004', 'REL-005', 'REL-006'))
+  v3 归一取值: (30000, 30000, 32, 'timeout', 'SAME_TIME_TIMEOUT_PREEMPTED_RENEWAL', 33, 33, None, 4, ('REL-004', 'REL-005', 'REL-006'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S04 field=release_list
+  v1 归一取值: (('REL-004', 'TREE-S04', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-005', 'TREE-S04', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-006', 'TREE-S04', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04', 32, 30000, 'ACTUAL_RELEASE', ('TREE-S04',), 1, (), 0))
+  v2 归一取值: (('REL-004', 'TREE-S04', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-005', 'TREE-S04', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-006', 'TREE-S04', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04', 32, 30000, 'ACTUAL_RELEASE', ('TREE-S04',), 1, (), 0))
+  v3 归一取值: (('REL-004', 'TREE-S04', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-005', 'TREE-S04', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 32, 30000, 'REFERENCE_DECREMENTED', ('TREE-S04', 'TREE-S05'), 2, ('TREE-S05',), 1), ('REL-006', 'TREE-S04', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:gate-s04', 32, 30000, 'ACTUAL_RELEASE', ('TREE-S04',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S05 field=terminal_id
+  v1 归一取值: TERM-GATE-05
+  v2 归一取值: TERM-GATE-05
+  v3 归一取值: TERM-GATE-05
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S05 field=lease_ms
+  v1 归一取值: 120000
+  v2 归一取值: 120000
+  v3 归一取值: 120000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S05 field=warning_ms
+  v1 归一取值: 15000
+  v2 归一取值: 15000
+  v3 归一取值: 15000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S05 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'))
+  v2 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'))
+  v3 归一取值: (('res:channel:gate-north', 'UPLOAD_CHANNEL'), ('res:lock:gate-north', 'DEVICE_LOCK'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S05 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S05 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 5, 'DORMANT', 'ACTIVE'), ('CHUNK', 20000, 22, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 30, 'ACTIVE', 'ACTIVE'), ('CHUNK', 60000, 50, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 52, 'ACTIVE', 'ACTIVE'), ('CHUNK', 80000, 55, 'ACTIVE', 'ACTIVE'), ('CHUNK', 85000, 57, 'ACTIVE', 'ACTIVE'), ('STATE', 105000, 61, 'ACTIVE', 'EXPIRING'), ('CHUNK', 110000, 61, 'EXPIRING', 'EXPIRING'), ('STATE', 120000, 62, 'EXPIRING', 'TIMEOUT'), ('STATE', 120000, 62, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 0, 5, 'DORMANT', 'ACTIVE'), ('CHUNK', 20000, 22, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 30, 'ACTIVE', 'ACTIVE'), ('CHUNK', 60000, 50, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 52, 'ACTIVE', 'ACTIVE'), ('CHUNK', 80000, 55, 'ACTIVE', 'ACTIVE'), ('CHUNK', 85000, 57, 'ACTIVE', 'ACTIVE'), ('STATE', 105000, 61, 'ACTIVE', 'EXPIRING'), ('CHUNK', 110000, 61, 'EXPIRING', 'EXPIRING'), ('STATE', 120000, 62, 'EXPIRING', 'TIMEOUT'), ('STATE', 120000, 62, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 0, 5, 'DORMANT', 'ACTIVE'), ('CHUNK', 20000, 22, 'ACTIVE', 'ACTIVE'), ('CHUNK', 25000, 30, 'ACTIVE', 'ACTIVE'), ('CHUNK', 60000, 50, 'ACTIVE', 'ACTIVE'), ('CHUNK', 65000, 52, 'ACTIVE', 'ACTIVE'), ('CHUNK', 80000, 55, 'ACTIVE', 'ACTIVE'), ('CHUNK', 85000, 57, 'ACTIVE', 'ACTIVE'), ('STATE', 105000, 61, 'ACTIVE', 'EXPIRING'), ('CHUNK', 110000, 61, 'EXPIRING', 'EXPIRING'), ('STATE', 120000, 62, 'EXPIRING', 'TIMEOUT'), ('STATE', 120000, 62, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S05 field=timeout_attribution
+  v1 归一取值: (120000, 120000, 62, 'timeout', 'LEASE_EXPIRED_NO_RENEWAL', None, None, None, 5, ('REL-016', 'REL-017'))
+  v2 归一取值: (120000, 120000, 62, 'timeout', 'LEASE_EXPIRED_NO_RENEWAL', None, None, None, 5, ('REL-016', 'REL-017'))
+  v3 归一取值: (120000, 120000, 62, 'timeout', 'LEASE_EXPIRED_NO_RENEWAL', None, None, None, 5, ('REL-016', 'REL-017'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S05 field=release_list
+  v1 归一取值: (('REL-016', 'TREE-S05', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0), ('REL-017', 'TREE-S05', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0))
+  v2 归一取值: (('REL-016', 'TREE-S05', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0), ('REL-017', 'TREE-S05', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0))
+  v3 归一取值: (('REL-016', 'TREE-S05', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0), ('REL-017', 'TREE-S05', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:gate-north', 62, 120000, 'ACTUAL_RELEASE', ('TREE-S05',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S06 field=terminal_id
+  v1 归一取值: TERM-SOUTH-06
+  v2 归一取值: TERM-SOUTH-06
+  v3 归一取值: TERM-SOUTH-06
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S06 field=lease_ms
+  v1 归一取值: 90000
+  v2 归一取值: 90000
+  v3 归一取值: 90000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S06 field=warning_ms
+  v1 归一取值: 10000
+  v2 归一取值: 10000
+  v3 归一取值: 10000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S06 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:south-upload', 'UPLOAD_CHANNEL'), ('res:lock:south-device', 'DEVICE_LOCK'), ('res:snapshot:south-canopy', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:south-upload', 'UPLOAD_CHANNEL'), ('res:lock:south-device', 'DEVICE_LOCK'), ('res:snapshot:south-canopy', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:south-upload', 'UPLOAD_CHANNEL'), ('res:lock:south-device', 'DEVICE_LOCK'), ('res:snapshot:south-canopy', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S06 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S06 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 0, 6, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 12, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 22000, 24, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 39, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 43, 'ACTIVE', 'ACTIVE'), ('CHUNK', 75000, 54, 'ACTIVE', 'ACTIVE'), ('STATE', 80000, 56, 'ACTIVE', 'EXPIRING'), ('CHUNK', 85000, 56, 'EXPIRING', 'EXPIRING'), ('STATE', 90000, 59, 'EXPIRING', 'TIMEOUT'), ('STATE', 90000, 59, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 0, 6, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 12, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 22000, 24, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 39, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 43, 'ACTIVE', 'ACTIVE'), ('CHUNK', 75000, 54, 'ACTIVE', 'ACTIVE'), ('STATE', 80000, 56, 'ACTIVE', 'EXPIRING'), ('CHUNK', 85000, 56, 'EXPIRING', 'EXPIRING'), ('STATE', 90000, 59, 'EXPIRING', 'TIMEOUT'), ('STATE', 90000, 59, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 0, 6, 'DORMANT', 'ACTIVE'), ('CHUNK', 12000, 12, 'ACTIVE', 'ACTIVE'), ('OFFLINE', 22000, 24, 'ACTIVE', 'ACTIVE'), ('CHUNK', 35000, 39, 'ACTIVE', 'ACTIVE'), ('CHUNK', 45000, 43, 'ACTIVE', 'ACTIVE'), ('CHUNK', 75000, 54, 'ACTIVE', 'ACTIVE'), ('STATE', 80000, 56, 'ACTIVE', 'EXPIRING'), ('CHUNK', 85000, 56, 'EXPIRING', 'EXPIRING'), ('STATE', 90000, 59, 'EXPIRING', 'TIMEOUT'), ('STATE', 90000, 59, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S06 field=timeout_attribution
+  v1 归一取值: (90000, 90000, 59, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 24, 6, ('REL-013', 'REL-014', 'REL-015'))
+  v2 归一取值: (90000, 90000, 59, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 24, 6, ('REL-013', 'REL-014', 'REL-015'))
+  v3 归一取值: (90000, 90000, 59, 'timeout', 'OFFLINE_NO_SUBSEQUENT_RENEWAL', None, None, 24, 6, ('REL-013', 'REL-014', 'REL-015'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S06 field=release_list
+  v1 归一取值: (('REL-013', 'TREE-S06', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-014', 'TREE-S06', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-015', 'TREE-S06', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0))
+  v2 归一取值: (('REL-013', 'TREE-S06', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-014', 'TREE-S06', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-015', 'TREE-S06', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0))
+  v3 归一取值: (('REL-013', 'TREE-S06', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:south-upload', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-014', 'TREE-S06', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:south-device', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0), ('REL-015', 'TREE-S06', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:south-canopy', 59, 90000, 'ACTUAL_RELEASE', ('TREE-S06',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] normalized_session session=TREE-S07 field=terminal_id
+  v1 归一取值: TERM-VALLEY-07
+  v2 归一取值: TERM-VALLEY-07
+  v3 归一取值: TERM-VALLEY-07
+  说明: 统一终端逻辑标识；原生终端字段名与取值由 schema 映射归一
+[NORMALIZED_MATCH] normalized_session session=TREE-S07 field=lease_ms
+  v1 归一取值: 20000
+  v2 归一取值: 20000
+  v3 归一取值: 20000
+  说明: 租约统一为整数毫秒；秒/毫秒声明按各自单位精确换算
+[NORMALIZED_MATCH] normalized_session session=TREE-S07 field=warning_ms
+  v1 归一取值: 2000
+  v2 归一取值: 2000
+  v3 归一取值: 2000
+  说明: 临期预警时长统一为整数毫秒
+[NORMALIZED_MATCH] normalized_resource session=TREE-S07 field=resources[canonical_id,category]
+  v1 归一取值: (('res:channel:valley-upload', 'UPLOAD_CHANNEL'), ('res:lock:valley-device', 'DEVICE_LOCK'), ('res:snapshot:valley-handle', 'SNAPSHOT_HANDLE'))
+  v2 归一取值: (('res:channel:valley-upload', 'UPLOAD_CHANNEL'), ('res:lock:valley-device', 'DEVICE_LOCK'), ('res:snapshot:valley-handle', 'SNAPSHOT_HANDLE'))
+  v3 归一取值: (('res:channel:valley-upload', 'UPLOAD_CHANNEL'), ('res:lock:valley-device', 'DEVICE_LOCK'), ('res:snapshot:valley-handle', 'SNAPSHOT_HANDLE'))
+  说明: 资源逻辑键与三类统一枚举一致
+[NORMALIZED_MATCH] normalized_release session=TREE-S07 field=release_actions[order,action,resource]
+  v1 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle'))
+  v2 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle'))
+  v3 归一取值: ((1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload'), (2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device'), (3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle'))
+  说明: 释放声明按声明顺序归一为统一动作和规范资源对象
+[NORMALIZED_MATCH] behavior session=TREE-S07 field=state_trajectory
+  v1 归一取值: (('ACTIVATION', 5000, 7, 'DORMANT', 'ACTIVE'), ('CHUNK', 15000, 16, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 17, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 18, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 19, 'ACTIVE', 'ACTIVE'), ('STATE', 23000, 25, 'ACTIVE', 'EXPIRING'), ('CHUNK', 24000, 25, 'EXPIRING', 'EXPIRING'), ('STATE', 25000, 26, 'EXPIRING', 'TIMEOUT'), ('STATE', 25000, 26, 'TIMEOUT', 'RELEASED'))
+  v2 归一取值: (('ACTIVATION', 5000, 7, 'DORMANT', 'ACTIVE'), ('CHUNK', 15000, 16, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 17, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 18, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 19, 'ACTIVE', 'ACTIVE'), ('STATE', 23000, 25, 'ACTIVE', 'EXPIRING'), ('CHUNK', 24000, 25, 'EXPIRING', 'EXPIRING'), ('STATE', 25000, 26, 'EXPIRING', 'TIMEOUT'), ('STATE', 25000, 26, 'TIMEOUT', 'RELEASED'))
+  v3 归一取值: (('ACTIVATION', 5000, 7, 'DORMANT', 'ACTIVE'), ('CHUNK', 15000, 16, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 17, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 18, 'ACTIVE', 'ACTIVE'), ('CHUNK', 16000, 19, 'ACTIVE', 'ACTIVE'), ('STATE', 23000, 25, 'ACTIVE', 'EXPIRING'), ('CHUNK', 24000, 25, 'EXPIRING', 'EXPIRING'), ('STATE', 25000, 26, 'EXPIRING', 'TIMEOUT'), ('STATE', 25000, 26, 'TIMEOUT', 'RELEASED'))
+  说明: 比较状态类型、生效逻辑时刻、事件序号与前后状态
+[NORMALIZED_MATCH] behavior session=TREE-S07 field=timeout_attribution
+  v1 归一取值: (25000, 25000, 26, 'timeout', 'CHUNK_FIRST_LEASE_EXPIRED', None, None, None, None, ('REL-001', 'REL-002', 'REL-003'))
+  v2 归一取值: (25000, 25000, 26, 'timeout', 'CHUNK_FIRST_LEASE_EXPIRED', None, None, None, None, ('REL-001', 'REL-002', 'REL-003'))
+  v3 归一取值: (25000, 25000, 26, 'timeout', 'CHUNK_FIRST_LEASE_EXPIRED', None, None, None, None, ('REL-001', 'REL-002', 'REL-003'))
+  说明: 比较超时原因码、到期时刻、触发序号和证据引用
+[NORMALIZED_MATCH] behavior session=TREE-S07 field=release_list
+  v1 归一取值: (('REL-001', 'TREE-S07', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-002', 'TREE-S07', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-003', 'TREE-S07', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0))
+  v2 归一取值: (('REL-001', 'TREE-S07', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-002', 'TREE-S07', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-003', 'TREE-S07', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0))
+  v3 归一取值: (('REL-001', 'TREE-S07', 1, 'RELEASE_UPLOAD_CHANNEL', 'res:channel:valley-upload', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-002', 'TREE-S07', 2, 'RELEASE_DEVICE_LOCK', 'res:lock:valley-device', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0), ('REL-003', 'TREE-S07', 3, 'RELEASE_SNAPSHOT_HANDLE', 'res:snapshot:valley-handle', 26, 25000, 'ACTUAL_RELEASE', ('TREE-S07',), 1, (), 0))
+  说明: 比较释放动作、对象、序号、实际释放/递减和归属快照
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:east-upload
+  v1 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-010',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-010',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-010',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:gate-north
+  v1 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-004', 'REL-016'))
+  v2 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-004', 'REL-016'))
+  v3 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-004', 'REL-016'))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:north-upload
+  v1 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v2 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v3 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:south-upload
+  v1 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-013',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-013',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-013',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:valley-upload
+  v1 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-001',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-001',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-001',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:channel:west-upload
+  v1 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-007',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-007',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-007',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:east-device
+  v1 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-011',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-011',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-011',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:gate-north
+  v1 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-005', 'REL-017'))
+  v2 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-005', 'REL-017'))
+  v3 归一取值: ('RELEASED', (), 'TREE-S05', 62, ('REL-005', 'REL-017'))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:north-device
+  v1 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v2 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v3 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:south-device
+  v1 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-014',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-014',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-014',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:valley-device
+  v1 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-002',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-002',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-002',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:lock:west-device
+  v1 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-008',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-008',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-008',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:east-canopy
+  v1 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-012',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-012',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S02', 49, ('REL-012',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:gate-s04
+  v1 归一取值: ('RELEASED', (), 'TREE-S04', 32, ('REL-006',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S04', 32, ('REL-006',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S04', 32, ('REL-006',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:north-canopy
+  v1 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v2 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  v3 归一取值: ('OCCUPIED', ('TREE-S01',), 'TREE-S01', 1, ())
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:south-canopy
+  v1 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-015',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-015',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S06', 59, ('REL-015',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:valley-handle
+  v1 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-003',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-003',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S07', 26, ('REL-003',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+[NORMALIZED_MATCH] resource_final session=- field=resource_final:res:snapshot:west-canopy
+  v1 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-009',))
+  v2 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-009',))
+  v3 归一取值: ('RELEASED', (), 'TREE-S03', 41, ('REL-009',))
+  说明: 比较资源最终状态、活跃归属、最后变更序号与释放记录
+
+二、Schema 表层差异及归一规则可解释性
+001. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=native_session_id
+  v1 原始取值: LEG-S01
+  v2 原始取值: V2-SESSION-N01
+  v3 原始取值: V3-CS-01
+  v1 归一取值: TREE-S01
+  v2 归一取值: TREE-S01
+  v3 归一取值: TREE-S01
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+002. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=native_terminal_id
+  v1 原始取值: LEG-TERM-N01
+  v2 原始取值: V2-TERMINAL-N01
+  v3 原始取值: V3-TERM-N01
+  v1 归一取值: TERM-NORTH-01
+  v2 归一取值: TERM-NORTH-01
+  v3 归一取值: TERM-NORTH-01
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+003. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=lease_raw_declaration
+  v1 原始取值: 300seconds
+  v2 原始取值: {"unit": "ms", "value": 300000}
+  v3 原始取值: {"amount": 300.0, "unit": "s"}
+  v1 归一取值: 300000ms
+  v2 归一取值: 300000ms
+  v3 归一取值: 300000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+004. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=warning_raw_declaration
+  v1 原始取值: 30seconds
+  v2 原始取值: {"unit": "milliseconds", "value": 30000}
+  v3 原始取值: {"amount": 30, "unit": "seconds"}
+  v1 归一取值: 30000ms
+  v2 归一取值: 30000ms
+  v3 归一取值: 30000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+005. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_enum:res:channel:north-upload
+  v1 原始取值: channel
+  v2 原始取值: UPLOAD_SLOT
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+006. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_native_id:res:channel:north-upload
+  v1 原始取值: LEG-CH-N01
+  v2 原始取值: V2-CH-N01
+  v3 原始取值: V3-UP-N01
+  v1 归一取值: res:channel:north-upload
+  v2 归一取值: res:channel:north-upload
+  v3 归一取值: res:channel:north-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+007. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_enum:res:lock:north-device
+  v1 原始取值: lock
+  v2 原始取值: DEVICE_LOCK_TOKEN
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+008. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_native_id:res:lock:north-device
+  v1 原始取值: LEG-LK-N01
+  v2 原始取值: V2-LK-N01
+  v3 原始取值: V3-LK-N01
+  v1 归一取值: res:lock:north-device
+  v2 归一取值: res:lock:north-device
+  v3 归一取值: res:lock:north-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+009. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_enum:res:snapshot:north-canopy
+  v1 原始取值: snapshot
+  v2 原始取值: SNAPSHOT_FD
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+010. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=resource_native_id:res:snapshot:north-canopy
+  v1 原始取值: LEG-SN-N01
+  v2 原始取值: V2-SN-N01
+  v3 原始取值: V3-SN-N01
+  v1 归一取值: res:snapshot:north-canopy
+  v2 归一取值: res:snapshot:north-canopy
+  v3 归一取值: res:snapshot:north-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+011. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-N01
+  v2 原始取值: {"op": "RELEASE_CHANNEL", "target": "V2-CH-N01"}
+  v3 原始取值: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-N01"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:north-upload
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:north-upload
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:north-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+012. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-N01
+  v2 原始取值: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-N01"}
+  v3 原始取值: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-N01"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:north-device
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:north-device
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:north-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+013. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S01 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-N01
+  v2 原始取值: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-N01"}
+  v3 原始取值: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-N01"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:north-canopy
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:north-canopy
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:north-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+014. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=native_session_id
+  v1 原始取值: LEG-S02
+  v2 原始取值: V2-SESSION-E02
+  v3 原始取值: V3-CS-02
+  v1 归一取值: TREE-S02
+  v2 归一取值: TREE-S02
+  v3 归一取值: TREE-S02
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+015. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=native_terminal_id
+  v1 原始取值: LEG-TERM-E02
+  v2 原始取值: V2-TERMINAL-E02
+  v3 原始取值: V3-TERM-E02
+  v1 归一取值: TERM-EAST-02
+  v2 归一取值: TERM-EAST-02
+  v3 归一取值: TERM-EAST-02
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+016. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=lease_raw_declaration
+  v1 原始取值: 60seconds
+  v2 原始取值: {"unit": "milliseconds", "value": 60000}
+  v3 原始取值: {"amount": 60, "unit": "seconds"}
+  v1 归一取值: 60000ms
+  v2 归一取值: 60000ms
+  v3 归一取值: 60000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+017. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=warning_raw_declaration
+  v1 原始取值: 10seconds
+  v2 原始取值: {"unit": "ms", "value": 10000}
+  v3 原始取值: {"amount": 10.0, "unit": "s"}
+  v1 归一取值: 10000ms
+  v2 归一取值: 10000ms
+  v3 归一取值: 10000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+018. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_enum:res:channel:east-upload
+  v1 原始取值: upload
+  v2 原始取值: UPLOAD_PLACEHOLDER
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+019. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_native_id:res:channel:east-upload
+  v1 原始取值: LEG-CH-E02
+  v2 原始取值: V2-CH-E02
+  v3 原始取值: V3-UP-E02
+  v1 归一取值: res:channel:east-upload
+  v2 归一取值: res:channel:east-upload
+  v3 归一取值: res:channel:east-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+020. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_enum:res:lock:east-device
+  v1 原始取值: device_lock
+  v2 原始取值: LOCK_TOKEN
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+021. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_native_id:res:lock:east-device
+  v1 原始取值: LEG-LK-E02
+  v2 原始取值: V2-LK-E02
+  v3 原始取值: V3-LK-E02
+  v1 归一取值: res:lock:east-device
+  v2 归一取值: res:lock:east-device
+  v3 归一取值: res:lock:east-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+022. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_enum:res:snapshot:east-canopy
+  v1 原始取值: snapshot_handle
+  v2 原始取值: SNAPSHOT_HANDLE
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+023. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=resource_native_id:res:snapshot:east-canopy
+  v1 原始取值: LEG-SN-E02
+  v2 原始取值: V2-SN-E02
+  v3 原始取值: V3-SN-E02
+  v1 归一取值: res:snapshot:east-canopy
+  v2 归一取值: res:snapshot:east-canopy
+  v3 归一取值: res:snapshot:east-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+024. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-E02
+  v2 原始取值: {"op": "FREE_UPLOAD_SLOT", "target": "V2-CH-E02"}
+  v3 原始取值: {"command": "RELEASE_CHANNEL_PLACEHOLDER", "target_ref": "V3-UP-E02"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:east-upload
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:east-upload
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:east-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+025. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-E02
+  v2 原始取值: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-E02"}
+  v3 原始取值: {"command": "RELEASE_DEVICE_LOCK_TOKEN", "target_ref": "V3-LK-E02"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:east-device
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:east-device
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:east-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+026. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S02 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-E02
+  v2 原始取值: {"op": "DISPOSE_SNAPSHOT_FD", "target": "V2-SN-E02"}
+  v3 原始取值: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-E02"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:east-canopy
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:east-canopy
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:east-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+027. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=native_session_id
+  v1 原始取值: LEG-S03
+  v2 原始取值: V2-SESSION-W03
+  v3 原始取值: V3-CS-03
+  v1 归一取值: TREE-S03
+  v2 归一取值: TREE-S03
+  v3 归一取值: TREE-S03
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+028. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=native_terminal_id
+  v1 原始取值: LEG-TERM-W03
+  v2 原始取值: V2-TERMINAL-W03
+  v3 原始取值: V3-TERM-W03
+  v1 归一取值: TERM-WEST-03
+  v2 归一取值: TERM-WEST-03
+  v3 归一取值: TERM-WEST-03
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+029. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=lease_raw_declaration
+  v1 原始取值: 45seconds
+  v2 原始取值: {"unit": "ms", "value": 45000}
+  v3 原始取值: {"amount": 45, "unit": "s"}
+  v1 归一取值: 45000ms
+  v2 归一取值: 45000ms
+  v3 归一取值: 45000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+030. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=warning_raw_declaration
+  v1 原始取值: 5seconds
+  v2 原始取值: {"unit": "milliseconds", "value": 5000}
+  v3 原始取值: {"amount": 5, "unit": "seconds"}
+  v1 归一取值: 5000ms
+  v2 归一取值: 5000ms
+  v3 归一取值: 5000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+031. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_enum:res:channel:west-upload
+  v1 原始取值: channel
+  v2 原始取值: UPLOAD_SLOT
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+032. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_native_id:res:channel:west-upload
+  v1 原始取值: LEG-CH-W03
+  v2 原始取值: V2-CH-W03
+  v3 原始取值: V3-UP-W03
+  v1 归一取值: res:channel:west-upload
+  v2 归一取值: res:channel:west-upload
+  v3 归一取值: res:channel:west-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+033. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_enum:res:lock:west-device
+  v1 原始取值: lock
+  v2 原始取值: DEVICE_LOCK
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+034. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_native_id:res:lock:west-device
+  v1 原始取值: LEG-LK-W03
+  v2 原始取值: V2-LK-W03
+  v3 原始取值: V3-LK-W03
+  v1 归一取值: res:lock:west-device
+  v2 归一取值: res:lock:west-device
+  v3 归一取值: res:lock:west-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+035. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_enum:res:snapshot:west-canopy
+  v1 原始取值: snapshot
+  v2 原始取值: SNAPSHOT_FD
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+036. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=resource_native_id:res:snapshot:west-canopy
+  v1 原始取值: LEG-SN-W03
+  v2 原始取值: V2-SN-W03
+  v3 原始取值: V3-SN-W03
+  v1 归一取值: res:snapshot:west-canopy
+  v2 归一取值: res:snapshot:west-canopy
+  v3 归一取值: res:snapshot:west-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+037. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-W03
+  v2 原始取值: {"op": "RELEASE_CHANNEL", "target": "V2-CH-W03"}
+  v3 原始取值: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-W03"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:west-upload
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:west-upload
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:west-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+038. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-W03
+  v2 原始取值: {"op": "UNLOCK_DEVICE", "target": "V2-LK-W03"}
+  v3 原始取值: {"command": "UNLOCK_DEVICE", "target_ref": "V3-LK-W03"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:west-device
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:west-device
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:west-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+039. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S03 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-W03
+  v2 原始取值: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-W03"}
+  v3 原始取值: {"command": "DISPOSE_SNAPSHOT", "target_ref": "V3-SN-W03"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:west-canopy
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:west-canopy
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:west-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+040. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=native_session_id
+  v1 原始取值: LEG-S04
+  v2 原始取值: V2-SESSION-G04
+  v3 原始取值: V3-CS-04
+  v1 归一取值: TREE-S04
+  v2 归一取值: TREE-S04
+  v3 归一取值: TREE-S04
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+041. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=native_terminal_id
+  v1 原始取值: LEG-TERM-G04
+  v2 原始取值: V2-TERMINAL-G04
+  v3 原始取值: V3-TERM-G04
+  v1 归一取值: TERM-GATE-04
+  v2 归一取值: TERM-GATE-04
+  v3 归一取值: TERM-GATE-04
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+042. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=lease_raw_declaration
+  v1 原始取值: 30seconds
+  v2 原始取值: {"unit": "ms", "value": 30000}
+  v3 原始取值: {"amount": 30, "unit": "s"}
+  v1 归一取值: 30000ms
+  v2 归一取值: 30000ms
+  v3 归一取值: 30000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+043. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=warning_raw_declaration
+  v1 原始取值: 5seconds
+  v2 原始取值: {"unit": "ms", "value": 5000}
+  v3 原始取值: {"amount": 5.0, "unit": "s"}
+  v1 归一取值: 5000ms
+  v2 归一取值: 5000ms
+  v3 归一取值: 5000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+044. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_enum:res:channel:gate-north
+  v1 原始取值: channel
+  v2 原始取值: UPLOAD_CHANNEL
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+045. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_native_id:res:channel:gate-north
+  v1 原始取值: LEG-CH-GATE
+  v2 原始取值: V2-CH-GATE
+  v3 原始取值: V3-UP-GATE
+  v1 归一取值: res:channel:gate-north
+  v2 归一取值: res:channel:gate-north
+  v3 归一取值: res:channel:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+046. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_enum:res:lock:gate-north
+  v1 原始取值: lock
+  v2 原始取值: DEVICE_LOCK_TOKEN
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+047. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_native_id:res:lock:gate-north
+  v1 原始取值: LEG-LK-GATE
+  v2 原始取值: V2-LK-GATE
+  v3 原始取值: V3-LK-GATE
+  v1 归一取值: res:lock:gate-north
+  v2 归一取值: res:lock:gate-north
+  v3 归一取值: res:lock:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+048. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_enum:res:snapshot:gate-s04
+  v1 原始取值: snapshot
+  v2 原始取值: SNAPSHOT_HANDLE
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+049. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=resource_native_id:res:snapshot:gate-s04
+  v1 原始取值: LEG-SN-G04
+  v2 原始取值: V2-SN-G04
+  v3 原始取值: V3-SN-G04
+  v1 归一取值: res:snapshot:gate-s04
+  v2 归一取值: res:snapshot:gate-s04
+  v3 归一取值: res:snapshot:gate-s04
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+050. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-GATE
+  v2 原始取值: {"op": "RELEASE_UPLOAD_CHANNEL", "target": "V2-CH-GATE"}
+  v3 原始取值: {"command": "RELEASE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+051. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-GATE
+  v2 原始取值: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-GATE"}
+  v3 原始取值: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+052. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S04 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-G04
+  v2 原始取值: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-G04"}
+  v3 原始取值: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-G04"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:gate-s04
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:gate-s04
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:gate-s04
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+053. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=native_session_id
+  v1 原始取值: LEG-S05
+  v2 原始取值: V2-SESSION-G05
+  v3 原始取值: V3-CS-05
+  v1 归一取值: TREE-S05
+  v2 归一取值: TREE-S05
+  v3 归一取值: TREE-S05
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+054. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=native_terminal_id
+  v1 原始取值: LEG-TERM-G05
+  v2 原始取值: V2-TERMINAL-G05
+  v3 原始取值: V3-TERM-G05
+  v1 归一取值: TERM-GATE-05
+  v2 归一取值: TERM-GATE-05
+  v3 归一取值: TERM-GATE-05
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+055. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=lease_raw_declaration
+  v1 原始取值: 120seconds
+  v2 原始取值: {"unit": "milliseconds", "value": 120000}
+  v3 原始取值: {"amount": 120, "unit": "seconds"}
+  v1 归一取值: 120000ms
+  v2 归一取值: 120000ms
+  v3 归一取值: 120000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+056. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=warning_raw_declaration
+  v1 原始取值: 15seconds
+  v2 原始取值: {"unit": "ms", "value": 15000}
+  v3 原始取值: {"amount": 15, "unit": "s"}
+  v1 归一取值: 15000ms
+  v2 归一取值: 15000ms
+  v3 归一取值: 15000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+057. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=resource_enum:res:channel:gate-north
+  v1 原始取值: upload_channel
+  v2 原始取值: UPLOAD_SLOT
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+058. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=resource_native_id:res:channel:gate-north
+  v1 原始取值: LEG-CH-GATE
+  v2 原始取值: V2-CH-GATE
+  v3 原始取值: V3-UP-GATE
+  v1 归一取值: res:channel:gate-north
+  v2 归一取值: res:channel:gate-north
+  v3 归一取值: res:channel:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+059. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=resource_enum:res:lock:gate-north
+  v1 原始取值: device_lock
+  v2 原始取值: LOCK_TOKEN
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+060. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=resource_native_id:res:lock:gate-north
+  v1 原始取值: LEG-LK-GATE
+  v2 原始取值: V2-LK-GATE
+  v3 原始取值: V3-LK-GATE
+  v1 归一取值: res:lock:gate-north
+  v2 归一取值: res:lock:gate-north
+  v3 归一取值: res:lock:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+061. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-GATE
+  v2 原始取值: {"op": "FREE_UPLOAD_PLACEHOLDER", "target": "V2-CH-GATE"}
+  v3 原始取值: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+062. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S05 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-GATE
+  v2 原始取值: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-GATE"}
+  v3 原始取值: {"command": "RELEASE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:gate-north
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+063. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=native_session_id
+  v1 原始取值: LEG-S06
+  v2 原始取值: V2-SESSION-S06
+  v3 原始取值: V3-CS-06
+  v1 归一取值: TREE-S06
+  v2 归一取值: TREE-S06
+  v3 归一取值: TREE-S06
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+064. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=native_terminal_id
+  v1 原始取值: LEG-TERM-S06
+  v2 原始取值: V2-TERMINAL-S06
+  v3 原始取值: V3-TERM-S06
+  v1 归一取值: TERM-SOUTH-06
+  v2 归一取值: TERM-SOUTH-06
+  v3 归一取值: TERM-SOUTH-06
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+065. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=lease_raw_declaration
+  v1 原始取值: 90seconds
+  v2 原始取值: {"unit": "ms", "value": 90000}
+  v3 原始取值: {"amount": 90.0, "unit": "s"}
+  v1 归一取值: 90000ms
+  v2 归一取值: 90000ms
+  v3 归一取值: 90000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+066. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=warning_raw_declaration
+  v1 原始取值: 10seconds
+  v2 原始取值: {"unit": "milliseconds", "value": 10000}
+  v3 原始取值: {"amount": 10, "unit": "seconds"}
+  v1 归一取值: 10000ms
+  v2 归一取值: 10000ms
+  v3 归一取值: 10000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+067. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_enum:res:channel:south-upload
+  v1 原始取值: channel
+  v2 原始取值: UPLOAD_PLACEHOLDER
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+068. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_native_id:res:channel:south-upload
+  v1 原始取值: LEG-CH-S06
+  v2 原始取值: V2-CH-S06
+  v3 原始取值: V3-UP-S06
+  v1 归一取值: res:channel:south-upload
+  v2 归一取值: res:channel:south-upload
+  v3 归一取值: res:channel:south-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+069. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_enum:res:lock:south-device
+  v1 原始取值: lock
+  v2 原始取值: DEVICE_LOCK
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+070. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_native_id:res:lock:south-device
+  v1 原始取值: LEG-LK-S06
+  v2 原始取值: V2-LK-S06
+  v3 原始取值: V3-LK-S06
+  v1 归一取值: res:lock:south-device
+  v2 归一取值: res:lock:south-device
+  v3 归一取值: res:lock:south-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+071. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_enum:res:snapshot:south-canopy
+  v1 原始取值: snapshot
+  v2 原始取值: SNAPSHOT_FD
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+072. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=resource_native_id:res:snapshot:south-canopy
+  v1 原始取值: LEG-SN-S06
+  v2 原始取值: V2-SN-S06
+  v3 原始取值: V3-SN-S06
+  v1 归一取值: res:snapshot:south-canopy
+  v2 归一取值: res:snapshot:south-canopy
+  v3 归一取值: res:snapshot:south-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+073. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-S06
+  v2 原始取值: {"op": "RELEASE_CHANNEL", "target": "V2-CH-S06"}
+  v3 原始取值: {"command": "RELEASE_CHANNEL", "target_ref": "V3-UP-S06"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:south-upload
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:south-upload
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:south-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+074. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-S06
+  v2 原始取值: {"op": "UNLOCK_DEVICE", "target": "V2-LK-S06"}
+  v3 原始取值: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-S06"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:south-device
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:south-device
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:south-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+075. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S06 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-S06
+  v2 原始取值: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-S06"}
+  v3 原始取值: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-S06"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:south-canopy
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:south-canopy
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:south-canopy
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+076. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=native_session_id
+  v1 原始取值: LEG-S07
+  v2 原始取值: V2-SESSION-V07
+  v3 原始取值: V3-CS-07
+  v1 归一取值: TREE-S07
+  v2 归一取值: TREE-S07
+  v3 归一取值: TREE-S07
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；sid/sessionUuid/session.code 是不同 schema 的原生会话标识
+077. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=native_terminal_id
+  v1 原始取值: LEG-TERM-V07
+  v2 原始取值: V2-TERMINAL-V07
+  v3 原始取值: V3-TERM-V07
+  v1 归一取值: TERM-VALLEY-07
+  v2 归一取值: TERM-VALLEY-07
+  v3 归一取值: TERM-VALLEY-07
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；tid/terminalId/terminal.code 映射到同一规范终端
+078. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=lease_raw_declaration
+  v1 原始取值: 20seconds
+  v2 原始取值: {"unit": "ms", "value": 20000}
+  v3 原始取值: {"amount": 20, "unit": "s"}
+  v1 归一取值: 20000ms
+  v2 归一取值: 20000ms
+  v3 归一取值: 20000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；秒与毫秒字段命名和数值不同，换算后语义相同
+079. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=warning_raw_declaration
+  v1 原始取值: 2seconds
+  v2 原始取值: {"unit": "ms", "value": 2000}
+  v3 原始取值: {"amount": 2, "unit": "s"}
+  v1 归一取值: 2000ms
+  v2 归一取值: 2000ms
+  v3 归一取值: 2000ms
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；预警时长的单位与嵌套结构不同，归一后相同
+080. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_enum:res:channel:valley-upload
+  v1 原始取值: upload
+  v2 原始取值: UPLOAD_SLOT
+  v3 原始取值: code:1
+  v1 归一取值: UPLOAD_CHANNEL
+  v2 归一取值: UPLOAD_CHANNEL
+  v3 归一取值: UPLOAD_CHANNEL
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+081. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_native_id:res:channel:valley-upload
+  v1 原始取值: LEG-CH-V07
+  v2 原始取值: V2-CH-V07
+  v3 原始取值: V3-UP-V07
+  v1 归一取值: res:channel:valley-upload
+  v2 归一取值: res:channel:valley-upload
+  v3 归一取值: res:channel:valley-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+082. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_enum:res:lock:valley-device
+  v1 原始取值: lock
+  v2 原始取值: DEVICE_LOCK_TOKEN
+  v3 原始取值: code:2
+  v1 归一取值: DEVICE_LOCK
+  v2 归一取值: DEVICE_LOCK
+  v3 归一取值: DEVICE_LOCK
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+083. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_native_id:res:lock:valley-device
+  v1 原始取值: LEG-LK-V07
+  v2 原始取值: V2-LK-V07
+  v3 原始取值: V3-LK-V07
+  v1 归一取值: res:lock:valley-device
+  v2 归一取值: res:lock:valley-device
+  v3 归一取值: res:lock:valley-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+084. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_enum:res:snapshot:valley-handle
+  v1 原始取值: snapshot_handle
+  v2 原始取值: SNAPSHOT_HANDLE
+  v3 原始取值: code:3
+  v1 归一取值: SNAPSHOT_HANDLE
+  v2 归一取值: SNAPSHOT_HANDLE
+  v3 归一取值: SNAPSHOT_HANDLE
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；legacy kind、mixed enum 与 numeric type_code 均映射到统一资源类别
+085. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=resource_native_id:res:snapshot:valley-handle
+  v1 原始取值: LEG-SN-V07
+  v2 原始取值: V2-SN-V07
+  v3 原始取值: V3-SN-V07
+  v1 归一取值: res:snapshot:valley-handle
+  v2 归一取值: res:snapshot:valley-handle
+  v3 归一取值: res:snapshot:valley-handle
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；各版本原生资源 ID 不同，通过逻辑键对齐到同一规范资源
+086. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=release_declaration_order_1
+  v1 原始取值: release_upload:LEG-CH-V07
+  v2 原始取值: {"op": "RELEASE_UPLOAD_SLOT", "target": "V2-CH-V07"}
+  v3 原始取值: {"command": "FREE_UPLOAD_CHANNEL", "target_ref": "V3-UP-V07"}
+  v1 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:valley-upload
+  v2 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:valley-upload
+  v3 归一取值: RELEASE_UPLOAD_CHANNEL->res:channel:valley-upload
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+087. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=release_declaration_order_2
+  v1 原始取值: unlock_device:LEG-LK-V07
+  v2 原始取值: {"op": "RELEASE_LOCK", "target": "V2-LK-V07"}
+  v3 原始取值: {"command": "RELEASE_LOCK", "target_ref": "V3-LK-V07"}
+  v1 归一取值: RELEASE_DEVICE_LOCK->res:lock:valley-device
+  v2 归一取值: RELEASE_DEVICE_LOCK->res:lock:valley-device
+  v3 归一取值: RELEASE_DEVICE_LOCK->res:lock:valley-device
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+088. [EXPLAINABLE_SCHEMA_DIFFERENCE] session=TREE-S07 field=release_declaration_order_3
+  v1 原始取值: close_snapshot:LEG-SN-V07
+  v2 原始取值: {"op": "DISPOSE_SNAPSHOT_HANDLE", "target": "V2-SN-V07"}
+  v3 原始取值: {"command": "CLOSE_SNAPSHOT", "target_ref": "V3-SN-V07"}
+  v1 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:valley-handle
+  v2 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:valley-handle
+  v3 归一取值: RELEASE_SNAPSHOT_HANDLE->res:snapshot:valley-handle
+  是否可解释: 是，属于归一规则覆盖的命名/单位/枚举/动作声明差异；字符串策略、对象动作和命令声明语法不同，归一为同一释放动作
+
+三、语义差异清单
+三个版本归一后的状态轨迹、超时归属、释放清单与资源终态完全一致。

@@ -1,0 +1,153 @@
+{
+  "ledger_name": "coordinator_resource_occupancy_ledger",
+  "description": "Merge-time observed coordinator ledger; it may lag the deterministic adjudication kernel.",
+  "clock_unit": "millisecond",
+  "merge_horizon_ms": 120000,
+  "seed": 20261206,
+  "entries": [
+    {
+      "resource_id": "res:channel:north-upload",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S01",
+      "last_change_event_seq": 60,
+      "last_change_event_type": "chunk",
+      "note": "S01 仍有有效续约，合并截止时属于活跃会话正常占用"
+    },
+    {
+      "resource_id": "res:lock:north-device",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S01",
+      "last_change_event_seq": 60,
+      "last_change_event_type": "chunk",
+      "note": "S01 设备锁由活跃会话正常持有"
+    },
+    {
+      "resource_id": "res:snapshot:north-canopy",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S01",
+      "last_change_event_seq": 60,
+      "last_change_event_type": "chunk",
+      "note": "S01 快照句柄由活跃会话正常持有"
+    },
+    {
+      "resource_id": "res:channel:east-upload",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S02",
+      "last_change_event_seq": 15,
+      "last_change_event_type": "offline",
+      "note": "S02 离线后超时；裁决内核已释放，但协调侧上传通道占位台账未清理"
+    },
+    {
+      "resource_id": "res:lock:east-device",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S02",
+      "last_change_event_seq": 15,
+      "last_change_event_type": "offline",
+      "note": "S02 设备锁残留，后续东侧终端接入被拒"
+    },
+    {
+      "resource_id": "res:snapshot:east-canopy",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S02",
+      "last_change_event_seq": 15,
+      "last_change_event_type": "offline",
+      "note": "S02 快照句柄在协调侧仍显示占用"
+    },
+    {
+      "resource_id": "res:channel:west-upload",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S03",
+      "last_change_event_seq": 41,
+      "last_change_event_type": "renewal",
+      "note": "边界续约被判定超时，协调侧未执行通道释放"
+    },
+    {
+      "resource_id": "res:lock:west-device",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S03",
+      "last_change_event_seq": 41,
+      "last_change_event_type": "renewal",
+      "note": "边界续约事件后设备锁残留"
+    },
+    {
+      "resource_id": "res:snapshot:west-canopy",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S03",
+      "last_change_event_seq": 41,
+      "last_change_event_type": "renewal",
+      "note": "边界超时后快照句柄残留"
+    },
+    {
+      "resource_id": "res:channel:gate-north",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S05",
+      "last_change_event_seq": 62,
+      "last_change_event_type": "timeout",
+      "note": "S04 超时时仅递减引用；S05 最后超时后内核真正释放，协调侧台账仍占位"
+    },
+    {
+      "resource_id": "res:lock:gate-north",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S05",
+      "last_change_event_seq": 62,
+      "last_change_event_type": "timeout",
+      "note": "共享设备锁经历两次引用递减/最后释放，协调侧仍显示占用"
+    },
+    {
+      "resource_id": "res:snapshot:gate-s04",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S04",
+      "last_change_event_seq": 32,
+      "last_change_event_type": "timeout",
+      "note": "同刻超时抢占续约后，S04 私有快照句柄未在协调侧关闭"
+    },
+    {
+      "resource_id": "res:channel:south-upload",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S06",
+      "last_change_event_seq": 24,
+      "last_change_event_type": "offline",
+      "note": "S06 掉电离线且无后续续约，南侧上传通道残留"
+    },
+    {
+      "resource_id": "res:lock:south-device",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S06",
+      "last_change_event_seq": 24,
+      "last_change_event_type": "offline",
+      "note": "S06 南侧设备锁残留"
+    },
+    {
+      "resource_id": "res:snapshot:south-canopy",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S06",
+      "last_change_event_seq": 24,
+      "last_change_event_type": "offline",
+      "note": "S06 南侧快照句柄残留"
+    },
+    {
+      "resource_id": "res:channel:valley-upload",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S07",
+      "last_change_event_seq": 26,
+      "last_change_event_type": "timeout",
+      "note": "首片激活后无续约，谷地上传通道在协调侧残留"
+    },
+    {
+      "resource_id": "res:lock:valley-device",
+      "observed_status": "OCCUPIED",
+      "owner_session_id": "TREE-S07",
+      "last_change_event_seq": 26,
+      "last_change_event_type": "timeout",
+      "note": "谷地设备锁在超时后未被协调侧释放"
+    },
+    {
+      "resource_id": "res:snapshot:valley-handle",
+      "observed_status": "RELEASED",
+      "owner_session_id": "TREE-S07",
+      "last_change_event_seq": 26,
+      "last_change_event_type": "timeout",
+      "note": "对照项：协调侧已正确关闭该快照句柄，不应进入残留列表"
+    }
+  ]
+}

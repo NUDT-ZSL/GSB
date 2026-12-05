@@ -1,0 +1,613 @@
+========================================================================================
+会话—资源 Schema 归一化报告
+========================================================================================
+刻度约定：所有租约与预警时长均归一为整数毫秒；逻辑时间不读取系统时钟。
+
+========================================================================================
+Schema tree-coordination/session-config@1 / 版本 1.0.0
+========================================================================================
+配置文件: configs/coordination_schema_v1_legacy.json
+归一范围: 会话标识、终端标识、租约时长、临期预警、资源类别与规范资源键、释放动作声明。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 原生会话 LEG-S01 | 原生终端 LEG-TERM-N01
+租约时长: 原始声明 300seconds -> 统一 300000 ms；临期预警: 30seconds -> 30000 ms
+关联资源列表:
+  - res:channel:north-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-N01 | 原始枚举=channel
+  - res:lock:north-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-N01 | 原始枚举=lock
+  - res:snapshot:north-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-N01 | 原始枚举=snapshot
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-N01
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:north-upload (原生目标 LEG-CH-N01)
+  02. 原始声明: unlock_device:LEG-LK-N01
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:north-device (原生目标 LEG-LK-N01)
+  03. 原始声明: close_snapshot:LEG-SN-N01
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:north-canopy (原生目标 LEG-SN-N01)
+字段映射证据:
+  * $.sessions[0].sid: LEG-S01 => TREE-S01；规则: legacy session id maps to coordination logical key
+  * $.sessions[0].terminal.tid: LEG-TERM-N01 => TERM-NORTH-01；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[0].lease_seconds: 300s => 300000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[0].warning_seconds: 30s => 30000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[0].resources[0].kind: channel => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[0].resources[0].id: LEG-CH-N01 => res:channel:north-upload；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[0].resources[1].kind: lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[0].resources[1].id: LEG-LK-N01 => res:lock:north-device；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[0].resources[2].kind: snapshot => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[0].resources[2].id: LEG-SN-N01 => res:snapshot:north-canopy；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[0].release_policy[0].action: release_upload:LEG-CH-N01 => RELEASE_UPLOAD_CHANNEL -> res:channel:north-upload；规则: schema action verb resolves through target resource category
+  * $.sessions[0].release_policy[1].action: unlock_device:LEG-LK-N01 => RELEASE_DEVICE_LOCK -> res:lock:north-device；规则: schema action verb resolves through target resource category
+  * $.sessions[0].release_policy[2].action: close_snapshot:LEG-SN-N01 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:north-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 原生会话 LEG-S02 | 原生终端 LEG-TERM-E02
+租约时长: 原始声明 60seconds -> 统一 60000 ms；临期预警: 10seconds -> 10000 ms
+关联资源列表:
+  - res:channel:east-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-E02 | 原始枚举=upload
+  - res:lock:east-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-E02 | 原始枚举=device_lock
+  - res:snapshot:east-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-E02 | 原始枚举=snapshot_handle
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-E02
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:east-upload (原生目标 LEG-CH-E02)
+  02. 原始声明: unlock_device:LEG-LK-E02
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:east-device (原生目标 LEG-LK-E02)
+  03. 原始声明: close_snapshot:LEG-SN-E02
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:east-canopy (原生目标 LEG-SN-E02)
+字段映射证据:
+  * $.sessions[1].sid: LEG-S02 => TREE-S02；规则: legacy session id maps to coordination logical key
+  * $.sessions[1].terminal.tid: LEG-TERM-E02 => TERM-EAST-02；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[1].lease_seconds: 60s => 60000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[1].warning_seconds: 10s => 10000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[1].resources[0].kind: upload => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[1].resources[0].id: LEG-CH-E02 => res:channel:east-upload；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[1].resources[1].kind: device_lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[1].resources[1].id: LEG-LK-E02 => res:lock:east-device；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[1].resources[2].kind: snapshot_handle => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[1].resources[2].id: LEG-SN-E02 => res:snapshot:east-canopy；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[1].release_policy[0].action: release_upload:LEG-CH-E02 => RELEASE_UPLOAD_CHANNEL -> res:channel:east-upload；规则: schema action verb resolves through target resource category
+  * $.sessions[1].release_policy[1].action: unlock_device:LEG-LK-E02 => RELEASE_DEVICE_LOCK -> res:lock:east-device；规则: schema action verb resolves through target resource category
+  * $.sessions[1].release_policy[2].action: close_snapshot:LEG-SN-E02 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:east-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 原生会话 LEG-S03 | 原生终端 LEG-TERM-W03
+租约时长: 原始声明 45seconds -> 统一 45000 ms；临期预警: 5seconds -> 5000 ms
+关联资源列表:
+  - res:channel:west-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-W03 | 原始枚举=channel
+  - res:lock:west-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-W03 | 原始枚举=lock
+  - res:snapshot:west-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-W03 | 原始枚举=snapshot
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-W03
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:west-upload (原生目标 LEG-CH-W03)
+  02. 原始声明: unlock_device:LEG-LK-W03
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:west-device (原生目标 LEG-LK-W03)
+  03. 原始声明: close_snapshot:LEG-SN-W03
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:west-canopy (原生目标 LEG-SN-W03)
+字段映射证据:
+  * $.sessions[2].sid: LEG-S03 => TREE-S03；规则: legacy session id maps to coordination logical key
+  * $.sessions[2].terminal.tid: LEG-TERM-W03 => TERM-WEST-03；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[2].lease_seconds: 45s => 45000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[2].warning_seconds: 5s => 5000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[2].resources[0].kind: channel => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[2].resources[0].id: LEG-CH-W03 => res:channel:west-upload；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[2].resources[1].kind: lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[2].resources[1].id: LEG-LK-W03 => res:lock:west-device；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[2].resources[2].kind: snapshot => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[2].resources[2].id: LEG-SN-W03 => res:snapshot:west-canopy；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[2].release_policy[0].action: release_upload:LEG-CH-W03 => RELEASE_UPLOAD_CHANNEL -> res:channel:west-upload；规则: schema action verb resolves through target resource category
+  * $.sessions[2].release_policy[1].action: unlock_device:LEG-LK-W03 => RELEASE_DEVICE_LOCK -> res:lock:west-device；规则: schema action verb resolves through target resource category
+  * $.sessions[2].release_policy[2].action: close_snapshot:LEG-SN-W03 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:west-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 原生会话 LEG-S04 | 原生终端 LEG-TERM-G04
+租约时长: 原始声明 30seconds -> 统一 30000 ms；临期预警: 5seconds -> 5000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-GATE | 原始枚举=channel
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-GATE | 原始枚举=lock
+  - res:snapshot:gate-s04 | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-G04 | 原始枚举=snapshot
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-GATE
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 LEG-CH-GATE)
+  02. 原始声明: unlock_device:LEG-LK-GATE
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 LEG-LK-GATE)
+  03. 原始声明: close_snapshot:LEG-SN-G04
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:gate-s04 (原生目标 LEG-SN-G04)
+字段映射证据:
+  * $.sessions[3].sid: LEG-S04 => TREE-S04；规则: legacy session id maps to coordination logical key
+  * $.sessions[3].terminal.tid: LEG-TERM-G04 => TERM-GATE-04；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[3].lease_seconds: 30s => 30000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[3].warning_seconds: 5s => 5000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[3].resources[0].kind: channel => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[3].resources[0].id: LEG-CH-GATE => res:channel:gate-north；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[3].resources[1].kind: lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[3].resources[1].id: LEG-LK-GATE => res:lock:gate-north；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[3].resources[2].kind: snapshot => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[3].resources[2].id: LEG-SN-G04 => res:snapshot:gate-s04；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[3].release_policy[0].action: release_upload:LEG-CH-GATE => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.sessions[3].release_policy[1].action: unlock_device:LEG-LK-GATE => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+  * $.sessions[3].release_policy[2].action: close_snapshot:LEG-SN-G04 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:gate-s04；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 原生会话 LEG-S05 | 原生终端 LEG-TERM-G05
+租约时长: 原始声明 120seconds -> 统一 120000 ms；临期预警: 15seconds -> 15000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-GATE | 原始枚举=upload_channel
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-GATE | 原始枚举=device_lock
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-GATE
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 LEG-CH-GATE)
+  02. 原始声明: unlock_device:LEG-LK-GATE
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 LEG-LK-GATE)
+字段映射证据:
+  * $.sessions[4].sid: LEG-S05 => TREE-S05；规则: legacy session id maps to coordination logical key
+  * $.sessions[4].terminal.tid: LEG-TERM-G05 => TERM-GATE-05；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[4].lease_seconds: 120s => 120000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[4].warning_seconds: 15s => 15000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[4].resources[0].kind: upload_channel => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[4].resources[0].id: LEG-CH-GATE => res:channel:gate-north；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[4].resources[1].kind: device_lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[4].resources[1].id: LEG-LK-GATE => res:lock:gate-north；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[4].release_policy[0].action: release_upload:LEG-CH-GATE => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.sessions[4].release_policy[1].action: unlock_device:LEG-LK-GATE => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 原生会话 LEG-S06 | 原生终端 LEG-TERM-S06
+租约时长: 原始声明 90seconds -> 统一 90000 ms；临期预警: 10seconds -> 10000 ms
+关联资源列表:
+  - res:channel:south-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-S06 | 原始枚举=channel
+  - res:lock:south-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-S06 | 原始枚举=lock
+  - res:snapshot:south-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-S06 | 原始枚举=snapshot
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-S06
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:south-upload (原生目标 LEG-CH-S06)
+  02. 原始声明: unlock_device:LEG-LK-S06
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:south-device (原生目标 LEG-LK-S06)
+  03. 原始声明: close_snapshot:LEG-SN-S06
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:south-canopy (原生目标 LEG-SN-S06)
+字段映射证据:
+  * $.sessions[5].sid: LEG-S06 => TREE-S06；规则: legacy session id maps to coordination logical key
+  * $.sessions[5].terminal.tid: LEG-TERM-S06 => TERM-SOUTH-06；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[5].lease_seconds: 90s => 90000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[5].warning_seconds: 10s => 10000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[5].resources[0].kind: channel => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[5].resources[0].id: LEG-CH-S06 => res:channel:south-upload；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[5].resources[1].kind: lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[5].resources[1].id: LEG-LK-S06 => res:lock:south-device；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[5].resources[2].kind: snapshot => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[5].resources[2].id: LEG-SN-S06 => res:snapshot:south-canopy；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[5].release_policy[0].action: release_upload:LEG-CH-S06 => RELEASE_UPLOAD_CHANNEL -> res:channel:south-upload；规则: schema action verb resolves through target resource category
+  * $.sessions[5].release_policy[1].action: unlock_device:LEG-LK-S06 => RELEASE_DEVICE_LOCK -> res:lock:south-device；规则: schema action verb resolves through target resource category
+  * $.sessions[5].release_policy[2].action: close_snapshot:LEG-SN-S06 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:south-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 原生会话 LEG-S07 | 原生终端 LEG-TERM-V07
+租约时长: 原始声明 20seconds -> 统一 20000 ms；临期预警: 2seconds -> 2000 ms
+关联资源列表:
+  - res:channel:valley-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=LEG-CH-V07 | 原始枚举=upload
+  - res:lock:valley-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=LEG-LK-V07 | 原始枚举=lock
+  - res:snapshot:valley-handle | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=LEG-SN-V07 | 原始枚举=snapshot_handle
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: release_upload:LEG-CH-V07
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:valley-upload (原生目标 LEG-CH-V07)
+  02. 原始声明: unlock_device:LEG-LK-V07
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:valley-device (原生目标 LEG-LK-V07)
+  03. 原始声明: close_snapshot:LEG-SN-V07
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:valley-handle (原生目标 LEG-SN-V07)
+字段映射证据:
+  * $.sessions[6].sid: LEG-S07 => TREE-S07；规则: legacy session id maps to coordination logical key
+  * $.sessions[6].terminal.tid: LEG-TERM-V07 => TERM-VALLEY-07；规则: legacy terminal id maps to logical terminal key
+  * $.sessions[6].lease_seconds: 20s => 20000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[6].warning_seconds: 2s => 2000ms；规则: seconds multiplied by 1000 into integer milliseconds
+  * $.sessions[6].resources[0].kind: upload => UPLOAD_CHANNEL；规则: legacy kind alias maps to unified resource category
+  * $.sessions[6].resources[0].id: LEG-CH-V07 => res:channel:valley-upload；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[6].resources[1].kind: lock => DEVICE_LOCK；规则: legacy kind alias maps to unified resource category
+  * $.sessions[6].resources[1].id: LEG-LK-V07 => res:lock:valley-device；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[6].resources[2].kind: snapshot_handle => SNAPSHOT_HANDLE；规则: legacy kind alias maps to unified resource category
+  * $.sessions[6].resources[2].id: LEG-SN-V07 => res:snapshot:valley-handle；规则: native resource id resolves to stable canonical resource key
+  * $.sessions[6].release_policy[0].action: release_upload:LEG-CH-V07 => RELEASE_UPLOAD_CHANNEL -> res:channel:valley-upload；规则: schema action verb resolves through target resource category
+  * $.sessions[6].release_policy[1].action: unlock_device:LEG-LK-V07 => RELEASE_DEVICE_LOCK -> res:lock:valley-device；规则: schema action verb resolves through target resource category
+  * $.sessions[6].release_policy[2].action: close_snapshot:LEG-SN-V07 => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:valley-handle；规则: schema action verb resolves through target resource category
+
+========================================================================================
+Schema coordination.session/v2 / 版本 2.1.0
+========================================================================================
+配置文件: configs/coordination_schema_v2_mixed.json
+归一范围: 会话标识、终端标识、租约时长、临期预警、资源类别与规范资源键、释放动作声明。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 原生会话 V2-SESSION-N01 | 原生终端 V2-TERMINAL-N01
+租约时长: 原始声明 {"unit": "ms", "value": 300000} -> 统一 300000 ms；临期预警: {"unit": "milliseconds", "value": 30000} -> 30000 ms
+关联资源列表:
+  - res:channel:north-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-N01 | 原始枚举=UPLOAD_SLOT
+  - res:lock:north-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-N01 | 原始枚举=DEVICE_LOCK_TOKEN
+  - res:snapshot:north-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-N01 | 原始枚举=SNAPSHOT_FD
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "RELEASE_CHANNEL", "target": "V2-CH-N01"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:north-upload (原生目标 V2-CH-N01)
+  02. 原始声明: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-N01"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:north-device (原生目标 V2-LK-N01)
+  03. 原始声明: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-N01"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:north-canopy (原生目标 V2-SN-N01)
+字段映射证据:
+  * $.session_map.v2-s01.sessionUuid: V2-SESSION-N01 => TREE-S01；规则: UUID maps to canonical session
+  * $.session_map.v2-s01.terminal.terminalId: V2-TERMINAL-N01 => TERM-NORTH-01；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s01.lease: {"unit": "ms", "value": 300000} => 300000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s01.warningLead: {"unit": "milliseconds", "value": 30000} => 30000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s01.resourceBindings[0].resourceType: UPLOAD_SLOT => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s01.resourceBindings[0].resourceId: V2-CH-N01 => res:channel:north-upload；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s01.resourceBindings[1].resourceType: DEVICE_LOCK_TOKEN => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s01.resourceBindings[1].resourceId: V2-LK-N01 => res:lock:north-device；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s01.resourceBindings[2].resourceType: SNAPSHOT_FD => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s01.resourceBindings[2].resourceId: V2-SN-N01 => res:snapshot:north-canopy；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s01.teardownActions[0].action: {"op": "RELEASE_CHANNEL", "target": "V2-CH-N01"} => RELEASE_UPLOAD_CHANNEL -> res:channel:north-upload；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s01.teardownActions[1].action: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-N01"} => RELEASE_DEVICE_LOCK -> res:lock:north-device；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s01.teardownActions[2].action: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-N01"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:north-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 原生会话 V2-SESSION-E02 | 原生终端 V2-TERMINAL-E02
+租约时长: 原始声明 {"unit": "milliseconds", "value": 60000} -> 统一 60000 ms；临期预警: {"unit": "ms", "value": 10000} -> 10000 ms
+关联资源列表:
+  - res:channel:east-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-E02 | 原始枚举=UPLOAD_PLACEHOLDER
+  - res:lock:east-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-E02 | 原始枚举=LOCK_TOKEN
+  - res:snapshot:east-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-E02 | 原始枚举=SNAPSHOT_HANDLE
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "FREE_UPLOAD_SLOT", "target": "V2-CH-E02"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:east-upload (原生目标 V2-CH-E02)
+  02. 原始声明: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-E02"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:east-device (原生目标 V2-LK-E02)
+  03. 原始声明: {"op": "DISPOSE_SNAPSHOT_FD", "target": "V2-SN-E02"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:east-canopy (原生目标 V2-SN-E02)
+字段映射证据:
+  * $.session_map.v2-s02.sessionUuid: V2-SESSION-E02 => TREE-S02；规则: UUID maps to canonical session
+  * $.session_map.v2-s02.terminal.terminalId: V2-TERMINAL-E02 => TERM-EAST-02；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s02.lease: {"unit": "milliseconds", "value": 60000} => 60000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s02.warningLead: {"unit": "ms", "value": 10000} => 10000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s02.resourceBindings[0].resourceType: UPLOAD_PLACEHOLDER => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s02.resourceBindings[0].resourceId: V2-CH-E02 => res:channel:east-upload；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s02.resourceBindings[1].resourceType: LOCK_TOKEN => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s02.resourceBindings[1].resourceId: V2-LK-E02 => res:lock:east-device；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s02.resourceBindings[2].resourceType: SNAPSHOT_HANDLE => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s02.resourceBindings[2].resourceId: V2-SN-E02 => res:snapshot:east-canopy；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s02.teardownActions[0].action: {"op": "FREE_UPLOAD_SLOT", "target": "V2-CH-E02"} => RELEASE_UPLOAD_CHANNEL -> res:channel:east-upload；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s02.teardownActions[1].action: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-E02"} => RELEASE_DEVICE_LOCK -> res:lock:east-device；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s02.teardownActions[2].action: {"op": "DISPOSE_SNAPSHOT_FD", "target": "V2-SN-E02"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:east-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 原生会话 V2-SESSION-W03 | 原生终端 V2-TERMINAL-W03
+租约时长: 原始声明 {"unit": "ms", "value": 45000} -> 统一 45000 ms；临期预警: {"unit": "milliseconds", "value": 5000} -> 5000 ms
+关联资源列表:
+  - res:channel:west-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-W03 | 原始枚举=UPLOAD_SLOT
+  - res:lock:west-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-W03 | 原始枚举=DEVICE_LOCK
+  - res:snapshot:west-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-W03 | 原始枚举=SNAPSHOT_FD
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "RELEASE_CHANNEL", "target": "V2-CH-W03"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:west-upload (原生目标 V2-CH-W03)
+  02. 原始声明: {"op": "UNLOCK_DEVICE", "target": "V2-LK-W03"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:west-device (原生目标 V2-LK-W03)
+  03. 原始声明: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-W03"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:west-canopy (原生目标 V2-SN-W03)
+字段映射证据:
+  * $.session_map.v2-s03.sessionUuid: V2-SESSION-W03 => TREE-S03；规则: UUID maps to canonical session
+  * $.session_map.v2-s03.terminal.terminalId: V2-TERMINAL-W03 => TERM-WEST-03；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s03.lease: {"unit": "ms", "value": 45000} => 45000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s03.warningLead: {"unit": "milliseconds", "value": 5000} => 5000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s03.resourceBindings[0].resourceType: UPLOAD_SLOT => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s03.resourceBindings[0].resourceId: V2-CH-W03 => res:channel:west-upload；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s03.resourceBindings[1].resourceType: DEVICE_LOCK => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s03.resourceBindings[1].resourceId: V2-LK-W03 => res:lock:west-device；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s03.resourceBindings[2].resourceType: SNAPSHOT_FD => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s03.resourceBindings[2].resourceId: V2-SN-W03 => res:snapshot:west-canopy；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s03.teardownActions[0].action: {"op": "RELEASE_CHANNEL", "target": "V2-CH-W03"} => RELEASE_UPLOAD_CHANNEL -> res:channel:west-upload；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s03.teardownActions[1].action: {"op": "UNLOCK_DEVICE", "target": "V2-LK-W03"} => RELEASE_DEVICE_LOCK -> res:lock:west-device；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s03.teardownActions[2].action: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-W03"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:west-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 原生会话 V2-SESSION-G04 | 原生终端 V2-TERMINAL-G04
+租约时长: 原始声明 {"unit": "ms", "value": 30000} -> 统一 30000 ms；临期预警: {"unit": "ms", "value": 5000} -> 5000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-GATE | 原始枚举=UPLOAD_CHANNEL
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-GATE | 原始枚举=DEVICE_LOCK_TOKEN
+  - res:snapshot:gate-s04 | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-G04 | 原始枚举=SNAPSHOT_HANDLE
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "RELEASE_UPLOAD_CHANNEL", "target": "V2-CH-GATE"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 V2-CH-GATE)
+  02. 原始声明: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-GATE"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 V2-LK-GATE)
+  03. 原始声明: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-G04"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:gate-s04 (原生目标 V2-SN-G04)
+字段映射证据:
+  * $.session_map.v2-s04.sessionUuid: V2-SESSION-G04 => TREE-S04；规则: UUID maps to canonical session
+  * $.session_map.v2-s04.terminal.terminalId: V2-TERMINAL-G04 => TERM-GATE-04；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s04.lease: {"unit": "ms", "value": 30000} => 30000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s04.warningLead: {"unit": "ms", "value": 5000} => 5000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s04.resourceBindings[0].resourceType: UPLOAD_CHANNEL => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s04.resourceBindings[0].resourceId: V2-CH-GATE => res:channel:gate-north；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s04.resourceBindings[1].resourceType: DEVICE_LOCK_TOKEN => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s04.resourceBindings[1].resourceId: V2-LK-GATE => res:lock:gate-north；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s04.resourceBindings[2].resourceType: SNAPSHOT_HANDLE => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s04.resourceBindings[2].resourceId: V2-SN-G04 => res:snapshot:gate-s04；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s04.teardownActions[0].action: {"op": "RELEASE_UPLOAD_CHANNEL", "target": "V2-CH-GATE"} => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s04.teardownActions[1].action: {"op": "RELEASE_LOCK_TOKEN", "target": "V2-LK-GATE"} => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s04.teardownActions[2].action: {"op": "CLOSE_SNAPSHOT_HANDLE", "target": "V2-SN-G04"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:gate-s04；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 原生会话 V2-SESSION-G05 | 原生终端 V2-TERMINAL-G05
+租约时长: 原始声明 {"unit": "milliseconds", "value": 120000} -> 统一 120000 ms；临期预警: {"unit": "ms", "value": 15000} -> 15000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-GATE | 原始枚举=UPLOAD_SLOT
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-GATE | 原始枚举=LOCK_TOKEN
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "FREE_UPLOAD_PLACEHOLDER", "target": "V2-CH-GATE"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 V2-CH-GATE)
+  02. 原始声明: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-GATE"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 V2-LK-GATE)
+字段映射证据:
+  * $.session_map.v2-s05.sessionUuid: V2-SESSION-G05 => TREE-S05；规则: UUID maps to canonical session
+  * $.session_map.v2-s05.terminal.terminalId: V2-TERMINAL-G05 => TERM-GATE-05；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s05.lease: {"unit": "milliseconds", "value": 120000} => 120000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s05.warningLead: {"unit": "ms", "value": 15000} => 15000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s05.resourceBindings[0].resourceType: UPLOAD_SLOT => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s05.resourceBindings[0].resourceId: V2-CH-GATE => res:channel:gate-north；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s05.resourceBindings[1].resourceType: LOCK_TOKEN => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s05.resourceBindings[1].resourceId: V2-LK-GATE => res:lock:gate-north；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s05.teardownActions[0].action: {"op": "FREE_UPLOAD_PLACEHOLDER", "target": "V2-CH-GATE"} => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s05.teardownActions[1].action: {"op": "RELEASE_DEVICE_LOCK", "target": "V2-LK-GATE"} => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 原生会话 V2-SESSION-S06 | 原生终端 V2-TERMINAL-S06
+租约时长: 原始声明 {"unit": "ms", "value": 90000} -> 统一 90000 ms；临期预警: {"unit": "milliseconds", "value": 10000} -> 10000 ms
+关联资源列表:
+  - res:channel:south-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-S06 | 原始枚举=UPLOAD_PLACEHOLDER
+  - res:lock:south-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-S06 | 原始枚举=DEVICE_LOCK
+  - res:snapshot:south-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-S06 | 原始枚举=SNAPSHOT_FD
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "RELEASE_CHANNEL", "target": "V2-CH-S06"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:south-upload (原生目标 V2-CH-S06)
+  02. 原始声明: {"op": "UNLOCK_DEVICE", "target": "V2-LK-S06"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:south-device (原生目标 V2-LK-S06)
+  03. 原始声明: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-S06"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:south-canopy (原生目标 V2-SN-S06)
+字段映射证据:
+  * $.session_map.v2-s06.sessionUuid: V2-SESSION-S06 => TREE-S06；规则: UUID maps to canonical session
+  * $.session_map.v2-s06.terminal.terminalId: V2-TERMINAL-S06 => TERM-SOUTH-06；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s06.lease: {"unit": "ms", "value": 90000} => 90000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s06.warningLead: {"unit": "milliseconds", "value": 10000} => 10000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s06.resourceBindings[0].resourceType: UPLOAD_PLACEHOLDER => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s06.resourceBindings[0].resourceId: V2-CH-S06 => res:channel:south-upload；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s06.resourceBindings[1].resourceType: DEVICE_LOCK => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s06.resourceBindings[1].resourceId: V2-LK-S06 => res:lock:south-device；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s06.resourceBindings[2].resourceType: SNAPSHOT_FD => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s06.resourceBindings[2].resourceId: V2-SN-S06 => res:snapshot:south-canopy；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s06.teardownActions[0].action: {"op": "RELEASE_CHANNEL", "target": "V2-CH-S06"} => RELEASE_UPLOAD_CHANNEL -> res:channel:south-upload；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s06.teardownActions[1].action: {"op": "UNLOCK_DEVICE", "target": "V2-LK-S06"} => RELEASE_DEVICE_LOCK -> res:lock:south-device；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s06.teardownActions[2].action: {"op": "CLOSE_SNAPSHOT_FD", "target": "V2-SN-S06"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:south-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 原生会话 V2-SESSION-V07 | 原生终端 V2-TERMINAL-V07
+租约时长: 原始声明 {"unit": "ms", "value": 20000} -> 统一 20000 ms；临期预警: {"unit": "ms", "value": 2000} -> 2000 ms
+关联资源列表:
+  - res:channel:valley-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V2-CH-V07 | 原始枚举=UPLOAD_SLOT
+  - res:lock:valley-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V2-LK-V07 | 原始枚举=DEVICE_LOCK_TOKEN
+  - res:snapshot:valley-handle | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V2-SN-V07 | 原始枚举=SNAPSHOT_HANDLE
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"op": "RELEASE_UPLOAD_SLOT", "target": "V2-CH-V07"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:valley-upload (原生目标 V2-CH-V07)
+  02. 原始声明: {"op": "RELEASE_LOCK", "target": "V2-LK-V07"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:valley-device (原生目标 V2-LK-V07)
+  03. 原始声明: {"op": "DISPOSE_SNAPSHOT_HANDLE", "target": "V2-SN-V07"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:valley-handle (原生目标 V2-SN-V07)
+字段映射证据:
+  * $.session_map.v2-s07.sessionUuid: V2-SESSION-V07 => TREE-S07；规则: UUID maps to canonical session
+  * $.session_map.v2-s07.terminal.terminalId: V2-TERMINAL-V07 => TERM-VALLEY-07；规则: terminal UUID maps to canonical terminal
+  * $.session_map.v2-s07.lease: {"unit": "ms", "value": 20000} => 20000ms；规则: nested duration unit is normalized to integer milliseconds
+  * $.session_map.v2-s07.warningLead: {"unit": "ms", "value": 2000} => 2000ms；规则: warning lead unit is normalized to integer milliseconds
+  * $.session_map.v2-s07.resourceBindings[0].resourceType: UPLOAD_SLOT => UPLOAD_CHANNEL；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s07.resourceBindings[0].resourceId: V2-CH-V07 => res:channel:valley-upload；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s07.resourceBindings[1].resourceType: DEVICE_LOCK_TOKEN => DEVICE_LOCK；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s07.resourceBindings[1].resourceId: V2-LK-V07 => res:lock:valley-device；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s07.resourceBindings[2].resourceType: SNAPSHOT_HANDLE => SNAPSHOT_HANDLE；规则: mixed enum alias maps to unified category
+  * $.session_map.v2-s07.resourceBindings[2].resourceId: V2-SN-V07 => res:snapshot:valley-handle；规则: resource UUID maps to canonical resource key
+  * $.session_map.v2-s07.teardownActions[0].action: {"op": "RELEASE_UPLOAD_SLOT", "target": "V2-CH-V07"} => RELEASE_UPLOAD_CHANNEL -> res:channel:valley-upload；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s07.teardownActions[1].action: {"op": "RELEASE_LOCK", "target": "V2-LK-V07"} => RELEASE_DEVICE_LOCK -> res:lock:valley-device；规则: schema action verb resolves through target resource category
+  * $.session_map.v2-s07.teardownActions[2].action: {"op": "DISPOSE_SNAPSHOT_HANDLE", "target": "V2-SN-V07"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:valley-handle；规则: schema action verb resolves through target resource category
+
+========================================================================================
+Schema tree.session.config/v3 / 版本 3.0.0
+========================================================================================
+配置文件: configs/coordination_schema_v3_modern.json
+归一范围: 会话标识、终端标识、租约时长、临期预警、资源类别与规范资源键、释放动作声明。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 原生会话 V3-CS-01 | 原生终端 V3-TERM-N01
+租约时长: 原始声明 {"amount": 300.0, "unit": "s"} -> 统一 300000 ms；临期预警: {"amount": 30, "unit": "seconds"} -> 30000 ms
+关联资源列表:
+  - res:channel:north-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-N01 | 原始枚举=code:1
+  - res:lock:north-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-N01 | 原始枚举=code:2
+  - res:snapshot:north-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-N01 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-N01"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:north-upload (原生目标 V3-UP-N01)
+  02. 原始声明: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-N01"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:north-device (原生目标 V3-LK-N01)
+  03. 原始声明: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-N01"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:north-canopy (原生目标 V3-SN-N01)
+字段映射证据:
+  * $.engineering.entries[0].session.code: V3-CS-01 => TREE-S01；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[0].terminal.code: V3-TERM-N01 => TERM-NORTH-01；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[0].leaseDuration: {"amount": 300.0, "unit": "s"} => 300000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[0].expiryWarning: {"amount": 30, "unit": "seconds"} => 30000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[0].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[0].resources[0].ref: V3-UP-N01 => res:channel:north-upload；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[0].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[0].resources[1].ref: V3-LK-N01 => res:lock:north-device；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[0].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[0].resources[2].ref: V3-SN-N01 => res:snapshot:north-canopy；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[0].releaseDeclarations[0].action: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-N01"} => RELEASE_UPLOAD_CHANNEL -> res:channel:north-upload；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[0].releaseDeclarations[1].action: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-N01"} => RELEASE_DEVICE_LOCK -> res:lock:north-device；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[0].releaseDeclarations[2].action: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-N01"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:north-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 原生会话 V3-CS-02 | 原生终端 V3-TERM-E02
+租约时长: 原始声明 {"amount": 60, "unit": "seconds"} -> 统一 60000 ms；临期预警: {"amount": 10.0, "unit": "s"} -> 10000 ms
+关联资源列表:
+  - res:channel:east-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-E02 | 原始枚举=code:1
+  - res:lock:east-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-E02 | 原始枚举=code:2
+  - res:snapshot:east-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-E02 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "RELEASE_CHANNEL_PLACEHOLDER", "target_ref": "V3-UP-E02"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:east-upload (原生目标 V3-UP-E02)
+  02. 原始声明: {"command": "RELEASE_DEVICE_LOCK_TOKEN", "target_ref": "V3-LK-E02"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:east-device (原生目标 V3-LK-E02)
+  03. 原始声明: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-E02"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:east-canopy (原生目标 V3-SN-E02)
+字段映射证据:
+  * $.engineering.entries[1].session.code: V3-CS-02 => TREE-S02；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[1].terminal.code: V3-TERM-E02 => TERM-EAST-02；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[1].leaseDuration: {"amount": 60, "unit": "seconds"} => 60000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[1].expiryWarning: {"amount": 10.0, "unit": "s"} => 10000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[1].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[1].resources[0].ref: V3-UP-E02 => res:channel:east-upload；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[1].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[1].resources[1].ref: V3-LK-E02 => res:lock:east-device；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[1].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[1].resources[2].ref: V3-SN-E02 => res:snapshot:east-canopy；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[1].releaseDeclarations[0].action: {"command": "RELEASE_CHANNEL_PLACEHOLDER", "target_ref": "V3-UP-E02"} => RELEASE_UPLOAD_CHANNEL -> res:channel:east-upload；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[1].releaseDeclarations[1].action: {"command": "RELEASE_DEVICE_LOCK_TOKEN", "target_ref": "V3-LK-E02"} => RELEASE_DEVICE_LOCK -> res:lock:east-device；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[1].releaseDeclarations[2].action: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-E02"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:east-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 原生会话 V3-CS-03 | 原生终端 V3-TERM-W03
+租约时长: 原始声明 {"amount": 45, "unit": "s"} -> 统一 45000 ms；临期预警: {"amount": 5, "unit": "seconds"} -> 5000 ms
+关联资源列表:
+  - res:channel:west-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-W03 | 原始枚举=code:1
+  - res:lock:west-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-W03 | 原始枚举=code:2
+  - res:snapshot:west-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-W03 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-W03"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:west-upload (原生目标 V3-UP-W03)
+  02. 原始声明: {"command": "UNLOCK_DEVICE", "target_ref": "V3-LK-W03"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:west-device (原生目标 V3-LK-W03)
+  03. 原始声明: {"command": "DISPOSE_SNAPSHOT", "target_ref": "V3-SN-W03"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:west-canopy (原生目标 V3-SN-W03)
+字段映射证据:
+  * $.engineering.entries[2].session.code: V3-CS-03 => TREE-S03；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[2].terminal.code: V3-TERM-W03 => TERM-WEST-03；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[2].leaseDuration: {"amount": 45, "unit": "s"} => 45000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[2].expiryWarning: {"amount": 5, "unit": "seconds"} => 5000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[2].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[2].resources[0].ref: V3-UP-W03 => res:channel:west-upload；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[2].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[2].resources[1].ref: V3-LK-W03 => res:lock:west-device；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[2].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[2].resources[2].ref: V3-SN-W03 => res:snapshot:west-canopy；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[2].releaseDeclarations[0].action: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-W03"} => RELEASE_UPLOAD_CHANNEL -> res:channel:west-upload；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[2].releaseDeclarations[1].action: {"command": "UNLOCK_DEVICE", "target_ref": "V3-LK-W03"} => RELEASE_DEVICE_LOCK -> res:lock:west-device；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[2].releaseDeclarations[2].action: {"command": "DISPOSE_SNAPSHOT", "target_ref": "V3-SN-W03"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:west-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 原生会话 V3-CS-04 | 原生终端 V3-TERM-G04
+租约时长: 原始声明 {"amount": 30, "unit": "s"} -> 统一 30000 ms；临期预警: {"amount": 5.0, "unit": "s"} -> 5000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-GATE | 原始枚举=code:1
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-GATE | 原始枚举=code:2
+  - res:snapshot:gate-s04 | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-G04 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "RELEASE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 V3-UP-GATE)
+  02. 原始声明: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 V3-LK-GATE)
+  03. 原始声明: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-G04"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:gate-s04 (原生目标 V3-SN-G04)
+字段映射证据:
+  * $.engineering.entries[3].session.code: V3-CS-04 => TREE-S04；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[3].terminal.code: V3-TERM-G04 => TERM-GATE-04；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[3].leaseDuration: {"amount": 30, "unit": "s"} => 30000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[3].expiryWarning: {"amount": 5.0, "unit": "s"} => 5000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[3].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[3].resources[0].ref: V3-UP-GATE => res:channel:gate-north；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[3].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[3].resources[1].ref: V3-LK-GATE => res:lock:gate-north；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[3].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[3].resources[2].ref: V3-SN-G04 => res:snapshot:gate-s04；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[3].releaseDeclarations[0].action: {"command": "RELEASE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"} => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[3].releaseDeclarations[1].action: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"} => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[3].releaseDeclarations[2].action: {"command": "CLOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-G04"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:gate-s04；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 原生会话 V3-CS-05 | 原生终端 V3-TERM-G05
+租约时长: 原始声明 {"amount": 120, "unit": "seconds"} -> 统一 120000 ms；临期预警: {"amount": 15, "unit": "s"} -> 15000 ms
+关联资源列表:
+  - res:channel:gate-north | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-GATE | 原始枚举=code:1
+  - res:lock:gate-north | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-GATE | 原始枚举=code:2
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:gate-north (原生目标 V3-UP-GATE)
+  02. 原始声明: {"command": "RELEASE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:gate-north (原生目标 V3-LK-GATE)
+字段映射证据:
+  * $.engineering.entries[4].session.code: V3-CS-05 => TREE-S05；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[4].terminal.code: V3-TERM-G05 => TERM-GATE-05；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[4].leaseDuration: {"amount": 120, "unit": "seconds"} => 120000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[4].expiryWarning: {"amount": 15, "unit": "s"} => 15000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[4].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[4].resources[0].ref: V3-UP-GATE => res:channel:gate-north；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[4].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[4].resources[1].ref: V3-LK-GATE => res:lock:gate-north；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[4].releaseDeclarations[0].action: {"command": "FREE_UPLOAD_PLACEHOLDER", "target_ref": "V3-UP-GATE"} => RELEASE_UPLOAD_CHANNEL -> res:channel:gate-north；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[4].releaseDeclarations[1].action: {"command": "RELEASE_DEVICE_LOCK", "target_ref": "V3-LK-GATE"} => RELEASE_DEVICE_LOCK -> res:lock:gate-north；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 原生会话 V3-CS-06 | 原生终端 V3-TERM-S06
+租约时长: 原始声明 {"amount": 90.0, "unit": "s"} -> 统一 90000 ms；临期预警: {"amount": 10, "unit": "seconds"} -> 10000 ms
+关联资源列表:
+  - res:channel:south-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-S06 | 原始枚举=code:1
+  - res:lock:south-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-S06 | 原始枚举=code:2
+  - res:snapshot:south-canopy | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-S06 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "RELEASE_CHANNEL", "target_ref": "V3-UP-S06"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:south-upload (原生目标 V3-UP-S06)
+  02. 原始声明: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-S06"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:south-device (原生目标 V3-LK-S06)
+  03. 原始声明: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-S06"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:south-canopy (原生目标 V3-SN-S06)
+字段映射证据:
+  * $.engineering.entries[5].session.code: V3-CS-06 => TREE-S06；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[5].terminal.code: V3-TERM-S06 => TERM-SOUTH-06；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[5].leaseDuration: {"amount": 90.0, "unit": "s"} => 90000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[5].expiryWarning: {"amount": 10, "unit": "seconds"} => 10000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[5].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[5].resources[0].ref: V3-UP-S06 => res:channel:south-upload；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[5].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[5].resources[1].ref: V3-LK-S06 => res:lock:south-device；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[5].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[5].resources[2].ref: V3-SN-S06 => res:snapshot:south-canopy；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[5].releaseDeclarations[0].action: {"command": "RELEASE_CHANNEL", "target_ref": "V3-UP-S06"} => RELEASE_UPLOAD_CHANNEL -> res:channel:south-upload；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[5].releaseDeclarations[1].action: {"command": "FREE_DEVICE_LOCK", "target_ref": "V3-LK-S06"} => RELEASE_DEVICE_LOCK -> res:lock:south-device；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[5].releaseDeclarations[2].action: {"command": "DISPOSE_SNAPSHOT_HANDLE", "target_ref": "V3-SN-S06"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:south-canopy；规则: schema action verb resolves through target resource category
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 原生会话 V3-CS-07 | 原生终端 V3-TERM-V07
+租约时长: 原始声明 {"amount": 20, "unit": "s"} -> 统一 20000 ms；临期预警: {"amount": 2, "unit": "s"} -> 2000 ms
+关联资源列表:
+  - res:channel:valley-upload | 统一类别=UPLOAD_CHANNEL (上传通道占位) | 原生ID=V3-UP-V07 | 原始枚举=code:1
+  - res:lock:valley-device | 统一类别=DEVICE_LOCK (设备锁) | 原生ID=V3-LK-V07 | 原始枚举=code:2
+  - res:snapshot:valley-handle | 统一类别=SNAPSHOT_HANDLE (快照句柄) | 原生ID=V3-SN-V07 | 原始枚举=code:3
+释放动作声明（保持配置声明顺序）:
+  01. 原始声明: {"command": "FREE_UPLOAD_CHANNEL", "target_ref": "V3-UP-V07"}
+      归一动作: RELEASE_UPLOAD_CHANNEL -> 对象 res:channel:valley-upload (原生目标 V3-UP-V07)
+  02. 原始声明: {"command": "RELEASE_LOCK", "target_ref": "V3-LK-V07"}
+      归一动作: RELEASE_DEVICE_LOCK -> 对象 res:lock:valley-device (原生目标 V3-LK-V07)
+  03. 原始声明: {"command": "CLOSE_SNAPSHOT", "target_ref": "V3-SN-V07"}
+      归一动作: RELEASE_SNAPSHOT_HANDLE -> 对象 res:snapshot:valley-handle (原生目标 V3-SN-V07)
+字段映射证据:
+  * $.engineering.entries[6].session.code: V3-CS-07 => TREE-S07；规则: code enum-style session id maps to logical ref
+  * $.engineering.entries[6].terminal.code: V3-TERM-V07 => TERM-VALLEY-07；规则: terminal code maps to logical terminal ref
+  * $.engineering.entries[6].leaseDuration: {"amount": 20, "unit": "s"} => 20000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[6].expiryWarning: {"amount": 2, "unit": "s"} => 2000ms；规则: decimal seconds are converted exactly to integer milliseconds
+  * $.engineering.entries[6].resources[0].type_code: 1 => UPLOAD_CHANNEL；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[6].resources[0].ref: V3-UP-V07 => res:channel:valley-upload；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[6].resources[1].type_code: 2 => DEVICE_LOCK；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[6].resources[1].ref: V3-LK-V07 => res:lock:valley-device；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[6].resources[2].type_code: 3 => SNAPSHOT_HANDLE；规则: numeric type code maps through 1/2/3 resource enum
+  * $.engineering.entries[6].resources[2].ref: V3-SN-V07 => res:snapshot:valley-handle；规则: resource ref maps to stable logical resource ref
+  * $.engineering.entries[6].releaseDeclarations[0].action: {"command": "FREE_UPLOAD_CHANNEL", "target_ref": "V3-UP-V07"} => RELEASE_UPLOAD_CHANNEL -> res:channel:valley-upload；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[6].releaseDeclarations[1].action: {"command": "RELEASE_LOCK", "target_ref": "V3-LK-V07"} => RELEASE_DEVICE_LOCK -> res:lock:valley-device；规则: schema action verb resolves through target resource category
+  * $.engineering.entries[6].releaseDeclarations[2].action: {"command": "CLOSE_SNAPSHOT", "target_ref": "V3-SN-V07"} => RELEASE_SNAPSHOT_HANDLE -> res:snapshot:valley-handle；规则: schema action verb resolves through target resource category

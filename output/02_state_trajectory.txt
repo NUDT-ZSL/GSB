@@ -1,0 +1,609 @@
+# 全部 Schema 版本会话状态轨迹
+
+########################################################################################
+# VERSION v1 | tree-coordination/session-config@1 1.0.0
+########################################################################################
+
+========================================================================================
+会话状态轨迹报告 / tree-coordination/session-config@1
+========================================================================================
+事件总数: 62；输出顺序: 会话规范标识升序，轨迹按事件处理顺序。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 租约 300000ms | 预警 30000ms | 最终状态=活跃 (ACTIVE)
+激活时刻=0ms(seq=1)；最近续约=60000ms(seq=48)；到期时刻=360000ms；临期阈值=330000ms
+状态链: DORMANT -> ACTIVE@0ms#seq1 -> ACTIVE@10000ms#seq9 -> ACTIVE@20000ms#seq21 -> ACTIVE@25000ms#seq27 -> ACTIVE@55000ms#seq47 -> ACTIVE@60000ms#seq48 -> ACTIVE@65000ms#seq51 -> ACTIVE@70000ms#seq53 -> ACTIVE@90000ms#seq58 -> ACTIVE@110000ms#seq60
+轨迹明细:
+  01. @      0ms seq=0001 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=300000ms，到期=300000ms
+  02. @  10000ms seq=0009 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=9 @10000ms chunk role=s01_fragment_1 shard=SHARD-S01-001 bytes=42000
+  03. @  20000ms seq=0021 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=21 @20000ms chunk role=s01_fragment_2 shard=SHARD-S01-002 bytes=31500
+  04. @  25000ms seq=0027 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=27 @25000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-00 bytes=51700
+  05. @  55000ms seq=0047 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=47 @55000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-01 bytes=44934
+  06. @  60000ms seq=0048 RENEWAL                  ACTIVE -> ACTIVE
+       续约刷新到期时刻至 360000ms；seq=48 @60000ms renewal role=s01_periodic_renewal token=REN-TREE-S01-60000
+  07. @  65000ms seq=0051 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=51 @65000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-02 bytes=37732
+  08. @  70000ms seq=0053 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=53 @70000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-03 bytes=27481
+  09. @  90000ms seq=0058 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=58 @90000ms chunk role=s01_fragment_3 shard=SHARD-S01-003 bytes=52200
+  10. @ 110000ms seq=0060 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=60 @110000ms chunk role=s01_final_chunk shard=SHARD-S01-FINAL bytes=27800
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 租约 60000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=2)；最近续约=0ms(seq=2)；到期时刻=60000ms；临期阈值=50000ms
+终端离线: @15000ms, seq=15
+状态链: DORMANT -> ACTIVE@0ms#seq2 -> ACTIVE@8000ms#seq8 -> ACTIVE@15000ms#seq15 -> ACTIVE@25000ms#seq28 -> ACTIVE@30000ms#seq34 -> ACTIVE@30000ms#seq36 -> ACTIVE@45000ms#seq44 -> ACTIVE@45000ms#seq45 -> EXPIRING@50000ms#seq46 -> EXPIRING@55000ms#seq46 -> TIMEOUT@60000ms#seq49 -> RELEASED@60000ms#seq49
+轨迹明细:
+  01. @      0ms seq=0002 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=60000ms，到期=60000ms
+  02. @   8000ms seq=0008 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=8 @8000ms chunk role=s02_fragment_1 shard=SHARD-S02-001 bytes=19900
+  03. @  15000ms seq=0015 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=15 @15000ms offline role=s02_offline reason=terminal_heartbeat_lost
+  04. @  25000ms seq=0028 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=28 @25000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-00 bytes=3582
+  05. @  30000ms seq=0034 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=34 @30000ms chunk role=s02_fragment_after_offline shard=SHARD-S02-OFF-01 bytes=64100
+  06. @  30000ms seq=0036 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=36 @30000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-02 bytes=5903
+  07. @  45000ms seq=0044 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=44 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-01 bytes=43554
+  08. @  45000ms seq=0045 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=45 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-03 bytes=34803
+  09. @  50000ms seq=0046 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=50000ms，由 seq=46 @55000ms 的事件观察到
+  10. @  55000ms seq=0046 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=46 @55000ms chunk role=s02_expiring_chunk shard=SHARD-S02-EXP bytes=12700
+  11. @  60000ms seq=0049 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 60000ms 与最近续约时刻 0ms；事件时刻 60000ms >= 到期时刻 60000ms；seq=49 @60000ms timeout role=s02_timeout scheduler=logical_deadline
+  12. @  60000ms seq=0049 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-010,REL-011,REL-012
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 租约 45000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=3)；最近续约=0ms(seq=3)；到期时刻=45000ms；临期阈值=40000ms
+终端离线: @30000ms, seq=35
+状态链: DORMANT -> ACTIVE@0ms#seq3 -> ACTIVE@12000ms#seq11 -> ACTIVE@20000ms#seq23 -> ACTIVE@25000ms#seq29 -> ACTIVE@30000ms#seq35 -> ACTIVE@30000ms#seq37 -> ACTIVE@35000ms#seq38 -> EXPIRING@40000ms#seq40 -> EXPIRING@40000ms#seq40 -> TIMEOUT@45000ms#seq41 -> RELEASED@45000ms#seq41
+轨迹明细:
+  01. @      0ms seq=0003 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=45000ms，到期=45000ms
+  02. @  12000ms seq=0011 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=11 @12000ms chunk role=s03_fragment_1 shard=SHARD-S03-001 bytes=22300
+  03. @  20000ms seq=0023 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=23 @20000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-01 bytes=49668
+  04. @  25000ms seq=0029 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=29 @25000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-00 bytes=58365
+  05. @  30000ms seq=0035 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=35 @30000ms offline role=s03_offline reason=radio_link_down
+  06. @  30000ms seq=0037 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=37 @30000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-02 bytes=61136
+  07. @  35000ms seq=0038 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=38 @35000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-03 bytes=56800
+  08. @  40000ms seq=0040 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=40000ms，由 seq=40 @40000ms 的事件观察到
+  09. @  40000ms seq=0040 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=40 @40000ms chunk role=s03_expiring_chunk shard=SHARD-S03-EXP bytes=17600
+  10. @  45000ms seq=0041 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 45000ms 与最近续约时刻 0ms；事件时刻 45000ms >= 到期时刻 45000ms；seq=41 @45000ms renewal role=s03_boundary_renewal token=REN-TREE-S03-BOUNDARY
+  11. @  45000ms seq=0041 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-007,REL-008,REL-009
+终止后到达/无效事件:
+  - seq=42 @45000ms timeout: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 租约 30000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=4)；最近续约=0ms(seq=4)；到期时刻=30000ms；临期阈值=25000ms
+状态链: DORMANT -> ACTIVE@0ms#seq4 -> ACTIVE@10000ms#seq10 -> ACTIVE@14000ms#seq13 -> ACTIVE@14000ms#seq14 -> ACTIVE@18000ms#seq20 -> EXPIRING@25000ms#seq31 -> EXPIRING@26000ms#seq31 -> TIMEOUT@30000ms#seq32 -> RELEASED@30000ms#seq32
+轨迹明细:
+  01. @      0ms seq=0004 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=30000ms，到期=30000ms
+  02. @  10000ms seq=0010 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=10 @10000ms chunk role=s04_fragment_1 shard=SHARD-S04-001 bytes=28400
+  03. @  14000ms seq=0013 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=13 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-01 bytes=57534
+  04. @  14000ms seq=0014 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=14 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-02 bytes=7028
+  05. @  18000ms seq=0020 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=20 @18000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-00 bytes=15449
+  06. @  25000ms seq=0031 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=25000ms，由 seq=31 @26000ms 的事件观察到
+  07. @  26000ms seq=0031 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=31 @26000ms chunk role=s04_expiring_chunk shard=SHARD-S04-EXP bytes=15200
+  08. @  30000ms seq=0032 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 30000ms 与最近续约时刻 0ms；事件时刻 30000ms >= 到期时刻 30000ms；seq=32 @30000ms timeout role=s04_preempting_timeout scheduler=logical_deadline
+  09. @  30000ms seq=0032 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-004,REL-005,REL-006
+终止后到达/无效事件:
+  - seq=33 @30000ms renewal: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 租约 120000ms | 预警 15000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=5)；最近续约=0ms(seq=5)；到期时刻=120000ms；临期阈值=105000ms
+状态链: DORMANT -> ACTIVE@0ms#seq5 -> ACTIVE@20000ms#seq22 -> ACTIVE@25000ms#seq30 -> ACTIVE@60000ms#seq50 -> ACTIVE@65000ms#seq52 -> ACTIVE@80000ms#seq55 -> ACTIVE@85000ms#seq57 -> EXPIRING@105000ms#seq61 -> EXPIRING@110000ms#seq61 -> TIMEOUT@120000ms#seq62 -> RELEASED@120000ms#seq62
+轨迹明细:
+  01. @      0ms seq=0005 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=120000ms，到期=120000ms
+  02. @  20000ms seq=0022 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=22 @20000ms chunk role=s05_fragment_1 shard=SHARD-S05-001 bytes=36700
+  03. @  25000ms seq=0030 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=30 @25000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-03 bytes=33555
+  04. @  60000ms seq=0050 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=50 @60000ms chunk role=s05_fragment_2 shard=SHARD-S05-002 bytes=41300
+  05. @  65000ms seq=0052 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=52 @65000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-00 bytes=10937
+  06. @  80000ms seq=0055 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=55 @80000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-02 bytes=36486
+  07. @  85000ms seq=0057 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=57 @85000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-01 bytes=46235
+  08. @ 105000ms seq=0061 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=105000ms，由 seq=61 @110000ms 的事件观察到
+  09. @ 110000ms seq=0061 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=61 @110000ms chunk role=s05_expiring_chunk shard=SHARD-S05-EXP bytes=23900
+  10. @ 120000ms seq=0062 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 120000ms 与最近续约时刻 0ms；事件时刻 120000ms >= 到期时刻 120000ms；seq=62 @120000ms timeout role=s05_final_timeout scheduler=logical_deadline
+  11. @ 120000ms seq=0062 STATE                    TIMEOUT -> RELEASED
+       已按 2 条释放声明完成引用处理；释放记录=REL-016,REL-017
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 租约 90000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=6)；最近续约=0ms(seq=6)；到期时刻=90000ms；临期阈值=80000ms
+终端离线: @22000ms, seq=24
+状态链: DORMANT -> ACTIVE@0ms#seq6 -> ACTIVE@12000ms#seq12 -> ACTIVE@22000ms#seq24 -> ACTIVE@35000ms#seq39 -> ACTIVE@45000ms#seq43 -> ACTIVE@75000ms#seq54 -> EXPIRING@80000ms#seq56 -> EXPIRING@85000ms#seq56 -> TIMEOUT@90000ms#seq59 -> RELEASED@90000ms#seq59
+轨迹明细:
+  01. @      0ms seq=0006 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=90000ms，到期=90000ms
+  02. @  12000ms seq=0012 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=12 @12000ms chunk role=s06_fragment_1 shard=SHARD-S06-001 bytes=33100
+  03. @  22000ms seq=0024 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=24 @22000ms offline role=s06_offline reason=power_loss
+  04. @  35000ms seq=0039 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=39 @35000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-01 bytes=40660
+  05. @  45000ms seq=0043 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=43 @45000ms chunk role=s06_fragment_after_offline shard=SHARD-S06-OFF-01 bytes=57900
+  06. @  75000ms seq=0054 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=54 @75000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-00 bytes=17108
+  07. @  80000ms seq=0056 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=80000ms，由 seq=56 @85000ms 的事件观察到
+  08. @  85000ms seq=0056 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=56 @85000ms chunk role=s06_expiring_chunk shard=SHARD-S06-EXP bytes=14800
+  09. @  90000ms seq=0059 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 90000ms 与最近续约时刻 0ms；事件时刻 90000ms >= 到期时刻 90000ms；seq=59 @90000ms timeout role=s06_timeout scheduler=logical_deadline
+  10. @  90000ms seq=0059 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-013,REL-014,REL-015
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 租约 20000ms | 预警 2000ms | 最终状态=已释放 (RELEASED)
+激活时刻=5000ms(seq=7)；最近续约=Nonems(seq=None)；到期时刻=25000ms；临期阈值=23000ms
+状态链: DORMANT -> ACTIVE@5000ms#seq7 -> ACTIVE@15000ms#seq16 -> ACTIVE@16000ms#seq17 -> ACTIVE@16000ms#seq18 -> ACTIVE@16000ms#seq19 -> EXPIRING@23000ms#seq25 -> EXPIRING@24000ms#seq25 -> TIMEOUT@25000ms#seq26 -> RELEASED@25000ms#seq26
+轨迹明细:
+  01. @   5000ms seq=0007 ACTIVATION               DORMANT -> ACTIVE
+       首条资料分片激活会话；租约=20000ms，到期=25000ms
+  02. @  15000ms seq=0016 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=16 @15000ms chunk role=s07_fragment_1 shard=SHARD-S07-001 bytes=21600
+  03. @  16000ms seq=0017 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=17 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-00 bytes=35724
+  04. @  16000ms seq=0018 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=18 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-01 bytes=51313
+  05. @  16000ms seq=0019 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=19 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-02 bytes=14924
+  06. @  23000ms seq=0025 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=23000ms，由 seq=25 @24000ms 的事件观察到
+  07. @  24000ms seq=0025 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=25 @24000ms chunk role=s07_expiring_chunk shard=SHARD-S07-EXP bytes=11400
+  08. @  25000ms seq=0026 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 20000ms 与最近续约时刻 Nonems；事件时刻 25000ms >= 到期时刻 25000ms；seq=26 @25000ms timeout role=s07_timeout scheduler=logical_deadline
+  09. @  25000ms seq=0026 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-001,REL-002,REL-003
+
+
+########################################################################################
+# VERSION v2 | coordination.session/v2 2.1.0
+########################################################################################
+
+========================================================================================
+会话状态轨迹报告 / coordination.session/v2
+========================================================================================
+事件总数: 62；输出顺序: 会话规范标识升序，轨迹按事件处理顺序。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 租约 300000ms | 预警 30000ms | 最终状态=活跃 (ACTIVE)
+激活时刻=0ms(seq=1)；最近续约=60000ms(seq=48)；到期时刻=360000ms；临期阈值=330000ms
+状态链: DORMANT -> ACTIVE@0ms#seq1 -> ACTIVE@10000ms#seq9 -> ACTIVE@20000ms#seq21 -> ACTIVE@25000ms#seq27 -> ACTIVE@55000ms#seq47 -> ACTIVE@60000ms#seq48 -> ACTIVE@65000ms#seq51 -> ACTIVE@70000ms#seq53 -> ACTIVE@90000ms#seq58 -> ACTIVE@110000ms#seq60
+轨迹明细:
+  01. @      0ms seq=0001 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=300000ms，到期=300000ms
+  02. @  10000ms seq=0009 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=9 @10000ms chunk role=s01_fragment_1 shard=SHARD-S01-001 bytes=42000
+  03. @  20000ms seq=0021 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=21 @20000ms chunk role=s01_fragment_2 shard=SHARD-S01-002 bytes=31500
+  04. @  25000ms seq=0027 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=27 @25000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-00 bytes=51700
+  05. @  55000ms seq=0047 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=47 @55000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-01 bytes=44934
+  06. @  60000ms seq=0048 RENEWAL                  ACTIVE -> ACTIVE
+       续约刷新到期时刻至 360000ms；seq=48 @60000ms renewal role=s01_periodic_renewal token=REN-TREE-S01-60000
+  07. @  65000ms seq=0051 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=51 @65000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-02 bytes=37732
+  08. @  70000ms seq=0053 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=53 @70000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-03 bytes=27481
+  09. @  90000ms seq=0058 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=58 @90000ms chunk role=s01_fragment_3 shard=SHARD-S01-003 bytes=52200
+  10. @ 110000ms seq=0060 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=60 @110000ms chunk role=s01_final_chunk shard=SHARD-S01-FINAL bytes=27800
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 租约 60000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=2)；最近续约=0ms(seq=2)；到期时刻=60000ms；临期阈值=50000ms
+终端离线: @15000ms, seq=15
+状态链: DORMANT -> ACTIVE@0ms#seq2 -> ACTIVE@8000ms#seq8 -> ACTIVE@15000ms#seq15 -> ACTIVE@25000ms#seq28 -> ACTIVE@30000ms#seq34 -> ACTIVE@30000ms#seq36 -> ACTIVE@45000ms#seq44 -> ACTIVE@45000ms#seq45 -> EXPIRING@50000ms#seq46 -> EXPIRING@55000ms#seq46 -> TIMEOUT@60000ms#seq49 -> RELEASED@60000ms#seq49
+轨迹明细:
+  01. @      0ms seq=0002 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=60000ms，到期=60000ms
+  02. @   8000ms seq=0008 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=8 @8000ms chunk role=s02_fragment_1 shard=SHARD-S02-001 bytes=19900
+  03. @  15000ms seq=0015 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=15 @15000ms offline role=s02_offline reason=terminal_heartbeat_lost
+  04. @  25000ms seq=0028 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=28 @25000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-00 bytes=3582
+  05. @  30000ms seq=0034 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=34 @30000ms chunk role=s02_fragment_after_offline shard=SHARD-S02-OFF-01 bytes=64100
+  06. @  30000ms seq=0036 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=36 @30000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-02 bytes=5903
+  07. @  45000ms seq=0044 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=44 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-01 bytes=43554
+  08. @  45000ms seq=0045 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=45 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-03 bytes=34803
+  09. @  50000ms seq=0046 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=50000ms，由 seq=46 @55000ms 的事件观察到
+  10. @  55000ms seq=0046 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=46 @55000ms chunk role=s02_expiring_chunk shard=SHARD-S02-EXP bytes=12700
+  11. @  60000ms seq=0049 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 60000ms 与最近续约时刻 0ms；事件时刻 60000ms >= 到期时刻 60000ms；seq=49 @60000ms timeout role=s02_timeout scheduler=logical_deadline
+  12. @  60000ms seq=0049 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-010,REL-011,REL-012
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 租约 45000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=3)；最近续约=0ms(seq=3)；到期时刻=45000ms；临期阈值=40000ms
+终端离线: @30000ms, seq=35
+状态链: DORMANT -> ACTIVE@0ms#seq3 -> ACTIVE@12000ms#seq11 -> ACTIVE@20000ms#seq23 -> ACTIVE@25000ms#seq29 -> ACTIVE@30000ms#seq35 -> ACTIVE@30000ms#seq37 -> ACTIVE@35000ms#seq38 -> EXPIRING@40000ms#seq40 -> EXPIRING@40000ms#seq40 -> TIMEOUT@45000ms#seq41 -> RELEASED@45000ms#seq41
+轨迹明细:
+  01. @      0ms seq=0003 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=45000ms，到期=45000ms
+  02. @  12000ms seq=0011 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=11 @12000ms chunk role=s03_fragment_1 shard=SHARD-S03-001 bytes=22300
+  03. @  20000ms seq=0023 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=23 @20000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-01 bytes=49668
+  04. @  25000ms seq=0029 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=29 @25000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-00 bytes=58365
+  05. @  30000ms seq=0035 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=35 @30000ms offline role=s03_offline reason=radio_link_down
+  06. @  30000ms seq=0037 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=37 @30000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-02 bytes=61136
+  07. @  35000ms seq=0038 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=38 @35000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-03 bytes=56800
+  08. @  40000ms seq=0040 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=40000ms，由 seq=40 @40000ms 的事件观察到
+  09. @  40000ms seq=0040 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=40 @40000ms chunk role=s03_expiring_chunk shard=SHARD-S03-EXP bytes=17600
+  10. @  45000ms seq=0041 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 45000ms 与最近续约时刻 0ms；事件时刻 45000ms >= 到期时刻 45000ms；seq=41 @45000ms renewal role=s03_boundary_renewal token=REN-TREE-S03-BOUNDARY
+  11. @  45000ms seq=0041 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-007,REL-008,REL-009
+终止后到达/无效事件:
+  - seq=42 @45000ms timeout: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 租约 30000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=4)；最近续约=0ms(seq=4)；到期时刻=30000ms；临期阈值=25000ms
+状态链: DORMANT -> ACTIVE@0ms#seq4 -> ACTIVE@10000ms#seq10 -> ACTIVE@14000ms#seq13 -> ACTIVE@14000ms#seq14 -> ACTIVE@18000ms#seq20 -> EXPIRING@25000ms#seq31 -> EXPIRING@26000ms#seq31 -> TIMEOUT@30000ms#seq32 -> RELEASED@30000ms#seq32
+轨迹明细:
+  01. @      0ms seq=0004 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=30000ms，到期=30000ms
+  02. @  10000ms seq=0010 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=10 @10000ms chunk role=s04_fragment_1 shard=SHARD-S04-001 bytes=28400
+  03. @  14000ms seq=0013 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=13 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-01 bytes=57534
+  04. @  14000ms seq=0014 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=14 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-02 bytes=7028
+  05. @  18000ms seq=0020 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=20 @18000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-00 bytes=15449
+  06. @  25000ms seq=0031 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=25000ms，由 seq=31 @26000ms 的事件观察到
+  07. @  26000ms seq=0031 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=31 @26000ms chunk role=s04_expiring_chunk shard=SHARD-S04-EXP bytes=15200
+  08. @  30000ms seq=0032 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 30000ms 与最近续约时刻 0ms；事件时刻 30000ms >= 到期时刻 30000ms；seq=32 @30000ms timeout role=s04_preempting_timeout scheduler=logical_deadline
+  09. @  30000ms seq=0032 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-004,REL-005,REL-006
+终止后到达/无效事件:
+  - seq=33 @30000ms renewal: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 租约 120000ms | 预警 15000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=5)；最近续约=0ms(seq=5)；到期时刻=120000ms；临期阈值=105000ms
+状态链: DORMANT -> ACTIVE@0ms#seq5 -> ACTIVE@20000ms#seq22 -> ACTIVE@25000ms#seq30 -> ACTIVE@60000ms#seq50 -> ACTIVE@65000ms#seq52 -> ACTIVE@80000ms#seq55 -> ACTIVE@85000ms#seq57 -> EXPIRING@105000ms#seq61 -> EXPIRING@110000ms#seq61 -> TIMEOUT@120000ms#seq62 -> RELEASED@120000ms#seq62
+轨迹明细:
+  01. @      0ms seq=0005 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=120000ms，到期=120000ms
+  02. @  20000ms seq=0022 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=22 @20000ms chunk role=s05_fragment_1 shard=SHARD-S05-001 bytes=36700
+  03. @  25000ms seq=0030 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=30 @25000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-03 bytes=33555
+  04. @  60000ms seq=0050 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=50 @60000ms chunk role=s05_fragment_2 shard=SHARD-S05-002 bytes=41300
+  05. @  65000ms seq=0052 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=52 @65000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-00 bytes=10937
+  06. @  80000ms seq=0055 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=55 @80000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-02 bytes=36486
+  07. @  85000ms seq=0057 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=57 @85000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-01 bytes=46235
+  08. @ 105000ms seq=0061 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=105000ms，由 seq=61 @110000ms 的事件观察到
+  09. @ 110000ms seq=0061 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=61 @110000ms chunk role=s05_expiring_chunk shard=SHARD-S05-EXP bytes=23900
+  10. @ 120000ms seq=0062 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 120000ms 与最近续约时刻 0ms；事件时刻 120000ms >= 到期时刻 120000ms；seq=62 @120000ms timeout role=s05_final_timeout scheduler=logical_deadline
+  11. @ 120000ms seq=0062 STATE                    TIMEOUT -> RELEASED
+       已按 2 条释放声明完成引用处理；释放记录=REL-016,REL-017
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 租约 90000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=6)；最近续约=0ms(seq=6)；到期时刻=90000ms；临期阈值=80000ms
+终端离线: @22000ms, seq=24
+状态链: DORMANT -> ACTIVE@0ms#seq6 -> ACTIVE@12000ms#seq12 -> ACTIVE@22000ms#seq24 -> ACTIVE@35000ms#seq39 -> ACTIVE@45000ms#seq43 -> ACTIVE@75000ms#seq54 -> EXPIRING@80000ms#seq56 -> EXPIRING@85000ms#seq56 -> TIMEOUT@90000ms#seq59 -> RELEASED@90000ms#seq59
+轨迹明细:
+  01. @      0ms seq=0006 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=90000ms，到期=90000ms
+  02. @  12000ms seq=0012 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=12 @12000ms chunk role=s06_fragment_1 shard=SHARD-S06-001 bytes=33100
+  03. @  22000ms seq=0024 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=24 @22000ms offline role=s06_offline reason=power_loss
+  04. @  35000ms seq=0039 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=39 @35000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-01 bytes=40660
+  05. @  45000ms seq=0043 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=43 @45000ms chunk role=s06_fragment_after_offline shard=SHARD-S06-OFF-01 bytes=57900
+  06. @  75000ms seq=0054 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=54 @75000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-00 bytes=17108
+  07. @  80000ms seq=0056 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=80000ms，由 seq=56 @85000ms 的事件观察到
+  08. @  85000ms seq=0056 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=56 @85000ms chunk role=s06_expiring_chunk shard=SHARD-S06-EXP bytes=14800
+  09. @  90000ms seq=0059 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 90000ms 与最近续约时刻 0ms；事件时刻 90000ms >= 到期时刻 90000ms；seq=59 @90000ms timeout role=s06_timeout scheduler=logical_deadline
+  10. @  90000ms seq=0059 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-013,REL-014,REL-015
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 租约 20000ms | 预警 2000ms | 最终状态=已释放 (RELEASED)
+激活时刻=5000ms(seq=7)；最近续约=Nonems(seq=None)；到期时刻=25000ms；临期阈值=23000ms
+状态链: DORMANT -> ACTIVE@5000ms#seq7 -> ACTIVE@15000ms#seq16 -> ACTIVE@16000ms#seq17 -> ACTIVE@16000ms#seq18 -> ACTIVE@16000ms#seq19 -> EXPIRING@23000ms#seq25 -> EXPIRING@24000ms#seq25 -> TIMEOUT@25000ms#seq26 -> RELEASED@25000ms#seq26
+轨迹明细:
+  01. @   5000ms seq=0007 ACTIVATION               DORMANT -> ACTIVE
+       首条资料分片激活会话；租约=20000ms，到期=25000ms
+  02. @  15000ms seq=0016 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=16 @15000ms chunk role=s07_fragment_1 shard=SHARD-S07-001 bytes=21600
+  03. @  16000ms seq=0017 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=17 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-00 bytes=35724
+  04. @  16000ms seq=0018 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=18 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-01 bytes=51313
+  05. @  16000ms seq=0019 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=19 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-02 bytes=14924
+  06. @  23000ms seq=0025 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=23000ms，由 seq=25 @24000ms 的事件观察到
+  07. @  24000ms seq=0025 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=25 @24000ms chunk role=s07_expiring_chunk shard=SHARD-S07-EXP bytes=11400
+  08. @  25000ms seq=0026 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 20000ms 与最近续约时刻 Nonems；事件时刻 25000ms >= 到期时刻 25000ms；seq=26 @25000ms timeout role=s07_timeout scheduler=logical_deadline
+  09. @  25000ms seq=0026 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-001,REL-002,REL-003
+
+
+########################################################################################
+# VERSION v3 | tree.session.config/v3 3.0.0
+########################################################################################
+
+========================================================================================
+会话状态轨迹报告 / tree.session.config/v3
+========================================================================================
+事件总数: 62；输出顺序: 会话规范标识升序，轨迹按事件处理顺序。
+
+----------------------------------------------------------------------------------------
+会话 TREE-S01 | 终端 TERM-NORTH-01 | 租约 300000ms | 预警 30000ms | 最终状态=活跃 (ACTIVE)
+激活时刻=0ms(seq=1)；最近续约=60000ms(seq=48)；到期时刻=360000ms；临期阈值=330000ms
+状态链: DORMANT -> ACTIVE@0ms#seq1 -> ACTIVE@10000ms#seq9 -> ACTIVE@20000ms#seq21 -> ACTIVE@25000ms#seq27 -> ACTIVE@55000ms#seq47 -> ACTIVE@60000ms#seq48 -> ACTIVE@65000ms#seq51 -> ACTIVE@70000ms#seq53 -> ACTIVE@90000ms#seq58 -> ACTIVE@110000ms#seq60
+轨迹明细:
+  01. @      0ms seq=0001 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=300000ms，到期=300000ms
+  02. @  10000ms seq=0009 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=9 @10000ms chunk role=s01_fragment_1 shard=SHARD-S01-001 bytes=42000
+  03. @  20000ms seq=0021 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=21 @20000ms chunk role=s01_fragment_2 shard=SHARD-S01-002 bytes=31500
+  04. @  25000ms seq=0027 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=27 @25000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-00 bytes=51700
+  05. @  55000ms seq=0047 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=47 @55000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-01 bytes=44934
+  06. @  60000ms seq=0048 RENEWAL                  ACTIVE -> ACTIVE
+       续约刷新到期时刻至 360000ms；seq=48 @60000ms renewal role=s01_periodic_renewal token=REN-TREE-S01-60000
+  07. @  65000ms seq=0051 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=51 @65000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-02 bytes=37732
+  08. @  70000ms seq=0053 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=53 @70000ms chunk role=seeded_fragment shard=SHARD-01-SEED-20261206-03 bytes=27481
+  09. @  90000ms seq=0058 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=58 @90000ms chunk role=s01_fragment_3 shard=SHARD-S01-003 bytes=52200
+  10. @ 110000ms seq=0060 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=60 @110000ms chunk role=s01_final_chunk shard=SHARD-S01-FINAL bytes=27800
+
+----------------------------------------------------------------------------------------
+会话 TREE-S02 | 终端 TERM-EAST-02 | 租约 60000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=2)；最近续约=0ms(seq=2)；到期时刻=60000ms；临期阈值=50000ms
+终端离线: @15000ms, seq=15
+状态链: DORMANT -> ACTIVE@0ms#seq2 -> ACTIVE@8000ms#seq8 -> ACTIVE@15000ms#seq15 -> ACTIVE@25000ms#seq28 -> ACTIVE@30000ms#seq34 -> ACTIVE@30000ms#seq36 -> ACTIVE@45000ms#seq44 -> ACTIVE@45000ms#seq45 -> EXPIRING@50000ms#seq46 -> EXPIRING@55000ms#seq46 -> TIMEOUT@60000ms#seq49 -> RELEASED@60000ms#seq49
+轨迹明细:
+  01. @      0ms seq=0002 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=60000ms，到期=60000ms
+  02. @   8000ms seq=0008 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=8 @8000ms chunk role=s02_fragment_1 shard=SHARD-S02-001 bytes=19900
+  03. @  15000ms seq=0015 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=15 @15000ms offline role=s02_offline reason=terminal_heartbeat_lost
+  04. @  25000ms seq=0028 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=28 @25000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-00 bytes=3582
+  05. @  30000ms seq=0034 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=34 @30000ms chunk role=s02_fragment_after_offline shard=SHARD-S02-OFF-01 bytes=64100
+  06. @  30000ms seq=0036 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=36 @30000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-02 bytes=5903
+  07. @  45000ms seq=0044 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=44 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-01 bytes=43554
+  08. @  45000ms seq=0045 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=45 @45000ms chunk role=seeded_fragment shard=SHARD-02-SEED-20261206-03 bytes=34803
+  09. @  50000ms seq=0046 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=50000ms，由 seq=46 @55000ms 的事件观察到
+  10. @  55000ms seq=0046 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=46 @55000ms chunk role=s02_expiring_chunk shard=SHARD-S02-EXP bytes=12700
+  11. @  60000ms seq=0049 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 60000ms 与最近续约时刻 0ms；事件时刻 60000ms >= 到期时刻 60000ms；seq=49 @60000ms timeout role=s02_timeout scheduler=logical_deadline
+  12. @  60000ms seq=0049 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-010,REL-011,REL-012
+
+----------------------------------------------------------------------------------------
+会话 TREE-S03 | 终端 TERM-WEST-03 | 租约 45000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=3)；最近续约=0ms(seq=3)；到期时刻=45000ms；临期阈值=40000ms
+终端离线: @30000ms, seq=35
+状态链: DORMANT -> ACTIVE@0ms#seq3 -> ACTIVE@12000ms#seq11 -> ACTIVE@20000ms#seq23 -> ACTIVE@25000ms#seq29 -> ACTIVE@30000ms#seq35 -> ACTIVE@30000ms#seq37 -> ACTIVE@35000ms#seq38 -> EXPIRING@40000ms#seq40 -> EXPIRING@40000ms#seq40 -> TIMEOUT@45000ms#seq41 -> RELEASED@45000ms#seq41
+轨迹明细:
+  01. @      0ms seq=0003 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=45000ms，到期=45000ms
+  02. @  12000ms seq=0011 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=11 @12000ms chunk role=s03_fragment_1 shard=SHARD-S03-001 bytes=22300
+  03. @  20000ms seq=0023 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=23 @20000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-01 bytes=49668
+  04. @  25000ms seq=0029 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=29 @25000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-00 bytes=58365
+  05. @  30000ms seq=0035 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=35 @30000ms offline role=s03_offline reason=radio_link_down
+  06. @  30000ms seq=0037 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=37 @30000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-02 bytes=61136
+  07. @  35000ms seq=0038 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=38 @35000ms chunk role=seeded_fragment shard=SHARD-03-SEED-20261206-03 bytes=56800
+  08. @  40000ms seq=0040 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=40000ms，由 seq=40 @40000ms 的事件观察到
+  09. @  40000ms seq=0040 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=40 @40000ms chunk role=s03_expiring_chunk shard=SHARD-S03-EXP bytes=17600
+  10. @  45000ms seq=0041 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 45000ms 与最近续约时刻 0ms；事件时刻 45000ms >= 到期时刻 45000ms；seq=41 @45000ms renewal role=s03_boundary_renewal token=REN-TREE-S03-BOUNDARY
+  11. @  45000ms seq=0041 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-007,REL-008,REL-009
+终止后到达/无效事件:
+  - seq=42 @45000ms timeout: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S04 | 终端 TERM-GATE-04 | 租约 30000ms | 预警 5000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=4)；最近续约=0ms(seq=4)；到期时刻=30000ms；临期阈值=25000ms
+状态链: DORMANT -> ACTIVE@0ms#seq4 -> ACTIVE@10000ms#seq10 -> ACTIVE@14000ms#seq13 -> ACTIVE@14000ms#seq14 -> ACTIVE@18000ms#seq20 -> EXPIRING@25000ms#seq31 -> EXPIRING@26000ms#seq31 -> TIMEOUT@30000ms#seq32 -> RELEASED@30000ms#seq32
+轨迹明细:
+  01. @      0ms seq=0004 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=30000ms，到期=30000ms
+  02. @  10000ms seq=0010 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=10 @10000ms chunk role=s04_fragment_1 shard=SHARD-S04-001 bytes=28400
+  03. @  14000ms seq=0013 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=13 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-01 bytes=57534
+  04. @  14000ms seq=0014 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=14 @14000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-02 bytes=7028
+  05. @  18000ms seq=0020 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=20 @18000ms chunk role=seeded_fragment shard=SHARD-04-SEED-20261206-00 bytes=15449
+  06. @  25000ms seq=0031 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=25000ms，由 seq=31 @26000ms 的事件观察到
+  07. @  26000ms seq=0031 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=31 @26000ms chunk role=s04_expiring_chunk shard=SHARD-S04-EXP bytes=15200
+  08. @  30000ms seq=0032 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 30000ms 与最近续约时刻 0ms；事件时刻 30000ms >= 到期时刻 30000ms；seq=32 @30000ms timeout role=s04_preempting_timeout scheduler=logical_deadline
+  09. @  30000ms seq=0032 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-004,REL-005,REL-006
+终止后到达/无效事件:
+  - seq=33 @30000ms renewal: session_already_terminated
+
+----------------------------------------------------------------------------------------
+会话 TREE-S05 | 终端 TERM-GATE-05 | 租约 120000ms | 预警 15000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=5)；最近续约=0ms(seq=5)；到期时刻=120000ms；临期阈值=105000ms
+状态链: DORMANT -> ACTIVE@0ms#seq5 -> ACTIVE@20000ms#seq22 -> ACTIVE@25000ms#seq30 -> ACTIVE@60000ms#seq50 -> ACTIVE@65000ms#seq52 -> ACTIVE@80000ms#seq55 -> ACTIVE@85000ms#seq57 -> EXPIRING@105000ms#seq61 -> EXPIRING@110000ms#seq61 -> TIMEOUT@120000ms#seq62 -> RELEASED@120000ms#seq62
+轨迹明细:
+  01. @      0ms seq=0005 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=120000ms，到期=120000ms
+  02. @  20000ms seq=0022 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=22 @20000ms chunk role=s05_fragment_1 shard=SHARD-S05-001 bytes=36700
+  03. @  25000ms seq=0030 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=30 @25000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-03 bytes=33555
+  04. @  60000ms seq=0050 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=50 @60000ms chunk role=s05_fragment_2 shard=SHARD-S05-002 bytes=41300
+  05. @  65000ms seq=0052 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=52 @65000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-00 bytes=10937
+  06. @  80000ms seq=0055 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=55 @80000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-02 bytes=36486
+  07. @  85000ms seq=0057 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=57 @85000ms chunk role=seeded_fragment shard=SHARD-05-SEED-20261206-01 bytes=46235
+  08. @ 105000ms seq=0061 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=105000ms，由 seq=61 @110000ms 的事件观察到
+  09. @ 110000ms seq=0061 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=61 @110000ms chunk role=s05_expiring_chunk shard=SHARD-S05-EXP bytes=23900
+  10. @ 120000ms seq=0062 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 120000ms 与最近续约时刻 0ms；事件时刻 120000ms >= 到期时刻 120000ms；seq=62 @120000ms timeout role=s05_final_timeout scheduler=logical_deadline
+  11. @ 120000ms seq=0062 STATE                    TIMEOUT -> RELEASED
+       已按 2 条释放声明完成引用处理；释放记录=REL-016,REL-017
+
+----------------------------------------------------------------------------------------
+会话 TREE-S06 | 终端 TERM-SOUTH-06 | 租约 90000ms | 预警 10000ms | 最终状态=已释放 (RELEASED)
+激活时刻=0ms(seq=6)；最近续约=0ms(seq=6)；到期时刻=90000ms；临期阈值=80000ms
+终端离线: @22000ms, seq=24
+状态链: DORMANT -> ACTIVE@0ms#seq6 -> ACTIVE@12000ms#seq12 -> ACTIVE@22000ms#seq24 -> ACTIVE@35000ms#seq39 -> ACTIVE@45000ms#seq43 -> ACTIVE@75000ms#seq54 -> EXPIRING@80000ms#seq56 -> EXPIRING@85000ms#seq56 -> TIMEOUT@90000ms#seq59 -> RELEASED@90000ms#seq59
+轨迹明细:
+  01. @      0ms seq=0006 ACTIVATION               DORMANT -> ACTIVE
+       首条续约激活会话；租约=90000ms，到期=90000ms
+  02. @  12000ms seq=0012 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=12 @12000ms chunk role=s06_fragment_1 shard=SHARD-S06-001 bytes=33100
+  03. @  22000ms seq=0024 OFFLINE                  ACTIVE -> ACTIVE
+       终端离线事件已记录；不改变租约到期时刻：seq=24 @22000ms offline role=s06_offline reason=power_loss
+  04. @  35000ms seq=0039 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=39 @35000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-01 bytes=40660
+  05. @  45000ms seq=0043 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=43 @45000ms chunk role=s06_fragment_after_offline shard=SHARD-S06-OFF-01 bytes=57900
+  06. @  75000ms seq=0054 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=54 @75000ms chunk role=seeded_fragment shard=SHARD-06-SEED-20261206-00 bytes=17108
+  07. @  80000ms seq=0056 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=80000ms，由 seq=56 @85000ms 的事件观察到
+  08. @  85000ms seq=0056 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=56 @85000ms chunk role=s06_expiring_chunk shard=SHARD-S06-EXP bytes=14800
+  09. @  90000ms seq=0059 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 90000ms 与最近续约时刻 0ms；事件时刻 90000ms >= 到期时刻 90000ms；seq=59 @90000ms timeout role=s06_timeout scheduler=logical_deadline
+  10. @  90000ms seq=0059 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-013,REL-014,REL-015
+
+----------------------------------------------------------------------------------------
+会话 TREE-S07 | 终端 TERM-VALLEY-07 | 租约 20000ms | 预警 2000ms | 最终状态=已释放 (RELEASED)
+激活时刻=5000ms(seq=7)；最近续约=Nonems(seq=None)；到期时刻=25000ms；临期阈值=23000ms
+状态链: DORMANT -> ACTIVE@5000ms#seq7 -> ACTIVE@15000ms#seq16 -> ACTIVE@16000ms#seq17 -> ACTIVE@16000ms#seq18 -> ACTIVE@16000ms#seq19 -> EXPIRING@23000ms#seq25 -> EXPIRING@24000ms#seq25 -> TIMEOUT@25000ms#seq26 -> RELEASED@25000ms#seq26
+轨迹明细:
+  01. @   5000ms seq=0007 ACTIVATION               DORMANT -> ACTIVE
+       首条资料分片激活会话；租约=20000ms，到期=25000ms
+  02. @  15000ms seq=0016 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=16 @15000ms chunk role=s07_fragment_1 shard=SHARD-S07-001 bytes=21600
+  03. @  16000ms seq=0017 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=17 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-00 bytes=35724
+  04. @  16000ms seq=0018 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=18 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-01 bytes=51313
+  05. @  16000ms seq=0019 CHUNK                    ACTIVE -> ACTIVE
+       资料分片到达但不刷新续约租约；seq=19 @16000ms chunk role=seeded_fragment shard=SHARD-07-SEED-20261206-02 bytes=14924
+  06. @  23000ms seq=0025 STATE                    ACTIVE -> EXPIRING
+       进入临期窗口；阈值时刻=23000ms，由 seq=25 @24000ms 的事件观察到
+  07. @  24000ms seq=0025 CHUNK                    EXPIRING -> EXPIRING
+       资料分片到达但不刷新续约租约；seq=25 @24000ms chunk role=s07_expiring_chunk shard=SHARD-S07-EXP bytes=11400
+  08. @  25000ms seq=0026 STATE                    EXPIRING -> TIMEOUT
+       到期判定依据租约 20000ms 与最近续约时刻 Nonems；事件时刻 25000ms >= 到期时刻 25000ms；seq=26 @25000ms timeout role=s07_timeout scheduler=logical_deadline
+  09. @  25000ms seq=0026 STATE                    TIMEOUT -> RELEASED
+       已按 3 条释放声明完成引用处理；释放记录=REL-001,REL-002,REL-003
