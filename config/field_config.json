@@ -1,0 +1,65 @@
+{
+  "schema": "geotherm-field-config/v1",
+  "description": "地热站井下摄像隔行素材的场序标识、场间隔与处理阈值配置",
+  "generation_seed": 20261206,
+  "frame": {
+    "height": 96,
+    "width": 128,
+    "dtype": "uint8",
+    "pixel_min": 0,
+    "pixel_max": 255,
+    "odd_field": {
+      "label": "odd_first",
+      "description": "奇场=1-based 奇数行，对应 0-based 偶数行 0,2,4,...",
+      "zero_based_rows": "even"
+    },
+    "even_field": {
+      "label": "even_first",
+      "description": "偶场=1-based 偶数行，对应 0-based 奇数行 1,3,5,...",
+      "zero_based_rows": "odd"
+    },
+    "assembly_rule": {
+      "odd_first": "recon[0::2]=odd_field; recon[1::2]=even_field",
+      "even_first": "recon[0::2]=even_field; recon[1::2]=odd_field"
+    }
+  },
+  "field_interval": {
+    "seconds_per_field": 0.02,
+    "fields_per_interlaced_frame": 2,
+    "frame_rate_fps": 25,
+    "description": "相邻场采样间隔 20ms；一个隔行帧含先后两个场，场内运动估计搜索半径按本场间隔尺度配置"
+  },
+  "processing": {
+    "order_search_radius_field_rows": 2,
+    "motion_search_radius_field_rows": 8,
+    "block_size": 8,
+    "order_score_inter_weight": 0.65,
+    "motion_threshold_recon_px": 2.5,
+    "mc_blend_earlier_weight": 0.5,
+    "comb_energy_threshold": 58.0,
+    "jag_ratio_threshold": 0.40,
+    "band_height_rows": 6,
+    "region_prominence_ratio": 0.5,
+    "region_min_bands": 1,
+    "confidence_report_min": 0.0,
+    "determinism_tolerance": 0.0
+  },
+  "output": {
+    "root": "outputs",
+    "round1_dir": "outputs/round1",
+    "round2_local_dir": "outputs/round2_local",
+    "round2_full_dir": "outputs/round2_full",
+    "snapshot_round1": "outputs/snapshots/round1",
+    "snapshot_round2_local": "outputs/snapshots/round2_local",
+    "snapshot_round2_full": "outputs/snapshots/round2_full",
+    "compare_dir": "outputs/compare",
+    "reports_dir": "outputs/reports"
+  },
+  "data": {
+    "manifest": "data/manifest.json",
+    "markers": "data/markers.csv",
+    "markers_round2": "state/markers_round2.csv",
+    "revision": "config/marker_revision.json",
+    "truth": "data/truth.json"
+  }
+}

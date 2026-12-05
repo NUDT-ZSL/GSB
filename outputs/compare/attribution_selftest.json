@@ -1,0 +1,82 @@
+{
+  "schema": "attribution-selftest/v1",
+  "rule": "逐帧归因优先级：1) 场序判定结论不同 -> 场序判定变化；2) 场序相同但去交错方式或阈值比较结果不同 -> 去交错阈值触发的区间边界变化（通常由增量重算缺少边界邻域上下文导致运动量估计在阈值附近翻转）；3) 仅能量/数组数值不同 -> 数值或数组不一致；4) 全部相同 -> 一致。",
+  "all_passed": true,
+  "cases": [
+    {
+      "name": "field_order_change",
+      "scenario": "增量区间重算后某帧场序判定由 odd_first 变为 even_first",
+      "local": {
+        "decision": "odd_first",
+        "method": "field_merge",
+        "threshold_compare": "motion 1.0 <= threshold 2.5",
+        "r_odd_first": 10.0,
+        "r_even_first": 20.0,
+        "motion_px": 1.0,
+        "comb_deint": 5.0
+      },
+      "full": {
+        "decision": "even_first",
+        "method": "field_merge",
+        "threshold_compare": "motion 1.0 <= threshold 2.5",
+        "r_odd_first": 20.0,
+        "r_even_first": 10.0,
+        "motion_px": 1.0,
+        "comb_deint": 5.0
+      },
+      "expected": "field_order_change",
+      "actual": "field_order_change",
+      "passed": true
+    },
+    {
+      "name": "threshold_boundary",
+      "scenario": "区间边界帧缺少邻域上下文，运动量估计 2.40->2.60 越过 2.5 阈值，方式 merge->mc_spatial",
+      "local": {
+        "decision": "even_first",
+        "method": "field_merge",
+        "threshold_compare": "motion 2.400000 <= threshold 2.500000",
+        "r_odd_first": 80.0,
+        "r_even_first": 12.0,
+        "motion_px": 2.4,
+        "comb_deint": 30.0
+      },
+      "full": {
+        "decision": "even_first",
+        "method": "mc_spatial",
+        "threshold_compare": "motion 2.600000 > threshold 2.500000",
+        "r_odd_first": 80.0,
+        "r_even_first": 12.0,
+        "motion_px": 2.6,
+        "comb_deint": 18.0
+      },
+      "expected": "threshold_boundary",
+      "actual": "threshold_boundary",
+      "passed": true
+    },
+    {
+      "name": "consistent",
+      "scenario": "局部与全量结果完全一致",
+      "local": {
+        "decision": "even_first",
+        "method": "field_merge",
+        "threshold_compare": "motion 2.0 <= threshold 2.5",
+        "r_odd_first": 90.0,
+        "r_even_first": 11.0,
+        "motion_px": 2.0,
+        "comb_deint": 12.0
+      },
+      "full": {
+        "decision": "even_first",
+        "method": "field_merge",
+        "threshold_compare": "motion 2.0 <= threshold 2.5",
+        "r_odd_first": 90.0,
+        "r_even_first": 11.0,
+        "motion_px": 2.0,
+        "comb_deint": 12.0
+      },
+      "expected": "none",
+      "actual": "none",
+      "passed": true
+    }
+  ]
+}
