@@ -17,3 +17,94 @@
 
 验收：
 以手算时间基与真值清单核对逐 cue 时刻表、断链与冲突清单；核对灯位姿态独立计算一致及局部重解析与全量逐 cue 一致。
+
+---
+
+# 实现说明（GSB 灯光 cue 解析程序）
+
+本仓库在上述任务基础上提供了一套可在无图形界面终端反复执行的本机解析程序：
+固定种子生成样本与真值、统一整数时间基换算、引用链逐级解析、NumPy 姿态/光束向量计算、
+三类时序冲突检测、依赖闭包局部重解析与全量对照、按 cue 诊断视图与快照持久化。
+
+## 环境准备（Python 3.10 + NumPy）
+
+```bash
+bash setup_env.sh            # 优先用 uv 安装 CPython 3.10 到 .venv 并安装 numpy
+# 或手动：uv venv --python 3.10 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+当前环境已验证：Python 3.10.22 + NumPy 2.2.6（`.venv/`）。
+
+## 一键验收
+
+```bash
+.venv/bin/python run.py demo
+```
+
+该命令按固定种子 `20261206` 依次完成：生成 `data/` 三份台账 + `truth.json` 真值 +
+`revision.json` 修订计划 + `run_summary.json`（种子、派生参数、文件 SHA256）；
+全量解析并写出 `out/` 报告；与真值/独立 math 姿态复算核对；保存修订前快照；
+应用确定性修订（补登 `G-502`、推迟 `C09`）；按依赖闭包只重解析 5 条 cue；
+与全量重解析逐 cue 对照；产出 `out/demo_report.md`。退出码 0 表示全部验收通过。
+
+单元/验收测试（18 项，含手算锚点与闭包断言）：
+
+```bash
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+## 常用命令
+
+```bash
+.venv/bin/python run.py generate --seed 20261206 --data data   # 仅生成样本与真值
+.venv/bin/python run.py parse                                  # 全量解析 -> out/*.csv, parse_result.json
+.venv/bin/python run.py verify                                # 解析 vs data/truth.json 独立核对
+.venv/bin/python run.py diagnose C12                           # 单 cue 诊断视图（链/姿态/冲突）
+.venv/bin/python run.py diagnose --all                        # out/diagnostic.txt + out/diagnostic/<cue>.txt
+.venv/bin/python run.py reparse                               # 应用 data/revision.json 做闭包局部重解析
+# 也支持：.venv/bin/python -m lightcue.cli demo
+```
+
+## 目录结构
+
+- `run.py`：仓库入口（argparse 子命令）。
+- `lightcue/timebase.py`：统一时间基换算（Decimal，ROUND_HALF_UP 到 cs）。
+- `lightcue/truth.py`：独立真值 oracle（Fraction 精确时间 + 纯 math 姿态），生成 `truth.json`。
+- `lightcue/generator.py`：固定种子样本/真值/修订计划/运行摘要生成器。
+- `lightcue/registry.py`：灯具/素材索引与“灯位→图案片→材质”链解析（resolved/missing/ambiguous/blocked）。
+- `lightcue/pose.py`：NumPy 方位角/俯仰角/光束单位向量（坐标轴约定与台账一致）。
+- `lightcue/conflicts.py`：三类冲突判定（同刻争用、相邻间隔过短、淡窗重叠），逐条记录。
+- `lightcue/analyzer.py`：全量解析管线、采样时刻与姿态采样。
+- `lightcue/incremental.py`：修订应用、反向依赖+共占闭包、闭包局部合并、局部/全量逐 cue 比对。
+- `lightcue/snapshot.py`、`diagnose.py`、`report.py`、`verify.py`、`cli.py`：快照、诊断视图、CSV/JSON 报告、验收核对、命令行。
+- `tests/test_lightcue.py`：手算锚点、场景清单、确定性、闭包与差异定位、CLI 冒烟测试。
+- `data/`：生成的样本台账与真值；`out/`：解析报告、诊断视图、快照与增量对照；`out/revised/`：修订后结果。
+
+## 关键约定
+
+- 统一时间基：`1 cs = 1/100 秒`，时刻为非负整数。拍号 cue：
+  `t_cs = round_half_up((beat * 60000/bpm + beat_offset_ms) / 10)`；
+  绝对时刻（秒数值或 `HH:MM:SS[.fff]`）：`t_cs = round_half_up(seconds * 100)`。
+  边界锚点：`3×(60000/96)+300 = 2175ms = 217.5cs → 218`；`7.125s → 712.5cs → 713`。
+- 坐标轴（右手系，米）：`+X` 舞台右侧、`+Y` 朝向观众、`+Z` 向上；
+  `az = atan2(dy,dx) mod 360`（零位 +X，向 +Y 为正），`el = asin(dz/|d|)`。
+  手算锚点：`F06 (0,0,8)→(0,0,0)` 得 `az=0, el=-90, u=(0,0,-1)`；
+  `F05 (0,-4,6)→(0,2,6)` 得 `az=90, el=0, u=(0,1,0)`。
+- cue 标记：`executable`（全链唯一命中）/ `broken`（任一层级零命中）/ `ambiguous`（任一索引多候选）；
+  缺坐标灯具另出 `param_issues` 可定位记录，不产生空姿态。
+- 冲突三类分别成条、不覆盖：`same_time_occupancy`（同 t_cs 共占，成对记录）、
+  `adjacent_too_close`（同灯具相邻 cue 起点间隔 `< min_interval_ms/10` cs）、
+  `fade_overlap`（淡入/淡出窗口正长度重叠，记录具体窗口与 overlap_cs）。
+- 增量闭包：沿“引用反向依赖”（修订材质→图案片→cue；修订图案片→cue；修订 cue→自身）
+  并按同灯具共占扩展；闭包外结果沿用修订前快照，闭包内重解析后与全量结果逐 cue 比对，
+  `out/incremental_compare.json` 给出 `consistent` 与 `first_diff_cue_id`。
+
+## 本次固定种子（20261206）样本的预期结果
+
+- 20 条 cue：可执行 15、断链 3（`C13/G-502`、`C14/M-9999`、`C17/F99`）、歧义 2（`C12/G-501` 双版本、`C15/F09` 重复台账）。
+- 缺参记录 1 条：`C16/F07 position=null`。
+- 冲突 5 条：同刻争用 2（`F01 C04|C05@500cs`、`F02 C06|C07@500cs`）；
+  间隔过短 1（`F03 C08@800-C09@860`，间隔 60cs < 200cs）；
+  淡窗重叠 2（`F04 C10/C11` 两处各重叠 50cs）。
+- 修订后：`C13` 恢复可执行、`C09` 移到 1000cs 后 F03 冲突消除；闭包 `{C08,C09,C12,C13,C14}` / 灯具 `{F03,F05}`，
+  局部与全量 20 条 cue 及全部清单/姿态/统计完全一致；18 项测试全部通过；姿态 NumPy 与独立 math 最大偏差为 0。
