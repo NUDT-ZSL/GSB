@@ -1,0 +1,138 @@
+{
+  "report": "parcel-scan-kernel-verification",
+  "schema_version": 1,
+  "input_fingerprint": "929f29e627fb8fc57ae86c2171bd77eb7cdc42414d956f95ffad5c6c8ee782fa",
+  "checkpoint": {
+    "checkpoint_gseq": "83",
+    "checkpoint_logical_time": "121",
+    "processed_items": "83",
+    "timeline_total": 83
+  },
+  "counts": {
+    "valid_messages": 32,
+    "stream_reject_records": 10,
+    "fetch_range_rejects": 3,
+    "timeline_items": 83,
+    "advance_entries": 15,
+    "rollback_records": 2,
+    "suppression_entries": 7,
+    "visible_barcodes": 16,
+    "resend_plans": 5,
+    "resent_plans": 1,
+    "revoked_plans": 2,
+    "archive_entries": 4,
+    "duplicate_messages": 7,
+    "lost_messages": 2,
+    "consumed_marks": 6,
+    "semantic_violations": 2,
+    "warnings": 1
+  },
+  "rejection_breakdown": [
+    {
+      "code": "E_FETCH_RANGE",
+      "count": 3
+    },
+    {
+      "code": "E_STREAM_FORMAT",
+      "count": 10
+    }
+  ],
+  "suppression_breakdown": [
+    {
+      "reason_code": "duplicate_version",
+      "count": 4
+    },
+    {
+      "reason_code": "old_version",
+      "count": 1
+    },
+    {
+      "reason_code": "tombstone_hit",
+      "count": 2
+    }
+  ],
+  "resend_plan_breakdown": [
+    {
+      "status": "pending",
+      "revoke": 0,
+      "count": 2
+    },
+    {
+      "status": "pending",
+      "revoke": 1,
+      "count": 2
+    },
+    {
+      "status": "resent",
+      "revoke": 0,
+      "count": 1
+    }
+  ],
+  "invariant_checks": [
+    {
+      "name": "checkpoint_reached_timeline_end",
+      "ok": true,
+      "detail": "checkpoint_gseq=83, timeline_total=83"
+    },
+    {
+      "name": "visible_state_supported_by_success_confirmation",
+      "ok": true,
+      "detail": "全部可见状态均能回溯到确认成功事件、位点推进条目与成功接纳记录"
+    },
+    {
+      "name": "resend_plan_unique_barcode_version",
+      "ok": true,
+      "detail": "同一包裹条码同一状态版本至多一个补发计划项"
+    },
+    {
+      "name": "resend_plan_target_traceable",
+      "ok": true,
+      "detail": "全部计划项目标位点可回溯到合法消息"
+    },
+    {
+      "name": "suppression_traceable_to_message",
+      "ok": true,
+      "detail": "全部抑制条目保存的分区/位点均对应合法消息"
+    },
+    {
+      "name": "advance_entries_backed_by_confirm_success",
+      "ok": true,
+      "detail": "每条位点推进均来自确认成功事件"
+    }
+  ],
+  "semantic_violations": [
+    {
+      "code": "E_CONSUMED_WITHOUT_SUCCESS",
+      "severity": "error",
+      "partition": 1,
+      "event_seq": 31,
+      "msg_id": "M105",
+      "barcode": "PKG-2004",
+      "offset_value": 5,
+      "detail": "位点 1:5 被消费者事件 31（dev-C）标记为已消费，但缺少至少一次确认成功的最后投递记录，按语义违规进入核验报告"
+    },
+    {
+      "code": "E_CONSUMED_WITHOUT_SUCCESS",
+      "severity": "error",
+      "partition": 1,
+      "event_seq": 31,
+      "msg_id": "M106",
+      "barcode": "PKG-2004",
+      "offset_value": 6,
+      "detail": "位点 1:6 被消费者事件 31（dev-C）标记为已消费，但缺少至少一次确认成功的最后投递记录，按语义违规进入核验报告"
+    }
+  ],
+  "warnings": [
+    {
+      "code": "E_RESEND_RECEIPT_UNKNOWN",
+      "severity": "warning",
+      "partition": null,
+      "event_seq": 4,
+      "msg_id": null,
+      "barcode": "PKG-9999",
+      "offset_value": null,
+      "detail": "补发回执 4（success）找不到对应补发计划"
+    }
+  ],
+  "status": "violations_found"
+}

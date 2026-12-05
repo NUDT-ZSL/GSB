@@ -16,3 +16,89 @@
 
 验收：
 用固定样本核对位点推进与回退序列、抑制与补发计划及重复投递归因，并验证区间中断续算后账目与一次跑完一致。
+
+---
+
+# 内核实现与使用指南
+
+上述需求已在本仓库从零实现为一个仅依赖 Python 3 标准库（`sqlite3`/`json`/`csv`/
+`argparse`/`datetime`）的可反复运行内核。固定样本位于 `samples/`，内核代码位于
+`kernel/`，验收脚本位于 `tests/acceptance.py`。
+
+## 快速开始
+
+```bash
+python3 --version            # 需 Python 3.10+（开发环境为 3.14）
+python3 run.py run --reset   # 解析 samples/，回放并写入 var/kernel.sqlite3，导出 output/
+python3 tests/acceptance.py  # 67 项断言 + 83 个中断点续算等价性全量扫描
+bash samples/query_examples.sh
+```
+
+按条码查询（退出码：命中 `0`；`E_NO_VISIBLE_STATE` 业务拒绝 `2`；用法错误 `1`；
+中断注入 `--stop-after` 返回 `3`）：
+
+```bash
+python3 run.py query --barcode PKG-1001            # 人类可读证据链
+python3 run.py query --barcode PKG-4001 --json    # 可见 v1 + v2 待补发条目
+python3 run.py query --barcode PKG-2003            # 墓碑命中 -> E_NO_VISIBLE_STATE，退出码 2
+python3 run.py verify                              # 从 SQLite 重建核验报告
+```
+
+## 目录与产物
+
+- `samples/config.json`：保留窗口、分区位点域、墓碑、退出码。
+- `samples/messages/partition_{0,1,2}.jsonl`：分区扫描消息流（含故意构造的违规行）。
+- `samples/events.jsonl`：51 条消费者事件（拉取/确认成功/确认丢失/重平衡/已消费标记）。
+- `samples/resend_receipts.jsonl`：补发回执（成功/失败/超时/未知计划）。
+- `kernel/ingest.py`：解析与 `E_STREAM_FORMAT` 校验；`kernel/engine.py`：稳定归并与
+  状态机/裁决/归因/核验；`kernel/storage.py`：SQLite schema 与幂等键；
+  `kernel/report.py`：JSON/CSV 导出；`kernel/cli.py`：`run/query/verify`。
+- `output/`：每次 `run` 覆盖导出的账目（JSON + CSV）：
+  `reject_list`（拒收清单）、`advance_sequence`（位点推进序列）、
+  `rollback_records`（回退记录）、`suppression_list`（抑制清单）、
+  `visible_state`（可见状态）、`resend_plan`（补发计划）、
+  `archive_list`（归档清单）、`duplicate_delivery`（重复投递与归因）、
+  `lost_messages`（零接纳丢失）、`verification_violations`（语义违规/警告）、
+  `verification_report.json`（核验报告）、`accounts_snapshot.json`（全表规范化快照）。
+- `var/kernel.sqlite3`：持久化内核（`var/` 已在 `.gitignore`）。
+
+## 关键语义
+
+- **稳定归并**：每个分区把消息到达与事件按 `(逻辑时刻, 来源次序, 文件序号)` 稳定排序，
+  同逻辑时刻的事件严格保持 `events.jsonl` 行序（样本事件 42/43 为同刻 fetch→confirm 对）。
+- **拉取越界**：拉取区间起点不晚于当前已确认位点，或终点超过该分区合法消息末尾，
+  记 `E_FETCH_RANGE` 并拒绝整批；被拒批次的确认回执不产生推进、不产生接纳。
+- **位点状态机**：确认成功把分区已确认位点推进到批次最大位点并写 `advance_entry`；
+  确认丢失不推进并把批次位点写入 `offset_pending`；重平衡把该消费者位点回退到其最后一次
+  成功确认位点，写带 `before/after/reason` 的 `rollback_record`，重开区间供重投。
+- **版本裁决**：消息仅在确认成功的批次中按位点顺序裁决；版本更高且未命中墓碑才成为
+  可见状态，并把 `confirm_event_seq` 作为支撑确认永久记录；更低/相等版本分别记
+  `old_version`/`duplicate_version`，墓碑记 `tombstone_hit`，均保存分区与位点。
+- **接纳计数与归因**：每个合法拉取批次对其覆盖位点生成一条 `admission`（裁决逻辑接纳）；
+  按 `msg_id` 计数，0 次进 `lost_message`，>1 次进 `duplicate_delivery`，并依据丢失批次与
+  回退重开区间把重复来源归因为 `confirm_lost` / `rebalance`（可同时命中）。
+- **补发与归档**：窗口内每包裹取 `(版本, 扫描时刻, 位点)` 最大的最终状态消息，
+  若其无成功确认且未被墓碑排除，则按 `(barcode, version)` 唯一键生成计划；
+  成功回执置 `resent`，失败/超时保留计划并置 `revoke=1`。扫描时刻在窗口外的合法消息
+  进 `archive_list`。
+- **语义违规**：`consumed` 标记的位点若没有任何确认成功的接纳记录，写
+  `E_CONSUMED_WITHOUT_SUCCESS` 进入 `verification_report.json`，不静默通过。
+
+## 持久化、幂等与续算
+
+- 所有账目表以 `(分区号, 分区内合并序号 pseq)` 或等价自然键（如 `(partition, offset)`、
+  `receipt_seq`、`dedup_key`）为主键/唯一约束，写入用 `INSERT OR IGNORE`/
+  `ON CONFLICT`，重复 `run` 不产生重复行（验收第 2 步快照比对）。
+- 每个时间线条目与其检查点（`meta.checkpoint_gseq/logical_time`）在同一事务提交；
+  `run --stop-after N` 是验收用的确定性中断注入（退出码 3）。再次 `run` 从最后持久化
+  位置继续，末尾统一执行幂等的归档/计划/回执/归因/核验收尾。
+- `tests/acceptance.py` 对 K=1..83 的每个中断点执行“中断→续算”，并把续算库的
+  全表规范化快照与一次跑完的库逐表比较，结果全部一致；另含子进程级 K=37 中断、
+  重复执行幂等、查询退出码与示例脚本端到端检查。
+
+## 样本核对结果（一次跑完）
+
+32 条合法消息；10 条 `E_STREAM_FORMAT`；3 条 `E_FETCH_RANGE`；15 条推进；2 条回退；
+7 条抑制（旧版本1/重复版本4/墓碑2）；16 个可见包裹；5 条补发计划（1 已补发、
+2 撤销标记）；4 条归档；7 条重复投递归因；2 条丢失；2 条语义违规 + 1 条警告。
+完整逐条期望值见 `samples/README.md` 与 `tests/acceptance.py`。
