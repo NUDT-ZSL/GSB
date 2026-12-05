@@ -1,0 +1,151 @@
+{
+  "seed": 20261206,
+  "events": [
+    {
+      "event_id": "EVT_DICT_V1_INIT",
+      "event_type": "DICTIONARY_VERSION_PUBLISHED",
+      "occurred_at": "2026-01-01T00:00:00+08:00",
+      "before_version": null,
+      "after_version": 1,
+      "summary": "发布会话基线字典V1。",
+      "changes": {
+        "added_columns": [
+          "row_id",
+          "partition_id",
+          "inflow_province_code",
+          "stat_month",
+          "age_group_code",
+          "flow_reason",
+          "person_count"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT_DICT_V2_PUBLISHED",
+      "event_type": "DICTIONARY_VERSION_PUBLISHED",
+      "occurred_at": "2026-04-01T00:00:00+08:00",
+      "before_version": 1,
+      "after_version": 2,
+      "summary": "发布Q2字典：新增标准化流动原因列与回流原因码，更新月份和省份编码口径。",
+      "changes": {
+        "added_columns": [
+          "flow_reason_code"
+        ],
+        "added_code_values": [
+          {
+            "domain": "REASON_V2",
+            "field": "flow_reason",
+            "code": "RETURN",
+            "label": "回流返乡"
+          }
+        ],
+        "code_format_changes": [
+          {
+            "field": "stat_month",
+            "domain_before": "MONTH_V1",
+            "domain_after": "MONTH_V2",
+            "format_before": "YYYY-MM",
+            "format_after": "YYYYMM",
+            "canonical_aligned": true
+          }
+        ],
+        "alias_expansions_added": [
+          {
+            "domain": "PROVINCE_V2",
+            "alias": "京津冀",
+            "codes": [
+              "110000",
+              "120000",
+              "130000"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "EVT_MERGE_GZFS",
+      "event_type": "PARTITION_MERGE",
+      "occurred_at": "2026-04-02T00:00:00+08:00",
+      "before_version": 1,
+      "after_version": 2,
+      "summary": "广州P_GZ_V1与佛山P_FS_V1合并为广佛P_GZFS_V2，行按血缘迁移。",
+      "lineage": [
+        {
+          "lineage_id": "L-MERGE-GZFS-01",
+          "from_partition_id": "P_GZ_V1",
+          "to_partition_id": "P_GZFS_V2",
+          "strategy": "MIGRATE_CELLS"
+        },
+        {
+          "lineage_id": "L-MERGE-GZFS-01",
+          "from_partition_id": "P_FS_V1",
+          "to_partition_id": "P_GZFS_V2",
+          "strategy": "MIGRATE_CELLS"
+        }
+      ],
+      "affected_partition_ids": [
+        "P_GZ_V1",
+        "P_FS_V1",
+        "P_GZFS_V2"
+      ]
+    },
+    {
+      "event_id": "EVT_DICT_V3_PUBLISHED",
+      "event_type": "DICTIONARY_VERSION_PUBLISHED",
+      "occurred_at": "2026-07-01T00:00:00+08:00",
+      "before_version": 2,
+      "after_version": 3,
+      "summary": "发布Q3精细年龄段字典V3，新增age_band_code列。",
+      "changes": {
+        "added_columns": [
+          "age_band_code"
+        ],
+        "added_domains": [
+          "AGE_BAND_V3"
+        ]
+      }
+    },
+    {
+      "event_id": "EVT_HZ_V3_REORG",
+      "event_type": "PARTITION_REORGANIZATION",
+      "occurred_at": "2026-07-01T00:00:00+08:00",
+      "before_version": 2,
+      "after_version": 3,
+      "summary": "杭州分区按新区划拆分为西部和东部V3分区。",
+      "lineage": [
+        {
+          "lineage_id": "L-HZ-V3-SPLIT-01",
+          "from_partition_id": "P_HZ_V2",
+          "to_partition_id": "P_HZ_V3_WEST",
+          "strategy": "SPLIT"
+        },
+        {
+          "lineage_id": "L-HZ-V3-SPLIT-01",
+          "from_partition_id": "P_HZ_V2",
+          "to_partition_id": "P_HZ_V3_EAST",
+          "strategy": "SPLIT"
+        }
+      ],
+      "affected_partition_ids": [
+        "P_HZ_V2",
+        "P_HZ_V3_WEST",
+        "P_HZ_V3_EAST"
+      ]
+    },
+    {
+      "event_id": "EVT_DICT_ROLLBACK_V3_TO_V2",
+      "event_type": "DICTIONARY_ROLLBACK",
+      "occurred_at": "2026-07-15T00:00:00+08:00",
+      "before_version": 3,
+      "after_version": 2,
+      "summary": "V3精细年龄段口径存在阻断问题，字典活动指针回退至V2；V3分区不再对新会话可见。",
+      "changes": {
+        "rolled_back_version": 3,
+        "restored_version": 2,
+        "invalidated_partition_owners": [
+          3
+        ]
+      }
+    }
+  ]
+}

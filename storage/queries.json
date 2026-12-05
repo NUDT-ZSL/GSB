@@ -1,0 +1,457 @@
+{
+  "seed": 20261206,
+  "queries": [
+    {
+      "query_id": "Q_CORE",
+      "title": "季度跨省流动：流入省份、统计月份、年龄段聚合",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\nGROUP BY inflow_province_code, stat_month, age_group_code\nORDER BY inflow_province_code, stat_month, age_group_code",
+      "parameters": {
+        "stat_month": [
+          "2026-01",
+          "2026-02",
+          "2026-03"
+        ],
+        "inflow_province": "广东省",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ]
+    },
+    {
+      "query_id": "Q_REASON_BREAKDOWN",
+      "title": "核心三维度加流动原因编码的口径对比查询",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  flow_reason,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\nGROUP BY inflow_province_code, stat_month, age_group_code, flow_reason\nORDER BY inflow_province_code, stat_month, age_group_code, flow_reason",
+      "parameters": {
+        "stat_month": [
+          "2026-01",
+          "2026-02",
+          "2026-03"
+        ],
+        "inflow_province": "广东省",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "flow_reason"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "flow_reason"
+      ]
+    },
+    {
+      "query_id": "Q_NEW_REASON_COLUMN",
+      "title": "引用V2新增标准化流动原因列的查询",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  flow_reason_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\n  AND flow_reason_code IN (:flow_reason_code)\nGROUP BY inflow_province_code, stat_month, age_group_code, flow_reason_code\nORDER BY inflow_province_code, stat_month, age_group_code, flow_reason_code",
+      "parameters": {
+        "stat_month": [
+          "2026-01",
+          "2026-02",
+          "2026-03"
+        ],
+        "inflow_province": "广东省",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ],
+        "flow_reason_code": [
+          "RR_RETURN"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code",
+        "flow_reason_code": "flow_reason_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "flow_reason_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "flow_reason_code"
+      ]
+    },
+    {
+      "query_id": "Q_ROLLBACK_AGE_BAND",
+      "title": "回退后引用V3新增精细年龄段列的查询",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  age_band_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\n  AND age_band_code IN (:age_band_code)\nGROUP BY inflow_province_code, stat_month, age_group_code, age_band_code\nORDER BY inflow_province_code, stat_month, age_group_code, age_band_code",
+      "parameters": {
+        "stat_month": [
+          "2026-07"
+        ],
+        "inflow_province": "浙江省",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ],
+        "age_band_code": [
+          "AB_0_17",
+          "AB_18_24",
+          "AB_25_34",
+          "AB_35_59",
+          "AB_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code",
+        "age_band_code": "age_band_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "age_band_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code",
+        "age_band_code"
+      ]
+    },
+    {
+      "query_id": "Q_PARAM_JJJ",
+      "title": "京津冀省份写法在V1大区码与V2省码展开间归一化对比",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\nGROUP BY inflow_province_code, stat_month, age_group_code\nORDER BY inflow_province_code, stat_month, age_group_code",
+      "parameters": {
+        "stat_month": [
+          "2026-01",
+          "2026-02",
+          "2026-03"
+        ],
+        "inflow_province": "京津冀",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ]
+    },
+    {
+      "query_id": "Q_PARAM_BAD_PROVINCE",
+      "title": "省份参数无法归一化的确定性失败样本",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\nGROUP BY inflow_province_code, stat_month, age_group_code\nORDER BY inflow_province_code, stat_month, age_group_code",
+      "parameters": {
+        "stat_month": [
+          "2026-01",
+          "2026-02",
+          "2026-03"
+        ],
+        "inflow_province": "未知省份-X",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ]
+    },
+    {
+      "query_id": "Q_PARAM_BAD_MONTH",
+      "title": "月份参数超出编码域的确定性失败样本",
+      "sql": "SELECT\n  inflow_province_code,\n  stat_month,\n  age_group_code,\n  COUNT(*) AS fact_row_count,\n  SUM(person_count) AS migration_count\nFROM partition_facts\nWHERE stat_month IN (:stat_month)\n  AND inflow_province_code IN (:inflow_province)\n  AND age_group_code IN (:age_group)\nGROUP BY inflow_province_code, stat_month, age_group_code\nORDER BY inflow_province_code, stat_month, age_group_code",
+      "parameters": {
+        "stat_month": [
+          "2026-13"
+        ],
+        "inflow_province": "广东省",
+        "age_group": [
+          "AGE_0_17",
+          "AGE_18_34",
+          "AGE_35_59",
+          "AGE_60_PLUS"
+        ]
+      },
+      "parameter_fields": {
+        "stat_month": "stat_month",
+        "inflow_province": "inflow_province_code",
+        "age_group": "age_group_code"
+      },
+      "group_by": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ],
+      "metrics": [
+        {
+          "name": "fact_row_count",
+          "agg": "COUNT_STAR"
+        },
+        {
+          "name": "migration_count",
+          "agg": "SUM",
+          "column": "person_count"
+        }
+      ],
+      "required_dimensions": [
+        "inflow_province_code",
+        "stat_month",
+        "age_group_code"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "CASE_CORE_V1",
+      "query_id": "Q_CORE",
+      "session_id": "S_Q1_V1",
+      "scenario": "核心查询-切换前V1"
+    },
+    {
+      "case_id": "CASE_CORE_V2",
+      "query_id": "Q_CORE",
+      "session_id": "S_Q1_V2",
+      "scenario": "核心查询-切换后V2"
+    },
+    {
+      "case_id": "CASE_REASON_V1",
+      "query_id": "Q_REASON_BREAKDOWN",
+      "session_id": "S_Q1_V1",
+      "scenario": "原因分解-切换前V1"
+    },
+    {
+      "case_id": "CASE_REASON_V2",
+      "query_id": "Q_REASON_BREAKDOWN",
+      "session_id": "S_Q1_V2",
+      "scenario": "原因分解-切换后V2"
+    },
+    {
+      "case_id": "CASE_NEW_COL_V1",
+      "query_id": "Q_NEW_REASON_COLUMN",
+      "session_id": "S_Q1_V1",
+      "scenario": "新增列在V1未定义"
+    },
+    {
+      "case_id": "CASE_NEW_COL_V2",
+      "query_id": "Q_NEW_REASON_COLUMN",
+      "session_id": "S_Q1_V2",
+      "scenario": "新增列在V2可解析"
+    },
+    {
+      "case_id": "CASE_MERGE_CROSS",
+      "query_id": "Q_CORE",
+      "session_id": "S_MERGE_CROSS",
+      "scenario": "合并生效跨越会话起点"
+    },
+    {
+      "case_id": "CASE_ROLLBACK_COL",
+      "query_id": "Q_ROLLBACK_AGE_BAND",
+      "session_id": "S_ROLLBACK",
+      "scenario": "回退后引用V3新增列"
+    },
+    {
+      "case_id": "CASE_V3_AGE",
+      "query_id": "Q_ROLLBACK_AGE_BAND",
+      "session_id": "S_V3",
+      "scenario": "回退前V3查询成功"
+    },
+    {
+      "case_id": "CASE_ROLLBACK_VIS",
+      "query_id": "Q_CORE",
+      "session_id": "S_ROLLBACK",
+      "scenario": "回退后分区可见性裁剪"
+    },
+    {
+      "case_id": "CASE_PARAM_BAD_PROV",
+      "query_id": "Q_PARAM_BAD_PROVINCE",
+      "session_id": "S_Q1_V1",
+      "scenario": "省份归一化失败"
+    },
+    {
+      "case_id": "CASE_PARAM_BAD_MONTH",
+      "query_id": "Q_PARAM_BAD_MONTH",
+      "session_id": "S_Q1_V1",
+      "scenario": "月份归一化失败"
+    },
+    {
+      "case_id": "CASE_JJJ_V1",
+      "query_id": "Q_PARAM_JJJ",
+      "session_id": "S_JJJ_V1",
+      "scenario": "京津冀旧大区码"
+    },
+    {
+      "case_id": "CASE_JJJ_V2",
+      "query_id": "Q_PARAM_JJJ",
+      "session_id": "S_JJJ_V2",
+      "scenario": "京津冀三省码展开"
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "CMP_CORE_CUTOVER",
+      "title": "核心季度查询：字典新增编码与广佛合并的逐分区归因",
+      "query_id": "Q_CORE",
+      "before_case_id": "CASE_CORE_V1",
+      "after_case_id": "CASE_CORE_V2",
+      "event_ids": [
+        "EVT_DICT_V2_PUBLISHED",
+        "EVT_MERGE_GZFS"
+      ],
+      "metric": "migration_count"
+    },
+    {
+      "comparison_id": "CMP_REASON_CUTOVER",
+      "title": "流动原因分解：新增RETURN编码与合并迁移归因",
+      "query_id": "Q_REASON_BREAKDOWN",
+      "before_case_id": "CASE_REASON_V1",
+      "after_case_id": "CASE_REASON_V2",
+      "event_ids": [
+        "EVT_DICT_V2_PUBLISHED",
+        "EVT_MERGE_GZFS"
+      ],
+      "metric": "migration_count"
+    },
+    {
+      "comparison_id": "CMP_JJJ_NORMALIZE",
+      "title": "京津冀参数归一化口径差异逐分区归因",
+      "query_id": "Q_PARAM_JJJ",
+      "before_case_id": "CASE_JJJ_V1",
+      "after_case_id": "CASE_JJJ_V2",
+      "event_ids": [
+        "EVT_DICT_V2_PUBLISHED"
+      ],
+      "metric": "migration_count"
+    }
+  ]
+}

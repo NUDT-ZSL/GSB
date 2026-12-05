@@ -17,3 +17,46 @@
 
 验收：
 以生成器真值核对可见分区与解析列集合；引用新增列、分区合并跨越会话起点与字典版本回退样本触发预期错误码与裁剪依据；独立参考判定器逐分区比对差异归因，回放裁决轨迹与首次执行一致。
+
+## 本地实现与运行
+
+本仓库提供纯 Python 标准库实现，不依赖第三方包，所有输入输出均在工作区本地完成。固定种子为 `20261206`。
+
+```bash
+# 一次性生成样本、执行主裁决、独立参考判定、真值/参考/SQLite 回放验收
+python3 run_audit.py all
+
+# 或分步执行
+python3 run_audit.py generate
+python3 run_audit.py adjudicate
+python3 run_audit.py reference
+python3 run_audit.py verify
+
+# 按会话与字典版本回放裁决轨迹
+python3 run_audit.py replay --session S_Q1_V1 --version 1
+python3 run_audit.py replay
+
+# 单元级验收测试
+python3 -m unittest discover -s tests -v
+```
+
+**目录与产物**
+
+- `migration_audit/generator.py`：固定种子生成字典版本、分区、事件、会话、查询、JSONL 分区样本和 `ground_truth.json`。
+- `migration_audit/catalog.py`：加载元数据并建立 `version -> column name -> column definition` 列索引。
+- `migration_audit/query_parser.py`：解析受限 SQL 中的 SELECT/WHERE/GROUP BY/ORDER BY 列引用。
+- `migration_audit/normalization.py`：按会话版本编码域归一化省份、月份、年龄段和原因码。
+- `migration_audit/engine.py`：会话绑定、列解析、参数归一化、可见性裁决、仅可见分区聚合。
+- `migration_audit/attribution.py`：合并行迁移、新增编码口径、参数归一化展开的逐分区归因与对账。
+- `migration_audit/reference.py`：不调用主裁决逻辑的独立参考判定器。
+- `migration_audit/trajectory.py`：SQLite 轨迹、保存点日志和按会话/版本回放。
+- `storage/`：生成文件、分区 JSONL、`trajectory.sqlite3` 与 `adjudication/` 报告。
+
+**关键裁决契约**
+
+- 列在会话绑定版本中不存在时返回 `E_COL_UNDEFINED`，载荷包含 `column`、`version`、`version_code` 和全部未定义列。
+- 参数无法映射到当前版本编码域时返回 `E_PARAM_NORMALIZE`，载荷包含失败参数名、映射列、原值、版本和编码域。
+- 可见条件为 `partition.effective_at <= session.started_at` 且 `partition.dictionary_version == bound_version`。
+- 裁剪原因码为 `CLIP_EFFECTIVE_TIME_AFTER_SESSION_ANCHOR` 或 `CLIP_DICTIONARY_OWNER_MISMATCH`。
+- 归因类别为 `PARTITION_MERGE_ROW_MIGRATION`、`NEW_CODE_CALIBER`、`PARAM_NORMALIZATION_DIFF`。
+- 最终验收报告 `storage/adjudication/verification_report.json` 中 `ok=true` 且 `mismatch_count=0`。
