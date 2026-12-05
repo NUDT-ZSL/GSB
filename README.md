@@ -16,3 +16,84 @@
 
 验收：
 以独立参考状态机逐事件核对选举结果与迁移表，人工样本验证租约临界与多节点竞选优先级。
+
+---
+
+## 实现交付说明（Python 3 标准库）
+
+本仓库已按上述任务完整实现一套确定性推演系统，无需第三方包，不读取系统时钟，
+所有时间均为输入事件中的逻辑时刻（整数 tick）。
+
+### 快速运行
+
+```bash
+python3 generate_inputs.py            # 固定种子(默认 20261206)生成 inputs/ 下 5 个场景
+python3 run.py validate --input inputs/main      # 仅做结构化校验（错误时退出码 2）
+python3 run.py run --input inputs/main           # 推演 + 参考机核对 + 落盘 records/main
+python3 run.py run-all                           # 运行 inputs/ 全部 5 个有效场景
+python3 tests/verify.py                          # 验收套件（60 条断言，退出码 0 表示全过）
+python3 run.py verify                           # 等价的 CLI 入口
+python3 run.py validate --input tests/fixtures/invalid   # 非法清单夹具，演示错误汇总与终止
+```
+
+### 目录结构
+
+- `carbon_sync/validate.py`：节点—链路—分片 DAG—租约配置校验，输出结构化错误
+  （`conflict_type` + `ids`），任一错误即终止推演。
+- `carbon_sync/generator.py`：固定种子确定性事件生成器（内置 LCG，字节级可复现），
+  编排心跳序列、故障/恢复、链路中断、租约续期与高频到达流。
+- `carbon_sync/engine.py`：待测事件驱动状态机（逻辑时钟、租约相位、选举、DAG 迁移、同步节拍）。
+- `carbon_sync/continuity.py`：到达事件 vs 同步段台账的丢失窗口 / 回退重复段分析。
+- `carbon_sync/reference.py`：完全独立的参考选举状态机（自包含加载与计算，不导入主实现）。
+- `carbon_sync/compare.py`：规范化后逐事件比对，输出首个分歧事件序号与双方取值。
+- `carbon_sync/persist.py` / `pipeline.py` / `cli.py`：记录持久化、端到端编排与命令行。
+- `inputs/<场景>/`：`nodes.json`（节点清单+链路+分片依赖）、`lease_config.json`、
+  `events.json`（带全局稳定 `seq`）、`manifest.json`（种子与预期要点）。
+- `records/<场景>/`：选举记录、迁移表（JSON+CSV）、角色/租约/链路轨迹（JSONL）、
+  同步段台账、连续性报告、比对报告、`report.md` 运维报告。
+- `tests/fixtures/invalid/`：覆盖六类冲突的非法输入夹具；`tests/verify.py` 为验收脚本。
+
+### 推演语义（主实现与参考机共同遵守）
+
+- 逻辑时刻集合 = 外部事件时刻 ∪ 同步节拍时刻；同一时刻事件按 `(time, seq)` 稳定排序。
+- 租约相位：`remaining = expires_at - t`；`remaining <= 0` 为 `expired`，
+  `0 < remaining <= grace_period` 为 `near`（临期），否则 `valid`。
+  注册与 `lease_renew result=ok` 把 `expires_at` 置为 `t + lease_duration`；`fail` 不变。
+- 选举触发：当前协调者租约在某逻辑时刻过期（时钟预检），或其心跳连续 `lost`
+  达到 `heartbeat_loss_threshold`（在越阈心跳事件的 `seq` 上触发）。
+- 候选资格：已注册、未故障（有效健康=基线，故障置 0）、`effective_health >= min_health`、
+  租约未过期；原协调者作为 outgoing 排除。无合格候选时输出 `no_coordinator` 及逐节点原因。
+- 决胜逐级比较：`priority` 降序 → `effective_health` 降序 → `servable_shards` 降序
+  → 节点标识升序稳定兜底；选举记录含触发时刻/序号、候选集、每轮存活与淘汰依据。
+- 迁移：所有分片按依赖 DAG 的确定性拓扑序（就绪集按分片 id 排序）迁移，依赖先行；
+  逐分片执行“原位点确认”：新协调者经当前 `up` 链路可达分片归属站点（或自身即归属节点）
+  时 `live_confirmation`，从原位点后续接（`fresh`）；不可达时回退到原协调者最后一条
+  成功心跳所报告的位点——未超 `confirmation_max_age` 则按该检查点续接，
+  若检查点早于原最后同步位点即为 `rollback`（产生重复段）；超时/无心跳则
+  `head_resume_unconfirmed`，新协调者从迁移时刻到达头之后续接，中间到达段无人接续（丢失）。
+- 连续性判定：同步段是 `[start_index, end_index]` 的序号区间台账；
+  未被任何段覆盖的到达序号连续分组 → 丢失窗口（映射回数据时间区间）；
+  按同步时间扫描，新段与既往覆盖区间的交集 → 重复同步段（记录原始/重放节点与段、
+  回退前后位点、数据时间区间、关联选举）。
+
+### 样本矩阵与已复核结论（`python3 tests/verify.py`，60 断言全过）
+
+| 场景 | 覆盖情形 | 关键结论 |
+| --- | --- | --- |
+| `lease_critical` | 租约临界（剩余=宽限 3）、临界续期、过期触发、优先级 | E1@t=17 `lease_expiry`，N2 凭优先级 80>70 当选；迁移 `S1_RAW→S2_FLUX`；无丢失/重复 |
+| `multi_election` | 三节点同时竞选、优先级平票→健康平票→可服务分片决胜 | E1@t=18，N2/N3/N4 优先级均 90，健康 N3=N4=90 淘汰 N2(70)，分片数 N4=5 胜出；DAG 顺序 `S1,S2,S3,S4` |
+| `rejoin` | N1 故障→恢复重加入→再次当选；位点回退重复 | E1@18 心跳阈值 N1→N2；E2@48 租约到期 N2→N1；定位重复段 `S1_RAW[3..5]`(t6..10,N1→N2) 与 `S2_FLUX[18..20]`(t36..40,N2→N1) |
+| `main` | 固定种子完整事件序列、两次心跳选举+一次租约选举、恢复重加入、丢数 | E1@48 N1→N2、E2@72 N2→N3、E3@135 N3→N1；丢失窗口 `S1[21..24]/t42..48`、`S1[33..36]/t66..72`、`S2[33..36]/t66..72` |
+| `no_coordinator` | 原协调者故障、其余节点健康低于门槛 | 选举 `elected=null` 并给出逐节点排除原因；同步停止产生 2 个丢失窗口 |
+| `tests/fixtures/invalid` | 六类冲突汇总 | 重复节点 id、宽限>租约、配置非正、链路端点缺失、分片归属缺失、依赖环；CLI 退出码 2 |
+
+五个有效场景的待测实现与独立参考状态机在选举触发时刻/序号、当选节点、
+迁移表（含位点与顺序）、连续性结论上全部 `match`（见各 `records/<场景>/comparison_report.json`）。
+比对器另有人为注入分歧的反向测试，确认会输出首个分歧事件序号与双方取值。
+
+### 复核入口
+
+- 事后回看某次转移：`records/main/report.md` 为人类可读报告；
+  `records/main/elections.jsonl`、`migrations.csv`、`role_trajectory.jsonl` 为逐条记录。
+- 同输入复核：`inputs/` 由固定种子生成，重复运行 `generate_inputs.py` 产物 sha256 一致；
+  可分别用 `python3 run.py run --input inputs/<场景>` 与参考机结果比对。
