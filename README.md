@@ -1,19 +1,90 @@
-数学学习材料平台的课堂交互与练习状态模型需要在共享 GPU 集群上周期训练，多个并行组同时占用节点。近期夜间批量训练整体吞吐下降，监控里部分并行组的通信等待与个别设备的计算拖尾同时出现，ML 平台运维工程师只能看到总耗时变长，无法判断瓶颈应归到通信热点、配额争用还是单设备拖尾，也难以确定先调整哪项配额。工程师手头有训练任务事件流、配额声明与设备规格台账，需要一套在本机反复运行的归因内核，把训练步拆成计算、通信与空等区间，按并行组与设备维度给出瓶颈排序与带证据的配额建议。
+# 训练步瓶颈归因内核
 
-任务环境与准备：
-准备 Linux（WSL Ubuntu）上的 Python 3 运行环境，并使用 pip 安装运行与校验所需的 NumPy。
-在工作区创建归因内核的包目录、命令行入口与本地样例输入目录，固定种子生成的训练任务事件与配额声明写入仓库内文件，运行时不访问外部集群或真实训练服务。
-准备持久化文件所在的本地目录，确保回查历史归因结果时从该目录读取。
+面向共享 GPU 集群夜间批量训练的本地归因工具：把每个训练步拆成**计算、通信、空等**
+三类区间，按并行组与设备两个维度输出瓶颈排序、配额超限清单、通信热点窗与带证据的
+处置建议。全部计算在本机完成，不访问外部集群或真实训练服务。
 
-业务要求：
-1. 解析训练任务事件流与配额声明，以训练步为键建立索引，记录并行组、设备、计算区间与通信起止时刻，并校验同一设备同一训练步的区间不重叠、通信起止不早于所属计算区间起始。
-2. 将每个训练步切分为计算、通信与空等三区间，逐设备输出各区间时长，并核对三者之和等于该训练步总时长，对不满足的事件行标记为时序矛盾并保留原始证据。
-3. 按并行组与设备两个维度汇总各区间占比并排序，输出瓶颈排序清单，同分时以设备标识与并行组标识的字典序决定顺序，每条排序项附对应训练步证据。
-4. 在设备计算耗时拖尾、通信阶段突增、配额恰好等于与超过阈值三类人工构造输入下判定瓶颈归属，输出配额超限清单与通信热点窗清单，标明判定所依据的事件行。
-5. 结合瓶颈排序生成抢占、缩容或通信优化建议，每条建议附关联的训练步与设备证据行，建议覆盖全部被标记为瓶颈的对象且不得新增未被标记对象。
-6. 训练任务事件与配额声明由固定种子确定性生成器产出，同一份种子与参数在相同环境下生成逐字节一致的输入文件，生成过程不读取归因模块的任何中间结果。
-7. 将瓶颈排序、超限清单与配额建议持久化保存，支持按训练批次标识回查历史归因结果，用于比对各次配额调整前后的瓶颈变化。
-8. 对同一事件流两次运行的结果逐训练步比对，确认三区间分解、瓶颈排序与建议稳定可复算，并输出两次结果的差异清单。
+## 环境准备
 
-验收：
-逐训练步核对三区间时长之和等于总时长，用拖尾、通信突增与配额边界样本检验瓶颈归属及建议证据一致。
+```bash
+python3 --version            # 已在 Python 3.14 验证
+python3 -m pip install -r requirements.txt
+```
+
+## 目录结构
+
+```
+attribution/            归因内核包
+  parser.py             事件流/配额/台账解析、训练步索引与区间合法性校验
+  reconcile.py          计算/通信/空等三区间切分与恒等式核对
+  ranking.py            拖尾、通信突增、空等标记与双维度瓶颈排序
+  policy.py             配额阈值判定、热点归集与建议生成
+  persistence.py        runs/history 持久化、批次索引与回查
+  pipeline.py           主编排与两次运行差异比对
+  cli.py / __main__.py  命令行入口
+tools/generate_samples.py  固定种子确定性样例生成器（不导入 attribution 包）
+samples/                五个内置场景的 JSONL 样例
+tests/                  unittest 验收测试（14 个用例）
+runs/history/           历史归因报告与批次索引的持久化目录
+```
+
+## 判定规则
+
+- 训练步总时长取并行组同步屏障窗口（最早开始到最晚结束），屏障前等待计入空等。
+- 逐设备核对 `计算 + 通信 + 空等 = 总时长`（容差 2e-6 秒），不满足即标记
+  `sum_mismatch`，并保留原始事件行证据。
+- 结构校验同时覆盖区间重叠（`overlapping_intervals`）与通信早于计算
+  （`comm_before_compute`）。
+- 计算拖尾：设备计算时长 ≥ 同组同步中位数的 1.5 倍。
+- 通信突增：设备通信时长 ≥ 同组同步中位数的 1.5 倍；连续步合并为通信热点窗。
+- 空等：设备空等占比 ≥ 40%。
+- 配额：声明配额等于阈值记 `at_limit`（建议抢占），大于阈值记 `over_limit`（建议缩容）。
+- 排序按瓶颈出现次数降序，同分按设备/并行组标识字典序；每个被标记对象恰好一条建议，
+  不新增未标记对象。
+
+## 命令用法
+
+```bash
+# 1. 生成固定种子样例（逐字节可复现）
+python3 tools/generate_samples.py
+
+# 2. 对单个场景执行归因并持久化到 runs/history
+python3 -m attribution run \
+  --events samples/compute_tail/events.jsonl \
+  --quotas samples/compute_tail/quotas.jsonl \
+  --specs  samples/compute_tail/device_specs.jsonl \
+  --batch-id batch-compute_tail
+
+# 3. 同一事件流连跑两次，逐训练步复算并输出差异清单
+python3 -m attribution replay \
+  --events samples/comm_spike/events.jsonl \
+  --quotas samples/comm_spike/quotas.jsonl \
+  --specs  samples/comm_spike/device_specs.jsonl \
+  --batch-id batch-comm_spike --save
+
+# 4. 历史回查与跨批次比对（配额调整前后）
+python3 -m attribution history
+python3 -m attribution fetch --batch-id batch-compute_tail --section suggestions
+python3 -m attribution compare --batch-a batch-a --batch-b batch-b
+
+# 一键演练全部场景
+./run_demo.sh
+
+# 验收测试
+python3 -m unittest discover -s tests -v
+```
+
+## 内置场景
+
+| 场景 | 预期瓶颈归属 | 预期建议 |
+| --- | --- | --- |
+| `baseline` | 无 | 无 |
+| `compute_tail` | `pg-a-d01` 计算拖尾（3 个训练步） | 抢占 |
+| `comm_spike` | `pg-a-d02` 通信突增，`pg-a` 热点窗 step-03~step-04 | 通信优化 |
+| `quota_boundary` | `pg-a` 恰等于阈值、`pg-b` 超过阈值 | 抢占 / 缩容 |
+| `contradiction` | 重叠、通信早于计算、三区间和不一致三类时序矛盾 | 不产建议，仅保留证据 |
+
+## 持久化报告
+
+每次运行写入 `runs/history/<batch_id>.report.json`（规范化 JSON、键排序、无时间戳噪声），
+并在 `runs/history/index.json` 登记批次索引，支持按训练批次标识回查与调整前后比对。
