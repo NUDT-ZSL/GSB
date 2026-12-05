@@ -1,19 +1,149 @@
-道路巡检车连续拍摄的路面图像在横向拼接后，接缝处出现亮度突变并伴随重复纹理，检测员在接缝附近看到疑似裂缝却分不清是真实病害还是融合伪影，因此无法出具可靠的损伤结论。道路检测员需要在本地建立一套处理内核：输入是按固定种子生成的含接缝位置、光照不均曲线、重复纹理与损伤标注真值的路面图像序列；输出是光照校正后的图像、融合拼接图、损伤掩码与清单、逐接缝两侧亮度差与纹理局部方差差指标、不合格接缝清单以及逐接缝合格结论。整条链路须可重复运行，并能按路段分批保存结论供后续核查对照。
+# 道路巡检接缝处理内核
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy 用于图像阵列运算与指标计算。
-使用 Python 标准库 sqlite3 在本地创建结论库文件，用于逐缝指标与合格结论的保存与回读。
-准备可执行入口脚本，按固定种子生成路面图像序列并运行全链路处理，输出图像、指标表与 SQLite 结论库到本地目录。
+本项目实现一套可本地、可重复运行的道路图像序列处理链路：固定种子生成样本，逐段光照校正，跨缝配准与羽化融合，损伤检测，逐缝质量指标与结论，并将结果按路段写入 SQLite。
 
-业务要求：
-1. 实现确定性路面图像序列生成与加载：按固定整数种子生成若干横向排列的路面纹理块、横向拼接缝位置、逐块光照不均增益曲线与伽马曲线、重复纹理区段以及损伤区域标注真值，加载时校验纹理块宽度与接缝位置一致、损伤标注不越界，不一致返回 E_SAMPLE 并指出纹理块编号与坐标。
-2. 以拼接缝为分段边界把图像划分为若干区段，对每个区段依据其像素分布估计光照不均的增益与伽马参数，使同一区段校正后的灰度中位数接近全图目标中位数，输出各段参数表并验证相邻区段参数差异与注入的不均曲线方向一致。
-3. 以拼接缝为边界对两侧纹理块做配准与融合，配准位移以局部相位相关或灰度互相关在给定搜索半径内求得，融合采用沿缝距离加权的渐变过渡，输出融合拼接图与逐缝配准位移量，要求缝隙处不出现双重纹理拖尾。
-4. 抑制融合在损伤边缘引入的伪响应：沿损伤标注边界法向计算融合图与原始纹理块的亮度梯度差分，统计差分均值、标准差与分位数，输出超差边界点清单（含所属区段、坐标与两侧梯度值），并按绝对值降序排列，超差判据由阈值参数给出。
-5. 检测损伤区域并输出掩码：在光照校正后的图像上依据局部对比度与连通性检出疑似裂缝，要求接缝两侧的亮度阶跃带在检测前已被补偿，接缝附近检出结果须与损伤标注真值对照，输出掩码与疑似损伤清单。
-6. 量化逐条接缝质量指标：对每条接缝计算两侧邻域的亮度差与纹理局部方差差，输出逐缝指标表（接缝编号、所属区段、亮度差、方差差、是否超容差），并按容差参数筛出不合格接缝清单，标明问题来自亮度校正不足还是纹理融合失配。
-7. 以生成器内嵌的损伤标注为独立真值核对损伤掩码，统计检出率、误检率与交并比，并据此对每条接缝给出合格或不合格结论，结论须引用该缝的亮度差、方差差与邻近损伤核对结果作为依据，逐缝结论写入 SQLite 供分批核查。
-8. 提供逐缝诊断视图与分批持久化：在融合拼接图上叠加接缝两侧亮度差与方差差热力图、损伤掩码以及真值标注，输出可视诊断图；同一参数重复运行须产生逐项一致的接缝指标、掩码与结论，已提交路段可回读并与新结论对照。
+## 环境
 
-验收：
-以固定种子样本内嵌的接缝位置、光照不均曲线与损伤标注为独立依据，核对接缝两侧亮度差与纹理方差差的量级、损伤掩码与标注的交并比及逐缝结论一致。
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+只依赖 NumPy。PNG 读写、CSV、JSON、SQLite 均使用 Python 标准库实现，不依赖 OpenCV、SciPy 或 Pillow。
+
+## 快速运行
+
+```bash
+python3 main.py --seed 42 --output-dir outputs --section-id road-001
+```
+
+也可以用以下等价入口：
+
+```bash
+python3 run_pipeline.py --seed 42 --output-dir outputs --section-id road-001
+python3 -m pavement_pipeline --seed 42 --output-dir outputs --section-id road-001
+```
+
+加载已生成的样本而不重新生成：
+
+```bash
+python3 main.py --sample outputs/sample.npz --output-dir outputs_check --section-id road-001
+```
+
+核验重复运行的逐项一致性：
+
+```bash
+python3 main.py --seed 42 --output-dir outputs --section-id road-001 --check-repeat
+```
+
+`--check-repeat` 会在内存中再次跑完整算法，并核对校正图、融合图、掩码、配准、分段参数、接缝指标和边界梯度点是否逐项一致。
+
+## 输出
+
+默认输出目录包含：
+
+| 文件 | 内容 |
+| --- | --- |
+| `sample.npz` | 可复用的输入样本，含纹理块、接缝、曲线、重复纹理区与损伤真值 |
+| `sample_manifest.json` | 样本清单及输入序列图对应关系 |
+| `input_sequence/block_XX.png` | 确定性生成的道路纹理块序列 |
+| `generated_raw.png` | 未校正的横向排列原图 |
+| `illumination_corrected.png` | 按接缝分段后的光照校正图 |
+| `fused_mosaic.png` | 配准并沿缝羽化融合后的拼接图 |
+| `damage_mask.png` | 疑似损伤二值掩码 |
+| `damage_truth.png` | 生成器内嵌的损伤标注真值 |
+| `diagnostic.png` | 融合图叠加亮度/方差热力、预测掩码、真值边界和接缝线 |
+| `artifact_statistics.json` | 损伤边界梯度差分的均值、标准差和分位数 |
+| `mask_metrics.json` | 全局检出率、误检率、精确率和 IoU |
+| `detection_statistics.json` | 检测阈值与连通域统计 |
+| `segment_parameters.csv` | 各段估计增益、伽马、校正中位数及参数方向核验 |
+| `registration_displacements.csv` | 逐缝 `(dx, dy)`、真值、误差和互相关置信度 |
+| `seam_metrics.csv` | 逐缝亮度差、局部方差差、容差与局部损伤核对指标 |
+| `seam_conclusions.csv` | 逐缝合格结论、中英文问题标签和依据字段 |
+| `unqualified_seams.csv` | 仅不合格接缝清单 |
+| `artifact_boundary_points.csv` | 损伤真值边界法向梯度差分，按绝对值降序 |
+| `artifact_outliers.csv` | 超过 `--artifact-threshold` 的边界点 |
+| `suspected_damage.csv` | 检测连通域清单 |
+| `damage_regions.csv` | 生成器损伤区域标注 |
+| `repeat_texture_regions.csv` | 注入的重复纹理区段 |
+| `summary.json` | 全链路摘要、哈希、结论与数据库回读状态 |
+| `comparison.json` | 本次运行与已提交结论库的对照结果 |
+| `conclusions.sqlite` | 按路段和参数指纹持久化的结论库 |
+
+## 处理流程
+
+1. `pavement_pipeline.generator` 用 `numpy.random.default_rng(seed)` 生成纹理、光照增益/伽马曲线、重复纹理、块间位移和损伤标注。
+2. `sample.validate_sample` 校验块宽度、块边界、接缝位置、原始块形状和损伤标注边界。失败抛 `SampleError`，错误字典含 `code=E_SAMPLE`、`block_id` 与 `x/y` 坐标。
+3. `illumination` 以块为区段，用四分位对数展宽估计伽马，再按目标中位数求增益；校正后每段中位数等于全图目标中位数。相邻段参数变化会与注入曲线方向反向核验。
+4. `registration` 在块间共享的重叠区上做归一化灰度互相关搜索，并叠加高频细节互相关，位移限制在 `--search-radius` 内。
+5. `fusion` 累计位移对齐各块，并在缝两侧的 `2 * --blend-half-width` 范围内使用平滑距离权重羽化。
+6. `damage` 通过局部背景减除的对比响应、鲁棒阈值和 8 邻域连通域过滤生成掩码。
+7. `metrics` 以缝两侧等宽邻域计算亮度中位数差与局部方差中位数差，并按容差判定亮度校正不足或纹理融合失配。
+8. `artifacts` 沿真值损伤边界法向分别采样融合图与未融合原始纹理块梯度，输出统计量和超差点。
+9. `storage` 将运行、逐缝结论和超差边界点写入 SQLite；每次保存后立即回读比对。
+
+## 结论与数据库
+
+每条缝只有在以下条件全部满足时才写为 `qualified`：
+
+- 亮度差不超过 `--brightness-tol`；
+- 纹理局部方差差不超过 `--variance-tol`；
+- 邻近损伤区域的检出率、误检率和像素数满足相应阈值。
+
+不合格原因使用稳定机器码：
+
+- `illumination_correction_insufficient`
+- `texture_fusion_mismatch`
+- `damage_verification_mismatch`
+
+SQLite 主要表：
+
+- `pipeline_runs`：路段、批次、种子、参数指纹、掩码/融合图/结论哈希与全局指标。
+- `seam_conclusions`：逐缝位移、亮度差、方差差、局部损伤核对、问题码、结论和 `reason_json`。
+- `artifact_outliers`：超差损伤边界点。
+
+回读某路段：
+
+```bash
+python3 main.py --output-dir outputs --inspect-section road-001
+```
+
+也可以直接使用：
+
+```python
+from pavement_pipeline import read_section_conclusions
+rows = read_section_conclusions("outputs/conclusions.sqlite", "road-001")
+```
+
+同一 `section_id + seed + 参数指纹` 会映射到同一个 `run_id`。重复运行先与库中旧行逐字段比较，再覆盖写入并立即回读；`comparison.previous_identical` 与 `comparison.readback_verified` 会写入 `summary.json`。
+
+## 常用参数
+
+| 参数 | 默认值 | 含义 |
+| --- | --- | --- |
+| `--search-radius` | `6` | 互相关位移搜索半径 |
+| `--blend-half-width` | `10` | 接缝羽化半宽 |
+| `--metric-band-width` | `10` | 逐缝指标采样半宽 |
+| `--brightness-tol` | `4.5` | 亮度差容差 |
+| `--variance-tol` | `8.0` | 局部方差差容差 |
+| `--artifact-threshold` | `2.0` | 梯度差分超差阈值 |
+| `--detection-threshold` | `24.0` | 损伤局部对比响应下限 |
+| `--min-damage-area` | `10` | 损伤连通域最小面积 |
+| `--min-seam-damage-recall` | `0.40` | 缝邻域损伤最低检出率 |
+
+## 固定种子验收样例
+
+`--seed 42` 的默认样本包含 5 个纹理块、4 条接缝（`x=144, 280, 432, 576`）、3 个重复纹理区、7 个损伤区域。当前默认参数下：
+
+- 4 条接缝的注入相对位移均被精确恢复，`dx_error=dy_error=0`；
+- 5 个区段校正后灰度中位数均等于目标中位数；
+- 损伤掩码 IoU 约 `0.92`，召回率约 `0.92`，误发现率约 `0.007`；
+- 边界梯度差分点按绝对值稳定降序，超过阈值的点写入清单；
+- 接缝 0 因纹理方差超容差不合格，接缝 3 因亮度和纹理双超容差不合格，接缝 1、2 合格。
+
+## 测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖确定性生成、样本校验错误定位、光照中位数与方向核验、配准误差、损伤 IoU、超差边界点排序、SQLite 回读及重复运行一致性。
