@@ -1,0 +1,160 @@
+==============================================================================
+隧道巡检班组 · 移动终端离线采集工作流推进内核
+==============================================================================
+运行模式        : deterministic-generator
+种子 seed       : 20261206
+批次数量        : 4
+超时上限        : 80 个逻辑时刻单位
+逻辑时刻视界 H  : 100400（超时判定统一基准）
+真值版本        : tunnel-kernel-generator-v1（内嵌对照真值已加载）
+
+一、资料解析与事件拒收
+------------------------------------------------------------------------------
+资料清单记录 6 条，建立工作流实例 4 个；接受签署事件 4、回执事件 3、补传记录 1；拒收 9 条。
+ #  来源序列                 事件/清单ID                终端/批次            逻辑时刻       拒收原因码                       说明
+ 1  manifest_records     MAN-BAD-TIME           T-07/B998        not-a-logical-time INVALID_LOGICAL_TIME        无法解析为整数逻辑时刻: 'not-a-logical-time'
+ 2  manifest_records     MAN-DUP-B001           T-01/B001        100001     DUPLICATE_MANIFEST          批次实例键 T-01/B001 的资料清单重复，保留首条
+ 3  sign_records         BAD-SIGN-MISMATCH-01   T-09/B002        100502     TERMINAL_BATCH_MISMATCH     批次号 B002 归属终端 T-01，事件却标注终端 T-09，终端-批次归属非法
+ 4  sign_records         BAD-SIGN-NONMONO-01    T-01/B001        100002     NON_MONOTONIC_LOGICAL_TIME  事件逻辑时刻 100002 早于同通道上一接受事件时刻 100004，破坏序列单调性
+ 5  receipt_records      BAD-RCPT-NO-TX-01      T-01/B002        100500     MISSING_REQUIRED_FIELD      回执事件缺少必备字段: transaction_id
+ 6  receipt_records      BAD-RCPT-UNKNOWN-01    T-09/B999        100501     UNKNOWN_BATCH_OWNERSHIP     事件归属批次 T-09/B999 不存在于资料清单，拒收并跳过
+ 7  receipt_records      SIGN-B001-001          T-01/B001        100200     DUPLICATE_EVENT_ID          事件标识 SIGN-B001-001 在事件序列中重复，该条跳过
+ 8  receipt_records      BAD-RCPT-DUP-TIME-01   T-01/B001        100009     DUPLICATE_LOGICAL_TIME      同一批次同一信号通道逻辑时刻重复: 100009 （上一接受事件时刻 100009）
+ 9  receipt_records      BAD-RCPT-BAD-TIME-01   T-02/B003        K12+300    INVALID_LOGICAL_TIME        无法解析为整数逻辑时刻: 'K12+300'
+
+二、逐批次双条件独立求值与状态轨迹
+------------------------------------------------------------------------------
+◆ T-01/B001  左线K10+000~K10+060 衬砌巡检批次  ［样本类型: HANDOVER_FIRST］
+  条件A 交接已确认 : [满足] 证据 SIGN-B001-001 @t=100004｜资料员 王芳 @ HD-01 洞口交接亭
+  条件B 事务已提交 : [满足] 证据 RCPT-B001-001 @t=100009｜上传网关/T-01
+  尚未满足信号类别 : 无｜首次挂起逻辑时刻 : 100000｜累计等待类别     : HANDOVER_SIGN、UPLOAD_COMMIT
+  当前阶段/复核    : READY_FOR_REVIEW / REVIEW_QUEUED｜可复核逻辑时刻 : 100009
+  唤醒轨迹（按逻辑时刻重放；arr 为工作站实际到达序号）:
+    # 1 t=100000  arr=   - WORKFLOW_INIT   MANIFEST:T-01/B001       | 来源: 资料清单解析器
+         唤醒依据: 资料清单 MAN-B001 解析通过，按终端标识 T-01 与批次号 B001 建立工作流实例；双条件均未满足，复核步骤首次挂起
+         状态迁移: UNREGISTERED:—  =>  CREATED:REVIEW_BLOCKED
+    # 2 t=100004  arr=   5 SIGN            SIGN-B001-001            | 来源: 资料员 王芳 @ HD-01 洞口交接亭
+         唤醒依据: 交接签署信号到达（SIGN-B001-001），独立求值条件「交接已确认」为真
+         状态迁移: CREATED:REVIEW_BLOCKED  =>  HANDOVER_CONFIRMED:REVIEW_BLOCKED
+    # 3 t=100009  arr=   9 RECEIPT         RCPT-B001-001            | 来源: 上传网关/T-01
+         唤醒依据: 上传提交回执到达（RCPT-B001-001，事务 TX-B001-00001），独立求值条件「事务已提交」为真
+         状态迁移: HANDOVER_CONFIRMED:REVIEW_BLOCKED  =>  READY_FOR_REVIEW:REVIEW_QUEUED
+
+◆ T-01/B002  左线K11+200~K11+260 衬砌巡检批次  ［样本类型: RECEIPT_MISSING_WITHIN_CAP］
+  条件A 交接已确认 : [满足] 证据 SIGN-B002-001 @t=100320｜资料员 赵磊 @ HD-02 二号横通道交接点
+  条件B 事务已提交 : [未满足] 尚未收到本批次有效的上传事务提交回执
+  尚未满足信号类别 : UPLOAD_COMMIT｜首次挂起逻辑时刻 : 100320｜累计等待类别     : HANDOVER_SIGN、UPLOAD_COMMIT
+  当前阶段/复核    : HANDOVER_CONFIRMED / REVIEW_BLOCKED
+  唤醒轨迹（按逻辑时刻重放；arr 为工作站实际到达序号）:
+    # 1 t=100320  arr=   - WORKFLOW_INIT   MANIFEST:T-01/B002       | 来源: 资料清单解析器
+         唤醒依据: 资料清单 MAN-B002 解析通过，按终端标识 T-01 与批次号 B002 建立工作流实例；双条件均未满足，复核步骤首次挂起
+         状态迁移: UNREGISTERED:—  =>  CREATED:REVIEW_BLOCKED
+    # 2 t=100320  arr=   1 SIGN            SIGN-B002-001            | 来源: 资料员 赵磊 @ HD-02 二号横通道交接点
+         唤醒依据: 交接签署信号到达（SIGN-B002-001），独立求值条件「交接已确认」为真
+         状态迁移: CREATED:REVIEW_BLOCKED  =>  HANDOVER_CONFIRMED:REVIEW_BLOCKED
+
+◆ T-02/B003  右线K12+100~K12+160 衬砌巡检批次  ［样本类型: SAME_TIME_TIE］
+  条件A 交接已确认 : [满足] 证据 SIGN-B003-001 @t=100212｜资料员 李岩 @ HD-03 右洞交接口
+  条件B 事务已提交 : [满足] 证据 RCPT-B003-001 @t=100212｜上传网关/T-02
+  尚未满足信号类别 : 无｜首次挂起逻辑时刻 : 100200｜累计等待类别     : HANDOVER_SIGN、UPLOAD_COMMIT
+  当前阶段/复核    : READY_FOR_REVIEW / REVIEW_QUEUED｜可复核逻辑时刻 : 100212｜同刻裁决: 是
+  唤醒轨迹（按逻辑时刻重放；arr 为工作站实际到达序号）:
+    # 1 t=100200  arr=   - WORKFLOW_INIT   MANIFEST:T-02/B003       | 来源: 资料清单解析器
+         唤醒依据: 资料清单 MAN-B003 解析通过，按终端标识 T-02 与批次号 B003 建立工作流实例；双条件均未满足，复核步骤首次挂起
+         状态迁移: UNREGISTERED:—  =>  CREATED:REVIEW_BLOCKED
+    # 2 t=100212  arr=   2 SIGN            SIGN-B003-001            | 来源: 资料员 李岩 @ HD-03 右洞交接口
+         唤醒依据: 交接签署信号到达（SIGN-B003-001），独立求值条件「交接已确认」为真  ⚖同刻裁决：交接签署与回执逻辑时刻相同，交接签署优先应用
+         状态迁移: CREATED:REVIEW_BLOCKED  =>  HANDOVER_CONFIRMED:REVIEW_BLOCKED
+    # 3 t=100212  arr=   6 RECEIPT         RCPT-B003-001            | 来源: 上传网关/T-02
+         唤醒依据: 上传提交回执到达（RCPT-B003-001，事务 TX-B003-00003），独立求值条件「事务已提交」为真  ⚖同刻裁决：交接签署已优先应用，回执于同一逻辑时刻随后应用
+         状态迁移: HANDOVER_CONFIRMED:REVIEW_BLOCKED  =>  READY_FOR_REVIEW:REVIEW_QUEUED
+
+◆ T-03/B004  左线K13+400~K13+520 衬砌巡检批次  ［样本类型: TIMEOUT_THEN_SUPPLEMENT］
+  条件A 交接已确认 : [满足] 证据 SIGN-B004-001 @t=100305｜资料员 孙鹏 @ HD-04 斜井交接点
+  条件B 事务已提交 : [满足] 证据 RCPT-B004-LATE-001 @t=100400｜上传网关/T-03
+  尚未满足信号类别 : 无｜首次挂起逻辑时刻 : 100300｜累计等待类别     : HANDOVER_SIGN、UPLOAD_COMMIT
+  当前阶段/复核    : READY_FOR_REVIEW / REVIEW_QUEUED｜可复核逻辑时刻 : 100400
+  唤醒轨迹（按逻辑时刻重放；arr 为工作站实际到达序号）:
+    # 1 t=100300  arr=   - WORKFLOW_INIT   MANIFEST:T-03/B004       | 来源: 资料清单解析器
+         唤醒依据: 资料清单 MAN-B004 解析通过，按终端标识 T-03 与批次号 B004 建立工作流实例；双条件均未满足，复核步骤首次挂起
+         状态迁移: UNREGISTERED:—  =>  CREATED:REVIEW_BLOCKED
+    # 2 t=100305  arr=   3 SIGN            SIGN-B004-001            | 来源: 资料员 孙鹏 @ HD-04 斜井交接点
+         唤醒依据: 交接签署信号到达（SIGN-B004-001），独立求值条件「交接已确认」为真
+         状态迁移: CREATED:REVIEW_BLOCKED  =>  HANDOVER_CONFIRMED:REVIEW_BLOCKED
+    # 3 t=100392  arr=   - TIMEOUT         TIMEOUT:T-03/B004        | 来源: 内核超时扫描器
+         唤醒依据: 逻辑等待时长 92 个时刻单位超过配置上限 80（超时判定基于逻辑时刻差，与真实挂钟无关），复核步骤触发超时挂起｜超时应判时刻(首次挂起+上限+1)=100381；缺失信号：UPLOAD_COMMIT
+         状态迁移: HANDOVER_CONFIRMED:REVIEW_BLOCKED  =>  HANDOVER_CONFIRMED:TIMEOUT_SUSPENDED
+    # 4 t=100392  arr=  10 SUPPLEMENT      SUP-B004-001             | 来源: 补传通道/T-03
+         唤醒依据: 补传资料 SUP-B004-001 到达，新增/更新资料 2 项；该事件不直接满足双条件，仅更新资料版本并记录等待轨迹｜超时后补传 SEG-LS09 区段重拍图像分片与测量点
+         状态迁移: HANDOVER_CONFIRMED:TIMEOUT_SUSPENDED  =>  HANDOVER_CONFIRMED:TIMEOUT_SUSPENDED
+    # 5 t=100400  arr=   7 RECEIPT         RCPT-B004-LATE-001       | 来源: 上传网关/T-03
+         唤醒依据: 上传提交回执到达（RCPT-B004-LATE-001，事务 TX-B004-LATE-004），独立求值条件「事务已提交」为真
+         状态迁移: HANDOVER_CONFIRMED:TIMEOUT_SUSPENDED  =>  READY_FOR_REVIEW:REVIEW_QUEUED
+
+三、挂起清单（双条件未同时满足）
+------------------------------------------------------------------------------
+  批次               样本类型                             阶段                   当前缺失信号                                  首次挂起t     等待跨度 超时    
+  T-01/B002        RECEIPT_MISSING_WITHIN_CAP       HANDOVER_CONFIRMED   UPLOAD_COMMIT                          100320       80 否     
+
+四、超时清单与补传/重投建议（逻辑时刻差判定）
+------------------------------------------------------------------------------
+  ● T-03/B004 ［TIMEOUT_THEN_SUPPLEMENT］
+    超时应判时刻(首次挂起+上限+1)=100381；首次观测时刻=100392；当前最终状态=READY_FOR_REVIEW/REVIEW_QUEUED；已在 t=100400 补齐并进入复核队列
+    超时缺失信号类别: UPLOAD_COMMIT
+    建议补传资料范围（按清单资料项，共 6 项）:
+      - IMG-B004-01 [IMAGE_SHARD] K14+069~K14+099 资源=SEG-LS09 衬砌图像分片 B004-01
+      - IMG-B004-02 [IMAGE_SHARD] K14+793~K14+803 资源=SEG-LS09 衬砌图像分片 B004-02
+      - IMG-B004-03 [IMAGE_SHARD] K14+707~K14+717 资源=SEG-LS09 衬砌图像分片 B004-03
+      - STK-B004-01 [MILEAGE_STAKE] K14+305 资源=SEG-LS09 里程桩号记录 B004-01
+      - MP-B004-01 [MEASURE_POINT] K14+410 资源=SEG-LS09、CP-04 测量点记录 B004-01
+      - MP-B004-02 [MEASURE_POINT] K14+452 资源=SEG-LS09、CP-04 测量点记录 B004-02
+    建议重投交接逻辑时刻: 不适用——交接证据 SIGN-B004-001 @t=100305 已确认；下一可用逻辑时刻参考 100393（仅补传资料/回执）
+
+五、补传依赖闭包与局部/全量重推一致性
+------------------------------------------------------------------------------
+  补传波次 SUP-B004-001 @t=100392 根批次 T-03/B004｜更新资源: SEG-LS09
+    说明: 超时后补传 SEG-LS09 区段重拍图像分片与测量点｜资料项: SUPIMG-B004-001、SUPMP-B004-001
+    闭包成员 T-03/B004        依据: ROOT_SUPPLEMENT; SHARED_RESOURCE:SEG-LS09
+        传播路径: resource:SEG-LS09
+  受影响并集（局部重推集合，1 批次）: T-03/B004
+  未受影响集合（3 批次，局部重推不触碰）: T-01/B001、T-01/B002、T-02/B003
+  重推规模: 局部重推 1 批次 vs 全量重推 4 批次
+  差异集（局部重推 vs 全量重推，逐批次逐状态字段）: 空（0 条差异）
+  未受影响批次局部重推前后快照比对: 全部完全相同
+  未受影响批次基线 vs 全量重推比对: 全部完全相同
+  补传后受影响集合关键字段变化（轨迹追加不计入）:
+    - T-03/B004 added_material_ids[length]: 0 -> 2
+    - T-03/B004 applied_event_ids[length]: 2 -> 3
+    - T-03/B004 applied_event_ids[1]: "RCPT-B004-LATE-001" -> "SUP-B004-001"
+    - T-03/B004 supplement_count: 0 -> 1
+    - T-03/B004 timeout_observed_time: 100400 -> 100392
+  一致性结论: CONSISTENT：局部重推与全量重推逐批次逐状态一致，差异集为空，未受影响批次零扰动
+
+六、可开始复核队列（按可复核逻辑时刻排序）
+------------------------------------------------------------------------------
+    排名  批次UID            样本类型                               可复核t 交接证据                 提交证据                  
+     1  T-01/B001        HANDOVER_FIRST                   100009 SIGN-B001-001        RCPT-B001-001         
+     2  T-02/B003        SAME_TIME_TIE                    100212 SIGN-B003-001        RCPT-B003-001         
+     3  T-03/B004        TIMEOUT_THEN_SUPPLEMENT          100400 SIGN-B004-001        RCPT-B004-LATE-001    
+  共 3 批次可开始复核；1 批次不可排队，值班员按上表逻辑时刻顺序决定排队顺序。
+
+七、内嵌真值核对（本次配置）
+------------------------------------------------------------------------------
+[PASS] 非法事件拒收逐条核对
+[PASS] 批次真值核对 T-01/B001（HANDOVER_FIRST）
+[PASS] 批次真值核对 T-01/B002（RECEIPT_MISSING_WITHIN_CAP）
+[PASS] 批次真值核对 T-02/B003（SAME_TIME_TIE）
+[PASS] 批次真值核对 T-03/B004（TIMEOUT_THEN_SUPPLEMENT）
+[PASS] 补传依赖闭包受影响集合
+[PASS] 补传未受影响集合
+[PASS] 闭包 SUP-B004-001 -> T-03/B004
+[PASS] 局部重推 vs 全量重推逐状态差异集为空
+[PASS] 未受影响批次局部重推前后快照完全相同
+[PASS] 未受影响批次基线 vs 全量重推一致
+[PASS] 补传一致性总结论
+[PASS] 样本①交接先到：两次推进按序且到达序号一致
+[PASS] 样本②回执缺失：独立求值且持续等待提交信号
+[PASS] 样本③同刻到达：交接签署优先并标注同刻裁决
+[PASS] 样本④超时后补传补齐：超时轨迹与最终就绪均可核对
+
+提示: 运行 `python run.py --verify` 可执行多配置验收（四类样本 + 确定性 + 重推一致性）。
