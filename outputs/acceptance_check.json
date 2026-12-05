@@ -1,0 +1,181 @@
+{
+  "schema": "ocean-fl-acceptance/v1",
+  "all_passed": true,
+  "passed": 7,
+  "total": 7,
+  "checks": [
+    {
+      "name": "seed_event_stream_byte_identical",
+      "ok": true,
+      "detail": "同种子事件流 54623 字节两次构建完全一致；异种子流不同",
+      "evidence": {
+        "stream_bytes": 54623,
+        "event_count": 108,
+        "sha256": "e3dc8e09b3f8e6454210e1e64762cc6f17cf0c6022849f297ebea5cba19ef38a"
+      }
+    },
+    {
+      "name": "estimation_eta_and_infeasible_reason",
+      "ok": true,
+      "detail": "50KB/1000Bps+5s 预计完成 55s 可行；200KB 超出 100s 窗口可传输量 100KB 且 ETA 205s 越界",
+      "evidence": {
+        "feasible_case": {
+          "round_idx": 0,
+          "station_id": "BUOY-T",
+          "update_size_bytes": 50000,
+          "transfer_seconds": 55.0,
+          "earliest_start_s": 0.0,
+          "earliest_complete_s": 55.0,
+          "window_capacity_bytes": 100000.0,
+          "budget_occupy_bytes": 50000,
+          "feasible": true,
+          "infeasible_reasons": []
+        },
+        "infeasible_reasons": [
+          "size_exceeds_window_capacity",
+          "eta_beyond_online_window"
+        ]
+      }
+    },
+    {
+      "name": "constructed_late_missing_adjudication",
+      "ok": true,
+      "detail": "准时到达纳入:on_time_included✓；小幅迟到+高历史比例补入:admitted_late✓；小幅迟到但历史比例不足->迟到超窗:late_beyond_window✓；迟到超容错上限->迟到超窗:late_beyond_window✓；超过最终结算时刻->窗口已结算:window_settled✓；传输丢失->载荷缺失归因:payload_missing✓；空载荷->载荷缺失归因:payload_missing✓；预算排除站点事件->预算拒绝:budget_rejected✓；不可行排除站点->窗口已结算归因:window_settled✓",
+      "evidence": {
+        "cases": [
+          {
+            "case": "准时到达纳入",
+            "ok": true,
+            "result": "on_time_included"
+          },
+          {
+            "case": "小幅迟到+高历史比例补入",
+            "ok": true,
+            "result": "admitted_late"
+          },
+          {
+            "case": "小幅迟到但历史比例不足->迟到超窗",
+            "ok": true,
+            "result": "late_beyond_window"
+          },
+          {
+            "case": "迟到超容错上限->迟到超窗",
+            "ok": true,
+            "result": "late_beyond_window"
+          },
+          {
+            "case": "超过最终结算时刻->窗口已结算",
+            "ok": true,
+            "result": "window_settled"
+          },
+          {
+            "case": "传输丢失->载荷缺失归因",
+            "ok": true,
+            "result": "payload_missing"
+          },
+          {
+            "case": "空载荷->载荷缺失归因",
+            "ok": true,
+            "result": "payload_missing"
+          },
+          {
+            "case": "预算排除站点事件->预算拒绝",
+            "ok": true,
+            "result": "budget_rejected"
+          },
+          {
+            "case": "不可行排除站点->窗口已结算归因",
+            "ok": true,
+            "result": "window_settled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weighted_aggregate_and_explicit_empty",
+      "ok": true,
+      "detail": "加权结果=[0.75, 0.5]（期望 [0.75,0.5]）；零权重/空集均显式 empty 且 vector=None",
+      "evidence": {
+        "kernel_vector": [
+          0.75,
+          0.5
+        ],
+        "baseline_vector": [
+          0.75,
+          0.5
+        ],
+        "zero_weight_reason": "zero_total_weight",
+        "empty_reason": "no_effective_updates"
+      }
+    },
+    {
+      "name": "end_to_end_ledger_conservation",
+      "ok": true,
+      "detail": "12 轮全部守恒；预算约束全部满足；对账不平合计 0 字节；独立核验 通过",
+      "evidence": {
+        "rounds": 12,
+        "unreconciled_total": 0,
+        "verification_ok": true
+      }
+    },
+    {
+      "name": "generated_stream_covers_all_attributions_and_empty_round",
+      "ok": true,
+      "detail": "覆盖归因=['budget_rejected', 'late_beyond_window', 'payload_missing', 'window_settled']；空聚合轮次=[5]",
+      "evidence": {
+        "attribution_seen": [
+          "budget_rejected",
+          "late_beyond_window",
+          "payload_missing",
+          "window_settled"
+        ],
+        "empty_rounds": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "snapshot_resume_matches_uninterrupted_round_by_round",
+      "ok": true,
+      "detail": "中断点已结算 [0, 1, 2, 3, 4]；续算后 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]；逐轮快照比对不一致轮次=无；station_rounds 无重复=True",
+      "evidence": {
+        "settled_after_stop": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "settled_after_resume": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "record_mismatch_rounds": [],
+        "row_counts": {
+          "0": 10,
+          "1": 8,
+          "2": 10,
+          "3": 10,
+          "4": 10,
+          "5": 2,
+          "6": 10,
+          "7": 10,
+          "8": 10,
+          "9": 10,
+          "10": 10,
+          "11": 8
+        }
+      }
+    }
+  ]
+}
