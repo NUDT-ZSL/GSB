@@ -17,3 +17,40 @@
 
 验收：
 以固定种子生成的时刻与请求批次核对各阶段应放量与实际切换比例一致；构造稳定时长不足与保护比例超限两类样本验证裁决与归因；核对响应版本分布求和等于请求总数，中断恢复后账目与不中断运行一致。
+
+---
+
+## 实现与使用
+
+纯 Python 3 标准库实现，无第三方依赖。
+
+**文件结构**
+
+- `declaration.py` — 发布声明解析与校验，非法声明以业务码 `E_STAGE_DECL` 拒绝并指出出错阶段。
+- `kernel.py` — 发布状态机内核：阶段推进裁决、请求批次路由、流量核算账目、状态持久化与视图导出。
+- `generator.py` — 固定种子确定性生成器，产出发布声明、逻辑时刻序列、签署请求批次与内嵌对照真值。
+- `main.py` — 命令行入口。
+- `selfcheck.py` — 验收自检（28 项）。
+
+**运行**
+
+```bash
+python3 main.py --scenario normal                 # 生成样例并推进发布状态机
+python3 main.py --scenario normal --stop-after 5  # 处理 5 个逻辑时刻后中断
+python3 main.py --scenario normal                 # 从状态文件断点恢复，继续推进
+python3 main.py --scenario normal --reset         # 清空状态重新开始
+python3 main.py --self-check                      # 运行全部验收自检
+```
+
+**内置场景**（`generator.SCENARIOS`）
+
+- `normal` — 三阶段 10%/30%/60% 正常推进；stage-1 新版本证书链未通过校验，签署事件回执异常（`receipt_error`）可追溯至该阶段。
+- `short-dwell` — stage-2 最少稳定时长 50 tick，实际只停留 10 tick，裁决 `HELD`，归因 `STABLE_DURATION_INSUFFICIENT`。
+- `protection` — 保护比例 20%，stage-2 计划放量 30% 超限，裁决 `HELD`，归因 `PROTECTION_LIMIT_EXCEEDED`，输出超限 10% 与受影响阶段。
+- `invalid-sum` / `invalid-protection` — 非法声明样本，以 `E_STAGE_DECL` 拒绝。
+
+**产物**（写入 `generated/<场景>/`）
+
+- `declaration.json` / `ticks.json` / `ground_truth.json` — 声明、时刻与批次、内嵌对照真值（固定种子，逐字节可复现）。
+- `state/runtime_state.json` — 持久化状态，中断后重启从上一稳定阶段账目继续，不重复切换、不跳过保护检查。
+- `export_view.json` — 阶段流量分布与状态视图：各阶段各版本请求数、三类请求（签署事件/证书链摘要/文档摘要）落点、响应结果、当前生效版本与流量核算总账。
