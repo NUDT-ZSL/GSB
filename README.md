@@ -17,3 +17,34 @@
 
 验收：
 以生成时内嵌的起录偏移、队形坐标与遮挡样本为真值，核对偏移估计、统一时间基映射、切换清单、遮挡冲突与局部重算一致性。
+
+---
+
+# 工作台实现与运行（本仓库交付物）
+
+上述任务已在本仓库实现为一套可在本机反复运行的 Python 工作台（仅依赖 NumPy 与 Flask，其余为标准库）。完整运行手册见 `RUNBOOK.md`，一键自检见 `scripts/run_checks.sh`。
+
+快速开始（WSL Ubuntu，`python3` 已具备 numpy/flask）：
+
+```bash
+cd /home/liang/feedback/uid42a8691e-default-967
+bash scripts/setup_env.sh                 # 环境检查/安装 NumPy、Flask
+python -m dance_workbench.cli all        # 生成素材→分析→修订重算→真值验收→双跑确定性
+python -m unittest discover -s tests    # 11 项单元/集成测试
+python -m dance_workbench.cli serve      # Flask 诊断服务 http://127.0.0.1:8765/
+```
+
+根目录另有便捷入口 `python app.py`（启动服务）、`python generate_data.py`（生成素材）、`python run_workbench.py all`（CLI 透传）。
+
+关键产物（`output/`，均为稳定 JSON）：
+
+- `offset_table.json`：三机位相对参考机位 `cam_A` 的整数毫秒偏移与方向（音频 FFT 互相关 + 节拍成对标记互相关双路核对），本固定种子结果为 `cam_A=0`、`cam_B=-1370ms(early)`、`cam_C=+2450ms(late)`，与内嵌真值误差 0ms（要求 ≤2ms）。
+- `mapping_table.json` / `action_alignment.json`：帧采样时刻、节拍标记、动作标记映射前后的整数毫秒时刻表；同一动作跨机位映射差为 0ms（容差 10ms）。
+- `switch_list.json`：以 8 个成片段与 7 个有效换位节点（N08 超成片时长被排除）为基础，DP 精确求解 5 条切换（N01 A→B、N03 B→C、N04 C→B、N05 B→A、N07 A→B），与独立按节点贪心 `exact_match`、与 3 机位全段穷举最优目标值一致，最小间隔 4000ms 与成片 42000ms 约束零违反。
+- `conflict_list.json` / `sight_audit.json`：几何射线-演员圆盘判定命中全部 3 个注入遮挡（OC-01@N01/cam_B/Q2、OC-02@N03/cam_C/Q3、OC-03@N05/cam_A/Q1），冲突键集合与注入集合逐项相等、零误报，并给出替代机位（分别建议 cam_A、cam_A、cam_B）。
+- `incremental_report.json`：修订 `cam_C` 起录为 2200ms 后，闭包仅含 SEG-02/03/04、SW-N03/N04、CF-N03-cam_C（3/8 段），局部重算 8/22 单元，与全量重算 18 个片段项全部一致，`first_divergent_fragment_id=null`。
+- `determinism_report.json`：同配置两次生成 20 个文件（含 3 条 16-bit PCM）字节完全一致；两次分析的 6 份报告 SHA-256 逐项相同。
+- `acceptance_report.json`：18/18 验收检查通过。
+- `diagnosis.json`：沿统一时间线合并 133 节拍、18 动作、8 节点、5 切换、3 冲突与队形坐标/机位视线定位的可复核诊断记录；HTTP 接口见 `/api/diagnosis`、`/api/conflicts`、`/api/diagnosis/conflict/<id>`、`/api/formation/<node>`、`/api/acceptance`、`POST /api/revise`。
+
+固定种子与全部场景参数（偏移真值、节点时刻、队形坐标、注入遮挡、剪辑约束、修订演示）集中在 `configs/rehearsal.json`；生成真值写入 `data/rehearsal/ground_truth.json`。

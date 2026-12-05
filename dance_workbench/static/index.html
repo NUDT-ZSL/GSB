@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>群舞多机位排练复盘工作台</title>
+<style>
+  :root { --bg:#0f1420; --card:#1a2233; --line:#2c3a52; --txt:#e8edf7; --mut:#9aa7c2; --ok:#37d67a; --warn:#ffb020; --bad:#ff5d6c; --accent:#5b8cff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:18px 24px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header .meta { color:var(--mut); font-size:13px; }
+  .wrap { padding:18px 24px; display:grid; grid-template-columns: 380px 1fr; gap:16px; }
+  @media (max-width: 1100px){ .wrap{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mut); font-weight:600; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; }
+  .pill.ok { background:rgba(55,214,122,.15); color:var(--ok); }
+  .pill.bad { background:rgba(255,93,108,.15); color:var(--bad); }
+  .pill.warn { background:rgba(255,176,32,.15); color:var(--warn); }
+  .pill.info { background:rgba(91,140,255,.18); color:#9db8ff; }
+  .timeline { max-height:560px; overflow:auto; }
+  .ev { display:grid; grid-template-columns:74px 1fr; gap:10px; padding:7px 4px; border-bottom:1px dashed var(--line); font-size:13px; }
+  .ev .t { color:var(--mut); font-variant-numeric:tabular-nums; }
+  .conflict { border-left:3px solid var(--bad); padding:8px 10px; margin:8px 0; background:rgba(255,93,108,.07); border-radius:8px; font-size:13px; }
+  .conflict button { margin-top:6px; }
+  button { background:var(--accent); color:white; border:0; border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  button.ghost { background:#2a3550; }
+  pre { background:#0c111c; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:420px; font-size:12px; }
+  .muted { color:var(--mut); }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  canvas { background:#0c111c; border-radius:8px; width:100%; height:300px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>群舞多机位排练复盘工作台</h1>
+  <span class="meta" id="health">加载中…</span>
+  <span style="flex:1"></span>
+  <button onclick="loadAll()">刷新诊断</button>
+  <button class="ghost" onclick="loadAcceptance()">运行验收</button>
+</header>
+<div class="wrap">
+  <div>
+    <div class="card">
+      <h2>机位偏移（统一整数毫秒）</h2>
+      <table id="offsets"><thead><tr><th>机位</th><th>估计偏移</th><th>方向</th><th>对真值</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="card">
+      <h2>切换清单</h2>
+      <table id="switches"><thead><tr><th>时刻</th><th>节点</th><th>前→后</th></tr></thead><tbody></tbody></table>
+      <div class="muted" id="crosscheck"></div>
+    </div>
+    <div class="card">
+      <h2>遮挡冲突片段</h2>
+      <div id="conflicts"></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>统一时间线</h2>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="card">
+      <h2>冲突定位图（队形坐标 / 机位视线）</h2>
+      <select id="cfSelect" onchange="drawGeometry()"></select>
+      <canvas id="stage" width="760" height="300"></canvas>
+      <pre id="cfDetail">选择一个冲突查看坐标与视线明细。</pre>
+    </div>
+    <div class="card">
+      <h2>验收报告</h2>
+      <div id="acceptance" class="muted">点击右上角“运行验收”。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let DIAG = null;
+
+async function getJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(url+" "+r.status); return r.json(); }
+
+async function loadAll(){
+  const [health, diag] = await Promise.all([getJSON('/api/health'), getJSON('/api/diagnosis')]);
+  $('#health').textContent = `${health.dataset_id} · seed=${health.seed} · 数据 ${health.data_dir}`;
+  DIAG = diag;
+  renderOffsets(diag); renderSwitches(diag); renderConflicts(diag); renderTimeline(diag); renderCfSelect(diag); drawGeometry();
+}
+
+function renderOffsets(d){
+  const gt = d.offset_table.cameras;
+  $('#offsets tbody').innerHTML = gt.map(r => `<tr>
+    <td>${r.camera_name}<br><span class="muted">${r.camera_id}</span></td>
+    <td><b>${r.estimated_offset_ms}</b> ms</td>
+    <td>${r.direction==='reference_zero'?'<span class="pill info">参考零</span>':r.direction==='early'?'<span class="pill warn">提前</span>':'<span class="pill info">延后</span>'}</td>
+    <td>音频XC ${r.audio_xc_offset_ms} / 节拍成对XC ${r.beat_marker_offset_ms}<br><span class="muted">配对节拍 ${r.beat_pairs.paired_beat_count}，残差 ${r.beat_pairs.max_abs_residual_vs_estimate_ms}ms</span></td>
+  </tr>`).join('');
+}
+
+function renderSwitches(d){
+  $('#switches tbody').innerHTML = d.switch_list.map(s => `<tr>
+    <td>${s.switch_time_ms}ms</td><td>${s.node_id}<br><span class="muted">${s.trigger_node_label||''}</span></td>
+    <td>${s.prev_camera_name} → ${s.next_camera_name}</td></tr>`).join('');
+  const c = d.switch_cross_check;
+  $('#crosscheck').innerHTML = `独立贪心核对：<span class="pill ${c.verdict==='exact_match'?'ok':'warn'}">${c.verdict}</span>
+    清单一致=${c.switch_list_equal}，DP目标=${c.objective_values.dp} / 贪心目标=${c.objective_values.greedy}`;
+}
+
+function renderConflicts(d){
+  $('#conflicts').innerHTML = d.conflict_list.length ? d.conflict_list.map(c => `<div class="conflict">
+    <b>${c.conflict_id}</b> · ${c.node_id} @ ${c.switch_time_ms}ms · 片段 [${c.start_ms}, ${c.end_ms}]<br>
+    被遮挡机位：${c.blocked_camera_name}(${c.blocked_camera_id}) → 队列 ${c.blocked_queue_label}(${c.blocked_queue_id})<br>
+    遮挡演员：${c.blocker_actor_ids.join(', ')}<br>
+    建议替代：<span class="pill ok">${c.suggested_camera_name}(${c.suggested_camera_id})</span>
+    <button class="ghost" onclick="selectCf('${c.conflict_id}')">定位</button>
+  </div>`).join('') : '<span class="pill ok">无遮挡冲突</span>';
+}
+
+function renderTimeline(d){
+  const typeName = {music_beat:'节拍', dance_action:'动作标记', formation_node_candidate:'换位节点', switch:'切换', occlusion_conflict:'遮挡冲突'};
+  $('#timeline').innerHTML = d.timeline_events.map(e => {
+    let label = typeName[e.event_type] || e.event_type;
+    let detail = '';
+    if(e.event_type==='dance_action') detail = `${e.action_id} ${e.name} | 映射 ${JSON.stringify(e.mapped_unified_ms_per_camera)}`;
+    if(e.event_type==='formation_node_candidate') detail = `${e.label} · 队形${e.formation_id} · 焦点${e.focus_queue}${e.within_program?'':' · 超出成片时长'}`;
+    if(e.event_type==='switch') detail = `${e.switch_id} ${e.prev_camera_name}→${e.next_camera_name}`;
+    if(e.event_type==='occlusion_conflict') detail = `${e.conflict_id} ${e.blocked_camera_id} 遮挡 ${e.blocked_queue_id}，建议 ${e.suggested_camera_id}`;
+    if(e.event_type==='music_beat') detail = '';
+    return `<div class="ev"><div class="t">${e.t_ms}ms</div><div><span class="pill ${e.event_type==='occlusion_conflict'?'bad':e.event_type==='switch'?'info':''}">${label}</span> ${detail}</div></div>`;
+  }).join('');
+}
+
+function renderCfSelect(d){
+  $('#cfSelect').innerHTML = d.conflict_localization.map(c => `<option value="${c.conflict_id}">${c.conflict_id} · ${c.node_id} · ${c.camera.camera_id} → ${c.target_queue.queue_id}</option>`).join('');
+}
+function selectCf(id){ $('#cfSelect').value=id; drawGeometry(); }
+
+function drawGeometry(){
+  if(!DIAG || !DIAG.conflict_localization.length) return;
+  const id = $('#cfSelect').value;
+  const c = DIAG.conflict_localization.find(x=>x.conflict_id===id) || DIAG.conflict_localization[0];
+  const canvas = $('#stage'), ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const X = x => 40 + (x+10)/20*(W-80);
+  const Y = y => H-40 - (y+2)/11*(H-80);
+  ctx.strokeStyle='#2c3a52'; ctx.strokeRect(X(-10),Y(9),X(10)-X(-10),Y(-2)-Y(9));
+  ctx.fillStyle='#9aa7c2'; ctx.font='11px sans-serif'; ctx.fillText('舞台 x[-10,10] y[-2,9]', 44, 20);
+  const place = c.formation_coordinates;
+  for(const [qid,q] of Object.entries(place)){
+    const blocker = q.kind==='blocker';
+    for(const a of q.actors){
+      ctx.beginPath(); ctx.arc(X(a.xy[0]),Y(a.xy[1]), blocker?6:5,0,7);
+      ctx.fillStyle = blocker ? '#ff5d6c' : (qid===c.target_queue.queue_id ? '#5b8cff' : '#37d67a');
+      ctx.fill();
+      ctx.fillStyle='#e8edf7'; ctx.fillText(a.id, X(a.xy[0])+7, Y(a.xy[1])+3);
+    }
+  }
+  const cam = c.camera;
+  ctx.beginPath(); ctx.arc(X(cam.xy[0]),Y(cam.xy[1]),8,0,7); ctx.fillStyle='#ffb020'; ctx.fill();
+  ctx.fillStyle='#ffb020'; ctx.fillText(cam.camera_id+' 机位', X(cam.xy[0])+10, Y(cam.xy[1])-8);
+  ctx.strokeStyle='#ff5d6c'; ctx.setLineDash([6,4]); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(X(cam.xy[0]),Y(cam.xy[1])); ctx.lineTo(X(c.target_queue.centroid_xy[0]),Y(c.target_queue.centroid_xy[1])); ctx.stroke();
+  ctx.setLineDash([]); ctx.lineWidth=1;
+  $('#cfDetail').textContent = JSON.stringify(c, null, 2);
+}
+
+async function loadAcceptance(){
+  $('#acceptance').innerHTML = '运行中…';
+  const r = await getJSON('/api/acceptance');
+  const rows = r.checks.map(c => `<tr><td><span class="pill ${c.passed?'ok':'bad'}">${c.passed?'PASS':'FAIL'}</span></td><td>${c.check_id}</td></tr>`).join('');
+  $('#acceptance').innerHTML = `<div style="margin-bottom:8px">总体：<span class="pill ${r.all_passed?'ok':'bad'}">${r.passed_count}/${r.check_count} 通过</span></div>
+    <table><tbody>${rows}</tbody></table>`;
+}
+
+loadAll().catch(e => { $('#health').textContent = '加载失败: '+e.message; });
+</script>
+</body>
+</html>
