@@ -16,3 +16,16 @@
 
 验收：
 用固定种子事件流逐事件核对两级窗口、帧排程与独立参考实现，并通过构造样本验证 SETTINGS 重算差异与队首阻塞归因。
+
+---
+
+## 本工作区实现
+
+实现位于 `h2_window/`，仅使用 Python 3 标准库。完整运行说明、事件格式、业务码和产物说明见 `h2_window/README.md`。
+
+```bash
+python3 -m h2_window demo --seed 42 --events 72 --out-dir artifacts/h2_window/seed_42
+python3 -m unittest discover -s tests -v
+```
+
+固定种子产物已写入 `artifacts/h2_window/seed_42/`，其中 `verification.json` 为逐事件参考核验结果。
