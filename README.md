@@ -16,3 +16,54 @@
 
 验收：
 以样本内嵌的纹理周期方向、洇散边界与笔顺真值为依据，核对估计参数偏差、法向偏移一致性与逆序笔画命中，并检验单笔画修正后局部重算与全量分离逐像素一致。
+
+## 本机运行
+
+仅依赖 NumPy（Python 3.10+，当前环境已验证 NumPy 2.5.5）：
+
+```bash
+python3 -m pip install -r requirements.txt
+./run.sh
+# 或显式执行：
+PYTHONPATH=. python3 main.py all \
+  --config config/sample_config.json \
+  --output-dir results/latest
+```
+
+固定配置为 `config/sample_config.json`，种子 `20261206`。生成样本写入
+`data/samples/seed_20261206_fixed/`，包含 `sample_bundle.npz`、三层整数灰度 PNG、
+逐笔画掩码、洇散真值样本、`ground_truth.json` 和 `stroke_order.json`。
+
+常用命令：
+
+```bash
+PYTHONPATH=. python3 main.py generate --config config/sample_config.json
+PYTHONPATH=. python3 main.py analyze --config config/sample_config.json --output-dir results/latest
+PYTHONPATH=. python3 main.py verify  --config config/sample_config.json --output-dir results/latest
+PYTHONPATH=. python3 main.py ledger  --stroke-id 3 --results-dir results/latest
+PYTHONPATH=. python3 -m pytest tests -q
+```
+
+`all` 会依次完成生成、频域纹理估计、自适应陷波、软分割、单调性核验、逐笔画连续性与偏移、
+笔顺覆盖核验、贡献账本、单笔画掩码修正增量比对和账本重放，并写出
+`results/latest/acceptance_report.json`；验收通过时退出码为 0。
+
+## 结果目录
+
+- `report.html`：可逐笔画复核的中文预览报告，汇总图像、表格、账本和验收结论。
+- `texture_estimate.json` 与 `tables/texture_*_profile.csv`：周期/方向估计、径向/角向能量谱和主峰摘要。
+- `outputs/fiber_suppressed.png`：纸纹抑制图；`outputs/suppression_magnitude.png` 与
+  `outputs/suppression_maps.npz`：逐像素抑制量（PNG 为绝对值灰度，NPZ 同时保存有符号移除响应和陷波增益）。
+- `outputs/separated_ink.png`、`outputs/separated_paper.png`、`outputs/mixing_ratio.png`：两层分离与混合比例。
+- `tables/boundary_offsets.csv`、`tables/boundary_offset_samples.csv`：法向梯度投影偏移和异常笔画标记。
+- `tables/continuity.csv`：逐笔画墨色连续性评分。
+- `tables/order_checklist.csv` 与 `order_checklist.json`：覆盖关系、不可判笔画对和逆序笔画。
+- `ledger/ledger.json`、`ledger/ledger_maps.npz`、`ledger/stroke_XX_affected_pixels.csv`：贡献账本和像素反查集合。
+- `incremental/incremental_consistency.json`：掩码修正影响域局部重算与全量结果的逐像素容差比对。
+- `replay_check.json`：同一输入两次完整账本的 canonical SHA-256 重放结果。
+
+稳定错误码：掩码尺寸/标签问题返回 `E_MASK` 并附图层、行列坐标；纹理主峰显著性不足时返回
+`E_LOWTEXTURE` 且不输出周期/方向；混合比例单调性失败时返回 `E_MONOTONE` 并记录首个违反位置。
+
+当前固定样本的验收结果为 `PASS`：周期误差约 0.015 px、方向误差约 0.15°、最大法向偏移误差约
+1.16 px（阈值 1.25 px），命中注入的逆序笔画 `3`，增量量化最大差为 0，两次账本哈希一致。

@@ -1,0 +1,111 @@
+{
+  "sample_id": "gsb_calligraphy_seed_20261206",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "纹理主周期偏差",
+      "expected": "<= 1.1 px",
+      "actual": 0.0148,
+      "status": "PASS",
+      "detail": "估计 17.5148 px，真值 17.5 px"
+    },
+    {
+      "name": "纹理主方向偏差",
+      "expected": "<= 2.5°",
+      "actual": 0.1476,
+      "status": "PASS",
+      "detail": "估计 27.8524°，真值 28.0°"
+    },
+    {
+      "name": "逐笔画法向偏移一致性",
+      "expected": "每笔画误差 <= 1.25 px 且无异常笔画",
+      "actual": {
+        "max_abs_error_px": 1.1614,
+        "anomalous_strokes": []
+      },
+      "status": "PASS",
+      "detail": "偏移由边界样本法向梯度投影计算，并与注入高斯洇散真值比较"
+    },
+    {
+      "name": "逆序笔画命中",
+      "expected": {
+        "expected_reversed_stroke_ids": [
+          3
+        ],
+        "expected_pairs": [
+          [
+            2,
+            3
+          ]
+        ]
+      },
+      "actual": {
+        "actual_reversed_stroke_ids": [
+          3
+        ],
+        "pair_results": [
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "status": "REVERSED"
+          }
+        ]
+      },
+      "status": "PASS",
+      "detail": "合成样本在第 2/3 笔交叉带注入了与标注顺序相反的叠合"
+    },
+    {
+      "name": "洇散边界混合比例单调性",
+      "expected": "OK，无 E_MONOTONE 首个违反",
+      "actual": "OK",
+      "status": "PASS",
+      "detail": "边界两侧混合比例沿外法向总体单调下降，且边界内高于边界外"
+    },
+    {
+      "name": "单笔画修正局部重算一致性",
+      "expected": "最大量化差 <= 1 级且无首个超容差位置",
+      "actual": {
+        "max_quantized_diff": 0,
+        "first_exceed": null
+      },
+      "status": "PASS",
+      "detail": "修正笔画 4 的影响域与全量修正结果逐像素比对"
+    },
+    {
+      "name": "同一输入账本重放一致性",
+      "expected": "两次 canonical ledger SHA256 完全相同",
+      "actual": {
+        "first": "cc6af1f97f2650ab0c54e538e5123e0be58e27759ebfdd3e7f1f634ed9e901fc",
+        "second": "cc6af1f97f2650ab0c54e538e5123e0be58e27759ebfdd3e7f1f634ed9e901fc",
+        "matches": true
+      },
+      "status": "PASS",
+      "detail": "账本内容不含运行时间或非确定字段"
+    },
+    {
+      "name": "可复核产物完整性",
+      "expected": [
+        "report.html",
+        "ledger/ledger.json",
+        "tables/boundary_offsets.csv",
+        "tables/order_checklist.csv",
+        "incremental/incremental_consistency.json"
+      ],
+      "actual": {
+        "missing": []
+      },
+      "status": "PASS",
+      "detail": "HTML 报告、账本、表格和增量依据均已落盘"
+    }
+  ],
+  "texture_period_error_px": 0.0148,
+  "texture_direction_error_deg": 0.1476,
+  "max_offset_error_px": 1.1614,
+  "reversed_stroke_ids": [
+    3
+  ],
+  "incremental_max_quantized_diff": 0,
+  "replay_ledger_matches": true
+}
