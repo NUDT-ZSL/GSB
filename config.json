@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "sample_rate": 44100,
+  "seed": 20261205,
+  "paths": {
+    "drums_pcm": "samples/drums.pcm",
+    "bass_pcm": "samples/bass.pcm",
+    "keys_pcm": "samples/keys.pcm",
+    "sine_pcm": "samples/sine_check.pcm",
+    "injected_markers": "samples/injected_markers.json",
+    "output_dir": "output",
+    "cache_dir": "work/cache",
+    "record_path": "records/processing_record.json"
+  },
+  "target": {
+    "bar_seconds": 2.0,
+    "beats_per_bar": 4,
+    "target_level_dbfs": -23.0,
+    "level_window_samples": 2048,
+    "level_hop_samples": 1024,
+    "peak_ceiling": 0.97
+  },
+  "phase_vocoder": {
+    "n_fft": 1024,
+    "hop": 256
+  },
+  "analysis": {
+    "phase_window_beats": 3,
+    "onset_env_window": 64
+  },
+  "tolerances": {
+    "beat_estimate_rel": 0.002,
+    "sine_pitch_rel": 0.002,
+    "phase_groundtruth_samples": 24,
+    "phase_align_samples": 32,
+    "fade_weight_sum": 1e-9,
+    "loudness_db": 1.6,
+    "loop_peak": 0.999,
+    "residual_adj_diff": 0.03,
+    "residual_level_jump_db": 3.0,
+    "residual_phase_samples": 64,
+    "residual_clip_samples": 16,
+    "fade_adequate_ratio": 0.35
+  },
+  "sine_check": {
+    "frequency_hz": 392.0,
+    "duration_seconds": 3.0,
+    "stretch_alpha": 0.9
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "label": "开场段落(中速)",
+      "start_sample": 0,
+      "end_sample": 846720,
+      "bars": 8,
+      "beats_per_bar": 4,
+      "marked_beat_seconds": 0.60,
+      "level_factor": 0.92
+    },
+    {
+      "id": "S2",
+      "label": "提速段落(快速)",
+      "start_sample": 846720,
+      "end_sample": 1375920,
+      "bars": 6,
+      "beats_per_bar": 4,
+      "marked_beat_seconds": 0.50,
+      "level_factor": 1.00
+    },
+    {
+      "id": "S3",
+      "label": "高潮段落(稍缓)",
+      "start_sample": 1375920,
+      "end_sample": 1764000,
+      "bars": 4,
+      "beats_per_bar": 4,
+      "marked_beat_seconds": 0.55,
+      "level_factor": 1.14
+    }
+  ],
+  "tail_fill": {
+    "start_sample": 1764000,
+    "duration_seconds": 2.0
+  },
+  "joints": [
+    {"id": "J1", "from_section": "S1", "to_section": "S2", "fade_ratio": 0.50},
+    {"id": "J2", "from_section": "S2", "to_section": "S3", "fade_ratio": 0.50},
+    {"id": "J3", "from_section": "S3", "to_section": "S1", "fade_ratio": 0.50, "wrap": true}
+  ]
+}
