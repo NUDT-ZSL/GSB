@@ -17,3 +17,22 @@
 
 验收：
 以解析辐照度、临界角逃逸面真值和遮挡手工推导结果为独立依据，核对折射方向、逐切面辐照度误差、热点位置、漏光区域及单切面调整后局部与全量重算的一致性。
+
+---
+
+## 本仓库的可运行实现（GemTrace）
+
+任务要求的生成器、路径追踪内核、间隙遮挡合成、局部更新、双次回放与验收器均已实现为
+纯 Python + NumPy 的本地包 `gemtrace/`，无需网络或外部服务。
+
+```bash
+./setup_env.sh     # 校验 Python3 与 NumPy（matplotlib 可选，用于 PNG 视图）
+./run.sh           # 一键：固定种子生成样本+解析真值 -> 追踪 -> 间隙 -> 局部更新 -> 回放 -> 验收
+```
+
+- 入口命令：`python3 -m gemtrace.cli all --data data --out out`（子命令 `generate/run/local/replay/verify/validate`）。
+- 固定整数种子：`20261206`；样本与真值生成在 `data/`，全部报告/视图在 `out/`。
+- 验收结果：`out/verify_report.json` 与 `out/verify_report.txt`（R1–R8 共 10 项检查，`./run.sh` 成功退出码为 0）。
+- 诊断视图：`out/run/views/diagnostic_view.svg`（带 `data-*` 编号/强度锚点）与 `diagnostic_view.png`。
+- 详细说明见 `docs/USAGE.md`（输出清单与验收阈值）、`docs/PHYSICS.md`（模型约定）、`docs/ARCHITECTURE.md`（模块与复现保证）。
+- `tests/bad_mesh.json` 与 `tests/test_geom_business_code.py` 演示 `E_GEOM` 面片清单拒绝路径（`python3 -m pytest tests/`）。
