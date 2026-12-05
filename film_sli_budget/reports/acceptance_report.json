@@ -1,0 +1,700 @@
+{
+  "passed": true,
+  "boundary_checks": [
+    {
+      "sample_id": "S1_EXACT_BUDGET",
+      "title": "预算恰好耗尽",
+      "passed": true,
+      "conclusion": "边界校验通过：预算恰好耗尽时裁决为暂停观察，未误判回滚；耗尽时刻稳定落在最后窗口边界",
+      "details": {
+        "windows": [
+          {
+            "window_id": "W00",
+            "start": 0,
+            "end": 50,
+            "frames": 50,
+            "failed": 3,
+            "failure_rate": 0.06,
+            "sli": 0.94,
+            "empty": false
+          },
+          {
+            "window_id": "W01",
+            "start": 50,
+            "end": 100,
+            "frames": 50,
+            "failed": 2,
+            "failure_rate": 0.04,
+            "sli": 0.96,
+            "empty": false
+          }
+        ],
+        "ledger_final": {
+          "run_id": "S1_EXACT_BUDGET",
+          "seq": 1,
+          "window_id": "W01",
+          "window_start": 50,
+          "window_end": 100,
+          "logical_time": 100,
+          "deduction_frames": 2,
+          "cumulative_consumed": 5,
+          "remaining_budget": 0,
+          "quota_failed_frames": 5,
+          "window_failure_rate": 0.04,
+          "reference_window_id": "W01",
+          "projection_rate": 0.04,
+          "projected_additional_frames": 0.0,
+          "projected_exhaustion_time": 100.0,
+          "projection_status": "BUDGET_EXACTLY_EXHAUSTED",
+          "is_empty_window": false
+        },
+        "decisions": [
+          {
+            "phase_id": "P_EXACT",
+            "verdict": "PAUSE_OBSERVE",
+            "rule_code": "BUDGET_EXACTLY_EXHAUSTED",
+            "trigger_window_id": "W01",
+            "remaining": 0,
+            "rollback_event_id": null
+          }
+        ],
+        "coverage": {
+          "attributed_total_frames": 100,
+          "batch_total_frames": 100,
+          "batch_coverage_ok": true,
+          "adjacent_checks": [
+            {
+              "pair": "W00+W01",
+              "union_start": 0,
+              "union_end": 100,
+              "window_coverage_sum": 100,
+              "batch_interval_observed": 100,
+              "ok": true
+            }
+          ],
+          "all_adjacent_ok": true
+        },
+        "allocation": {
+          "quota_failed_frames": 5,
+          "consumed_budget": 5,
+          "remaining_before_allocation": 0,
+          "allocated_total": 0,
+          "rows": [
+            {
+              "allocation_id": "ALLOC-RESERVE",
+              "batch_id": "__UNALLOCATED_RESERVE__",
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "remaining_unlaunched_frames": 0,
+              "historical_failure_rate": 0.05,
+              "weight": 0.0,
+              "raw_allocation": 0.0,
+              "allocated_budget_frames": 0,
+              "allocation_per_planned_frame": null,
+              "note": "没有后续批次，剩余预算保留为储备"
+            }
+          ],
+          "type_summary": [
+            {
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "historical_failure_rate": 0.05,
+              "allocated_budget_frames": 0,
+              "future_batch_count": 1
+            }
+          ],
+          "type_rate_monotonic_ok": true,
+          "conservation_ok": true,
+          "conservation_equation": "5 consumed + 0 allocated = 5 quota"
+        },
+        "assertions": {
+          "final_remaining": 0,
+          "decision_verdict": "PAUSE_OBSERVE",
+          "exhaustion_time": 100.0,
+          "window_failed": [
+            3,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "S2_PHASE_SPIKE_ROLLBACK",
+      "title": "阶段边界失败率骤升",
+      "passed": true,
+      "conclusion": "边界校验通过：阶段边界骤升触发回滚，回滚裁决绑定在 P_SPIKE 触发阶段且优先于推进判定",
+      "details": {
+        "windows": [
+          {
+            "window_id": "W00",
+            "start": 0,
+            "end": 60,
+            "frames": 60,
+            "failed": 2,
+            "failure_rate": 0.03333333333333333,
+            "sli": 0.9666666666666667,
+            "empty": false
+          },
+          {
+            "window_id": "W01",
+            "start": 60,
+            "end": 120,
+            "frames": 30,
+            "failed": 8,
+            "failure_rate": 0.26666666666666666,
+            "sli": 0.7333333333333333,
+            "empty": false
+          }
+        ],
+        "ledger_final": {
+          "run_id": "S2_PHASE_SPIKE_ROLLBACK",
+          "seq": 1,
+          "window_id": "W01",
+          "window_start": 60,
+          "window_end": 120,
+          "logical_time": 120,
+          "deduction_frames": 8,
+          "cumulative_consumed": 10,
+          "remaining_budget": 90,
+          "quota_failed_frames": 100,
+          "window_failure_rate": 0.26666666666666666,
+          "reference_window_id": "W01",
+          "projection_rate": 0.26666666666666666,
+          "projected_additional_frames": 337.5,
+          "projected_exhaustion_time": 457.5,
+          "projection_status": "PROJECTED_FROM_RECENT_FAILURE_RATE",
+          "is_empty_window": false
+        },
+        "decisions": [
+          {
+            "phase_id": "P_BASE",
+            "verdict": "ADVANCE",
+            "rule_code": "WITHIN_THRESHOLDS",
+            "trigger_window_id": null,
+            "remaining": 98,
+            "rollback_event_id": null
+          },
+          {
+            "phase_id": "P_SPIKE",
+            "verdict": "ROLLBACK",
+            "rule_code": "EXPLICIT_ROLLBACK_PRIORITY",
+            "trigger_window_id": "W01",
+            "remaining": 90,
+            "rollback_event_id": "PH-SPIKE-ROLLBACK"
+          }
+        ],
+        "coverage": {
+          "attributed_total_frames": 90,
+          "batch_total_frames": 90,
+          "batch_coverage_ok": true,
+          "adjacent_checks": [
+            {
+              "pair": "W00+W01",
+              "union_start": 0,
+              "union_end": 120,
+              "window_coverage_sum": 90,
+              "batch_interval_observed": 90,
+              "ok": true
+            }
+          ],
+          "all_adjacent_ok": true
+        },
+        "allocation": {
+          "quota_failed_frames": 100,
+          "consumed_budget": 10,
+          "remaining_before_allocation": 90,
+          "allocated_total": 90,
+          "rows": [
+            {
+              "allocation_id": "ALLOC-RESERVE",
+              "batch_id": "__UNALLOCATED_RESERVE__",
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "remaining_unlaunched_frames": 0,
+              "historical_failure_rate": 0.1111111111111111,
+              "weight": 90.0,
+              "raw_allocation": 90.0,
+              "allocated_budget_frames": 90,
+              "allocation_per_planned_frame": null,
+              "note": "没有后续批次，剩余预算保留为储备"
+            }
+          ],
+          "type_summary": [
+            {
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "historical_failure_rate": 0.1111111111111111,
+              "allocated_budget_frames": 90,
+              "future_batch_count": 1
+            }
+          ],
+          "type_rate_monotonic_ok": true,
+          "conservation_ok": true,
+          "conservation_equation": "10 consumed + 90 allocated = 100 quota"
+        },
+        "assertions": {
+          "decision": {
+            "phase_id": "P_SPIKE",
+            "verdict": "ROLLBACK",
+            "rule_code": "EXPLICIT_ROLLBACK_PRIORITY",
+            "trigger_window": "W01",
+            "remaining": 90,
+            "rollback_event": "PH-SPIKE-ROLLBACK"
+          },
+          "trigger_rate": 0.26666666666666666
+        }
+      }
+    },
+    {
+      "sample_id": "S3_CROSS_TWO_BOUNDARIES",
+      "title": "批次跨越两个窗口边界",
+      "passed": true,
+      "conclusion": "边界校验通过：单批次在 t=60 与 t=120 两处边界被精确切分为 20/60/40 帧、4/12/8 失败帧",
+      "details": {
+        "windows": [
+          {
+            "window_id": "W00",
+            "start": 0,
+            "end": 60,
+            "frames": 20,
+            "failed": 4,
+            "failure_rate": 0.2,
+            "sli": 0.8,
+            "empty": false
+          },
+          {
+            "window_id": "W01",
+            "start": 60,
+            "end": 120,
+            "frames": 60,
+            "failed": 12,
+            "failure_rate": 0.2,
+            "sli": 0.8,
+            "empty": false
+          },
+          {
+            "window_id": "W02",
+            "start": 120,
+            "end": 180,
+            "frames": 40,
+            "failed": 8,
+            "failure_rate": 0.2,
+            "sli": 0.8,
+            "empty": false
+          }
+        ],
+        "ledger_final": {
+          "run_id": "S3_CROSS_TWO_BOUNDARIES",
+          "seq": 2,
+          "window_id": "W02",
+          "window_start": 120,
+          "window_end": 180,
+          "logical_time": 180,
+          "deduction_frames": 8,
+          "cumulative_consumed": 24,
+          "remaining_budget": 76,
+          "quota_failed_frames": 100,
+          "window_failure_rate": 0.2,
+          "reference_window_id": "W02",
+          "projection_rate": 0.2,
+          "projected_additional_frames": 380.0,
+          "projected_exhaustion_time": 560.0,
+          "projection_status": "PROJECTED_FROM_RECENT_FAILURE_RATE",
+          "is_empty_window": false
+        },
+        "decisions": [
+          {
+            "phase_id": "P_CROSS",
+            "verdict": "ADVANCE",
+            "rule_code": "WITHIN_THRESHOLDS",
+            "trigger_window_id": null,
+            "remaining": 76,
+            "rollback_event_id": null
+          }
+        ],
+        "coverage": {
+          "attributed_total_frames": 120,
+          "batch_total_frames": 120,
+          "batch_coverage_ok": true,
+          "adjacent_checks": [
+            {
+              "pair": "W00+W01",
+              "union_start": 0,
+              "union_end": 120,
+              "window_coverage_sum": 80,
+              "batch_interval_observed": 80,
+              "ok": true
+            },
+            {
+              "pair": "W01+W02",
+              "union_start": 60,
+              "union_end": 180,
+              "window_coverage_sum": 100,
+              "batch_interval_observed": 100,
+              "ok": true
+            }
+          ],
+          "all_adjacent_ok": true
+        },
+        "allocation": {
+          "quota_failed_frames": 100,
+          "consumed_budget": 24,
+          "remaining_before_allocation": 76,
+          "allocated_total": 76,
+          "rows": [
+            {
+              "allocation_id": "ALLOC-RESERVE",
+              "batch_id": "__UNALLOCATED_RESERVE__",
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "remaining_unlaunched_frames": 0,
+              "historical_failure_rate": 0.2,
+              "weight": 76.0,
+              "raw_allocation": 76.0,
+              "allocated_budget_frames": 76,
+              "allocation_per_planned_frame": null,
+              "note": "没有后续批次，剩余预算保留为储备"
+            }
+          ],
+          "type_summary": [
+            {
+              "frame_type": "reserve",
+              "frame_type_label": "未分配储备",
+              "historical_failure_rate": 0.2,
+              "allocated_budget_frames": 76,
+              "future_batch_count": 1
+            }
+          ],
+          "type_rate_monotonic_ok": true,
+          "conservation_ok": true,
+          "conservation_equation": "24 consumed + 76 allocated = 100 quota"
+        },
+        "assertions": {
+          "segment_frames": [
+            20,
+            60,
+            40
+          ],
+          "segment_failed": [
+            4,
+            12,
+            8
+          ],
+          "window_ids": [
+            "W00",
+            "W01",
+            "W02"
+          ],
+          "adjacent_checks": [
+            {
+              "pair": "W00+W01",
+              "union_start": 0,
+              "union_end": 120,
+              "window_coverage_sum": 80,
+              "batch_interval_observed": 80,
+              "ok": true
+            },
+            {
+              "pair": "W01+W02",
+              "union_start": 60,
+              "union_end": 180,
+              "window_coverage_sum": 100,
+              "batch_interval_observed": 100,
+              "ok": true
+            }
+          ],
+          "decision_verdict": "ADVANCE"
+        }
+      }
+    },
+    {
+      "sample_id": "S4_ZERO_RATE_PROJECTION",
+      "title": "零失败率不外推耗尽时刻",
+      "passed": true,
+      "conclusion": "边界校验通过：最近窗口失败帧比为零时不给出耗尽时刻并标记状态",
+      "details": {
+        "summary": {
+          "quota_failed_frames": 10,
+          "total_consumed": 0,
+          "remaining_budget": 10,
+          "final_window_id": "W00",
+          "current_failure_rate": 0.0,
+          "latest_observed_window_id": "W00",
+          "latest_observed_failure_rate": 0.0,
+          "exhaustion_time": null,
+          "projection_status": "ZERO_FAILURE_RATE_NO_EXHAUSTION",
+          "invariant_ok": true
+        }
+      }
+    }
+  ],
+  "truth_check": {
+    "passed": true,
+    "truth_window_count": 12,
+    "frame_truth_batch_count": 18,
+    "window_mismatches": [],
+    "budget_mismatches": [],
+    "conservation_ok": true,
+    "budget_invariant_ok": true,
+    "conclusion": "真值复算通过：生成器内嵌失败帧真值与窗口 SLI、逐窗口消耗和剩余预算完全一致"
+  },
+  "reconciliation": {
+    "passed": true,
+    "compared_batch_window_rows": 22,
+    "compared_windows": 12,
+    "diff_count": 0,
+    "material_diff_count": 0,
+    "diffs": [],
+    "phase_order_audit": "PHASE_EVENT_ORDER_SORTED_BY_LOGICAL_TIME",
+    "duplicate_replacement_count_incremental": 1,
+    "canonical_version_trace": [
+      {
+        "source_index": 0,
+        "batch_id": "B-CLEAN-001",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "6d3819211c94ddc4",
+        "logical_start": 0,
+        "logical_end": 96
+      },
+      {
+        "source_index": 1,
+        "batch_id": "B-AGED-002",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "f77de0a1ee649e39",
+        "logical_start": 96,
+        "logical_end": 192
+      },
+      {
+        "source_index": 2,
+        "batch_id": "B-CROSS-P0",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "1d19de063b33bbbe",
+        "logical_start": 160,
+        "logical_end": 224
+      },
+      {
+        "source_index": 3,
+        "batch_id": "B-CLEAN-003",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "8e35799223c90872",
+        "logical_start": 192,
+        "logical_end": 288
+      },
+      {
+        "source_index": 4,
+        "batch_id": "B-GRAIN-005",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "6c21665c04bede91",
+        "logical_start": 288,
+        "logical_end": 384
+      },
+      {
+        "source_index": 5,
+        "batch_id": "B-AGED-006",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "11e77a66d8b5bc16",
+        "logical_start": 352,
+        "logical_end": 416
+      },
+      {
+        "source_index": 6,
+        "batch_id": "B-AGED-007",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "c5fba3f2789cf1f8",
+        "logical_start": 384,
+        "logical_end": 480
+      },
+      {
+        "source_index": 7,
+        "batch_id": "B-GRAIN-008",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "1e689f6164e7a276",
+        "logical_start": 480,
+        "logical_end": 576
+      },
+      {
+        "source_index": 8,
+        "batch_id": "B-FLICKER-009",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "cfd95bd7c471ee73",
+        "logical_start": 520,
+        "logical_end": 640
+      },
+      {
+        "source_index": 9,
+        "batch_id": "B-GRAIN-010",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "cb57a8dae53e5578",
+        "logical_start": 576,
+        "logical_end": 672
+      },
+      {
+        "source_index": 10,
+        "batch_id": "B-GRAIN-011",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "b9ba9224eefa80fc",
+        "logical_start": 672,
+        "logical_end": 768
+      },
+      {
+        "source_index": 11,
+        "batch_id": "B-AGED-012",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "93a7995bbda77c6f",
+        "logical_start": 768,
+        "logical_end": 864
+      },
+      {
+        "source_index": 12,
+        "batch_id": "B-CLEAN-013",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "660ebb948b319e8d",
+        "logical_start": 816,
+        "logical_end": 864
+      },
+      {
+        "source_index": 13,
+        "batch_id": "B-CLEAN-014",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "eb3f33508d11b3b6",
+        "logical_start": 864,
+        "logical_end": 960
+      },
+      {
+        "source_index": 14,
+        "batch_id": "B-AGED-015",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "bf4ec975ea39bbd8",
+        "logical_start": 900,
+        "logical_end": 1056
+      },
+      {
+        "source_index": 15,
+        "batch_id": "B-GRAIN-016",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "ba43973fedcb9c71",
+        "logical_start": 960,
+        "logical_end": 1056
+      },
+      {
+        "source_index": 16,
+        "batch_id": "B-FLICKER-017",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "718d70b98f3a5532",
+        "logical_start": 1000,
+        "logical_end": 1056
+      },
+      {
+        "source_index": 17,
+        "batch_id": "B-BAD-NEG",
+        "accepted": false,
+        "business_code": "BATCH_FRAME_COUNT_INVALID",
+        "version": null,
+        "change_type": "REJECTED",
+        "event_hash": null
+      },
+      {
+        "source_index": 18,
+        "batch_id": "B-BAD-SUM",
+        "accepted": false,
+        "business_code": "BATCH_FRAME_SUM_MISMATCH",
+        "version": null,
+        "change_type": "REJECTED",
+        "event_hash": null
+      },
+      {
+        "source_index": 19,
+        "batch_id": "B-BAD-TYPE",
+        "accepted": false,
+        "business_code": "BATCH_FRAME_COUNT_INVALID",
+        "version": null,
+        "change_type": "REJECTED",
+        "event_hash": null
+      },
+      {
+        "source_index": 20,
+        "batch_id": "<missing>",
+        "accepted": false,
+        "business_code": "BATCH_ID_MISSING",
+        "version": null,
+        "change_type": "REJECTED",
+        "event_hash": null
+      },
+      {
+        "source_index": 21,
+        "batch_id": "B-DUP-018",
+        "accepted": true,
+        "business_code": null,
+        "version": 1,
+        "change_type": "INSERT",
+        "event_hash": "dd3477d08e7e24f3",
+        "logical_start": 864,
+        "logical_end": 960
+      },
+      {
+        "source_index": 22,
+        "batch_id": "B-DUP-018",
+        "accepted": true,
+        "business_code": null,
+        "version": 2,
+        "change_type": "REPLACE_CHANGED",
+        "event_hash": "8d6f441cace23614",
+        "logical_start": 864,
+        "logical_end": 960
+      }
+    ],
+    "conclusion": "比对通过：全量重算与逐窗口增量累计在 SLI、累计消耗和剩余预算上一致"
+  },
+  "conclusion": "全部验收检查通过"
+}

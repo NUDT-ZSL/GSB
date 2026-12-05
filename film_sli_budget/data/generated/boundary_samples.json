@@ -1,0 +1,204 @@
+[
+  {
+    "sample_id": "S1_EXACT_BUDGET",
+    "title": "预算恰好耗尽",
+    "dataset": {
+      "dataset_id": "boundary-exact-budget",
+      "seed": 101,
+      "config": {
+        "seed": 101,
+        "time_unit": "frame_tick",
+        "window_size_frames": 50,
+        "slide_frames": 50,
+        "start_time": 0,
+        "horizon_time": 100,
+        "quota_failed_frames": 5,
+        "rollback_fail_rate": 0.1,
+        "pause_fail_rate": 0.08,
+        "budget_pause_remaining_ratio": 0.2,
+        "sli_target": 0.95
+      },
+      "batch_events": [
+        {
+          "batch_id": "B-EXACT-001",
+          "asset_id": "ASSET-001",
+          "frame_type": "clean_archive",
+          "frame_type_label": "干净拷贝",
+          "phase_id": "P_EXACT",
+          "logical_start": 0,
+          "logical_end": 100,
+          "total_frames": 100,
+          "success_frames": 95,
+          "failed_frames": 5,
+          "generator_note": ""
+        }
+      ],
+      "phase_events": [
+        {
+          "event_id": "PH-EXACT-001",
+          "logical_time": 0,
+          "action": "advance",
+          "phase_id": "P_EXACT",
+          "reason": "预算恰好耗尽边界样本"
+        }
+      ],
+      "future_batches": []
+    },
+    "expected": {
+      "final_remaining": 0,
+      "final_verdict": "PAUSE_OBSERVE",
+      "exhaustion_time": 100.0,
+      "window_failed": [
+        3,
+        2
+      ]
+    }
+  },
+  {
+    "sample_id": "S2_PHASE_SPIKE_ROLLBACK",
+    "title": "阶段边界失败率骤升",
+    "dataset": {
+      "dataset_id": "boundary-phase-spike",
+      "seed": 102,
+      "config": {
+        "seed": 102,
+        "time_unit": "frame_tick",
+        "window_size_frames": 60,
+        "slide_frames": 60,
+        "start_time": 0,
+        "horizon_time": 120,
+        "quota_failed_frames": 100,
+        "rollback_fail_rate": 0.15,
+        "pause_fail_rate": 0.08,
+        "budget_pause_remaining_ratio": 0.2,
+        "sli_target": 0.95
+      },
+      "batch_events": [
+        {
+          "batch_id": "B-SPIKE-LOW",
+          "asset_id": "ASSET-LOW",
+          "frame_type": "clean_archive",
+          "frame_type_label": "干净拷贝",
+          "phase_id": "P_BASE",
+          "logical_start": 0,
+          "logical_end": 60,
+          "total_frames": 60,
+          "success_frames": 58,
+          "failed_frames": 2,
+          "generator_note": ""
+        },
+        {
+          "batch_id": "B-SPIKE-HIGH",
+          "asset_id": "ASSET-HIGH",
+          "frame_type": "flicker_severe",
+          "frame_type_label": "强闪烁",
+          "phase_id": "P_SPIKE",
+          "logical_start": 60,
+          "logical_end": 90,
+          "total_frames": 30,
+          "success_frames": 22,
+          "failed_frames": 8,
+          "generator_note": ""
+        }
+      ],
+      "phase_events": [
+        {
+          "event_id": "PH-SPIKE-ADV",
+          "logical_time": 0,
+          "action": "advance",
+          "phase_id": "P_BASE",
+          "reason": "低失败率基线阶段"
+        },
+        {
+          "event_id": "PH-SPIKE-BOUNDARY",
+          "logical_time": 60,
+          "action": "advance",
+          "phase_id": "P_SPIKE",
+          "reason": "阶段边界与失败率骤升同时发生"
+        },
+        {
+          "event_id": "PH-SPIKE-ROLLBACK",
+          "logical_time": 120,
+          "action": "rollback",
+          "phase_id": "P_SPIKE",
+          "target_phase_id": "P_BASE",
+          "reason": "高闪烁批次触发回滚并停留在触发阶段"
+        }
+      ],
+      "future_batches": []
+    },
+    "expected": {
+      "trigger_phase_id": "P_SPIKE",
+      "verdict": "ROLLBACK",
+      "rollback_event_id": "PH-SPIKE-ROLLBACK",
+      "trigger_window_id": "W01",
+      "trigger_rate": 0.26666666666666666,
+      "remaining_at_rollback": 90
+    }
+  },
+  {
+    "sample_id": "S3_CROSS_TWO_BOUNDARIES",
+    "title": "批次跨越两个窗口边界",
+    "dataset": {
+      "dataset_id": "boundary-cross-two-windows",
+      "seed": 103,
+      "config": {
+        "seed": 103,
+        "time_unit": "frame_tick",
+        "window_size_frames": 60,
+        "slide_frames": 60,
+        "start_time": 0,
+        "horizon_time": 180,
+        "quota_failed_frames": 100,
+        "rollback_fail_rate": 0.3,
+        "pause_fail_rate": 0.25,
+        "budget_pause_remaining_ratio": 0.2,
+        "sli_target": 0.9
+      },
+      "batch_events": [
+        {
+          "batch_id": "B-CROSS-001",
+          "asset_id": "ASSET-001",
+          "frame_type": "grain_heavy",
+          "frame_type_label": "重颗粒",
+          "phase_id": "P_CROSS",
+          "logical_start": 40,
+          "logical_end": 160,
+          "total_frames": 120,
+          "success_frames": 96,
+          "failed_frames": 24,
+          "generator_note": ""
+        }
+      ],
+      "phase_events": [
+        {
+          "event_id": "PH-CROSS-001",
+          "logical_time": 0,
+          "action": "advance",
+          "phase_id": "P_CROSS",
+          "reason": "单批次跨越两个窗口边界"
+        }
+      ],
+      "future_batches": []
+    },
+    "expected": {
+      "segment_frames": [
+        20,
+        60,
+        40
+      ],
+      "segment_failed": [
+        4,
+        12,
+        8
+      ],
+      "window_ids": [
+        "W00",
+        "W01",
+        "W02"
+      ],
+      "verdict": "ADVANCE",
+      "adjacent_ok": true
+    }
+  }
+]

@@ -1,0 +1,275 @@
+====================================================================================================
+FILM REPAIR PIPELINE - SLI WINDOW / ERROR BUDGET / PHASE ADJUDICATION
+run_id=MAIN-FIXED-SEED-20261206  seed=20261206  dataset=film-repair-main-fixed-seed
+runtime=Python standard library only (sqlite3/json/random/dataclasses)
+sqlite_audit=/home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/audit/film_sli_audit.sqlite3
+ascii_audit_jsonl=/home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/reports/audit_records.ascii.jsonl
+generated_files=/home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/main_dataset.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/boundary_samples.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/config.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/batch_events.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/phase_events.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/future_batches.json, /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/data/generated/ground_truth.json
+====================================================================================================
+
+1. 批次事件装载、一致性校验与幂等版本
+----------------------------------------------------------------------------------------------------
+原始批次事件=23；当前有效批次=18；校验拒绝=5；有效阶段事件=6；阶段校验问题=1
+
++---------------------------+------------+------------+--------------------------------------------------------------+
+| business_code             | batch_id   | event_id   | message                                                      |
++---------------------------+------------+------------+--------------------------------------------------------------+
+| BATCH_FRAME_COUNT_INVALID | B-BAD-NEG  | -          | 总帧数、成功帧数、失败帧数都必须是非负整数；布尔值不视为整数 |
+| BATCH_FRAME_SUM_MISMATCH  | B-BAD-SUM  | -          | 成功 60 + 失败 30 = 90，不等于总帧数 100                     |
+| BATCH_FRAME_COUNT_INVALID | B-BAD-TYPE | -          | 总帧数、成功帧数、失败帧数都必须是非负整数；布尔值不视为整数 |
+| BATCH_ID_MISSING          | <missing>  | -          | 批次事件缺少非空 batch_id                                    |
+| PHASE_ACTION_INVALID      | -          | PH-BAD-001 | 阶段动作 'hold' 非法；只允许 advance/推进 或 rollback/回滚   |
++---------------------------+------------+------------+--------------------------------------------------------------+
+
++-----+---------------+--------+---------+-----------------+---------------------------+
+| src | batch_id      | load   | version | change          | business_code             |
++-----+---------------+--------+---------+-----------------+---------------------------+
+| 0   | B-CLEAN-001   | ACCEPT | 1       | INSERT          | -                         |
+| 1   | B-AGED-002    | ACCEPT | 1       | INSERT          | -                         |
+| 2   | B-CROSS-P0    | ACCEPT | 1       | INSERT          | -                         |
+| 3   | B-CLEAN-003   | ACCEPT | 1       | INSERT          | -                         |
+| 4   | B-GRAIN-005   | ACCEPT | 1       | INSERT          | -                         |
+| 5   | B-AGED-006    | ACCEPT | 1       | INSERT          | -                         |
+| 6   | B-AGED-007    | ACCEPT | 1       | INSERT          | -                         |
+| 7   | B-GRAIN-008   | ACCEPT | 1       | INSERT          | -                         |
+| 8   | B-FLICKER-009 | ACCEPT | 1       | INSERT          | -                         |
+| 9   | B-GRAIN-010   | ACCEPT | 1       | INSERT          | -                         |
+| 10  | B-GRAIN-011   | ACCEPT | 1       | INSERT          | -                         |
+| 11  | B-AGED-012    | ACCEPT | 1       | INSERT          | -                         |
+| 12  | B-CLEAN-013   | ACCEPT | 1       | INSERT          | -                         |
+| 13  | B-CLEAN-014   | ACCEPT | 1       | INSERT          | -                         |
+| 14  | B-AGED-015    | ACCEPT | 1       | INSERT          | -                         |
+| 15  | B-GRAIN-016   | ACCEPT | 1       | INSERT          | -                         |
+| 16  | B-FLICKER-017 | ACCEPT | 1       | INSERT          | -                         |
+| 17  | B-BAD-NEG     | REJECT | -       | REJECTED        | BATCH_FRAME_COUNT_INVALID |
+| 18  | B-BAD-SUM     | REJECT | -       | REJECTED        | BATCH_FRAME_SUM_MISMATCH  |
+| 19  | B-BAD-TYPE    | REJECT | -       | REJECTED        | BATCH_FRAME_COUNT_INVALID |
+| 20  | <missing>     | REJECT | -       | REJECTED        | BATCH_ID_MISSING          |
+| 21  | B-DUP-018     | ACCEPT | 1       | INSERT          | -                         |
+| 22  | B-DUP-018     | ACCEPT | 2       | REPLACE_CHANGED | -                         |
++-----+---------------+--------+---------+-----------------+---------------------------+
+
++---------------+------------------------+---------------+-------------+-------+---------+--------+---+---------+
+| batch_id      | frame_type             | phase         | interval    | total | success | failed | v | windows |
++---------------+------------------------+---------------+-------------+-------+---------+--------+---+---------+
+| B-CLEAN-001   | clean_archive/干净拷贝 | P0_SMOKE      | [0,96)      | 96    | 92      | 4      | 1 | 1       |
+| B-AGED-002    | aged_35mm/老化35mm     | P0_SMOKE      | [96,192)    | 96    | 86      | 10     | 1 | 1       |
+| B-CROSS-P0    | grain_heavy/重颗粒     | P0_SMOKE      | [160,224)   | 64    | 58      | 6      | 1 | 2       |
+| B-CLEAN-003   | clean_archive/干净拷贝 | P1_LIMITED    | [192,288)   | 96    | 92      | 4      | 1 | 1       |
+| B-GRAIN-005   | grain_heavy/重颗粒     | P1_LIMITED    | [288,384)   | 96    | 84      | 12     | 1 | 1       |
+| B-AGED-006    | aged_35mm/老化35mm     | P1_LIMITED    | [352,416)   | 64    | 56      | 8      | 1 | 2       |
+| B-AGED-007    | aged_35mm/老化35mm     | P2_GRAY       | [384,480)   | 96    | 86      | 10     | 1 | 1       |
+| B-GRAIN-008   | grain_heavy/重颗粒     | P2_GRAY       | [480,576)   | 96    | 78      | 18     | 1 | 1       |
+| B-FLICKER-009 | flicker_severe/强闪烁  | P2_GRAY       | [520,640)   | 120   | 72      | 48     | 1 | 2       |
+| B-GRAIN-010   | grain_heavy/重颗粒     | P2_GRAY       | [576,672)   | 96    | 72      | 24     | 1 | 1       |
+| B-GRAIN-011   | grain_heavy/重颗粒     | P1_LIMITED    | [672,768)   | 96    | 90      | 6      | 1 | 1       |
+| B-AGED-012    | aged_35mm/老化35mm     | P2_REMEDIATED | [768,864)   | 96    | 92      | 4      | 1 | 1       |
+| B-CLEAN-013   | clean_archive/干净拷贝 | P2_REMEDIATED | [816,864)   | 48    | 47      | 1      | 1 | 1       |
+| B-CLEAN-014   | clean_archive/干净拷贝 | P3_FULL       | [864,960)   | 96    | 95      | 1      | 1 | 1       |
+| B-DUP-018     | clean_archive/干净拷贝 | P3_FULL       | [864,960)   | 96    | 91      | 5      | 2 | 1       |
+| B-AGED-015    | aged_35mm/老化35mm     | P3_FULL       | [900,1056)  | 156   | 148     | 8      | 1 | 2       |
+| B-GRAIN-016   | grain_heavy/重颗粒     | P3_FULL       | [960,1056)  | 96    | 90      | 6      | 1 | 1       |
+| B-FLICKER-017 | flicker_severe/强闪烁  | P3_FULL       | [1000,1056) | 56    | 48      | 8      | 1 | 1       |
++---------------+------------------------+---------------+-------------+-------+---------+--------+---+---------+
+
+每条事件的可观测帧折算说明：
+- B-CLEAN-001 | clean_archive(干净拷贝) | P0_SMOKE | 逻辑区间[0,96) | 总96/成功92/失败4 | v1 | 折算: W00[0,96) 96帧/4失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-AGED-002 | aged_35mm(老化35mm) | P0_SMOKE | 逻辑区间[96,192) | 总96/成功86/失败10 | v1 | 折算: W01[96,192) 96帧/10失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-CROSS-P0 | grain_heavy(重颗粒) | P0_SMOKE | 逻辑区间[160,224) | 总64/成功58/失败6 | v1 | 折算: W01[160,192) 32帧/3失败; W02[192,224) 32帧/3失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-CLEAN-003 | clean_archive(干净拷贝) | P1_LIMITED | 逻辑区间[192,288) | 总96/成功92/失败4 | v1 | 折算: W02[192,288) 96帧/4失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-GRAIN-005 | grain_heavy(重颗粒) | P1_LIMITED | 逻辑区间[288,384) | 总96/成功84/失败12 | v1 | 折算: W03[288,384) 96帧/12失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-AGED-006 | aged_35mm(老化35mm) | P1_LIMITED | 逻辑区间[352,416) | 总64/成功56/失败8 | v1 | 折算: W03[352,384) 32帧/4失败; W04[384,416) 32帧/4失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-AGED-007 | aged_35mm(老化35mm) | P2_GRAY | 逻辑区间[384,480) | 总96/成功86/失败10 | v1 | 折算: W04[384,480) 96帧/10失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-GRAIN-008 | grain_heavy(重颗粒) | P2_GRAY | 逻辑区间[480,576) | 总96/成功78/失败18 | v1 | 折算: W05[480,576) 96帧/18失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-FLICKER-009 | flicker_severe(强闪烁) | P2_GRAY | 逻辑区间[520,640) | 总120/成功72/失败48 | v1 | 折算: W05[520,576) 56帧/22失败; W06[576,640) 64帧/26失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-GRAIN-010 | grain_heavy(重颗粒) | P2_GRAY | 逻辑区间[576,672) | 总96/成功72/失败24 | v1 | 折算: W06[576,672) 96帧/24失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-GRAIN-011 | grain_heavy(重颗粒) | P1_LIMITED | 逻辑区间[672,768) | 总96/成功90/失败6 | v1 | 折算: W07[672,768) 96帧/6失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-AGED-012 | aged_35mm(老化35mm) | P2_REMEDIATED | 逻辑区间[768,864) | 总96/成功92/失败4 | v1 | 折算: W08[768,864) 96帧/4失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-CLEAN-013 | clean_archive(干净拷贝) | P2_REMEDIATED | 逻辑区间[816,864) | 总48/成功47/失败1 | v1 | 折算: W08[816,864) 48帧/1失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-CLEAN-014 | clean_archive(干净拷贝) | P3_FULL | 逻辑区间[864,960) | 总96/成功95/失败1 | v1 | 折算: W09[864,960) 96帧/1失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-DUP-018 | clean_archive(干净拷贝) | P3_FULL | 逻辑区间[864,960) | 总96/成功91/失败5 | v2 | 折算: W09[864,960) 96帧/5失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-AGED-015 | aged_35mm(老化35mm) | P3_FULL | 逻辑区间[900,1056) | 总156/成功148/失败8 | v1 | 折算: W09[900,960) 60帧/3失败; W10[960,1056) 96帧/5失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-GRAIN-016 | grain_heavy(重颗粒) | P3_FULL | 逻辑区间[960,1056) | 总96/成功90/失败6 | v1 | 折算: W10[960,1056) 96帧/6失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+- B-FLICKER-017 | flicker_severe(强闪烁) | P3_FULL | 逻辑区间[1000,1056) | 总56/成功48/失败8 | v1 | 折算: W10[1000,1056) 56帧/8失败 | 方法=按帧时间半开区间切分+最大余数法分配失败帧
+
+2. 滚动 SLI 窗口与帧时间切分
+----------------------------------------------------------------------------------------------------
+window_size=96 frame_ticks；slide=96；range=[0,1152)；SLI=成功覆盖帧/采样覆盖帧；空窗口 SLI 标记 N/A。
+
++--------+-------------+---------+--------+---------+--------------+--------+--------------+
+| window | boundary    | covered | failed | success | failure_rate | SLI    | status       |
++--------+-------------+---------+--------+---------+--------------+--------+--------------+
+| W00    | [0,96)      | 96      | 4      | 92      | 4.17%        | 95.83% | OBSERVED     |
+| W01    | [96,192)    | 128     | 13     | 115     | 10.16%       | 89.84% | OBSERVED     |
+| W02    | [192,288)   | 128     | 7      | 121     | 5.47%        | 94.53% | OBSERVED     |
+| W03    | [288,384)   | 128     | 16     | 112     | 12.50%       | 87.50% | OBSERVED     |
+| W04    | [384,480)   | 128     | 14     | 114     | 10.94%       | 89.06% | OBSERVED     |
+| W05    | [480,576)   | 152     | 40     | 112     | 26.32%       | 73.68% | OBSERVED     |
+| W06    | [576,672)   | 160     | 50     | 110     | 31.25%       | 68.75% | OBSERVED     |
+| W07    | [672,768)   | 96      | 6      | 90      | 6.25%        | 93.75% | OBSERVED     |
+| W08    | [768,864)   | 144     | 5      | 139     | 3.47%        | 96.53% | OBSERVED     |
+| W09    | [864,960)   | 252     | 9      | 243     | 3.57%        | 96.43% | OBSERVED     |
+| W10    | [960,1056)  | 248     | 19     | 229     | 7.66%        | 92.34% | OBSERVED     |
+| W11    | [1056,1152) | 0       | 0      | 0       | N/A          | N/A    | EMPTY_WINDOW |
++--------+-------------+---------+--------+---------+--------------+--------+--------------+
+
+守恒：窗口覆盖总帧=1660，批次总帧=1660，批次覆盖一致=True；相邻窗口核对全部通过=True
++---------------+------------+---------------------+-------------------------+-----+
+| adjacent pair | union      | window coverage sum | batch interval observed | ok  |
++---------------+------------+---------------------+-------------------------+-----+
+| W00+W01       | [0,192)    | 224                 | 224                     | YES |
+| W01+W02       | [96,288)   | 256                 | 256                     | YES |
+| W02+W03       | [192,384)  | 256                 | 256                     | YES |
+| W03+W04       | [288,480)  | 256                 | 256                     | YES |
+| W04+W05       | [384,576)  | 280                 | 280                     | YES |
+| W05+W06       | [480,672)  | 312                 | 312                     | YES |
+| W06+W07       | [576,768)  | 256                 | 256                     | YES |
+| W07+W08       | [672,864)  | 240                 | 240                     | YES |
+| W08+W09       | [768,960)  | 396                 | 396                     | YES |
+| W09+W10       | [864,1056) | 500                 | 500                     | YES |
+| W10+W11       | [960,1152) | 248                 | 248                     | YES |
++---------------+------------+---------------------+-------------------------+-----+
+
+3. 错误预算账目与耗尽时刻外推
+----------------------------------------------------------------------------------------------------
+quota=220 failed frames；consumed=183；remaining=37；invariant_not_exceeded=True
+latest observed window=W10 rate=7.66%；current exhaustion_time=1634.95；status=PROJECTED_FROM_RECENT_FAILURE_RATE
+
++--------+------+-----------+------------+-----------+-------------+------------+--------------+--------------+------------------------------------+
+| window | end  | deduction | cumulative | remaining | window_rate | ref_window | extra_frames | exhaustion_t | projection_status                  |
++--------+------+-----------+------------+-----------+-------------+------------+--------------+--------------+------------------------------------+
+| W00    | 96   | 4         | 4          | 216       | 4.17%       | W00        | 5184.00      | 5280.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W01    | 192  | 13        | 17         | 203       | 10.16%      | W01        | 1998.77      | 2190.77      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W02    | 288  | 7         | 24         | 196       | 5.47%       | W02        | 3584.00      | 3872.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W03    | 384  | 16        | 40         | 180       | 12.50%      | W03        | 1440.00      | 1824.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W04    | 480  | 14        | 54         | 166       | 10.94%      | W04        | 1517.71      | 1997.71      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W05    | 576  | 40        | 94         | 126       | 26.32%      | W05        | 478.80       | 1054.80      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W06    | 672  | 50        | 144        | 76        | 31.25%      | W06        | 243.20       | 915.20       | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W07    | 768  | 6         | 150        | 70        | 6.25%       | W07        | 1120.00      | 1888.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W08    | 864  | 5         | 155        | 65        | 3.47%       | W08        | 1872.00      | 2736.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W09    | 960  | 9         | 164        | 56        | 3.57%       | W09        | 1568.00      | 2528.00      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W10    | 1056 | 19        | 183        | 37        | 7.66%       | W10        | 482.95       | 1538.95      | PROJECTED_FROM_RECENT_FAILURE_RATE |
+| W11    | 1152 | 0         | 183        | 37        | N/A         | W10        | 482.95       | 1634.95      | PROJECTED_FROM_RECENT_FAILURE_RATE |
++--------+------+-----------+------------+-----------+-------------+------------+--------------+--------------+------------------------------------+
+
+4. 发布阶段叠加与逐阶段裁决
+----------------------------------------------------------------------------------------------------
+阈值：rollback>=15.00%，pause>=8.00%，remaining ratio<=20.00%；回滚事件无条件优先。
+
++----------------------+---------------+------------+----------------------+-------------------------+----------------------------+-----------+-----------+------------------+-----------+
+| segment_id           | phase         | interval   | entry/rollback event | verdict                 | rule                       | threshold | trigger W | peak/latest rate | remaining |
++----------------------+---------------+------------+----------------------+-------------------------+----------------------------+-----------+-----------+------------------+-----------+
+| SEG-01-P0_SMOKE      | P0_SMOKE      | [0,192)    | PH-001 / -           | PAUSE_OBSERVE(暂停观察) | FAIL_RATE_PAUSE_THRESHOLD  | 0.0800    | W01       | 10.16% / 10.16%  | 203       |
+| SEG-02-P1_LIMITED    | P1_LIMITED    | [192,384)  | PH-002 / -           | PAUSE_OBSERVE(暂停观察) | FAIL_RATE_PAUSE_THRESHOLD  | 0.0800    | W03       | 12.50% / 12.50%  | 180       |
+| SEG-03-P2_GRAY       | P2_GRAY       | [384,672)  | PH-003 / PH-004      | ROLLBACK(回滚)          | EXPLICIT_ROLLBACK_PRIORITY | 0.1500    | W06       | 31.25% / 31.25%  | 76        |
+| SEG-04-P1_LIMITED    | P1_LIMITED    | [672,768)  | PH-004 / -           | ADVANCE(继续推进)       | WITHIN_THRESHOLDS          |           | -         | 6.25% / 6.25%    | 70        |
+| SEG-05-P2_REMEDIATED | P2_REMEDIATED | [768,864)  | PH-005 / -           | ADVANCE(继续推进)       | WITHIN_THRESHOLDS          |           | -         | 3.47% / 3.47%    | 65        |
+| SEG-06-P3_FULL       | P3_FULL       | [864,1152) | PH-006 / -           | PAUSE_OBSERVE(暂停观察) | BUDGET_RESERVE_LOW         | 0.2000    | W10       | 7.66% / 7.66%    | 37        |
++----------------------+---------------+------------+----------------------+-------------------------+----------------------------+-----------+-----------+------------------+-----------+
+
+* SEG-01-P0_SMOKE phase=P0_SMOKE => PAUSE_OBSERVE / 暂停观察；rule=FAIL_RATE_PAUSE_THRESHOLD；触发阈值=0.08；触发窗口=W01；当时剩余预算=203
+  - [BUDGET_SNAPSHOT] 阶段边界 t=192：累计消耗 17 失败帧，剩余预算 203
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 10.1562%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 10.1562%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 92.27%，暂停储备阈值 20.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD] 最近窗口失败帧比达到暂停阈值，触发窗口 W01
+  - 阶段消耗最多批次: B-AGED-002 / aged_35mm (老化35mm) = 10 失败帧
+
+* SEG-02-P1_LIMITED phase=P1_LIMITED => PAUSE_OBSERVE / 暂停观察；rule=FAIL_RATE_PAUSE_THRESHOLD；触发阈值=0.08；触发窗口=W03；当时剩余预算=180
+  - [BUDGET_SNAPSHOT] 阶段边界 t=384：累计消耗 40 失败帧，剩余预算 180
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 12.5000%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 12.5000%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 81.82%，暂停储备阈值 20.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD] 最近窗口失败帧比达到暂停阈值，触发窗口 W03
+  - 阶段消耗最多批次: B-GRAIN-005 / grain_heavy (重颗粒) = 12 失败帧
+
+* SEG-03-P2_GRAY phase=P2_GRAY => ROLLBACK / 回滚；rule=EXPLICIT_ROLLBACK_PRIORITY；触发阈值=0.15；触发窗口=W06；当时剩余预算=76
+  - [EXPLICIT_ROLLBACK_PRIORITY] 回滚事件 PH-004 @t=672 针对阶段 P2_GRAY，无条件优先于推进判定；原因：W6 强闪烁批次失败帧比突破回滚阈值
+  - [BUDGET_SNAPSHOT] 阶段边界 t=672：累计消耗 144 失败帧，剩余预算 76
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 31.2500%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 31.2500%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 34.55%，暂停储备阈值 20.00%
+  - 阶段消耗最多批次: B-FLICKER-009 / flicker_severe (强闪烁) = 48 失败帧
+
+* SEG-04-P1_LIMITED phase=P1_LIMITED => ADVANCE / 继续推进；rule=WITHIN_THRESHOLDS；触发阈值=None；触发窗口=-；当时剩余预算=70
+  - [BUDGET_SNAPSHOT] 阶段边界 t=768：累计消耗 150 失败帧，剩余预算 70
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 6.2500%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 6.2500%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 31.82%，暂停储备阈值 20.00%
+  - [WITHIN_THRESHOLDS] 失败帧比与剩余预算均在继续推进区间
+  - 阶段消耗最多批次: B-GRAIN-011 / grain_heavy (重颗粒) = 6 失败帧
+
+* SEG-05-P2_REMEDIATED phase=P2_REMEDIATED => ADVANCE / 继续推进；rule=WITHIN_THRESHOLDS；触发阈值=None；触发窗口=-；当时剩余预算=65
+  - [BUDGET_SNAPSHOT] 阶段边界 t=864：累计消耗 155 失败帧，剩余预算 65
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 3.4722%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 3.4722%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 29.55%，暂停储备阈值 20.00%
+  - [WITHIN_THRESHOLDS] 失败帧比与剩余预算均在继续推进区间
+  - 阶段消耗最多批次: B-AGED-012 / aged_35mm (老化35mm) = 4 失败帧
+
+* SEG-06-P3_FULL phase=P3_FULL => PAUSE_OBSERVE / 暂停观察；rule=BUDGET_RESERVE_LOW；触发阈值=0.2；触发窗口=W10；当时剩余预算=37
+  - [BUDGET_SNAPSHOT] 阶段边界 t=1152：累计消耗 183 失败帧，剩余预算 37
+  - [FAIL_RATE_ROLLBACK_THRESHOLD_CHECK] 阶段峰值失败帧比 7.6613%，回滚阈值 15.00%
+  - [FAIL_RATE_PAUSE_THRESHOLD_CHECK] 阶段最新失败帧比 7.6613%，暂停阈值 8.00%
+  - [BUDGET_RESERVE_CHECK] 剩余预算占比 16.82%，暂停储备阈值 20.00%
+  - [BUDGET_RESERVE_LOW] 剩余预算储备比例过低，暂停观察并触发再分配
+  - 阶段消耗最多批次: B-AGED-015 / aged_35mm (老化35mm) = 8 失败帧
+
+5. 阶段裁决后的预算再分配
+----------------------------------------------------------------------------------------------------
+守恒账目: 183 consumed + 37 allocated = 220 quota；conservation_ok=True；帧型率单调倾斜=True
+
++------------+---------------+------------------------+------------------+-----------+--------+-------+-----------+--------------+------------------------------------------+
+| allocation | batch_id      | frame_type             | remaining_frames | hist_rate | weight | raw   | allocated | budget/frame | note                                     |
++------------+---------------+------------------------+------------------+-----------+--------+-------+-----------+--------------+------------------------------------------+
+| ALLOC-001  | F-CLEAN-001   | clean_archive/干净拷贝 | 480              | 3.47%     | 16.667 | 3.45  | 3         | 0.00625      | 低失败率素材，按历史分布获得较少预算倾斜 |
+| ALLOC-002  | F-AGED-002    | aged_35mm/老化35mm     | 360              | 7.87%     | 28.346 | 5.87  | 6         | 0.01667      | 老化素材，保留中等预算                   |
+| ALLOC-003  | F-GRAIN-003   | grain_heavy/重颗粒     | 240              | 13.24%    | 31.765 | 6.58  | 7         | 0.02917      | 重颗粒素材，提高预算权重                 |
+| ALLOC-004  | F-FLICKER-004 | flicker_severe/强闪烁  | 180              | 31.82%    | 57.273 | 11.87 | 12        | 0.06667      | 强闪烁素材，最高历史失败比与最高预算权重 |
+| ALLOC-005  | F-GRAIN-005   | grain_heavy/重颗粒     | 120              | 13.24%    | 15.882 | 3.29  | 3         | 0.02500      | 重颗粒补投批次                           |
+| ALLOC-006  | F-FLICKER-006 | flicker_severe/强闪烁  | 90               | 31.82%    | 28.636 | 5.93  | 6         | 0.06667      | 强闪烁小批量验证                         |
++------------+---------------+------------------------+------------------+-----------+--------+-------+-----------+--------------+------------------------------------------+
+
++----------------+----------+-----------------+-----------------+----------------+
+| frame_type     | label    | historical_rate | allocated_total | future_batches |
++----------------+----------+-----------------+-----------------+----------------+
+| clean_archive  | 干净拷贝 | 3.47%           | 3               | 1              |
+| aged_35mm      | 老化35mm | 7.87%           | 6               | 1              |
+| grain_heavy    | 重颗粒   | 13.24%          | 10              | 2              |
+| flicker_severe | 强闪烁   | 31.82%          | 18              | 2              |
++----------------+----------+-----------------+-----------------+----------------+
+
+6. 人工边界样本与真值验收
+----------------------------------------------------------------------------------------------------
+[PASS] S1_EXACT_BUDGET 预算恰好耗尽 - 边界校验通过：预算恰好耗尽时裁决为暂停观察，未误判回滚；耗尽时刻稳定落在最后窗口边界
+[PASS] S2_PHASE_SPIKE_ROLLBACK 阶段边界失败率骤升 - 边界校验通过：阶段边界骤升触发回滚，回滚裁决绑定在 P_SPIKE 触发阶段且优先于推进判定
+[PASS] S3_CROSS_TWO_BOUNDARIES 批次跨越两个窗口边界 - 边界校验通过：单批次在 t=60 与 t=120 两处边界被精确切分为 20/60/40 帧、4/12/8 失败帧
+[PASS] S4_ZERO_RATE_PROJECTION 零失败率不外推耗尽时刻 - 边界校验通过：最近窗口失败帧比为零时不给出耗尽时刻并标记状态
+[PASS] GROUND_TRUTH - 真值复算通过：生成器内嵌失败帧真值与窗口 SLI、逐窗口消耗和剩余预算完全一致 (windows=12, frame_batches=18)
+ACCEPTANCE_OVERALL=PASS
+
+7. 全量重算 vs 逐窗口增量累计
+----------------------------------------------------------------------------------------------------
+passed=True；compared_windows=12；compared_batch_window_rows=22；diff_count=0；material_diff_count=0；phase_order=PHASE_EVENT_ORDER_SORTED_BY_LOGICAL_TIME；duplicate_replacements=1
+结论：比对通过：全量重算与逐窗口增量累计在 SLI、累计消耗和剩余预算上一致
+
+8. SQLite 审计回看：回滚阶段消耗最多批次与帧型
+----------------------------------------------------------------------------------------------------
++--------------------------+---------+----------------+----------------+---------------+-----------------------+----------------------+-------------------+
+| run                      | phase   | segment        | rollback_event | batch         | frame_type            | consumed_fail_frames | attributed_frames |
++--------------------------+---------+----------------+----------------+---------------+-----------------------+----------------------+-------------------+
+| MAIN-FIXED-SEED-20261206 | P2_GRAY | SEG-03-P2_GRAY | PH-004         | B-FLICKER-009 | flicker_severe/强闪烁 | 48                   | 120               |
+| MAIN-FIXED-SEED-20261206 | P2_GRAY | SEG-03-P2_GRAY | PH-004         | B-GRAIN-010   | grain_heavy/重颗粒    | 24                   | 96                |
+| MAIN-FIXED-SEED-20261206 | P2_GRAY | SEG-03-P2_GRAY | PH-004         | B-GRAIN-008   | grain_heavy/重颗粒    | 18                   | 96                |
+| MAIN-FIXED-SEED-20261206 | P2_GRAY | SEG-03-P2_GRAY | PH-004         | B-AGED-007    | aged_35mm/老化35mm    | 10                   | 96                |
++--------------------------+---------+----------------+----------------+---------------+-----------------------+----------------------+-------------------+
+
+AUDIT_TRAIL_NOTE: SQLite tables store readable UTF-8 JSON and ASCII-escaped payloads;
+the accompanying .ascii.jsonl file contains ensure_ascii=True audit records.
+====================================================================================================
+
+
+[OK] report written: /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/reports/pipeline_report.txt
+[OK] sqlite audit written: /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/audit/film_sli_audit.sqlite3
+[OK] ascii audit jsonl written: /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/reports/audit_records.ascii.jsonl
+[OK] acceptance json written: /home/liang/feedback/uid42a8691e-default-1006/film_sli_budget/reports/acceptance_report.json
