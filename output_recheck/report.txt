@@ -1,0 +1,54 @@
+========================================================================
+渡轮验票 B+Tree 离线索引内核 — 运行报告
+========================================================================
+固定种子: 20261207    状态: COMPLETED
+配置: {"leaf_capacity": 6, "internal_capacity": 4, "fill_factor": 0.5, "leaf_min_keys": 3, "internal_min_keys": 2, "id_prefix": "P"}
+
+[1] 输入解析与错误清单
+  物理行 182 / 接受 176 / 错误 6
+  错误码分布: {"DUPLICATE_SERIAL": 2, "MISSING_VOYAGE": 2, "DUPLICATE_KEY": 2}
+  - 行 25 DUPLICATE_SERIAL: 验票流水号 'F000065' 重复：首次出现于第 2 行
+  - 行 66 DUPLICATE_SERIAL: 验票流水号 'F000074' 重复：首次出现于第 47 行
+  - 行 99 MISSING_VOYAGE: 第 99 行缺少船次编号 voyage_id
+  - 行 132 MISSING_VOYAGE: 第 132 行缺少船次编号 voyage_id
+  - 行 155 DUPLICATE_KEY: 键 ('V01', 202612070641) 重复：首次出现于第 141 行
+  - 行 178 DUPLICATE_KEY: 键 ('V03', 202612070838) 重复：首次出现于第 78 行
+
+[2] 操作与结构变更
+  执行操作 247 个；脚本步骤 71/71
+  树高 4，存活页 60，叶页 43，键数 166
+  分裂计数 split=60 borrow=11 merge=4 root_collapse=0
+  结构事件分布: {"leaf_split": 46, "root_split": 3, "promotion_attach": 57, "internal_split": 14, "leaf_borrow": 10, "leaf_merge": 4, "internal_borrow": 1}
+
+[3] 逐操作结构校验
+  全部操作校验通过: True
+
+[4] 独立参考 B+Tree 逐操作比对
+  全部操作结构/查询一致: True
+
+[5] 范围查询路径摘要
+  op 235 V01 [202612070542,202612071000] hits=26 start=P0001 end=P0029 pages=P0001,P0046,P0034,P0017,P0053,P0010,P0063,P0029 ref_equal=True
+  op 236 V01 [202612070659,202612070704] hits=3 start=P0017 end=P0053 pages=P0017,P0053 ref_equal=True
+  op 237 V02 [202612070609,202612071135] hits=25 start=P0029 end=P0059 pages=P0029,P0044,P0037,P0007,P0039,P0024,P0059 ref_equal=True
+  op 238 V02 [202612070819,202612070842] hits=3 start=P0007 end=P0007 pages=P0007 ref_equal=True
+  op 239 V03 [202612070718,202612071315] hits=29 start=P0059 end=P0060 pages=P0059,P0049,P0013,P0005,P0028,P0015,P0031,P0060 ref_equal=True
+  op 240 V03 [202612070849,202612070856] hits=3 start=P0005 end=P0028 pages=P0005,P0028 ref_equal=True
+  op 241 V04 [202612070817,202612071431] hits=29 start=P0060 end=P0062 pages=P0060,P0018,P0052,P0004,P0050,P0038,P0016,P0022,P0040,P0062 ref_equal=True
+  op 242 V04 [202612071015,202612071018] hits=3 start=P0038 end=P0016 pages=P0038,P0016 ref_equal=True
+  op 243 V05 [202612071214,202612071812] hits=30 start=P0062 end=P0064 pages=P0062,P0002,P0019,P0057,P0012,P0006,P0042,P0064 ref_equal=True
+  op 244 V05 [202612071354,202612071401] hits=3 start=P0057 end=P0012 pages=P0057,P0012 ref_equal=True
+  op 245 V06 [202612071605,202612072328] hits=27 start=P0064 end=P0058 pages=P0064,P0033,P0011,P0041,P0030,P0020,P0058 ref_equal=True
+  op 246 V06 [202612071903,202612071908] hits=3 start=P0041 end=P0030 pages=P0041,P0030 ref_equal=True
+  op 247 V03 [202612070855,202612070855] hits=1 start=P0028 end=P0028 pages=P0028 ref_equal=True
+
+[6] 产物
+  output/error_report.json
+  output/operation_trace.jsonl
+  output/tree_snapshots.json
+  output/structural_events.json
+  output/validation_report.json
+  output/reference_comparison.json
+  output/run_summary.json
+  output/tree_structure_final.txt
+  output/ticket_library.db
+========================================================================

@@ -1,0 +1,95 @@
+{
+  "case_id": "cross_page_range_query",
+  "title": "人工构造跨页时间范围查询样本：复合键定位起始叶页并沿叶链扫描",
+  "description": "cap=4/ff=0.5，按序插入 V07 时刻 10..100（步长 10）形成叶页 Q0001[10,20,30]、Q0002[40,50,60]、Q0004[70,80,90,100]，根 Q0003 分隔键 [40,70]。覆盖宽范围跨 3 页、等值点查命中提升分隔键所在右页、窄范围跨相邻页、空区间与全量扫描。",
+  "config": {
+    "leaf_capacity": 4,
+    "internal_capacity": 4,
+    "fill_factor": 0.5,
+    "id_prefix": "Q"
+  },
+  "steps": [
+    {"op": "insert", "key": ["V07", 10], "serial": "Q01"},
+    {"op": "insert", "key": ["V07", 20], "serial": "Q02"},
+    {"op": "insert", "key": ["V07", 30], "serial": "Q03"},
+    {"op": "insert", "key": ["V07", 40], "serial": "Q04"},
+    {"op": "insert", "key": ["V07", 50], "serial": "Q05"},
+    {"op": "insert", "key": ["V07", 60], "serial": "Q06"},
+    {"op": "insert", "key": ["V07", 70], "serial": "Q07"},
+    {"op": "insert", "key": ["V07", 80], "serial": "Q08"},
+    {"op": "insert", "key": ["V07", 90], "serial": "Q09"},
+    {"op": "insert", "key": ["V07", 100], "serial": "Q10",
+     "expect": {"height": 2, "root": "Q0003", "leaf_pages": [
+       [["V07", 10], ["V07", 20], ["V07", 30]],
+       [["V07", 40], ["V07", 50], ["V07", 60]],
+       [["V07", 70], ["V07", 80], ["V07", 90], ["V07", 100]]
+     ]}},
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 35,
+      "time_to": 85,
+      "expect": {
+        "expect_hit_serials": ["Q04", "Q05", "Q06", "Q07", "Q08"],
+        "expect_hit_keys": [["V07", 40], ["V07", 50], ["V07", 60], ["V07", 70], ["V07", 80]],
+        "expect_start_leaf": "Q0001",
+        "expect_end_leaf": "Q0004",
+        "expect_visit_sequence": ["Q0001", "Q0002", "Q0004"],
+        "expect_min_visited_pages": 3
+      }
+    },
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 40,
+      "time_to": 40,
+      "expect": {
+        "expect_hit_serials": ["Q04"],
+        "expect_start_leaf": "Q0002",
+        "expect_end_leaf": "Q0002",
+        "expect_visit_sequence": ["Q0002"]
+      }
+    },
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 55,
+      "time_to": 75,
+      "expect": {
+        "expect_hit_serials": ["Q06", "Q07"],
+        "expect_start_leaf": "Q0002",
+        "expect_end_leaf": "Q0004",
+        "expect_visit_sequence": ["Q0002", "Q0004"]
+      }
+    },
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 45,
+      "time_to": 45,
+      "expect": {
+        "expect_hit_serials": [],
+        "expect_start_leaf": "Q0002",
+        "expect_end_leaf": "Q0002",
+        "expect_visit_sequence": ["Q0002"],
+        "expect_stop_reason": "key_gt_end_boundary"
+      }
+    },
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 10,
+      "time_to": 100,
+      "expect": {
+        "expect_hit_serials": ["Q01", "Q02", "Q03", "Q04", "Q05", "Q06", "Q07", "Q08", "Q09", "Q10"],
+        "expect_visit_sequence": ["Q0001", "Q0002", "Q0004"]
+      }
+    }
+  ],
+  "expect": {
+    "must_include_events": ["leaf_split", "root_split"],
+    "min_event_counts": {"leaf_split": 2, "root_split": 1},
+    "final_height": 2,
+    "final_key_count": 10
+  }
+}

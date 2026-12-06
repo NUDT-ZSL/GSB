@@ -1,0 +1,68 @@
+{
+  "case_id": "precise_borrow_merge_collapse",
+  "title": "人工构造低填充样本：左兄弟借用、优先左合并与根塌缩的精确分支核对",
+  "description": "cap=4/ff=0.5 下插入 V09 时刻 1..6 形成 T0001[1,2,3] 与 T0002[4,5,6]、根 T0003[4]。依次撤回 4、5、6：删 5 时 T0002 仅余 6 触发向左兄弟 T0001 借用键 3 并回写父分隔键 4->3；删 6 后 T0002 仅余 3 且 T0001 只有 2 键不可借，与左兄弟合并，根仅剩一个子页而塌缩为叶根 T0001，树高 2->1。",
+  "config": {
+    "leaf_capacity": 4,
+    "internal_capacity": 4,
+    "fill_factor": 0.5,
+    "id_prefix": "B"
+  },
+  "steps": [
+    {"op": "insert", "key": ["V09", 1], "serial": "B01"},
+    {"op": "insert", "key": ["V09", 2], "serial": "B02"},
+    {"op": "insert", "key": ["V09", 3], "serial": "B03"},
+    {"op": "insert", "key": ["V09", 4], "serial": "B04"},
+    {"op": "insert", "key": ["V09", 5], "serial": "B05"},
+    {"op": "insert", "key": ["V09", 6], "serial": "B06",
+     "expect": {"height": 2, "root": "B0003", "leaf_pages": [
+       [["V09", 1], ["V09", 2], ["V09", 3]],
+       [["V09", 4], ["V09", 5], ["V09", 6]]
+     ]}},
+    {"op": "delete", "key": ["V09", 4], "serial": "B04",
+     "expect": {"height": 2, "root": "B0003"}},
+    {"op": "delete", "key": ["V09", 5], "serial": "B05",
+     "expect": {"event_types": ["leaf_borrow"], "height": 2}},
+    {"op": "delete", "key": ["V09", 6], "serial": "B06",
+     "expect": {"event_types": ["leaf_merge", "root_collapse"], "height": 1, "root": "B0001",
+       "leaf_pages": [[["V09", 1], ["V09", 2], ["V09", 3]]]}},
+    {"op": "query", "voyage": "V09", "time_from": 1, "time_to": 6,
+     "expect": {
+       "expect_hit_serials": ["B01", "B02", "B03"],
+       "expect_visit_sequence": ["B0001"],
+       "expect_start_leaf": "B0001",
+       "expect_end_leaf": "B0001"
+     }}
+  ],
+  "expect": {
+    "must_include_events": ["leaf_split", "root_split", "leaf_borrow", "leaf_merge", "root_collapse"],
+    "event_assertions": [
+      {
+        "event": "leaf_borrow",
+        "direction": "left_sibling",
+        "page_id": "B0002",
+        "donor_page": "B0001",
+        "parent_page": "B0003",
+        "moved_key": ["V09", 3],
+        "moved_serial": "B03",
+        "parent_separator_change": {"index": 0, "before": ["V09", 4], "after": ["V09", 3]}
+      },
+      {
+        "event": "leaf_merge",
+        "direction": "merge_current_into_left",
+        "survivor_page": "B0001",
+        "removed_page": "B0002",
+        "parent_page": "B0003",
+        "merged_key_set": [["V09", 1], ["V09", 2], ["V09", 3]]
+      },
+      {
+        "event": "root_collapse",
+        "old_root_page": "B0003",
+        "new_root_page": "B0001",
+        "height_after": 1
+      }
+    ],
+    "final_height": 1,
+    "final_key_count": 3
+  }
+}

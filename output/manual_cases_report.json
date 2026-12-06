@@ -1,0 +1,4621 @@
+{
+  "suite": "manual_branch_samples",
+  "case_count": 4,
+  "all_passed": true,
+  "cases": [
+    {
+      "case_id": "precise_borrow_merge_collapse",
+      "title": "人工构造低填充样本：左兄弟借用、优先左合并与根塌缩的精确分支核对",
+      "passed": true,
+      "messages": [],
+      "event_counts": {
+        "leaf_split": 1,
+        "root_split": 1,
+        "leaf_borrow": 1,
+        "leaf_merge": 1,
+        "root_collapse": 1
+      },
+      "event_count": 5,
+      "final_height": 1,
+      "final_root": "B0001",
+      "final_key_count": 3,
+      "final_leaf_chain": [
+        "B0001"
+      ],
+      "events": [
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "B0001",
+          "right_page_id": "B0002",
+          "parent_page": null,
+          "is_root": true,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 B0001 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "B0001",
+            "left_keys": [
+              [
+                "V09",
+                1
+              ],
+              [
+                "V09",
+                2
+              ],
+              [
+                "V09",
+                3
+              ]
+            ],
+            "right_page": "B0002",
+            "right_keys": [
+              [
+                "V09",
+                4
+              ],
+              [
+                "V09",
+                5
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "B0001": [
+              [
+                "V09",
+                1
+              ],
+              [
+                "V09",
+                2
+              ],
+              [
+                "V09",
+                3
+              ]
+            ],
+            "B0002": [
+              [
+                "V09",
+                4
+              ],
+              [
+                "V09",
+                5
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V09",
+            4
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "B0001",
+              "B0002"
+            ]
+          }
+        },
+        {
+          "event": "root_split",
+          "op": "insert",
+          "new_root_page": "B0003",
+          "old_root_page": "B0001",
+          "promoted_key": [
+            "V09",
+            4
+          ],
+          "height_after": 2,
+          "trigger": "根节点溢出分裂后新建根并升高树高度"
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "left_sibling",
+          "page_id": "B0002",
+          "donor_page": "B0001",
+          "parent_page": "B0003",
+          "trigger": "叶页 B0002 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V09",
+            3
+          ],
+          "moved_serial": "B03",
+          "donor_keys_after": [
+            [
+              "V09",
+              1
+            ],
+            [
+              "V09",
+              2
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V09",
+              3
+            ],
+            [
+              "V09",
+              6
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V09",
+              4
+            ],
+            "after": [
+              "V09",
+              3
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_current_into_left",
+          "survivor_page": "B0001",
+          "removed_page": "B0002",
+          "parent_page": "B0003",
+          "trigger": "叶页 B0002 与左右兄弟均无可借键（阈值 2），与左兄弟 B0001 合并",
+          "absorbed_key_set": [
+            [
+              "V09",
+              3
+            ]
+          ],
+          "absorbed_serials": [
+            "B03"
+          ],
+          "merged_key_set": [
+            [
+              "V09",
+              1
+            ],
+            [
+              "V09",
+              2
+            ],
+            [
+              "V09",
+              3
+            ]
+          ],
+          "removed_parent_separator": [
+            "V09",
+            3
+          ],
+          "parent_keys_after": [],
+          "parent_children_after": [
+            "B0001"
+          ],
+          "leaf_chain_after": [
+            "B0001"
+          ]
+        },
+        {
+          "event": "root_collapse",
+          "op": "delete",
+          "old_root_page": "B0003",
+          "new_root_page": "B0001",
+          "height_before": 2,
+          "height_after": 1,
+          "trigger": "根内部页合并后只剩一个子页，塌缩根以回收页面并降低树高"
+        }
+      ]
+    },
+    {
+      "case_id": "cross_page_range_query",
+      "title": "人工构造跨页时间范围查询样本：复合键定位起始叶页并沿叶链扫描",
+      "passed": true,
+      "messages": [],
+      "event_counts": {
+        "leaf_split": 2,
+        "root_split": 1,
+        "promotion_attach": 1
+      },
+      "event_count": 4,
+      "final_height": 2,
+      "final_root": "Q0003",
+      "final_key_count": 10,
+      "final_leaf_chain": [
+        "Q0001",
+        "Q0002",
+        "Q0004"
+      ],
+      "events": [
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "Q0001",
+          "right_page_id": "Q0002",
+          "parent_page": null,
+          "is_root": true,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 Q0001 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "Q0001",
+            "left_keys": [
+              [
+                "V07",
+                10
+              ],
+              [
+                "V07",
+                20
+              ],
+              [
+                "V07",
+                30
+              ]
+            ],
+            "right_page": "Q0002",
+            "right_keys": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "Q0001": [
+              [
+                "V07",
+                10
+              ],
+              [
+                "V07",
+                20
+              ],
+              [
+                "V07",
+                30
+              ]
+            ],
+            "Q0002": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V07",
+            40
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "Q0001",
+              "Q0002"
+            ]
+          }
+        },
+        {
+          "event": "root_split",
+          "op": "insert",
+          "new_root_page": "Q0003",
+          "old_root_page": "Q0001",
+          "promoted_key": [
+            "V07",
+            40
+          ],
+          "height_after": 2,
+          "trigger": "根节点溢出分裂后新建根并升高树高度"
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "Q0002",
+          "right_page_id": "Q0004",
+          "parent_page": "Q0003",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 Q0002 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "Q0002",
+            "left_keys": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ],
+              [
+                "V07",
+                60
+              ]
+            ],
+            "right_page": "Q0004",
+            "right_keys": [
+              [
+                "V07",
+                70
+              ],
+              [
+                "V07",
+                80
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "Q0002": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ],
+              [
+                "V07",
+                60
+              ]
+            ],
+            "Q0004": [
+              [
+                "V07",
+                70
+              ],
+              [
+                "V07",
+                80
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V07",
+            70
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "Q0002",
+              "Q0004"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "Q0003",
+          "inserted_key": [
+            "V07",
+            70
+          ],
+          "inserted_child_page": "Q0004",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V07",
+              40
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V07",
+              40
+            ],
+            [
+              "V07",
+              70
+            ]
+          ],
+          "parent_children_before": [
+            "Q0001",
+            "Q0002"
+          ],
+          "parent_children_after": [
+            "Q0001",
+            "Q0002",
+            "Q0004"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "low_fill_merge_cascade",
+      "title": "人工构造低填充样本：对称满页树逐键撤回触发借用、叶合并、内部级联合并与根塌缩",
+      "passed": true,
+      "messages": [],
+      "event_counts": {
+        "leaf_split": 15,
+        "root_split": 2,
+        "promotion_attach": 16,
+        "internal_split": 3,
+        "leaf_borrow": 15,
+        "leaf_merge": 15,
+        "internal_borrow": 3,
+        "internal_merge": 3,
+        "root_collapse": 2
+      },
+      "event_count": 74,
+      "final_height": 1,
+      "final_root": "L0001",
+      "final_key_count": 0,
+      "final_leaf_chain": [
+        "L0001"
+      ],
+      "events": [
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0001",
+          "right_page_id": "L0002",
+          "parent_page": null,
+          "is_root": true,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0001 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0001",
+            "left_keys": [
+              [
+                "V08",
+                1
+              ],
+              [
+                "V08",
+                2
+              ],
+              [
+                "V08",
+                3
+              ]
+            ],
+            "right_page": "L0002",
+            "right_keys": [
+              [
+                "V08",
+                4
+              ],
+              [
+                "V08",
+                5
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0001": [
+              [
+                "V08",
+                1
+              ],
+              [
+                "V08",
+                2
+              ],
+              [
+                "V08",
+                3
+              ]
+            ],
+            "L0002": [
+              [
+                "V08",
+                4
+              ],
+              [
+                "V08",
+                5
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            4
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0001",
+              "L0002"
+            ]
+          }
+        },
+        {
+          "event": "root_split",
+          "op": "insert",
+          "new_root_page": "L0003",
+          "old_root_page": "L0001",
+          "promoted_key": [
+            "V08",
+            4
+          ],
+          "height_after": 2,
+          "trigger": "根节点溢出分裂后新建根并升高树高度"
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0002",
+          "right_page_id": "L0004",
+          "parent_page": "L0003",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0002 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0002",
+            "left_keys": [
+              [
+                "V08",
+                4
+              ],
+              [
+                "V08",
+                5
+              ],
+              [
+                "V08",
+                6
+              ]
+            ],
+            "right_page": "L0004",
+            "right_keys": [
+              [
+                "V08",
+                7
+              ],
+              [
+                "V08",
+                8
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0002": [
+              [
+                "V08",
+                4
+              ],
+              [
+                "V08",
+                5
+              ],
+              [
+                "V08",
+                6
+              ]
+            ],
+            "L0004": [
+              [
+                "V08",
+                7
+              ],
+              [
+                "V08",
+                8
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            7
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0002",
+              "L0004"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0003",
+          "inserted_key": [
+            "V08",
+            7
+          ],
+          "inserted_child_page": "L0004",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V08",
+              4
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ]
+          ],
+          "parent_children_before": [
+            "L0001",
+            "L0002"
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0002",
+            "L0004"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0004",
+          "right_page_id": "L0005",
+          "parent_page": "L0003",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0004 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0004",
+            "left_keys": [
+              [
+                "V08",
+                7
+              ],
+              [
+                "V08",
+                8
+              ],
+              [
+                "V08",
+                9
+              ]
+            ],
+            "right_page": "L0005",
+            "right_keys": [
+              [
+                "V08",
+                10
+              ],
+              [
+                "V08",
+                11
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0004": [
+              [
+                "V08",
+                7
+              ],
+              [
+                "V08",
+                8
+              ],
+              [
+                "V08",
+                9
+              ]
+            ],
+            "L0005": [
+              [
+                "V08",
+                10
+              ],
+              [
+                "V08",
+                11
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            10
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0004",
+              "L0005"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0003",
+          "inserted_key": [
+            "V08",
+            10
+          ],
+          "inserted_child_page": "L0005",
+          "child_index": 2,
+          "parent_keys_before": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ]
+          ],
+          "parent_children_before": [
+            "L0001",
+            "L0002",
+            "L0004"
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0002",
+            "L0004",
+            "L0005"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0005",
+          "right_page_id": "L0006",
+          "parent_page": "L0003",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0005 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0005",
+            "left_keys": [
+              [
+                "V08",
+                10
+              ],
+              [
+                "V08",
+                11
+              ],
+              [
+                "V08",
+                12
+              ]
+            ],
+            "right_page": "L0006",
+            "right_keys": [
+              [
+                "V08",
+                13
+              ],
+              [
+                "V08",
+                14
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0005": [
+              [
+                "V08",
+                10
+              ],
+              [
+                "V08",
+                11
+              ],
+              [
+                "V08",
+                12
+              ]
+            ],
+            "L0006": [
+              [
+                "V08",
+                13
+              ],
+              [
+                "V08",
+                14
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            13
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0005",
+              "L0006"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0003",
+          "inserted_key": [
+            "V08",
+            13
+          ],
+          "inserted_child_page": "L0006",
+          "child_index": 3,
+          "parent_keys_before": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ],
+            [
+              "V08",
+              13
+            ]
+          ],
+          "parent_children_before": [
+            "L0001",
+            "L0002",
+            "L0004",
+            "L0005"
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0002",
+            "L0004",
+            "L0005",
+            "L0006"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0006",
+          "right_page_id": "L0007",
+          "parent_page": "L0003",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0006 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0006",
+            "left_keys": [
+              [
+                "V08",
+                13
+              ],
+              [
+                "V08",
+                14
+              ],
+              [
+                "V08",
+                15
+              ]
+            ],
+            "right_page": "L0007",
+            "right_keys": [
+              [
+                "V08",
+                16
+              ],
+              [
+                "V08",
+                17
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0006": [
+              [
+                "V08",
+                13
+              ],
+              [
+                "V08",
+                14
+              ],
+              [
+                "V08",
+                15
+              ]
+            ],
+            "L0007": [
+              [
+                "V08",
+                16
+              ],
+              [
+                "V08",
+                17
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            16
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0006",
+              "L0007"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0003",
+          "inserted_key": [
+            "V08",
+            16
+          ],
+          "inserted_child_page": "L0007",
+          "child_index": 4,
+          "parent_keys_before": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ],
+            [
+              "V08",
+              13
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ],
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              16
+            ]
+          ],
+          "parent_children_before": [
+            "L0001",
+            "L0002",
+            "L0004",
+            "L0005",
+            "L0006"
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0002",
+            "L0004",
+            "L0005",
+            "L0006",
+            "L0007"
+          ]
+        },
+        {
+          "event": "internal_split",
+          "op": "insert",
+          "page_id": "L0003",
+          "right_page_id": "L0008",
+          "parent_page": null,
+          "is_root": true,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "内部页 L0003 提升键插入后分隔键数 5 超过容量 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0003",
+            "left_keys": [
+              [
+                "V08",
+                4
+              ],
+              [
+                "V08",
+                7
+              ],
+              [
+                "V08",
+                10
+              ]
+            ],
+            "right_page": "L0008",
+            "right_keys": [
+              [
+                "V08",
+                16
+              ]
+            ],
+            "promoted_key": [
+              "V08",
+              13
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            13
+          ],
+          "child_partition": {
+            "L0003": [
+              "L0001",
+              "L0002",
+              "L0004",
+              "L0005"
+            ],
+            "L0008": [
+              "L0006",
+              "L0007"
+            ]
+          }
+        },
+        {
+          "event": "root_split",
+          "op": "insert",
+          "new_root_page": "L0009",
+          "old_root_page": "L0003",
+          "promoted_key": [
+            "V08",
+            13
+          ],
+          "height_after": 3,
+          "trigger": "根节点溢出分裂后新建根并升高树高度"
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0007",
+          "right_page_id": "L0010",
+          "parent_page": "L0008",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0007 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0007",
+            "left_keys": [
+              [
+                "V08",
+                16
+              ],
+              [
+                "V08",
+                17
+              ],
+              [
+                "V08",
+                18
+              ]
+            ],
+            "right_page": "L0010",
+            "right_keys": [
+              [
+                "V08",
+                19
+              ],
+              [
+                "V08",
+                20
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0007": [
+              [
+                "V08",
+                16
+              ],
+              [
+                "V08",
+                17
+              ],
+              [
+                "V08",
+                18
+              ]
+            ],
+            "L0010": [
+              [
+                "V08",
+                19
+              ],
+              [
+                "V08",
+                20
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            19
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0007",
+              "L0010"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0008",
+          "inserted_key": [
+            "V08",
+            19
+          ],
+          "inserted_child_page": "L0010",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V08",
+              16
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ]
+          ],
+          "parent_children_before": [
+            "L0006",
+            "L0007"
+          ],
+          "parent_children_after": [
+            "L0006",
+            "L0007",
+            "L0010"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0010",
+          "right_page_id": "L0011",
+          "parent_page": "L0008",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0010 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0010",
+            "left_keys": [
+              [
+                "V08",
+                19
+              ],
+              [
+                "V08",
+                20
+              ],
+              [
+                "V08",
+                21
+              ]
+            ],
+            "right_page": "L0011",
+            "right_keys": [
+              [
+                "V08",
+                22
+              ],
+              [
+                "V08",
+                23
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0010": [
+              [
+                "V08",
+                19
+              ],
+              [
+                "V08",
+                20
+              ],
+              [
+                "V08",
+                21
+              ]
+            ],
+            "L0011": [
+              [
+                "V08",
+                22
+              ],
+              [
+                "V08",
+                23
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            22
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0010",
+              "L0011"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0008",
+          "inserted_key": [
+            "V08",
+            22
+          ],
+          "inserted_child_page": "L0011",
+          "child_index": 2,
+          "parent_keys_before": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_children_before": [
+            "L0006",
+            "L0007",
+            "L0010"
+          ],
+          "parent_children_after": [
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0011",
+          "right_page_id": "L0012",
+          "parent_page": "L0008",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0011 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0011",
+            "left_keys": [
+              [
+                "V08",
+                22
+              ],
+              [
+                "V08",
+                23
+              ],
+              [
+                "V08",
+                24
+              ]
+            ],
+            "right_page": "L0012",
+            "right_keys": [
+              [
+                "V08",
+                25
+              ],
+              [
+                "V08",
+                26
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0011": [
+              [
+                "V08",
+                22
+              ],
+              [
+                "V08",
+                23
+              ],
+              [
+                "V08",
+                24
+              ]
+            ],
+            "L0012": [
+              [
+                "V08",
+                25
+              ],
+              [
+                "V08",
+                26
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            25
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0011",
+              "L0012"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0008",
+          "inserted_key": [
+            "V08",
+            25
+          ],
+          "inserted_child_page": "L0012",
+          "child_index": 3,
+          "parent_keys_before": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ],
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_children_before": [
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011"
+          ],
+          "parent_children_after": [
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0012",
+          "right_page_id": "L0013",
+          "parent_page": "L0008",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0012 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0012",
+            "left_keys": [
+              [
+                "V08",
+                25
+              ],
+              [
+                "V08",
+                26
+              ],
+              [
+                "V08",
+                27
+              ]
+            ],
+            "right_page": "L0013",
+            "right_keys": [
+              [
+                "V08",
+                28
+              ],
+              [
+                "V08",
+                29
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0012": [
+              [
+                "V08",
+                25
+              ],
+              [
+                "V08",
+                26
+              ],
+              [
+                "V08",
+                27
+              ]
+            ],
+            "L0013": [
+              [
+                "V08",
+                28
+              ],
+              [
+                "V08",
+                29
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            28
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0012",
+              "L0013"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0008",
+          "inserted_key": [
+            "V08",
+            28
+          ],
+          "inserted_child_page": "L0013",
+          "child_index": 4,
+          "parent_keys_before": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ],
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ],
+            [
+              "V08",
+              25
+            ],
+            [
+              "V08",
+              28
+            ]
+          ],
+          "parent_children_before": [
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012"
+          ],
+          "parent_children_after": [
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013"
+          ]
+        },
+        {
+          "event": "internal_split",
+          "op": "insert",
+          "page_id": "L0008",
+          "right_page_id": "L0014",
+          "parent_page": "L0009",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "内部页 L0008 提升键插入后分隔键数 5 超过容量 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0008",
+            "left_keys": [
+              [
+                "V08",
+                16
+              ],
+              [
+                "V08",
+                19
+              ],
+              [
+                "V08",
+                22
+              ]
+            ],
+            "right_page": "L0014",
+            "right_keys": [
+              [
+                "V08",
+                28
+              ]
+            ],
+            "promoted_key": [
+              "V08",
+              25
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            25
+          ],
+          "child_partition": {
+            "L0008": [
+              "L0006",
+              "L0007",
+              "L0010",
+              "L0011"
+            ],
+            "L0014": [
+              "L0012",
+              "L0013"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0009",
+          "inserted_key": [
+            "V08",
+            25
+          ],
+          "inserted_child_page": "L0014",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V08",
+              13
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_children_before": [
+            "L0003",
+            "L0008"
+          ],
+          "parent_children_after": [
+            "L0003",
+            "L0008",
+            "L0014"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0013",
+          "right_page_id": "L0015",
+          "parent_page": "L0014",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0013 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0013",
+            "left_keys": [
+              [
+                "V08",
+                28
+              ],
+              [
+                "V08",
+                29
+              ],
+              [
+                "V08",
+                30
+              ]
+            ],
+            "right_page": "L0015",
+            "right_keys": [
+              [
+                "V08",
+                31
+              ],
+              [
+                "V08",
+                32
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0013": [
+              [
+                "V08",
+                28
+              ],
+              [
+                "V08",
+                29
+              ],
+              [
+                "V08",
+                30
+              ]
+            ],
+            "L0015": [
+              [
+                "V08",
+                31
+              ],
+              [
+                "V08",
+                32
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            31
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0013",
+              "L0015"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0014",
+          "inserted_key": [
+            "V08",
+            31
+          ],
+          "inserted_child_page": "L0015",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V08",
+              28
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ]
+          ],
+          "parent_children_before": [
+            "L0012",
+            "L0013"
+          ],
+          "parent_children_after": [
+            "L0012",
+            "L0013",
+            "L0015"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0015",
+          "right_page_id": "L0016",
+          "parent_page": "L0014",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0015 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0015",
+            "left_keys": [
+              [
+                "V08",
+                31
+              ],
+              [
+                "V08",
+                32
+              ],
+              [
+                "V08",
+                33
+              ]
+            ],
+            "right_page": "L0016",
+            "right_keys": [
+              [
+                "V08",
+                34
+              ],
+              [
+                "V08",
+                35
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0015": [
+              [
+                "V08",
+                31
+              ],
+              [
+                "V08",
+                32
+              ],
+              [
+                "V08",
+                33
+              ]
+            ],
+            "L0016": [
+              [
+                "V08",
+                34
+              ],
+              [
+                "V08",
+                35
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            34
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0015",
+              "L0016"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0014",
+          "inserted_key": [
+            "V08",
+            34
+          ],
+          "inserted_child_page": "L0016",
+          "child_index": 2,
+          "parent_keys_before": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_children_before": [
+            "L0012",
+            "L0013",
+            "L0015"
+          ],
+          "parent_children_after": [
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0016",
+          "right_page_id": "L0017",
+          "parent_page": "L0014",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0016 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0016",
+            "left_keys": [
+              [
+                "V08",
+                34
+              ],
+              [
+                "V08",
+                35
+              ],
+              [
+                "V08",
+                36
+              ]
+            ],
+            "right_page": "L0017",
+            "right_keys": [
+              [
+                "V08",
+                37
+              ],
+              [
+                "V08",
+                38
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0016": [
+              [
+                "V08",
+                34
+              ],
+              [
+                "V08",
+                35
+              ],
+              [
+                "V08",
+                36
+              ]
+            ],
+            "L0017": [
+              [
+                "V08",
+                37
+              ],
+              [
+                "V08",
+                38
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            37
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0016",
+              "L0017"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0014",
+          "inserted_key": [
+            "V08",
+            37
+          ],
+          "inserted_child_page": "L0017",
+          "child_index": 3,
+          "parent_keys_before": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ],
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_children_before": [
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016"
+          ],
+          "parent_children_after": [
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0017",
+          "right_page_id": "L0018",
+          "parent_page": "L0014",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0017 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0017",
+            "left_keys": [
+              [
+                "V08",
+                37
+              ],
+              [
+                "V08",
+                38
+              ],
+              [
+                "V08",
+                39
+              ]
+            ],
+            "right_page": "L0018",
+            "right_keys": [
+              [
+                "V08",
+                40
+              ],
+              [
+                "V08",
+                41
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0017": [
+              [
+                "V08",
+                37
+              ],
+              [
+                "V08",
+                38
+              ],
+              [
+                "V08",
+                39
+              ]
+            ],
+            "L0018": [
+              [
+                "V08",
+                40
+              ],
+              [
+                "V08",
+                41
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            40
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0017",
+              "L0018"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0014",
+          "inserted_key": [
+            "V08",
+            40
+          ],
+          "inserted_child_page": "L0018",
+          "child_index": 4,
+          "parent_keys_before": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ],
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ],
+            [
+              "V08",
+              37
+            ],
+            [
+              "V08",
+              40
+            ]
+          ],
+          "parent_children_before": [
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017"
+          ],
+          "parent_children_after": [
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018"
+          ]
+        },
+        {
+          "event": "internal_split",
+          "op": "insert",
+          "page_id": "L0014",
+          "right_page_id": "L0019",
+          "parent_page": "L0009",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "内部页 L0014 提升键插入后分隔键数 5 超过容量 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0014",
+            "left_keys": [
+              [
+                "V08",
+                28
+              ],
+              [
+                "V08",
+                31
+              ],
+              [
+                "V08",
+                34
+              ]
+            ],
+            "right_page": "L0019",
+            "right_keys": [
+              [
+                "V08",
+                40
+              ]
+            ],
+            "promoted_key": [
+              "V08",
+              37
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            37
+          ],
+          "child_partition": {
+            "L0014": [
+              "L0012",
+              "L0013",
+              "L0015",
+              "L0016"
+            ],
+            "L0019": [
+              "L0017",
+              "L0018"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0009",
+          "inserted_key": [
+            "V08",
+            37
+          ],
+          "inserted_child_page": "L0019",
+          "child_index": 2,
+          "parent_keys_before": [
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              25
+            ],
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_children_before": [
+            "L0003",
+            "L0008",
+            "L0014"
+          ],
+          "parent_children_after": [
+            "L0003",
+            "L0008",
+            "L0014",
+            "L0019"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0018",
+          "right_page_id": "L0020",
+          "parent_page": "L0019",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0018 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0018",
+            "left_keys": [
+              [
+                "V08",
+                40
+              ],
+              [
+                "V08",
+                41
+              ],
+              [
+                "V08",
+                42
+              ]
+            ],
+            "right_page": "L0020",
+            "right_keys": [
+              [
+                "V08",
+                43
+              ],
+              [
+                "V08",
+                44
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0018": [
+              [
+                "V08",
+                40
+              ],
+              [
+                "V08",
+                41
+              ],
+              [
+                "V08",
+                42
+              ]
+            ],
+            "L0020": [
+              [
+                "V08",
+                43
+              ],
+              [
+                "V08",
+                44
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            43
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0018",
+              "L0020"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0019",
+          "inserted_key": [
+            "V08",
+            43
+          ],
+          "inserted_child_page": "L0020",
+          "child_index": 1,
+          "parent_keys_before": [
+            [
+              "V08",
+              40
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              43
+            ]
+          ],
+          "parent_children_before": [
+            "L0017",
+            "L0018"
+          ],
+          "parent_children_after": [
+            "L0017",
+            "L0018",
+            "L0020"
+          ]
+        },
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "L0020",
+          "right_page_id": "L0021",
+          "parent_page": "L0019",
+          "is_root": false,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 L0020 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "L0020",
+            "left_keys": [
+              [
+                "V08",
+                43
+              ],
+              [
+                "V08",
+                44
+              ],
+              [
+                "V08",
+                45
+              ]
+            ],
+            "right_page": "L0021",
+            "right_keys": [
+              [
+                "V08",
+                46
+              ],
+              [
+                "V08",
+                47
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "L0020": [
+              [
+                "V08",
+                43
+              ],
+              [
+                "V08",
+                44
+              ],
+              [
+                "V08",
+                45
+              ]
+            ],
+            "L0021": [
+              [
+                "V08",
+                46
+              ],
+              [
+                "V08",
+                47
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V08",
+            46
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "L0020",
+              "L0021"
+            ]
+          }
+        },
+        {
+          "event": "promotion_attach",
+          "parent_page": "L0019",
+          "inserted_key": [
+            "V08",
+            46
+          ],
+          "inserted_child_page": "L0021",
+          "child_index": 2,
+          "parent_keys_before": [
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              43
+            ]
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              43
+            ],
+            [
+              "V08",
+              46
+            ]
+          ],
+          "parent_children_before": [
+            "L0017",
+            "L0018",
+            "L0020"
+          ],
+          "parent_children_after": [
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0002",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            4
+          ],
+          "moved_serial": "L004",
+          "donor_keys_after": [
+            [
+              "V08",
+              5
+            ],
+            [
+              "V08",
+              6
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              3
+            ],
+            [
+              "V08",
+              4
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              4
+            ],
+            "after": [
+              "V08",
+              5
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0002",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0002 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              5
+            ],
+            [
+              "V08",
+              6
+            ]
+          ],
+          "absorbed_serials": [
+            "L005",
+            "L006"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              4
+            ],
+            [
+              "V08",
+              5
+            ],
+            [
+              "V08",
+              6
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            5
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              10
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0004",
+            "L0005"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0004",
+            "L0005",
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0004",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            7
+          ],
+          "moved_serial": "L007",
+          "donor_keys_after": [
+            [
+              "V08",
+              8
+            ],
+            [
+              "V08",
+              9
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              6
+            ],
+            [
+              "V08",
+              7
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              7
+            ],
+            "after": [
+              "V08",
+              8
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0004",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0004 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              8
+            ],
+            [
+              "V08",
+              9
+            ]
+          ],
+          "absorbed_serials": [
+            "L008",
+            "L009"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              7
+            ],
+            [
+              "V08",
+              8
+            ],
+            [
+              "V08",
+              9
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            8
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              10
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0005"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0005",
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling_rotation",
+          "page_id": "L0003",
+          "donor_page": "L0008",
+          "parent_page": "L0009",
+          "trigger": "内部页 L0003 合并后分隔键数 2 低于阈值 2，向右兄弟旋转借用",
+          "parent_separator_before": [
+            "V08",
+            13
+          ],
+          "parent_separator_after": [
+            "V08",
+            16
+          ],
+          "rotated_down_key": [
+            "V08",
+            13
+          ],
+          "rotated_up_key": [
+            "V08",
+            16
+          ],
+          "moved_child_page": "L0006",
+          "page_keys_after": [
+            [
+              "V08",
+              10
+            ],
+            [
+              "V08",
+              13
+            ]
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0005",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            10
+          ],
+          "moved_serial": "L010",
+          "donor_keys_after": [
+            [
+              "V08",
+              11
+            ],
+            [
+              "V08",
+              12
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              9
+            ],
+            [
+              "V08",
+              10
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              10
+            ],
+            "after": [
+              "V08",
+              11
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0005",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0005 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              11
+            ],
+            [
+              "V08",
+              12
+            ]
+          ],
+          "absorbed_serials": [
+            "L011",
+            "L012"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              10
+            ],
+            [
+              "V08",
+              11
+            ],
+            [
+              "V08",
+              12
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            11
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              13
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0006"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_internal_into_current",
+          "survivor_page": "L0003",
+          "removed_page": "L0008",
+          "parent_page": "L0009",
+          "removed_parent_separator": [
+            "V08",
+            16
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "merged_children": [
+            "L0001",
+            "L0006",
+            "L0007",
+            "L0010",
+            "L0011"
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              25
+            ],
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_children_after": [
+            "L0003",
+            "L0014",
+            "L0019"
+          ],
+          "trigger": "内部页 L0003 无左兄弟或左兄弟无可借，与右内部页 L0008 合并"
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0006",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            13
+          ],
+          "moved_serial": "L013",
+          "donor_keys_after": [
+            [
+              "V08",
+              14
+            ],
+            [
+              "V08",
+              15
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              12
+            ],
+            [
+              "V08",
+              13
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              13
+            ],
+            "after": [
+              "V08",
+              14
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0006",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0006 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              14
+            ],
+            [
+              "V08",
+              15
+            ]
+          ],
+          "absorbed_serials": [
+            "L014",
+            "L015"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              13
+            ],
+            [
+              "V08",
+              14
+            ],
+            [
+              "V08",
+              15
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            14
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0007",
+            "L0010",
+            "L0011"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0007",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0007",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            16
+          ],
+          "moved_serial": "L016",
+          "donor_keys_after": [
+            [
+              "V08",
+              17
+            ],
+            [
+              "V08",
+              18
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              15
+            ],
+            [
+              "V08",
+              16
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              16
+            ],
+            "after": [
+              "V08",
+              17
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0007",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0007 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              17
+            ],
+            [
+              "V08",
+              18
+            ]
+          ],
+          "absorbed_serials": [
+            "L017",
+            "L018"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              16
+            ],
+            [
+              "V08",
+              17
+            ],
+            [
+              "V08",
+              18
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            17
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0010",
+            "L0011"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0010",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0010",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            19
+          ],
+          "moved_serial": "L019",
+          "donor_keys_after": [
+            [
+              "V08",
+              20
+            ],
+            [
+              "V08",
+              21
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              18
+            ],
+            [
+              "V08",
+              19
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              19
+            ],
+            "after": [
+              "V08",
+              20
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0010",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0010 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              20
+            ],
+            [
+              "V08",
+              21
+            ]
+          ],
+          "absorbed_serials": [
+            "L020",
+            "L021"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              19
+            ],
+            [
+              "V08",
+              20
+            ],
+            [
+              "V08",
+              21
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            20
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0011"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0011",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling_rotation",
+          "page_id": "L0003",
+          "donor_page": "L0014",
+          "parent_page": "L0009",
+          "trigger": "内部页 L0003 合并后分隔键数 2 低于阈值 2，向右兄弟旋转借用",
+          "parent_separator_before": [
+            "V08",
+            25
+          ],
+          "parent_separator_after": [
+            "V08",
+            28
+          ],
+          "rotated_down_key": [
+            "V08",
+            25
+          ],
+          "rotated_up_key": [
+            "V08",
+            28
+          ],
+          "moved_child_page": "L0012",
+          "page_keys_after": [
+            [
+              "V08",
+              22
+            ],
+            [
+              "V08",
+              25
+            ]
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0011",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            22
+          ],
+          "moved_serial": "L022",
+          "donor_keys_after": [
+            [
+              "V08",
+              23
+            ],
+            [
+              "V08",
+              24
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              21
+            ],
+            [
+              "V08",
+              22
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              22
+            ],
+            "after": [
+              "V08",
+              23
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0011",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0011 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              23
+            ],
+            [
+              "V08",
+              24
+            ]
+          ],
+          "absorbed_serials": [
+            "L023",
+            "L024"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              22
+            ],
+            [
+              "V08",
+              23
+            ],
+            [
+              "V08",
+              24
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            23
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0012"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_internal_into_current",
+          "survivor_page": "L0003",
+          "removed_page": "L0014",
+          "parent_page": "L0009",
+          "removed_parent_separator": [
+            "V08",
+            28
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              25
+            ],
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "merged_children": [
+            "L0001",
+            "L0012",
+            "L0013",
+            "L0015",
+            "L0016"
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_children_after": [
+            "L0003",
+            "L0019"
+          ],
+          "trigger": "内部页 L0003 无左兄弟或左兄弟无可借，与右内部页 L0014 合并"
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0012",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            25
+          ],
+          "moved_serial": "L025",
+          "donor_keys_after": [
+            [
+              "V08",
+              26
+            ],
+            [
+              "V08",
+              27
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              24
+            ],
+            [
+              "V08",
+              25
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              25
+            ],
+            "after": [
+              "V08",
+              26
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0012",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0012 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              26
+            ],
+            [
+              "V08",
+              27
+            ]
+          ],
+          "absorbed_serials": [
+            "L026",
+            "L027"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              25
+            ],
+            [
+              "V08",
+              26
+            ],
+            [
+              "V08",
+              27
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            26
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0013",
+            "L0015",
+            "L0016"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0013",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0013",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            28
+          ],
+          "moved_serial": "L028",
+          "donor_keys_after": [
+            [
+              "V08",
+              29
+            ],
+            [
+              "V08",
+              30
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              27
+            ],
+            [
+              "V08",
+              28
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              28
+            ],
+            "after": [
+              "V08",
+              29
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0013",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0013 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              29
+            ],
+            [
+              "V08",
+              30
+            ]
+          ],
+          "absorbed_serials": [
+            "L029",
+            "L030"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              28
+            ],
+            [
+              "V08",
+              29
+            ],
+            [
+              "V08",
+              30
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            29
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0015",
+            "L0016"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0015",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0015",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            31
+          ],
+          "moved_serial": "L031",
+          "donor_keys_after": [
+            [
+              "V08",
+              32
+            ],
+            [
+              "V08",
+              33
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              30
+            ],
+            [
+              "V08",
+              31
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              31
+            ],
+            "after": [
+              "V08",
+              32
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0015",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0015 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              32
+            ],
+            [
+              "V08",
+              33
+            ]
+          ],
+          "absorbed_serials": [
+            "L032",
+            "L033"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              31
+            ],
+            [
+              "V08",
+              32
+            ],
+            [
+              "V08",
+              33
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            32
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0016"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0016",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling_rotation",
+          "page_id": "L0003",
+          "donor_page": "L0019",
+          "parent_page": "L0009",
+          "trigger": "内部页 L0003 合并后分隔键数 2 低于阈值 2，向右兄弟旋转借用",
+          "parent_separator_before": [
+            "V08",
+            37
+          ],
+          "parent_separator_after": [
+            "V08",
+            40
+          ],
+          "rotated_down_key": [
+            "V08",
+            37
+          ],
+          "rotated_up_key": [
+            "V08",
+            40
+          ],
+          "moved_child_page": "L0017",
+          "page_keys_after": [
+            [
+              "V08",
+              34
+            ],
+            [
+              "V08",
+              37
+            ]
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0016",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            34
+          ],
+          "moved_serial": "L034",
+          "donor_keys_after": [
+            [
+              "V08",
+              35
+            ],
+            [
+              "V08",
+              36
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              33
+            ],
+            [
+              "V08",
+              34
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              34
+            ],
+            "after": [
+              "V08",
+              35
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0016",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0016 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              35
+            ],
+            [
+              "V08",
+              36
+            ]
+          ],
+          "absorbed_serials": [
+            "L035",
+            "L036"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              34
+            ],
+            [
+              "V08",
+              35
+            ],
+            [
+              "V08",
+              36
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            35
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0017"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "internal_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_internal_into_current",
+          "survivor_page": "L0003",
+          "removed_page": "L0019",
+          "parent_page": "L0009",
+          "removed_parent_separator": [
+            "V08",
+            40
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              37
+            ],
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              43
+            ],
+            [
+              "V08",
+              46
+            ]
+          ],
+          "merged_children": [
+            "L0001",
+            "L0017",
+            "L0018",
+            "L0020",
+            "L0021"
+          ],
+          "parent_keys_after": [],
+          "parent_children_after": [
+            "L0003"
+          ],
+          "trigger": "内部页 L0003 无左兄弟或左兄弟无可借，与右内部页 L0019 合并"
+        },
+        {
+          "event": "root_collapse",
+          "op": "delete",
+          "old_root_page": "L0009",
+          "new_root_page": "L0003",
+          "height_before": 3,
+          "height_after": 2,
+          "trigger": "根内部页合并后只剩一个子页，塌缩根以回收页面并降低树高"
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0017",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            37
+          ],
+          "moved_serial": "L037",
+          "donor_keys_after": [
+            [
+              "V08",
+              38
+            ],
+            [
+              "V08",
+              39
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              36
+            ],
+            [
+              "V08",
+              37
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              37
+            ],
+            "after": [
+              "V08",
+              38
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0017",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0017 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              38
+            ],
+            [
+              "V08",
+              39
+            ]
+          ],
+          "absorbed_serials": [
+            "L038",
+            "L039"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              37
+            ],
+            [
+              "V08",
+              38
+            ],
+            [
+              "V08",
+              39
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            38
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              43
+            ],
+            [
+              "V08",
+              46
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0018",
+            "L0020",
+            "L0021"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0018",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0018",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            40
+          ],
+          "moved_serial": "L040",
+          "donor_keys_after": [
+            [
+              "V08",
+              41
+            ],
+            [
+              "V08",
+              42
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              39
+            ],
+            [
+              "V08",
+              40
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              40
+            ],
+            "after": [
+              "V08",
+              41
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0018",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0018 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              41
+            ],
+            [
+              "V08",
+              42
+            ]
+          ],
+          "absorbed_serials": [
+            "L041",
+            "L042"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              40
+            ],
+            [
+              "V08",
+              41
+            ],
+            [
+              "V08",
+              42
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            41
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              43
+            ],
+            [
+              "V08",
+              46
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0020",
+            "L0021"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0020",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0020",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            43
+          ],
+          "moved_serial": "L043",
+          "donor_keys_after": [
+            [
+              "V08",
+              44
+            ],
+            [
+              "V08",
+              45
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              42
+            ],
+            [
+              "V08",
+              43
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              43
+            ],
+            "after": [
+              "V08",
+              44
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0020",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0020 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              44
+            ],
+            [
+              "V08",
+              45
+            ]
+          ],
+          "absorbed_serials": [
+            "L044",
+            "L045"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              43
+            ],
+            [
+              "V08",
+              44
+            ],
+            [
+              "V08",
+              45
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            44
+          ],
+          "parent_keys_after": [
+            [
+              "V08",
+              46
+            ]
+          ],
+          "parent_children_after": [
+            "L0001",
+            "L0021"
+          ],
+          "leaf_chain_after": [
+            "L0001",
+            "L0021"
+          ]
+        },
+        {
+          "event": "leaf_borrow",
+          "op": "delete",
+          "action": "borrow",
+          "direction": "right_sibling",
+          "page_id": "L0001",
+          "donor_page": "L0021",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 删除后键数 2 低于填充阈值 2",
+          "moved_key": [
+            "V08",
+            46
+          ],
+          "moved_serial": "L046",
+          "donor_keys_after": [
+            [
+              "V08",
+              47
+            ],
+            [
+              "V08",
+              48
+            ]
+          ],
+          "borrower_keys_after": [
+            [
+              "V08",
+              45
+            ],
+            [
+              "V08",
+              46
+            ]
+          ],
+          "parent_separator_change": {
+            "index": 0,
+            "before": [
+              "V08",
+              46
+            ],
+            "after": [
+              "V08",
+              47
+            ]
+          }
+        },
+        {
+          "event": "leaf_merge",
+          "op": "delete",
+          "action": "merge",
+          "direction": "merge_right_into_current",
+          "survivor_page": "L0001",
+          "removed_page": "L0021",
+          "parent_page": "L0003",
+          "trigger": "叶页 L0001 无左兄弟或左兄弟无可借键，与右兄弟 L0021 合并",
+          "absorbed_key_set": [
+            [
+              "V08",
+              47
+            ],
+            [
+              "V08",
+              48
+            ]
+          ],
+          "absorbed_serials": [
+            "L047",
+            "L048"
+          ],
+          "merged_key_set": [
+            [
+              "V08",
+              46
+            ],
+            [
+              "V08",
+              47
+            ],
+            [
+              "V08",
+              48
+            ]
+          ],
+          "removed_parent_separator": [
+            "V08",
+            47
+          ],
+          "parent_keys_after": [],
+          "parent_children_after": [
+            "L0001"
+          ],
+          "leaf_chain_after": [
+            "L0001"
+          ]
+        },
+        {
+          "event": "root_collapse",
+          "op": "delete",
+          "old_root_page": "L0003",
+          "new_root_page": "L0001",
+          "height_before": 2,
+          "height_after": 1,
+          "trigger": "根内部页合并后只剩一个子页，塌缩根以回收页面并降低树高"
+        }
+      ]
+    },
+    {
+      "case_id": "page_full_split",
+      "title": "人工构造页满样本：叶页达到容量上限后按填充因子分裂并升高树高",
+      "passed": true,
+      "messages": [],
+      "event_counts": {
+        "leaf_split": 1,
+        "root_split": 1
+      },
+      "event_count": 2,
+      "final_height": 2,
+      "final_root": "T0003",
+      "final_key_count": 5,
+      "final_leaf_chain": [
+        "T0001",
+        "T0002"
+      ],
+      "events": [
+        {
+          "event": "leaf_split",
+          "op": "insert",
+          "page_id": "T0001",
+          "right_page_id": "T0002",
+          "parent_page": null,
+          "is_root": true,
+          "capacity": 4,
+          "fill_factor": 0.5,
+          "trigger": "叶页 T0001 插入后键数 5 超过页容量上限 4",
+          "split_index": 3,
+          "split_key_sets": {
+            "left_page": "T0001",
+            "left_keys": [
+              [
+                "V07",
+                10
+              ],
+              [
+                "V07",
+                20
+              ],
+              [
+                "V07",
+                30
+              ]
+            ],
+            "right_page": "T0002",
+            "right_keys": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ]
+            ]
+          },
+          "page_key_sets_after": {
+            "T0001": [
+              [
+                "V07",
+                10
+              ],
+              [
+                "V07",
+                20
+              ],
+              [
+                "V07",
+                30
+              ]
+            ],
+            "T0002": [
+              [
+                "V07",
+                40
+              ],
+              [
+                "V07",
+                50
+              ]
+            ]
+          },
+          "promoted_key": [
+            "V07",
+            40
+          ],
+          "chain_change": {
+            "old_next_page": null,
+            "chain_after": [
+              "T0001",
+              "T0002"
+            ]
+          }
+        },
+        {
+          "event": "root_split",
+          "op": "insert",
+          "new_root_page": "T0003",
+          "old_root_page": "T0001",
+          "promoted_key": [
+            "V07",
+            40
+          ],
+          "height_after": 2,
+          "trigger": "根节点溢出分裂后新建根并升高树高度"
+        }
+      ]
+    }
+  ]
+}

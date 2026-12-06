@@ -16,3 +16,20 @@
 
 验收：
 以独立参考 B+Tree 逐操作比对结构、叶链顺序与范围查询结果，并用人工构造的页满、低填充与跨页查询样本核对分裂合并分支。
+
+---
+
+## 实现与运行指南（`ferrybtree/`，仅 Python 3 标准库）
+
+本目录已按上述要求实现一套可在本机反复运行的渡轮验票 B+Tree 内核，完整说明见 [`USAGE.md`](USAGE.md)。
+
+```bash
+python3 run.py                 # 固定种子 20261207：生成样本 -> 247 个逐操作序列 -> 校验/参考比对 -> 人工样本 -> 重跑核对
+python3 verify_acceptance.py  # 同上并运行 tests/ 下 10 个单元与随机差分测试，全部通过退出码 0
+python3 -m unittest discover -s tests -v
+```
+
+- 入口：`run.py`（兼容入口 `main.py`）、独立验收 `verify_acceptance.py`。
+- 样本：`samples/ticket_events.jsonl`（182 行，含 6 条带行号缺陷）、`samples/operation_script.json`（24 补传插入 + 34 流水号撤回 + 13 跨页查询）、`samples/manual/*.json`（页满分裂、左借用/左合并/根塌缩、48 键级联合并、跨页查询 4 组人工断言样本）。
+- 产物：`output/` 下的 `error_report.json`、`structural_events.json`（分裂/借用/合并/塌缩事件与触发条件、父节点变化）、`tree_snapshots.json`（按操作序号的全量树快照）、`operation_trace.jsonl`（逐操作校验、参考比对、查询路径与 sqlite 回表）、`validation_report.json`、`reference_comparison.json`、`manual_cases_report.json`、`rerun_check.json`、`acceptance_report.json`、`report.txt`、`tree_structure_final.txt` 与 `ticket_library.db`；`output_recheck/` 为同种子重跑副本。
+- 结果：规范序列 247 个操作结构校验全部通过；主内核与独立参考实现逐操作的树高、每页键集合、父键范围、叶链顺序与查询结果集全部一致；固定种子重跑 8 类产物逐项一致；人工分支样本与 10 个测试全部通过。

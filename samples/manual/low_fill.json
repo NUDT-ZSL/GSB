@@ -1,0 +1,813 @@
+{
+  "case_id": "low_fill_merge_cascade",
+  "title": "人工构造低填充样本：对称满页树逐键撤回触发借用、叶合并、内部级联合并与根塌缩",
+  "description": "leaf_capacity=4/internal_capacity=4/fill_factor=0.5，先按序插入 V08 时刻 1..48 形成高 3 层的对称 B+Tree（根 4 个内部子页、每子页 4 个三键叶页）；再按时刻 1..48 升序按流水号撤回全部键。过程中确定性出现向右/向左借用、叶合并、内部分隔键旋转借用、内部合并沿父链递归以及两次根塌缩（树高 3->2->1）。每步都执行结构校验并与独立参考实现比对。",
+  "config": {
+    "leaf_capacity": 4,
+    "internal_capacity": 4,
+    "fill_factor": 0.5,
+    "id_prefix": "L"
+  },
+  "steps": [
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        1
+      ],
+      "serial": "L001"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        2
+      ],
+      "serial": "L002"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        3
+      ],
+      "serial": "L003"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        4
+      ],
+      "serial": "L004"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        5
+      ],
+      "serial": "L005"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        6
+      ],
+      "serial": "L006"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        7
+      ],
+      "serial": "L007"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        8
+      ],
+      "serial": "L008"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        9
+      ],
+      "serial": "L009"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        10
+      ],
+      "serial": "L010"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        11
+      ],
+      "serial": "L011"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        12
+      ],
+      "serial": "L012"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        13
+      ],
+      "serial": "L013"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        14
+      ],
+      "serial": "L014"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        15
+      ],
+      "serial": "L015"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        16
+      ],
+      "serial": "L016"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        17
+      ],
+      "serial": "L017"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        18
+      ],
+      "serial": "L018"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        19
+      ],
+      "serial": "L019"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        20
+      ],
+      "serial": "L020"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        21
+      ],
+      "serial": "L021"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        22
+      ],
+      "serial": "L022"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        23
+      ],
+      "serial": "L023"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        24
+      ],
+      "serial": "L024"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        25
+      ],
+      "serial": "L025"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        26
+      ],
+      "serial": "L026"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        27
+      ],
+      "serial": "L027"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        28
+      ],
+      "serial": "L028"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        29
+      ],
+      "serial": "L029"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        30
+      ],
+      "serial": "L030"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        31
+      ],
+      "serial": "L031"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        32
+      ],
+      "serial": "L032"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        33
+      ],
+      "serial": "L033"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        34
+      ],
+      "serial": "L034"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        35
+      ],
+      "serial": "L035"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        36
+      ],
+      "serial": "L036"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        37
+      ],
+      "serial": "L037"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        38
+      ],
+      "serial": "L038"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        39
+      ],
+      "serial": "L039"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        40
+      ],
+      "serial": "L040"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        41
+      ],
+      "serial": "L041"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        42
+      ],
+      "serial": "L042"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        43
+      ],
+      "serial": "L043"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        44
+      ],
+      "serial": "L044"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        45
+      ],
+      "serial": "L045"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        46
+      ],
+      "serial": "L046"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        47
+      ],
+      "serial": "L047"
+    },
+    {
+      "op": "insert",
+      "key": [
+        "V08",
+        48
+      ],
+      "serial": "L048"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        1
+      ],
+      "serial": "L001"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        2
+      ],
+      "serial": "L002"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        3
+      ],
+      "serial": "L003"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        4
+      ],
+      "serial": "L004"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        5
+      ],
+      "serial": "L005"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        6
+      ],
+      "serial": "L006"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        7
+      ],
+      "serial": "L007"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        8
+      ],
+      "serial": "L008"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        9
+      ],
+      "serial": "L009"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        10
+      ],
+      "serial": "L010"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        11
+      ],
+      "serial": "L011"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        12
+      ],
+      "serial": "L012"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        13
+      ],
+      "serial": "L013"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        14
+      ],
+      "serial": "L014"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        15
+      ],
+      "serial": "L015"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        16
+      ],
+      "serial": "L016"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        17
+      ],
+      "serial": "L017"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        18
+      ],
+      "serial": "L018"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        19
+      ],
+      "serial": "L019"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        20
+      ],
+      "serial": "L020"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        21
+      ],
+      "serial": "L021"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        22
+      ],
+      "serial": "L022"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        23
+      ],
+      "serial": "L023"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        24
+      ],
+      "serial": "L024"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        25
+      ],
+      "serial": "L025"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        26
+      ],
+      "serial": "L026"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        27
+      ],
+      "serial": "L027"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        28
+      ],
+      "serial": "L028"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        29
+      ],
+      "serial": "L029"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        30
+      ],
+      "serial": "L030"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        31
+      ],
+      "serial": "L031"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        32
+      ],
+      "serial": "L032"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        33
+      ],
+      "serial": "L033",
+      "expect": {
+        "event_types": [
+          "internal_merge",
+          "root_collapse"
+        ],
+        "height": 2
+      }
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        34
+      ],
+      "serial": "L034"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        35
+      ],
+      "serial": "L035"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        36
+      ],
+      "serial": "L036"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        37
+      ],
+      "serial": "L037"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        38
+      ],
+      "serial": "L038"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        39
+      ],
+      "serial": "L039"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        40
+      ],
+      "serial": "L040"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        41
+      ],
+      "serial": "L041"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        42
+      ],
+      "serial": "L042"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        43
+      ],
+      "serial": "L043"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        44
+      ],
+      "serial": "L044"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        45
+      ],
+      "serial": "L045",
+      "expect": {
+        "event_types": [
+          "root_collapse"
+        ],
+        "height": 1,
+        "root": "L0001"
+      }
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        46
+      ],
+      "serial": "L046"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        47
+      ],
+      "serial": "L047"
+    },
+    {
+      "op": "delete",
+      "key": [
+        "V08",
+        48
+      ],
+      "serial": "L048"
+    }
+  ],
+  "expect": {
+    "must_include_events": [
+      "leaf_split",
+      "root_split",
+      "leaf_borrow",
+      "leaf_merge",
+      "internal_borrow",
+      "internal_merge",
+      "root_collapse"
+    ],
+    "min_event_counts": {
+      "root_collapse": 2,
+      "internal_merge": 3,
+      "internal_borrow": 3
+    },
+    "final_height": 1,
+    "final_key_count": 0
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "case_id": "page_full_split",
+  "title": "人工构造页满样本：叶页达到容量上限后按填充因子分裂并升高树高",
+  "description": "leaf_capacity=4、fill_factor=0.5；顺序插入 V07 的 10/20/30/40 填满首叶，插入第 5 个键 50 时触发分裂（n=5，左 3 右 2，提升 40），根分裂新建 T0003。",
+  "config": {
+    "leaf_capacity": 4,
+    "internal_capacity": 4,
+    "fill_factor": 0.5,
+    "id_prefix": "T"
+  },
+  "steps": [
+    {"op": "insert", "key": ["V07", 10], "serial": "T01"},
+    {"op": "insert", "key": ["V07", 20], "serial": "T02"},
+    {"op": "insert", "key": ["V07", 30], "serial": "T03"},
+    {
+      "op": "insert",
+      "key": ["V07", 40],
+      "serial": "T04",
+      "expect": {"height": 1, "root": "T0001", "event_types": []}
+    },
+    {
+      "op": "insert",
+      "key": ["V07", 50],
+      "serial": "T05",
+      "expect": {
+        "event_types": ["leaf_split", "root_split"],
+        "height": 2,
+        "root": "T0003",
+        "leaf_pages": [
+          [["V07", 10], ["V07", 20], ["V07", 30]],
+          [["V07", 40], ["V07", 50]]
+        ]
+      }
+    },
+    {
+      "op": "query",
+      "voyage": "V07",
+      "time_from": 25,
+      "time_to": 45,
+      "expect": {
+        "expect_hit_serials": ["T03", "T04"],
+        "expect_hit_keys": [["V07", 30], ["V07", 40]],
+        "expect_start_leaf": "T0001",
+        "expect_end_leaf": "T0002",
+        "expect_visit_sequence": ["T0001", "T0002"],
+        "expect_min_visited_pages": 2
+      }
+    }
+  ],
+  "expect": {
+    "must_include_events": ["leaf_split", "root_split"],
+    "min_event_counts": {"leaf_split": 1, "root_split": 1},
+    "event_assertions": [
+      {
+        "event": "leaf_split",
+        "page_id": "T0001",
+        "right_page_id": "T0002",
+        "split_index": 3,
+        "promoted_key": ["V07", 40],
+        "split_key_sets": {
+          "left_page": "T0001",
+          "left_keys": [["V07", 10], ["V07", 20], ["V07", 30]],
+          "right_page": "T0002",
+          "right_keys": [["V07", 40], ["V07", 50]]
+        }
+      },
+      {
+        "event": "root_split",
+        "new_root_page": "T0003",
+        "old_root_page": "T0001",
+        "promoted_key": ["V07", 40],
+        "height_after": 2
+      }
+    ],
+    "final_height": 2,
+    "final_key_count": 5
+  }
+}
