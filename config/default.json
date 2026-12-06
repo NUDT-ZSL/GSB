@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "seed": 42017,
+  "scenario": "gap-at-knee",
+  "service": {
+    "name": "lighting-message-worker",
+    "instance_type": "4c8g"
+  },
+  "window": {
+    "start": "2026-12-06T19:00:00+08:00",
+    "minutes": 101,
+    "current_time": "2026-12-06T20:40:00+08:00"
+  },
+  "generator": {
+    "terminal_count": 180,
+    "gap_minutes": [
+      [25, 27],
+      [75, 78]
+    ],
+    "dimension_gap_windows": {
+      "message_rate": [
+        [49, 53]
+      ]
+    },
+    "offline_terminal_window": {
+      "terminal_index_start": 7,
+      "terminal_index_end": 20,
+      "minute_start": 40,
+      "minute_end": 48
+    },
+    "outlier_rows": 6,
+    "duplicate_rows": 12,
+    "backfill_rows": 10,
+    "saturation_truth": {
+      "connections": 225.0,
+      "message_rate": 420.0,
+      "command_rate": 108.0
+    },
+    "true_curve_parameters": {
+      "latency_ms": {
+        "base": 42.0,
+        "linear_per_pressure": 4.0,
+        "rise": 145.0,
+        "tau_pressure": 0.28
+      },
+      "error_rate": {
+        "base": 0.003,
+        "linear_per_pressure": 0.003,
+        "rise": 0.12,
+        "tau_pressure": 0.32
+      }
+    }
+  },
+  "instance_spec": {
+    "current_replicas": 4,
+    "min_replicas": 2,
+    "max_replicas": 16,
+    "capacity_per_replica": {
+      "connections": 56,
+      "message_rate": 105,
+      "command_rate": 27
+    },
+    "vcpu_per_replica": 4,
+    "memory_gb_per_replica": 8
+  },
+  "thresholds": {
+    "headroom_trigger_pct": 25.0,
+    "target_headroom_pct": 35.0,
+    "low_confidence_score_below": 0.60,
+    "gap_knee_proximity_minutes": 5,
+    "max_ci_width_pct": 18.0,
+    "min_samples_before_knee": 8,
+    "min_samples_after_knee": 8,
+    "fit_deviation_tolerance_pct": 8.0
+  },
+  "change_windows": [
+    {
+      "name": "night-maintenance",
+      "start": "2026-12-06T20:25:00+08:00",
+      "end": "2026-12-06T21:00:00+08:00",
+      "min_lead_minutes": 10
+    }
+  ],
+  "risk": {
+    "incident_lookback_minutes": 120,
+    "high_risk_headroom_pct": 10.0,
+    "medium_risk_headroom_pct": 20.0,
+    "high_risk_incident_count": 3,
+    "medium_risk_incident_count": 1,
+    "minimum_evidence_available": true
+  },
+  "validation": {
+    "max_message_bytes": 65536,
+    "max_latency_ms": 60000,
+    "max_connection_count_per_record": 16,
+    "max_command_count_per_record": 100
+  },
+  "output": {
+    "top_residual_intervals": 3,
+    "residual_bins": 12
+  }
+}
+
