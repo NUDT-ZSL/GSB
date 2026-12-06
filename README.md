@@ -17,3 +17,56 @@
 
 验收：
 以合成样本已知和弦序列与边界时刻核对标签正确率与边界偏差，弱信噪比片段检查复核区间落点，SQLite 回读保证重跑逐字段一致。
+
+---
+
+## 工具使用说明
+
+### 环境
+
+- Python 3 + NumPy；SQLite 使用标准库 `sqlite3`，完全离线运行。
+
+### 快速开始
+
+```bash
+# 1. 固定种子生成合成声景录音与和弦真值清单（data/）
+python3 generate_samples.py
+
+# 2. 分析录音：输出和弦进程、复核清单与复核摘要，并持久化到 SQLite
+python3 chord_tool.py analyze --wav data/garden_morning.wav --config config.json --db archive.db
+
+# 3. 查看复核清单 / 复核摘要
+python3 chord_tool.py reviews --recording night_crickets --config config.json --db archive.db
+python3 chord_tool.py summary --recording garden_morning --config config.json --db archive.db
+
+# 4. 人工确认某区间标签（重新 analyze 后沿用并移出复核清单）
+python3 chord_tool.py confirm --recording garden_morning --config config.json --db archive.db \
+    --start-sec 10.0 --end-sec 12.0 --label Dm
+
+# 5. 验收：标签正确率、边界偏差、复核落点、重跑一致性、E_NOSIGNAL
+python3 evaluate.py
+```
+
+### 命令参数
+
+- `analyze --wav W --config C --db D [--start-sec S --end-sec E] [--annotations A] [--dump-dir DIR]`
+  - `--start-sec/--end-sec`：待处理采样区间；缺省为整段录音。
+  - `--annotations`：人工标注重点时段 JSON（`[{start_sec,end_sec,note}]`），随运行入库。
+  - `--dump-dir`：导出逐帧对数频率谱、音高显著性序列、谐波匹配得分（`frames.npz`）。
+  - 退出码：`0` 正常；`3` 业务码 `E_NOSIGNAL`（区间过短或无可估计音高，输出实测能量）。
+
+### 处理流程（对应业务要求）
+
+1. `soundscape/dsp.py`：固定帧长/帧移分帧 + 恒Q变换；帧边界显式记录，末尾不完整帧零填充并标记（`frames` 表）。
+2. `soundscape/salience.py`：谐波序列模板加权叠加增强候选基频，半频/倍频混淆抑制，输出显著性与谐波匹配得分。
+3. `soundscape/notes.py`：跨帧音高聚类为音符事件（起止采样序号、音高名、平均能量）；低显著性弱声部标记 `weak` 保留不丢弃；谐波匹配/显著性过低的噪声伪峰不计入实测音高。
+4. `soundscape/chords.py`：音级集合与内置和弦模板按根音/三音/五音/扩展音加权匹配；同构和弦（如 C6 与 Am7）按低音声部给出首选标签并列出候选替代。
+5. `soundscape/segment.py`：相邻同标签帧合并，最短时长约束，边界向音符事件起止点吸附；段间不重叠且覆盖整个待处理区间。
+6. `soundscape/pipeline.py`：低置信段列入复核清单，依据分为 `weak_voice_masking`（弱声部掩盖）、`harmonic_conflict`（谐波冲突）、`short_boundary`（边界短促）；无可估计音高时返回 `E_NOSIGNAL` 与实测能量。
+7. `soundscape/store.py`：和弦进程、复核清单、参数配置（哈希）持久化到 SQLite；已确认标签重跑沿用并移出复核；同配置重跑逐字段一致。
+
+### 配置
+
+`config.json` 集中定义帧长、帧移、CQT 参数、显著性/聚类阈值、和弦模板权重、
+最短时长与边界抖动阈值、复核置信度阈值与数据库路径；配置以哈希入库，
+同一录音在同一配置下重新计算得到逐字段一致的和弦进程。
