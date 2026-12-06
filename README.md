@@ -1,19 +1,118 @@
-桌游规则测试团队在同步试玩中让多个桌同时推进规则流程，每桌不断提交状态事件：事件序号、事件类型、行动结果、产生玩家，并记下会话编号与逻辑时刻。事件按到达流水追加写入后，主持人想回放某一局争议裁定时刻的完整状态，却要跨大量数据页读取，顺序和现场对不上。团队需要一套本地可反复运行的工具，把会话与事件归一成统一聚簇键，按会话时间连续性重排事件并装入固定容量页，使回放某局会话时只需访问少量连续页，并能在新事件到达后只重排受影响页，同时保留可回查的事件追溯索引和页访问局部性报告。
+# 桌游会话事件聚簇与回放工具
 
-任务环境与准备：
-准备 Python 3 运行环境，仅使用标准库 sqlite3、argparse、json、random 与 os，无需安装第三方包。
-在 Linux（WSL Ubuntu） 工作目录中从零创建项目，提供主入口脚本与样本输出目录，确保 sqlite3 可写。
-运行种子生成子命令产出确定性会话与事件样本，再依次执行构建、回放、报告与重排核对子命令。
+本工具把多桌同步试玩的会话与状态事件归一为统一聚簇键
+`(session_id, logical_time, event_seq)`，按会话时间连续性重排并装入固定容量页，
+同时提供范围回放、页访问局部性报告、增量局部重排、sqlite3 追溯索引和确定性样本。
 
-业务要求：
-1. 解析试玩会话记录与状态事件记录，将会话编号、逻辑时刻与事件序号归一为统一聚簇键模型，输出每个事件的字段来源清单，并校验会话编号在会话表中存在、事件序号同一会话内唯一、逻辑时刻不倒退；对引用缺失、序号重复或逻辑时刻倒退的记录输出带原始记录位置的结构化错误清单，且错误记录不得进入后续聚簇。
-2. 按聚簇键（会话编号、逻辑时刻、事件序号）对全部状态事件排序并分配固定容量聚簇页，输出事件到页号与页内位置的布局映射，保证每条事件恰好出现一次且每页内位置唯一；同时给出每页对应的事件序号区间与会话编号集合。
-3. 以指定会话的逻辑时刻范围检索聚簇页，按页内聚簇顺序还原该局会话的完整状态回放视图，视图需列出事件序号、事件类型、行动结果与产生玩家，且事件在视图中的先后顺序与原始逻辑时刻顺序一致，跨页边界处不得重排或丢失事件。
-4. 在不同会话交错推进的输入下，统计每个会话回放所需读取的页数与页读取跨度（最大页号减最小页号），输出页访问局部性报告与热点页说明，并与按原始到达顺序回放同一会话所需页数对比，给出下降量。
-5. 在新增一批同步试玩会话事件后，仅对受影响的聚簇页重排并输出局部重排结果，重排时保持未受影响页的事件顺序与页内位置不变，并与对同一完整事件集做全量重排的逐页映射比对一致性，输出逐页比对结论而非整体通过。
-6. 建立可回查的事件追溯索引，按事件序号与事件类型可定位到所在页号、页内位置及该事件登录时的原始到达序号，并在发生局部重排后更新索引指向，使追溯结果与当前布局映射一致；索引需以 sqlite3 持久化，供跨场次回看。
-7. 内置固定整数种子的确定性样本生成器，产出多桌交错推进的会话与状态事件流，并内嵌每个会话真实逻辑时刻顺序、事件序号集合与页数基准，使聚簇布局与回放结果可在同一输入上复现核对；生成器需覆盖两桌交替与单桌连续两类构成。
-8. 提供命令行入口，按子命令执行生成样本、构建聚簇布局、回放指定会话、输出局部性报告与局部重排一致性核对，结果与报告写入指定目录的 JSON 文件，并允许通过参数注入非法会话引用与重复事件序号触发上述错误清单。
+实现只依赖 Python 3 标准库：`sqlite3`、`argparse`、`json`、`random`、`os`。
 
-验收：
-核对布局映射覆盖全部事件且页内位置唯一，两桌交替与单桌连续样本回放顺序与原始逻辑时刻一致，局部重排与全量重排逐页一致且回放页数确下降。
+## 快速开始
+
+```bash
+python3 boardgame_cluster.py generate --out-dir sample_output --seed 20261207 --page-capacity 8
+python3 boardgame_cluster.py build --data-dir sample_output --out-dir sample_output
+python3 boardgame_cluster.py replay --data-dir sample_output --out-dir sample_output --session S01
+python3 boardgame_cluster.py replay --data-dir sample_output --out-dir sample_output --session S02
+python3 boardgame_cluster.py replay --data-dir sample_output --out-dir sample_output --session S03 --from-time 205 --to-time 218
+python3 boardgame_cluster.py report --data-dir sample_output --out-dir sample_output
+python3 boardgame_cluster.py repack --data-dir sample_output --out-dir sample_output
+python3 boardgame_cluster.py trace --out-dir sample_output --event-seq 13 --event-type resolve_rule --session S03
+python3 boardgame_cluster.py verify --out-dir sample_output
+```
+
+`verify` 的汇总写入 `sample_output/acceptance_report.json`。当前固定种子样本的
+初始布局为 52 条事件、7 个容量为 8 的页；增量批次新增 16 条事件，只重建第 7 至
+9 页，第 1 至 6 页保持原顺序与页内位置。
+
+## 输入数据
+
+`generate` 产出以下样本：
+
+- `sessions.json`：会话表，包含两桌交替会话 S01/S02 与单桌连续会话 S03。
+- `events.json`：初始状态事件流，按 `arrival_seq` 追加，S01/S02 交错到达。
+- `generation_manifest.json`：固定种子、每个会话真实逻辑时刻顺序、事件序号集合、
+  聚簇页基准、到达顺序页数与页数下降基准。
+- `append_bundle.json`：新增同步试玩批次，包含 S03 后续事件与新会话 S04。
+- `events_append.json`、`sessions_append.json`：增量批次的可读拆分副本。
+
+事件核心字段：
+
+```json
+{
+  "arrival_seq": 1,
+  "session_id": "S01",
+  "logical_time": 100,
+  "event_seq": 1,
+  "event_type": "draw_card",
+  "action_result": "success",
+  "player": "P2"
+}
+```
+
+## 校验规则
+
+`build` 在任何聚簇之前执行以下校验，错误记录不会进入布局：
+
+- `missing_session_reference`：事件会话编号不在会话表。
+- `duplicate_event_seq`：同一会话内事件序号重复。
+- `logical_time_regression`：同一会话按到达顺序比较，逻辑时刻倒退。
+- 额外校验重复会话编号、重复到达序号和事件字段结构。
+
+每条错误均含 `record_position`、`original_position`、原始记录快照、
+`excluded_from_clusters: true`，完整清单写入 `validation_report.json`。
+
+可通过参数主动注入错误并检查清单：
+
+```bash
+python3 boardgame_cluster.py build \
+  --data-dir sample_output \
+  --out-dir sample_output/error_case \
+  --inject-missing-session \
+  --inject-duplicate-event \
+  --inject-time-regression
+```
+
+## 主要产物
+
+- `layout.json`：当前聚簇布局、事件到页号/页内位置映射、每页会话集合与事件序号区间。
+- `layout_initial.json`：初始全量布局快照。
+- `field_provenance.json`：每个事件字段及其值、原始来源位置和聚簇角色。
+- `field_provenance_after_repack.json`：增量重排后覆盖当前全部事件的合并来源清单。
+- `replay_<会话>.json`：时间范围回放视图、读取页、页跨度与顺序核对。
+- `locality_report.json`：每会话聚簇页数/跨度、原始到达页数/跨度、下降量及热点页。
+- `layout_before_repack.json`、`layout_after_repack.json`、`layout_full_repack.json`：
+  增量前、增量后与同事件集全量重排快照。
+- `repack_result.json`：受影响页、未受影响页保持性、受影响事件映射与追加批次基准。
+- `repack_page_comparison.json`：增量布局与全量布局的逐页结论和逐页事件 UID 列表。
+- `trace_index.sqlite3`：跨场次持久化追溯索引。
+- `acceptance_report.json`：最终 10 项验收结果。
+
+每个聚簇页都包含 `capacity`、`event_count`、`session_ids`、`event_seq_range`、
+`session_event_seq_ranges` 与连续唯一页内槽位 `slots`。
+
+## 回放与局部性
+
+回放命令只读取命中请求逻辑时刻范围的页，并严格按页号、页内槽位顺序过滤目标会话。
+输出的 `events` 包含事件序号、事件类型、行动结果、产生玩家、逻辑时刻、页号和槽位。
+
+局部性报告用相同容量对原始 `arrival_seq` 流做独立分页，比较同一会话在聚簇布局与
+原始布局中需要读取的去重页数。固定种子样本中：
+
+| 会话 | 构成 | 聚簇页 | 到达页 | 下降 |
+| --- | --- | ---: | ---: | ---: |
+| S01 | 两桌交替 | 3 | 5 | 2 |
+| S02 | 两桌交替 | 3 | 5 | 2 |
+| S03 | 单桌连续 | 2 | 2 | 0 |
+
+第 3 页同时驻留 S01/S02，报告会将其列为跨会话热点页。
+
+## 增量重排与索引
+
+`repack` 从 `append_bundle.json` 追加事件，仅重建发生变化的首尾页区间，复用稳定前缀
+（必要时也复用稳定后缀）。未受影响页直接沿用原页对象，并逐页核对事件顺序和槽位
+保持不变。同一完整事件集会再生成一次全量布局，逐页比较状态写入
+`repack_page_comparison.json`，不只给出总体布尔值。
+
+追溯索引按 `event_seq + event_type` 查询，并可用 `--session`、`--logical-time` 收窄：
+返回 `page_no`、`slot`、`arrival_seq`、逻辑时刻和当前布局修订号。局部重排后索引行
+按新页号/槽位同步更新，`verify` 会逐事件核对 sqlite3 行与当前布局映射一致。

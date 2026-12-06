@@ -1,0 +1,282 @@
+{
+  "command": "verify",
+  "summary": {
+    "passed": true,
+    "checks_total": 10,
+    "checks_passed": 10,
+    "checks_failed": 0,
+    "failed_check_ids": []
+  },
+  "checks": [
+    {
+      "check_id": "initial_layout_coverage_and_slot_uniqueness",
+      "passed": true,
+      "details": {
+        "accepted_event_count": 52,
+        "layout_event_count": 52,
+        "mapping_entry_count": 52,
+        "unique_event_uid_count": 52,
+        "all_events_mapped_once": true,
+        "slot_positions_unique": true,
+        "pages_have_contiguous_unique_slots": true,
+        "page_count_matches_fixed_capacity": true,
+        "mapping_and_event_locations_match": true,
+        "duplicate_event_uids": [],
+        "duplicate_page_slot_pairs": []
+      }
+    },
+    {
+      "check_id": "replay_order_against_embedded_manifest",
+      "passed": true,
+      "details": [
+        {
+          "session_id": "S01",
+          "composition": "two_table_alternating",
+          "logical_order_match": true,
+          "page_layout_match": true
+        },
+        {
+          "session_id": "S02",
+          "composition": "two_table_alternating",
+          "logical_order_match": true,
+          "page_layout_match": true
+        },
+        {
+          "session_id": "S03",
+          "composition": "single_table_continuous",
+          "logical_order_match": true,
+          "page_layout_match": true
+        }
+      ]
+    },
+    {
+      "check_id": "composition_coverage",
+      "passed": true,
+      "details": {
+        "composition_coverage": [
+          "single_table_continuous",
+          "two_table_alternating"
+        ]
+      }
+    },
+    {
+      "check_id": "replay_page_count_reduction",
+      "passed": true,
+      "details": {
+        "aggregate": {
+          "session_count": 3,
+          "clustered_total_pages_read": 8,
+          "arrival_total_pages_read": 12,
+          "total_page_read_reduction": 4,
+          "total_span_before": 9,
+          "total_span_after": 5,
+          "total_span_reduction": 4,
+          "page_count_reduction_occurred": true
+        },
+        "two_table_alternating": {
+          "session_count": 2,
+          "total_page_read_reduction": 4
+        },
+        "single_table_continuous": {
+          "session_count": 1,
+          "total_page_read_reduction": 0
+        },
+        "hot_page_count": 1
+      }
+    },
+    {
+      "check_id": "incremental_vs_full_page_by_page",
+      "passed": true,
+      "details": {
+        "page_count": 9,
+        "identical_page_count": 9,
+        "mismatched_page_count": 0,
+        "all_pages_identical": true,
+        "mapping_match": true
+      }
+    },
+    {
+      "check_id": "untouched_pages_preserved",
+      "passed": true,
+      "details": {
+        "untouched_page_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "checks": [
+          {
+            "page_no": 1,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          },
+          {
+            "page_no": 2,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          },
+          {
+            "page_no": 3,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          },
+          {
+            "page_no": 4,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          },
+          {
+            "page_no": 5,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          },
+          {
+            "page_no": 6,
+            "present_in_old_and_new": true,
+            "event_order_unchanged": true,
+            "slot_positions_unchanged": true
+          }
+        ],
+        "all_preserved": true
+      }
+    },
+    {
+      "check_id": "post_repack_replay_views",
+      "passed": true,
+      "details": {
+        "S03": {
+          "pages": [
+            6,
+            7,
+            8
+          ],
+          "page_count": 3,
+          "span": 2,
+          "first_page": 6,
+          "last_page": 8
+        },
+        "S04": {
+          "pages": [
+            8,
+            9
+          ],
+          "page_count": 2,
+          "span": 1,
+          "first_page": 8,
+          "last_page": 9
+        },
+        "expected_S03_pages": [
+          6,
+          7,
+          8
+        ],
+        "expected_S04_pages": [
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "check_id": "append_batch_baseline_checks",
+      "passed": true,
+      "details": [
+        {
+          "check": "append_batch_baseline",
+          "session_id": "S03",
+          "composition": "single_table_continuous",
+          "passed": true,
+          "event_order_match": true,
+          "event_seq_set_match": true,
+          "page_layout_match": true,
+          "actual_pages": [
+            6,
+            7,
+            8
+          ],
+          "expected_pages": [
+            6,
+            7,
+            8
+          ],
+          "actual_page_count": 3,
+          "expected_page_count": 3,
+          "actual_page_span": 2,
+          "expected_page_span": 2
+        },
+        {
+          "check": "append_batch_baseline",
+          "session_id": "S04",
+          "composition": "single_table_continuous",
+          "passed": true,
+          "event_order_match": true,
+          "event_seq_set_match": true,
+          "page_layout_match": true,
+          "actual_pages": [
+            8,
+            9
+          ],
+          "expected_pages": [
+            8,
+            9
+          ],
+          "actual_page_count": 2,
+          "expected_page_count": 2,
+          "actual_page_span": 1,
+          "expected_page_span": 1
+        }
+      ]
+    },
+    {
+      "check_id": "current_layout_integrity",
+      "passed": true,
+      "details": {
+        "accepted_event_count": 68,
+        "layout_event_count": 68,
+        "mapping_entry_count": 68,
+        "unique_event_uid_count": 68,
+        "all_events_mapped_once": true,
+        "slot_positions_unique": true,
+        "pages_have_contiguous_unique_slots": true,
+        "page_count_matches_fixed_capacity": true,
+        "mapping_and_event_locations_match": true,
+        "duplicate_event_uids": [],
+        "duplicate_page_slot_pairs": []
+      }
+    },
+    {
+      "check_id": "trace_index_matches_current_layout",
+      "passed": true,
+      "details": {
+        "db_row_count": 68,
+        "layout_event_count": 68,
+        "row_count_match": true,
+        "missing_event_uids": [],
+        "extra_event_uids": [],
+        "all_locations_match": true,
+        "meta_revision": "2",
+        "layout_revision": 2,
+        "meta_page_count": "9",
+        "layout_page_count": 9,
+        "meta_page_count_match": true
+      }
+    }
+  ],
+  "artifacts": [
+    "sample_output/generation_manifest.json",
+    "sample_output/layout_initial.json",
+    "sample_output/layout.json",
+    "sample_output/build_result.json",
+    "sample_output/locality_report.json",
+    "sample_output/repack_result.json",
+    "sample_output/repack_page_comparison.json"
+  ],
+  "output_path": "sample_output/acceptance_report.json"
+}

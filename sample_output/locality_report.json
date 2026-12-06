@@ -1,0 +1,120 @@
+{
+  "command": "report",
+  "page_capacity": 8,
+  "comparison_basis": {
+    "clustered": "events sorted by session_id, logical_time, event_seq",
+    "arrival": "events packed in raw arrival_seq order with the same capacity",
+    "metric": "distinct pages required to replay one session"
+  },
+  "sessions": [
+    {
+      "session_id": "S01",
+      "composition": "two_table_alternating",
+      "event_count": 20,
+      "clustered_read_pages": [
+        1,
+        2,
+        3
+      ],
+      "clustered_page_count": 3,
+      "clustered_page_span": 2,
+      "arrival_read_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "arrival_page_count": 5,
+      "arrival_page_span": 4,
+      "page_count_reduction": 2,
+      "page_span_reduction": 2,
+      "manifest_expected_clustered_page_count": 3,
+      "manifest_page_count_match": true
+    },
+    {
+      "session_id": "S02",
+      "composition": "two_table_alternating",
+      "event_count": 20,
+      "clustered_read_pages": [
+        3,
+        4,
+        5
+      ],
+      "clustered_page_count": 3,
+      "clustered_page_span": 2,
+      "arrival_read_pages": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "arrival_page_count": 5,
+      "arrival_page_span": 4,
+      "page_count_reduction": 2,
+      "page_span_reduction": 2,
+      "manifest_expected_clustered_page_count": 3,
+      "manifest_page_count_match": true
+    },
+    {
+      "session_id": "S03",
+      "composition": "single_table_continuous",
+      "event_count": 12,
+      "clustered_read_pages": [
+        6,
+        7
+      ],
+      "clustered_page_count": 2,
+      "clustered_page_span": 1,
+      "arrival_read_pages": [
+        6,
+        7
+      ],
+      "arrival_page_count": 2,
+      "arrival_page_span": 1,
+      "page_count_reduction": 0,
+      "page_span_reduction": 0,
+      "manifest_expected_clustered_page_count": 2,
+      "manifest_page_count_match": true
+    }
+  ],
+  "aggregate": {
+    "session_count": 3,
+    "clustered_total_pages_read": 8,
+    "arrival_total_pages_read": 12,
+    "total_page_read_reduction": 4,
+    "total_span_before": 9,
+    "total_span_after": 5,
+    "total_span_reduction": 4,
+    "page_count_reduction_occurred": true
+  },
+  "composition_summary": {
+    "two_table_alternating": {
+      "session_count": 2,
+      "total_page_read_reduction": 4
+    },
+    "single_table_continuous": {
+      "session_count": 1,
+      "total_page_read_reduction": 0
+    }
+  },
+  "hot_page_definition": "同一聚簇页驻留多个会话，因此被多个会话的回放读取",
+  "hot_pages": [
+    {
+      "page_no": 3,
+      "session_ids": [
+        "S01",
+        "S02"
+      ],
+      "resident_session_count": 2,
+      "event_count": 8,
+      "event_seq_range": {
+        "min": 1,
+        "max": 20
+      },
+      "reason": "跨会话共享页，同一页被多个会话回放命中"
+    }
+  ],
+  "output_path": "sample_output/locality_report.json"
+}
