@@ -1,0 +1,438 @@
+{
+  "binning": {
+    "bins": 3,
+    "include_missing_training_bin": true,
+    "method": "quantile",
+    "min_bin_size": 20,
+    "missing_policy": "not_evidence_at_inference"
+  },
+  "data": {
+    "blade_id_prefix": "BLD",
+    "features": [
+      {
+        "display_name": "图像纹理对比度",
+        "group": "image_texture",
+        "name": "texture_contrast",
+        "observation_type": "同一叶片多角度可见光图像纹理统计",
+        "unit": "contrast"
+      },
+      {
+        "display_name": "图像纹理熵",
+        "group": "image_texture",
+        "name": "texture_entropy",
+        "observation_type": "同一叶片多角度可见光图像纹理统计",
+        "unit": "bit"
+      },
+      {
+        "display_name": "振动频谱第1频带能量",
+        "group": "vibration_spectrum",
+        "name": "spectral_band_1",
+        "observation_type": "低频带振动频谱能量",
+        "unit": "normalized_energy"
+      },
+      {
+        "display_name": "振动频谱第2频带能量",
+        "group": "vibration_spectrum",
+        "name": "spectral_band_2",
+        "observation_type": "中低频带振动频谱能量",
+        "unit": "normalized_energy"
+      },
+      {
+        "display_name": "振动频谱第3频带能量",
+        "group": "vibration_spectrum",
+        "name": "spectral_band_3",
+        "observation_type": "中高频带振动频谱能量",
+        "unit": "normalized_energy"
+      },
+      {
+        "display_name": "振动频谱第4频带能量",
+        "group": "vibration_spectrum",
+        "name": "spectral_band_4",
+        "observation_type": "高频带振动频谱能量",
+        "unit": "normalized_energy"
+      },
+      {
+        "display_name": "工况平均转速",
+        "group": "operating_condition",
+        "name": "rpm_mean",
+        "observation_type": "运行工况转速统计",
+        "unit": "rpm"
+      },
+      {
+        "display_name": "工况转速标准差",
+        "group": "operating_condition",
+        "name": "rpm_std",
+        "observation_type": "运行工况转速统计",
+        "unit": "rpm"
+      },
+      {
+        "display_name": "机舱环境温度",
+        "group": "auxiliary",
+        "name": "ambient_temperature",
+        "observation_type": "辅助环境量，用于检验低信息量变量剔除",
+        "unit": "degC"
+      }
+    ],
+    "generator": {
+      "abnormal_vibration_logit": {
+        "interaction": {
+          "coefficient": 0.14,
+          "left": "spectral_band_1",
+          "right": "rpm_mean"
+        },
+        "intercept": -2.55,
+        "z_coefficients": {
+          "rpm_mean": 0.92,
+          "rpm_std": 0.68,
+          "spectral_band_1": 0.82,
+          "spectral_band_2": 0.72,
+          "spectral_band_3": 0.45
+        }
+      },
+      "damage_logit": {
+        "interaction": {
+          "coefficient": 0.16,
+          "left": "texture_contrast",
+          "right": "spectral_band_4"
+        },
+        "intercept": -2.25,
+        "z_coefficients": {
+          "spectral_band_2": 0.2,
+          "spectral_band_3": 0.48,
+          "spectral_band_4": 0.72,
+          "texture_contrast": 0.58,
+          "texture_entropy": 0.46
+        }
+      },
+      "feature_correlations": {
+        "spectral_band_2": {
+          "spectral_band_1": 0.28
+        },
+        "spectral_band_3": {
+          "spectral_band_2": 0.3
+        },
+        "spectral_band_4": {
+          "spectral_band_3": 0.24
+        },
+        "texture_entropy": {
+          "texture_contrast": 0.2
+        }
+      },
+      "feature_parameters": {
+        "ambient_temperature": {
+          "mean": 25.0,
+          "sd": 5.0
+        },
+        "rpm_mean": {
+          "mean": 1480.0,
+          "sd": 100.0
+        },
+        "rpm_std": {
+          "mean": 19.0,
+          "sd": 6.5
+        },
+        "spectral_band_1": {
+          "mean": 0.24,
+          "sd": 0.07
+        },
+        "spectral_band_2": {
+          "mean": 0.31,
+          "sd": 0.095
+        },
+        "spectral_band_3": {
+          "mean": 0.24,
+          "sd": 0.09
+        },
+        "spectral_band_4": {
+          "mean": 0.16,
+          "sd": 0.05
+        },
+        "texture_contrast": {
+          "mean": 32.0,
+          "sd": 7.5
+        },
+        "texture_entropy": {
+          "mean": 4.2,
+          "sd": 0.8
+        }
+      },
+      "true_structure": [
+        [
+          "texture_contrast",
+          "texture_entropy"
+        ],
+        [
+          "texture_contrast",
+          "damage"
+        ],
+        [
+          "texture_entropy",
+          "damage"
+        ],
+        [
+          "spectral_band_2",
+          "damage"
+        ],
+        [
+          "spectral_band_3",
+          "damage"
+        ],
+        [
+          "spectral_band_4",
+          "damage"
+        ],
+        [
+          "spectral_band_1",
+          "abnormal_vibration"
+        ],
+        [
+          "spectral_band_2",
+          "abnormal_vibration"
+        ],
+        [
+          "spectral_band_3",
+          "abnormal_vibration"
+        ],
+        [
+          "rpm_mean",
+          "abnormal_vibration"
+        ],
+        [
+          "rpm_std",
+          "abnormal_vibration"
+        ]
+      ]
+    },
+    "labels": {
+      "abnormal_vibration": {
+        "display_name": "异常振动状态",
+        "state_names": [
+          "正常",
+          "异常"
+        ],
+        "states": [
+          0,
+          1
+        ]
+      },
+      "damage": {
+        "display_name": "叶片损伤状态",
+        "state_names": [
+          "正常",
+          "损伤"
+        ],
+        "states": [
+          0,
+          1
+        ]
+      }
+    },
+    "n_samples": 4800,
+    "perturbations": {
+      "conflict_missing_rate": 0.0,
+      "conflict_test_samples": 8,
+      "constant_features": {
+        "ambient_temperature": 25.0
+      },
+      "missing_rate_by_split": {
+        "test": 0.04,
+        "train": 0.0,
+        "validation": 0.04
+      }
+    },
+    "split": {
+      "test": 0.2,
+      "train": 0.6,
+      "validation": 0.2
+    }
+  },
+  "evaluation": {
+    "calibration_bins": 10,
+    "candidate_configs": [
+      {
+        "bins": 2,
+        "name": "bins2_smooth0.5",
+        "smoothing": 0.5
+      },
+      {
+        "bins": 3,
+        "name": "bins3_smooth0.5",
+        "smoothing": 0.5
+      },
+      {
+        "bins": 3,
+        "name": "bins3_smooth1.0",
+        "smoothing": 1.0
+      },
+      {
+        "bins": 3,
+        "name": "bins3_smooth3.0",
+        "smoothing": 3.0
+      },
+      {
+        "bins": 4,
+        "name": "bins4_smooth1.0",
+        "smoothing": 1.0
+      }
+    ],
+    "logistic_baseline": {
+      "impute": "training_median",
+      "iterations": 1800,
+      "l2": 0.02,
+      "learning_rate": 0.08,
+      "tolerance": 1e-10
+    },
+    "selection": {
+      "brier_weight": 1.0,
+      "ece_weight": 0.35,
+      "score": "macro_brier + 0.35 * macro_ece"
+    }
+  },
+  "inference": {
+    "boundary_band": 0.1,
+    "boundary_uncertainty_metric": "entropy_increase_after_removal",
+    "contradiction_min_abs_delta": 0.01,
+    "elimination_order": "min_fill",
+    "query_nodes": [
+      "damage",
+      "abnormal_vibration"
+    ],
+    "top_k_contributors": 3
+  },
+  "learning": {
+    "convergence_tolerance": 1e-12,
+    "dense_parent_combination_threshold": 5,
+    "log_all_parent_combination_corrections": true,
+    "smoothing": 1.0
+  },
+  "persistence": {
+    "run_directory_prefix": "run",
+    "verify_reload_tolerance": 1e-12,
+    "write_binned_evidence": true,
+    "write_train_validation_test_csv": true
+  },
+  "project": {
+    "language": "zh-CN",
+    "name": "wind_turbine_blade_bayesian_diagnosis",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "float_decimals": 12,
+    "json_indent": 2,
+    "output_dir": "outputs",
+    "seed": 1048
+  },
+  "structure": {
+    "auto_add_high_mi_edges": false,
+    "cycle_break_priority": [
+      "conflicting",
+      "redundant",
+      "legacy",
+      "primary"
+    ],
+    "cycle_policy": "lowest_confidence",
+    "domain_declarations": [
+      {
+        "confidence": 0.92,
+        "declaration_type": "primary",
+        "from": "texture_contrast",
+        "rationale": "图像纹理对比度异常是叶片表面损伤的直接巡检证据",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.86,
+        "declaration_type": "primary",
+        "from": "texture_entropy",
+        "rationale": "纹理熵刻画纹理复杂度，与对比度共同刻画表面缺陷",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.64,
+        "declaration_type": "primary",
+        "from": "spectral_band_2",
+        "rationale": "中低频谱带异常与结构松动引起的损伤相关",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.74,
+        "declaration_type": "primary",
+        "from": "spectral_band_3",
+        "rationale": "中高频谱带能量与裂纹/分层类损伤相关",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.9,
+        "declaration_type": "primary",
+        "from": "spectral_band_4",
+        "rationale": "高频谱带能量是损伤状态的重要频谱证据",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.88,
+        "declaration_type": "primary",
+        "from": "spectral_band_1",
+        "rationale": "低频带能量异常直接反映异常振动",
+        "to": "abnormal_vibration"
+      },
+      {
+        "confidence": 0.7,
+        "declaration_type": "primary",
+        "from": "spectral_band_2",
+        "rationale": "中低频带能量受异常振动影响",
+        "to": "abnormal_vibration"
+      },
+      {
+        "confidence": 0.58,
+        "declaration_type": "primary",
+        "from": "spectral_band_3",
+        "rationale": "中高频带能量是异常振动的补充频谱证据",
+        "to": "abnormal_vibration"
+      },
+      {
+        "confidence": 0.82,
+        "declaration_type": "primary",
+        "from": "rpm_mean",
+        "rationale": "运行转速是异常振动的工况放大因素",
+        "to": "abnormal_vibration"
+      },
+      {
+        "confidence": 0.54,
+        "declaration_type": "primary",
+        "from": "rpm_std",
+        "rationale": "转速波动会放大异常振动",
+        "to": "abnormal_vibration"
+      },
+      {
+        "confidence": 0.72,
+        "declaration_type": "redundant",
+        "from": "spectral_band_3",
+        "rationale": "工程师重复登记的冗余声明，应与上一条合并",
+        "to": "damage"
+      },
+      {
+        "confidence": 0.35,
+        "declaration_type": "legacy",
+        "from": "texture_contrast",
+        "rationale": "历史版本认为对比度变化会改变可见纹理熵",
+        "to": "texture_entropy"
+      },
+      {
+        "confidence": 0.17,
+        "declaration_type": "conflicting",
+        "from": "texture_entropy",
+        "rationale": "与上一条形成反向冲突，需在环检测后回退较弱声明",
+        "to": "texture_contrast"
+      }
+    ],
+    "preserve_edges_to_targets": true
+  },
+  "variable_selection": {
+    "always_keep_targets": true,
+    "criterion": "max(mi_with_damage, mi_with_abnormal_vibration)",
+    "min_mi_bits": 0.008,
+    "targets": [
+      "damage",
+      "abnormal_vibration"
+    ]
+  }
+}
