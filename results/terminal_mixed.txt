@@ -1,0 +1,38 @@
+批次: synth-mixed-s20261207
+样本分母: 总数 182 = 可分层 180 + 不可分层 2（不可分层率 1.099%）
+参考层: 36；稀疏参考层: 23（63.9%）；关键稀疏层: 23
+总体覆盖: aggregate_coverage=0.427；expected_weighted_coverage_score=0.429
+未被覆盖骨架: 桥环骨架(bridged_bicyclic)，期望 41.400，亏空 41.400
+未充分覆盖 PSA 区间: 80-200 [80.000, 200.000](actual 6 / expected 68.400)
+未充分覆盖 MW 区间: 无
+稀疏层明细（完整列表写入 SQLite）：共 23，终端显示前 5
+  1. 苯环 / 80-200 / 400-800 | actual=0 expected=4.275 score=0.003 threshold=0.750 deficit=4.275
+  2. 苯环 / 80-200 / 0-200 | actual=2 expected=5.130 score=0.392 threshold=0.750 deficit=3.130
+  3. 苯环 / 80-200 / 200-400 | actual=2 expected=7.695 score=0.262 threshold=0.750 deficit=5.695
+  4. 桥环骨架 / 80-200 / 400-800 | actual=0 expected=3.933 score=0.003 threshold=0.750 deficit=3.933
+  5. 桥环骨架 / 80-200 / 0-200 | actual=0 expected=4.720 score=0.003 threshold=0.750 deficit=4.720
+覆盖缺口与归因（共 25，终端显示前 5）：
+1. [missing_cell] 含氮杂环 | PSA 80-200 [80.000, 200.000] | MW 200-400 [200.000, 400.000) | actual=0 expected=7.695 score=0.003 deficit=7.695
+   attribution=sampling_bias | missing_text=none | missing_evidence=none
+2. [sparse_cell] 直链骨架 | PSA 80-200 [80.000, 200.000] | MW 200-400 [200.000, 400.000) | actual=1 expected=8.311 score=0.123 deficit=7.311
+   attribution=sampling_bias | missing_text=none | missing_evidence=none
+3. [missing_cell] 桥环骨架 | PSA 80-200 [80.000, 200.000] | MW 200-400 [200.000, 400.000) | actual=0 expected=7.079 score=0.003 deficit=7.079
+   attribution=condition_not_driven | missing_text=backbone_text | missing_evidence=none
+4. [missing_cell] 桥环骨架 | PSA 40-80 [40.000, 80.000) | MW 200-400 [200.000, 400.000) | actual=0 expected=7.079 score=0.003 deficit=7.079
+   attribution=condition_not_driven | missing_text=backbone_text | missing_evidence=none
+5. [sparse_cell] 含氮杂环 | PSA 40-80 [40.000, 80.000) | MW 200-400 [200.000, 400.000) | actual=1 expected=7.695 score=0.132 deficit=6.695
+   attribution=sampling_bias | missing_text=none | missing_evidence=none
+重采样建议（共 25，终端显示前 3）：
+1. rebalance_sampling -> 含氮杂环 / 80-200 / 200-400 | add=8 | 保留现有条件语义，将重采样样本导向 80-200 [80, 200] 且分子量在 [200, 400) 的 含氮杂环 单元；本单元至少增加 8 条；参考配比为 PSA 0.3800 / MW 0.4500 / 骨架 0.2500 / 交叉单元 0.0428。
+2. rebalance_sampling -> 直链骨架 / 80-200 / 200-400 | add=8 | 保留现有条件语义，将重采样样本导向 80-200 [80, 200] 且分子量在 [200, 400) 的 直链骨架 单元；本单元至少增加 8 条；参考配比为 PSA 0.3800 / MW 0.4500 / 骨架 0.2700 / 交叉单元 0.0462。
+3. supplement_condition_text -> 桥环骨架 / 80-200 / 200-400 | add=8 | 在条件文本中补充 桥环骨架 / 80-200 / 200-400 对应要素，目标补足至少 8 条。
+总体结论: not_usable
+不可直接用于后续虚拟筛选：稀疏参考层 23 个，未被覆盖骨架 1 个（桥环骨架），未充分覆盖 PSA 区间 1 个（80-200），关键稀疏层 23 个；全部缺口归因计数为 condition_not_driven=12, sampling_bias=11, pending=2；关键缺口归因计数为 condition_not_driven=12, sampling_bias=11, pending=0。总体参考期望覆盖率 0.427，不可分层 2 条。
+结论触发条目（共 28，终端显示前 4）：
+  1. [not_usable/aggregate_coverage] 参考期望覆盖率 0.427 低于不可用边界 0.800
+  2. [not_usable/sparse_rate] 稀疏参考层占比 0.639 达到不可用边界 0.250
+  3. [caution/uncovered_backbone] 存在未被覆盖的骨架类型：桥环骨架
+  4. [caution/uncovered_property_interval] 存在未充分覆盖的 PSA 区间：80-200 80.0-200.0
+评分口径: coverage_score = min(1, (actual + alpha*expected_share) / (expected_count + alpha*expected_share))；alpha=0.5，默认阈值=0.75。
+SQLite: /home/liang/feedback/uid42a8691e-default-1059/results/coverage_results.sqlite3
+JSON: /home/liang/feedback/uid42a8691e-default-1059/results/report_mixed.json
