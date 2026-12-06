@@ -1,0 +1,77 @@
+{
+  "config_version": 3,
+  "scenario_id": "post-upgrade-batch-042",
+  "seed": 20261207,
+  "window": {
+    "n_windows": 24,
+    "tick_seconds": 30,
+    "probe_attempts": 8,
+    "heartbeat_gap_tolerance_windows": 3
+  },
+  "thresholds": {
+    "window_fail_count": 3,
+    "window_loss_rate_degraded": 0.25,
+    "latency_p90_degraded_ms": 120.0,
+    "latency_p90_interrupted_ms": 260.0,
+    "interrupt_enter_streak": 2,
+    "degraded_enter_streak": 2,
+    "recover_streak": 2,
+    "device_stall_windows": 5,
+    "majority_ratio": 0.5,
+    "probe_solo_ratio": 0.5
+  },
+  "subnets": [
+    {"subnet": "10.10.0.0/16", "label": "A"},
+    {"subnet": "10.20.0.0/16", "label": "B"},
+    {"subnet": "10.30.0.0/16", "label": "C"}
+  ],
+  "hops": [
+    {"hop": 1, "name": "access"},
+    {"hop": 2, "name": "aggregation"},
+    {"hop": 3, "name": "distribution"},
+    {"hop": 4, "name": "core"}
+  ],
+  "probes": [
+    {"probe_id": "probe-A1", "subnet": "10.10.0.0/16", "ip": "10.10.0.11", "path": [1, 2, 3, 4]},
+    {"probe_id": "probe-A2", "subnet": "10.10.0.0/16", "ip": "10.10.0.12", "path": [1, 2, 3, 4]},
+    {"probe_id": "probe-B1", "subnet": "10.20.0.0/16", "ip": "10.20.0.11", "path": [1, 2, 3, 4]},
+    {"probe_id": "probe-B2", "subnet": "10.20.0.0/16", "ip": "10.20.0.12", "path": [1, 2, 3, 4]},
+    {"probe_id": "probe-C1", "subnet": "10.30.0.0/16", "ip": "10.30.0.11", "path": [1, 2, 3, 4]}
+  ],
+  "ground_truth": {
+    "outages": [
+      {"subnet": "10.10.0.0/16", "hop": 3, "start_window": 8, "end_window": 15, "kind": "local_outage",
+       "note": "A段 distribution 本地中断"},
+      {"subnet": "10.20.0.0/16", "hop": 4, "start_window": 10, "end_window": 15, "kind": "local_outage",
+       "note": "B段 core 本地中断"}
+    ],
+    "degradations": [
+      {"subnet": "10.20.0.0/16", "hop": 2, "start_window": 6, "end_window": 20, "kind": "degraded",
+       "note": "B段 aggregation 高时延/间歇丢包"}
+    ],
+    "probe_loss": [
+      {"probe_id": "probe-A2", "start_window": 11, "end_window": 23,
+       "note": "probe-A2 自身心跳长时间缺失"}
+    ],
+    "device_silence": [
+      {"device_id": "dev-A101", "ip": "10.10.1.101", "subnet": "10.10.0.0/16", "last_window": 7,
+       "expected_cause": "link", "note": "A段 distribution 中断覆盖"},
+      {"device_id": "dev-A102", "ip": "10.10.1.102", "subnet": "10.10.0.0/16", "last_window": 10,
+       "expected_cause": "link", "note": "A段 distribution 中断覆盖"},
+      {"device_id": "dev-A103", "ip": "10.10.2.103", "subnet": "10.10.0.0/16", "last_window": 18,
+       "expected_cause": "device", "note": "无对应故障跳段，升级静默"},
+      {"device_id": "dev-B201", "ip": "10.20.2.201", "subnet": "10.20.0.0/16", "last_window": 9,
+       "expected_cause": "link", "note": "B段 core 中断覆盖"},
+      {"device_id": "dev-B202", "ip": "10.20.2.202", "subnet": "10.20.0.0/16", "last_window": 17,
+       "expected_cause": "device", "note": "仅可归因到降级，无法排除设备侧失败"},
+      {"device_id": "dev-B203", "ip": "10.20.3.203", "subnet": "10.20.0.0/16", "last_window": 18,
+       "expected_cause": "device", "note": "无中断覆盖，升级静默"},
+      {"device_id": "dev-C301", "ip": "10.30.1.101", "subnet": "10.30.0.0/16", "last_window": -1,
+       "expected_cause": "none", "note": "C段设备正常升级完成"},
+      {"device_id": "dev-C302", "ip": "10.30.1.102", "subnet": "10.30.0.0/16", "last_window": -1,
+       "expected_cause": "none", "note": "C段设备正常升级完成"},
+      {"device_id": "dev-A104", "ip": "10.10.2.104", "subnet": "10.10.0.0/16", "last_window": -1,
+       "expected_cause": "none", "note": "A段健康设备正常完成"}
+    ]
+  }
+}
