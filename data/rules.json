@@ -1,0 +1,92 @@
+{
+  "boundary_rules": {
+    "cell_boundary": "half_open_floor",
+    "midpoint_boundary": "floor_side",
+    "min_consecutive_inside": 2,
+    "radius_boundary": "include",
+    "skip_proximity_band": 2
+  },
+  "checkpoints": [
+    {
+      "clause_id": "R-ORDER-01",
+      "cp_id": "CP1",
+      "label": "一号检查点",
+      "order": 1,
+      "radius": 2,
+      "x": 3,
+      "y": 3
+    },
+    {
+      "clause_id": "R-ORDER-01",
+      "cp_id": "CP2",
+      "label": "二号检查点",
+      "order": 2,
+      "radius": 2,
+      "x": 12,
+      "y": 4
+    },
+    {
+      "clause_id": "R-ORDER-01",
+      "cp_id": "CP3",
+      "label": "三号检查点",
+      "order": 3,
+      "radius": 2,
+      "x": 21,
+      "y": 11
+    }
+  ],
+  "clauses": [
+    {
+      "clause_id": "R-ORDER-01",
+      "text": "选手必须按 CP1→CP2→CP3 的规定顺序依次通过全部检查点；缺少任一检查点或未在规定顺序内完成通过，即判定顺序类违规。",
+      "title": "检查点顺序与完整性总规则"
+    },
+    {
+      "clause_id": "R-ORDER-02",
+      "text": "在前序检查点未按规则完成到达并形成有效停留前，不得提前到达后续检查点；实际合格到达序列与规定顺序不符的，提前到达的检查点标记为顺序颠倒并记录违规。",
+      "title": "禁止提前到达后续检查点"
+    },
+    {
+      "clause_id": "R-SKIP-01",
+      "text": "选手轨迹从检查点允许半径与邻近带宽范围内经过、却未在允许半径内形成至少两个连续采样点的有效停留，视为绕行跳过该检查点，记录绕行跳过违规并附最近采样段。",
+      "title": "禁止绕行跳过检查点"
+    },
+    {
+      "clause_id": "R-ZONE-01",
+      "text": "禁入区 RZ-A（东密林，格坐标分组见 terrain.json zones）内所有格禁止进入；逐采样段将线段与整数格网精确遍历，任一经过格属于 RZ-A 即记录一次穿越违规，附区段起止时刻与经过格坐标。",
+      "title": "东密林禁入区管制 (RZ-A)"
+    },
+    {
+      "clause_id": "R-ZONE-02",
+      "text": "禁入区 RZ-B（东北密林）内所有格禁止进入；穿越判定与证据要求同 R-ZONE-01。",
+      "title": "东北密林禁入区管制 (RZ-B)"
+    },
+    {
+      "clause_id": "R-ZONE-03",
+      "text": "禁入区 RZ-C（西南密林 L 形分组）内所有格禁止进入；穿越判定与证据要求同 R-ZONE-01。",
+      "title": "西南密林禁入区管制 (RZ-C)"
+    },
+    {
+      "clause_id": "R-TERRAIN-01",
+      "text": "栅格中通行属性为 obstacle（障碍）的格为不可通行地形；采样段线段按格网遍历经过障碍格即记录障碍穿越违规，附格坐标与采样段时间区间。",
+      "title": "障碍格禁行规则"
+    },
+    {
+      "clause_id": "R-SAMPLE-01",
+      "text": "检查点有效通过须在允许半径内存在至少 2 个连续采样点；半径边界上的采样点按 radius_boundary=include 规则计入半径内。若半径内无足够连续采样或时间戳非单调，相关检查点/选手结论为无法判定。",
+      "title": "采样充分性与边界归属规则"
+    },
+    {
+      "clause_id": "R-GRID-01",
+      "text": "格 (r,c) 对应半开区域 [c,c+1)×[r,r+1)；落在整数格界线上的点按 half_open_floor 归属坐标增大方向一侧的格；线段中点恰落在格边界时按同一规则归属并在结果中记录边界情形，保证同一段不重复、不漏记。",
+      "title": "格网边界归属规则"
+    }
+  ],
+  "required_order": [
+    "CP1",
+    "CP2",
+    "CP3"
+  ],
+  "schema": "orient-rules",
+  "version": "1.0"
+}
