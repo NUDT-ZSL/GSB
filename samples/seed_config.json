@@ -1,0 +1,80 @@
+{
+  "config_type": "prefetch-seed-config/1",
+  "seed": 20261207,
+  "param_version": "canopy-scan-v2.1.0",
+  "sample_dir": "samples/canopy-scan-v2.1.0",
+  "ledger_dir": "out/ledger",
+  "output_dir": "out/canopy-scan-v2.1.0",
+  "work_dir": "work/canopy-scan-v2.1.0",
+  "logical_time_unit": "tick",
+  "verify_bytes_per_tick": 65536,
+  "default_retry_limit": 2,
+  "volumes": [
+    {
+      "volume_id": "vol-fast-a",
+      "name": "林区离线卷 A（高速响应）",
+      "role": "primary",
+      "access_latency": 90,
+      "bytes_per_tick": 8192
+    },
+    {
+      "volume_id": "vol-std-b",
+      "name": "林区离线卷 B（常规响应）",
+      "role": "primary",
+      "access_latency": 300,
+      "bytes_per_tick": 4096
+    },
+    {
+      "volume_id": "vol-slow-c",
+      "name": "林区离线卷 C（夜间响应缓慢）",
+      "role": "primary",
+      "access_latency": 720,
+      "bytes_per_tick": 2048
+    },
+    {
+      "volume_id": "vol-cold-d",
+      "name": "林区冷备卷 D（备用卷）",
+      "role": "backup",
+      "access_latency": 240,
+      "bytes_per_tick": 4096
+    },
+    {
+      "volume_id": "vol-slow-e",
+      "name": "林区离线卷 E（缓慢大容量）",
+      "role": "primary",
+      "access_latency": 950,
+      "bytes_per_tick": 1024
+    }
+  ],
+  "backup_volume_id": "vol-cold-d",
+  "shards": [
+    {"shard_id": "P01", "volume_id": "vol-fast-a", "backup_volume_id": null, "dependencies": [], "size_range": [9000, 16000]},
+    {"shard_id": "P02", "volume_id": "vol-slow-c", "backup_volume_id": "vol-cold-d", "dependencies": ["P01"], "size_range": [7000, 13000]},
+    {"shard_id": "P03", "volume_id": "vol-fast-a", "backup_volume_id": null, "dependencies": ["P01"], "size_range": [18000, 28000]},
+    {"shard_id": "P04", "volume_id": "vol-std-b", "backup_volume_id": null, "dependencies": ["P02"], "size_range": [5000, 11000]},
+    {"shard_id": "P05", "volume_id": "vol-fast-a", "backup_volume_id": "vol-cold-d", "dependencies": ["P03"], "size_range": [12000, 22000]},
+    {"shard_id": "P06", "volume_id": "vol-slow-e", "backup_volume_id": null, "dependencies": ["P02", "P03"], "size_range": [20000, 34000]},
+    {"shard_id": "P07", "volume_id": "vol-std-b", "backup_volume_id": "vol-cold-d", "dependencies": ["P04"], "size_range": [8000, 15000]},
+    {"shard_id": "P08", "volume_id": "vol-fast-a", "backup_volume_id": null, "dependencies": ["P05"], "size_range": [9000, 17000]},
+    {"shard_id": "P09", "volume_id": "vol-slow-c", "backup_volume_id": "vol-cold-d", "dependencies": ["P06"], "size_range": [14000, 26000]},
+    {"shard_id": "P10", "volume_id": "vol-std-b", "backup_volume_id": "vol-cold-d", "dependencies": ["P07", "P08"], "size_range": [22000, 36000]},
+    {"shard_id": "P11", "volume_id": "vol-slow-e", "backup_volume_id": null, "dependencies": ["P09", "P10"], "size_range": [11000, 20000]},
+    {"shard_id": "P12", "volume_id": "vol-fast-a", "backup_volume_id": "vol-cold-d", "dependencies": ["P11"], "size_range": [7000, 14000]},
+    {"shard_id": "P13", "volume_id": "vol-slow-c", "backup_volume_id": null, "dependencies": ["P12"], "size_range": [6000, 12000]},
+    {"shard_id": "P14", "volume_id": "vol-cold-d", "backup_volume_id": null, "dependencies": ["P13"], "size_range": [4000, 9000]}
+  ],
+  "unschedulable_fixtures": [
+    {"shard_id": "P90-GHOST", "volume_id": "vol-missing-x", "backup_volume_id": null, "dependencies": [], "size": 2048, "reason_hint": "引用不存在的存储卷"},
+    {"shard_id": "P91-CYC-A", "volume_id": "vol-fast-a", "backup_volume_id": null, "dependencies": ["P92-CYC-B"], "size": 3072, "reason_hint": "与 P92-CYC-B 构成依赖环"},
+    {"shard_id": "P92-CYC-B", "volume_id": "vol-std-b", "backup_volume_id": null, "dependencies": ["P91-CYC-A"], "size": 3072, "reason_hint": "与 P91-CYC-A 构成依赖环"}
+  ],
+  "injection_selection": {
+    "interrupt_min_order_index": 5,
+    "interrupt_min_suffix_length": 3,
+    "pre_interrupt_recoverable_roles": ["transient_checksum_retry", "persistent_checksum_fallback", "missing_primary_fallback"],
+    "post_interrupt_missing_fallback_role": "missing_primary_fallback",
+    "hard_failure_role": "missing_primary_no_backup",
+    "hard_failure_min_descendants": 2,
+    "abort_fraction_range": [0.2, 0.6]
+  }
+}

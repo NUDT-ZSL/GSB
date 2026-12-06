@@ -1,0 +1,322 @@
+{
+  "overall_pass": true,
+  "check_count": 14,
+  "passed_count": 14,
+  "checks": [
+    {
+      "id": "order_dependency",
+      "name": "预取顺序满足全部前驱先行",
+      "ok": true,
+      "detail": "次序共 14 个可调度分片"
+    },
+    {
+      "id": "order_tiebreak_unique",
+      "name": "可用集合内按键 (卷延迟升序, 字节降序, 标识升序) 得到唯一次序",
+      "ok": true,
+      "detail": "每一步均为当前可用集合最小键"
+    },
+    {
+      "id": "plan_time_advancement",
+      "name": "名义开始/完成逻辑时刻单调衔接且为正耗时",
+      "ok": true,
+      "detail": "时钟 0 -> 5749 tick"
+    },
+    {
+      "id": "seed_reproducibility",
+      "name": "固定种子重跑生成完全相同的依赖、中断位置与事件序号（逐文件比对）",
+      "ok": true,
+      "detail": "比对 22 个样本文件"
+    },
+    {
+      "id": "truth_ready_set",
+      "name": "最终就绪集合与真值就绪集合一致",
+      "ok": true,
+      "detail": {
+        "truth": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ],
+        "credential": [
+          "P01",
+          "P02",
+          "P03",
+          "P04",
+          "P05",
+          "P06",
+          "P07",
+          "P08",
+          "P09",
+          "P10"
+        ],
+        "missing_in_credential": [],
+        "extra_in_credential": []
+      }
+    },
+    {
+      "id": "truth_resume_boundary",
+      "name": "续传起点（完整分片边界与中断事件序号）与真值一致",
+      "ok": true,
+      "detail": {
+        "checkpoint_after": "P10",
+        "truth_after": "P10",
+        "interrupt_seq": 4,
+        "truth_interrupt_seq": 4,
+        "resume_ids": [
+          "P06",
+          "P09",
+          "P11",
+          "P12",
+          "P13",
+          "P14"
+        ]
+      }
+    },
+    {
+      "id": "resume_no_ready_dup",
+      "name": "断点续传清单不含任何已就绪且未失效分片，前缀就绪分片不重复拉取",
+      "ok": true,
+      "detail": {
+        "决策时刻清单中已就绪分片": [],
+        "续传清单与首趟前缀重叠": [],
+        "续传点前已就绪分片数": 8,
+        "各条目决策状态": {
+          "P06": "interrupted",
+          "P09": "pending",
+          "P11": "pending",
+          "P12": "pending",
+          "P13": "pending",
+          "P14": "pending"
+        }
+      }
+    },
+    {
+      "id": "credential_independent_recompute",
+      "name": "按凭证独立重算本地分片摘要与汇总值，就绪集合与声明一致",
+      "ok": true,
+      "detail": {
+        "summary_match": true,
+        "ready_set_consistent": true,
+        "not_ready_consistent": true,
+        "failed_shard_checks": []
+      }
+    },
+    {
+      "id": "summary_matches_truth",
+      "name": "凭证摘要汇总值与固定种子真值汇总值一致",
+      "ok": true,
+      "detail": {
+        "credential_summary": "830078e3a49b2ddf9d9146e9cd3049a2691c8dccd526f12d03612a49539d18c1",
+        "truth_summary": "830078e3a49b2ddf9d9146e9cd3049a2691c8dccd526f12d03612a49539d18c1"
+      }
+    },
+    {
+      "id": "fallback_records",
+      "name": "缺失/校验耗尽分片按声明切换备用卷且切换后校验通过",
+      "ok": true,
+      "detail": [
+        {
+          "shard_id": "P08",
+          "ok": true,
+          "fallback": {
+            "shard_id": "P08",
+            "param_version": "canopy-scan-v2.1.0",
+            "original_volume": "vol-fast-a",
+            "original_volume_name": "林区离线卷 A（高速响应）",
+            "backup_volume": "vol-cold-d",
+            "backup_volume_name": "林区冷备卷 D（备用卷）",
+            "reason_code": "checksum_exhausted",
+            "reason": "主卷 vol-fast-a 连续校验失败已达上限 2 次重试",
+            "primary_attempts": 3,
+            "switched_at_tick": 559,
+            "backup_attempt_no": 1,
+            "backup_clock_start_tick": 559,
+            "backup_clock_end_tick": 803,
+            "backup_result": "verified",
+            "backup_digest_match": true,
+            "backup_declared_digest": "6fbf9e51ec28a15f7f5dbe7da750ad96a26517dfd60d13ea7ae80748225de2c6",
+            "backup_actual_digest": "6fbf9e51ec28a15f7f5dbe7da750ad96a26517dfd60d13ea7ae80748225de2c6",
+            "switch_phase": "first_pass",
+            "post_switch_verification": "verified_ok"
+          }
+        },
+        {
+          "shard_id": "P09",
+          "ok": true,
+          "fallback": {
+            "shard_id": "P09",
+            "param_version": "canopy-scan-v2.1.0",
+            "original_volume": "vol-slow-c",
+            "original_volume_name": "林区离线卷 C（夜间响应缓慢）",
+            "backup_volume": "vol-cold-d",
+            "backup_volume_name": "林区冷备卷 D（备用卷）",
+            "reason_code": "primary_missing",
+            "reason": "主卷 vol-slow-c 上分片缺失",
+            "primary_attempts": 1,
+            "switched_at_tick": 4683,
+            "backup_attempt_no": 1,
+            "backup_clock_start_tick": 4683,
+            "backup_clock_end_tick": 4928,
+            "backup_result": "verified",
+            "backup_digest_match": true,
+            "backup_declared_digest": "623d1bd9d7d04a3fe05cc5eb5cbc6c3e8d77c5526b224924a61af427686405a0",
+            "backup_actual_digest": "623d1bd9d7d04a3fe05cc5eb5cbc6c3e8d77c5526b224924a61af427686405a0",
+            "switch_phase": "resume",
+            "post_switch_verification": "verified_ok"
+          }
+        },
+        {
+          "shard_id": "P10",
+          "ok": true,
+          "fallback": {
+            "shard_id": "P10",
+            "param_version": "canopy-scan-v2.1.0",
+            "original_volume": "vol-std-b",
+            "original_volume_name": "林区离线卷 B（常规响应）",
+            "backup_volume": "vol-cold-d",
+            "backup_volume_name": "林区冷备卷 D（备用卷）",
+            "reason_code": "primary_missing",
+            "reason": "主卷 vol-std-b 上分片缺失",
+            "primary_attempts": 1,
+            "switched_at_tick": 2741,
+            "backup_attempt_no": 1,
+            "backup_clock_start_tick": 2741,
+            "backup_clock_end_tick": 2991,
+            "backup_result": "verified",
+            "backup_digest_match": true,
+            "backup_declared_digest": "619cb9af98a908d9d4ca1961e1b6a72be63b6a1db2b91dd8b7e3f83ba1297efe",
+            "backup_actual_digest": "619cb9af98a908d9d4ca1961e1b6a72be63b6a1db2b91dd8b7e3f83ba1297efe",
+            "switch_phase": "first_pass",
+            "post_switch_verification": "verified_ok"
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry_queue_plan",
+      "name": "校验失败分片进入重试队列，重试序号/依赖卷/预计开始时刻齐全且重试成功",
+      "ok": true,
+      "detail": [
+        {
+          "shard_id": "P07",
+          "ok": true,
+          "retry_plan": [
+            {
+              "retry_seq": 1,
+              "shard_id": "P07",
+              "volume_id": "vol-std-b",
+              "depends_on_volume": "vol-std-b",
+              "estimated_start_tick": 2137,
+              "estimated_complete_tick": 2441,
+              "status": "executed_verified"
+            }
+          ],
+          "retry_executed": [
+            {
+              "retry_seq": 1,
+              "volume_id": "vol-std-b",
+              "actual_start_tick": 2137,
+              "actual_end_tick": 2441,
+              "result": "verified",
+              "digest_match": true
+            }
+          ],
+          "ready_at_tick": 2441
+        }
+      ]
+    },
+    {
+      "id": "hard_failure_and_downstream",
+      "name": "无备用卷硬失败上报且受影响下游分片被正确阻断",
+      "ok": true,
+      "detail": {
+        "truth_hard_failed": [
+          "P11"
+        ],
+        "reported_failed": [
+          "P11"
+        ],
+        "truth_blocked_downstream": [
+          "P12",
+          "P13",
+          "P14"
+        ],
+        "actual_blocked": [
+          "P12",
+          "P13",
+          "P14"
+        ],
+        "downstream_records": [
+          {
+            "root_failed_shard": "P11",
+            "affected_shard": "P12",
+            "status": "blocked",
+            "reason": "依赖前驱未全部就绪: P11(failed)"
+          },
+          {
+            "root_failed_shard": "P11",
+            "affected_shard": "P13",
+            "status": "blocked",
+            "reason": "依赖前驱未全部就绪: P12(blocked)"
+          },
+          {
+            "root_failed_shard": "P11",
+            "affected_shard": "P14",
+            "status": "blocked",
+            "reason": "依赖前驱未全部就绪: P13(blocked)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unschedulable_marking",
+      "name": "引用不存在卷与成环分片被标记不可调度并说明原因，且不进入预取次序",
+      "ok": true,
+      "detail": {
+        "expected": [
+          "P90-GHOST",
+          "P91-CYC-A",
+          "P92-CYC-B"
+        ],
+        "actual": [
+          "P90-GHOST",
+          "P91-CYC-A",
+          "P92-CYC-B"
+        ],
+        "reasons": {
+          "P90-GHOST": [
+            "引用不存在的存储卷 'vol-missing-x'（卷声明中无此卷）"
+          ],
+          "P91-CYC-A": [
+            "前驱依赖成环，环路径: P92-CYC-B -> P91-CYC-A -> P92-CYC-B"
+          ],
+          "P92-CYC-B": [
+            "前驱依赖成环，环路径: P92-CYC-B -> P91-CYC-A -> P92-CYC-B"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ledger_restore_roundtrip",
+      "name": "账目写盘后重新载入，逐项恢复为写入前状态",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ledger_path": "/home/liang/feedback/uid42a8691e-default-1031/out/ledger/canopy-scan-v2.1.0.json",
+        "shard_record_count": 17,
+        "event_log_count": 37,
+        "fallback_count": 3,
+        "final_failure_count": 1,
+        "credential_present": true,
+        "diff": null
+      }
+    }
+  ]
+}

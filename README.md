@@ -16,3 +16,64 @@
 
 验收：
 核对预取顺序满足依赖且续传不重复拉取就绪分片，缺失、校验失败与中断样本的回退和凭证摘要重算均可判对。
+
+---
+
+## 实现与运行（本仓库交付）
+
+已按上述需求实现一套**仅依赖 Python 3.10+ 标准库**的分片预取系统，不安装任何第三方包；在工作目录下可直接运行：
+
+```bash
+cd /home/liang/feedback/uid42a8691e-default-1031   # 即本仓库根目录
+./run.sh                         # 一键执行完整流水线（等价 python3 main.py）
+python3 main.py run              # 同上，显式子命令
+python3 main.py run --regen      # 先按固定种子重新生成 samples/ 样本，再运行
+python3 -m prefetch run          # 另一种入口
+python3 main.py verify           # 凭凭证 + 清单 + 本地分片字节独立重算
+python3 main.py ledger versions  # 列出账目参数版本
+python3 main.py ledger show      # 按版本回看每个分片何时就绪/何时失败
+python3 main.py ledger show --shard P11
+python3 main.py selftest         # 运行 tests/ 下 14 项 unittest 验收测试
+```
+
+`run` 成功结束时打印 `ACCEPTANCE PASS（14/14 项核对通过）`，退出码 0；任一核对失败退出码 2。
+
+### 目录与产物
+
+- `samples/seed_config.json`：固定种子 `20261207`、五个存储卷声明、14 个有效分片的依赖蓝图与注入选择约束。
+- `samples/canopy-scan-v2.1.0/manifest.json`：分片清单（所属卷、备用卷、前驱、字节大小、SHA-256 声明摘要、重试上限）。
+- `samples/canopy-scan-v2.1.0/volumes.json`：卷声明（访问延迟、吞吐）。
+- `samples/canopy-scan-v2.1.0/events.json`：注入事件，含稳定事件序号 `seq`（缺失 / 校验失败 / 传输中断）。
+- `samples/canopy-scan-v2.1.0/truth.json`：**仅供比对**的真值就绪集合、真值续传起点、期望摘要汇总与注入角色。
+- `samples/canopy-scan-v2.1.0/volume_store/<卷>/<分片>.bin`：离线卷内真实分片字节（缺失注入不放文件；持久损坏注入写入翻转字节；备用卷保存正确副本）。
+- `prefetch/`：`manifest.py`（解析/映射/环检测/优先级依据）、`scheduler.py`（唯一顺序与逻辑时刻）、`generate_samples.py`（固定种子生成器）、`engine.py`（拉取-校验-重试-中断-续传-回退仿真）、`credential.py`（凭证与独立重算）、`ledger.py`（可回读账目）、`acceptance.py`（14 项验收）、`report.py`（中文报告）、`cli.py`。
+- `out/canopy-scan-v2.1.0/`：`mapping.json`、`plan.json`、`prefetch_report.json`、`resume.json`、`fallbacks.json`、`final_failures.json`、`credential.json`、`credential_verification.json`、`acceptance.json`、`ledger_restore_check.json`、`report.txt`。
+- `out/ledger/canopy-scan-v2.1.0.json` 与 `out/ledger/index.json`：持久化账目（逐分片时刻、校验、重试、回退、凭证、事件日志），写盘后重新载入逐项比对一致。
+- `work/canopy-scan-v2.1.0/local/shards/<分片>.bin`：最终落地且校验通过的分片字节；`local/parts/P06.part` 为中断残留前缀。
+- `tests/test_pipeline.py`：种子逐字节复现、环/未知卷标记、排序键性质、端到端验收、凭证重算与账目恢复测试。
+
+### 模型与判定规则
+
+- 逻辑时刻单位为 tick；单次拉取耗时 = 卷访问延迟 + `ceil(字节数/卷吞吐)` + `ceil(字节数/校验吞吐)`，时钟随完成的尝试单调推进。
+- 唯一预取次序：Kahn 拓扑排序；每个当前可用集合取键 `(卷访问延迟升序, -分片字节降序, 分片标识升序)` 的最小分片，逐步确定，结果唯一。
+- 不可调度：引用不存在卷（`P90-GHOST` -> `vol-missing-x`）、前驱成环（`P91-CYC-A/P92-CYC-B` 互依）以及传递依赖到不可调度分片，均在映射表中给出中文原因且不进入次序。
+- 校验：每个落地分片对文件逐字节重算 SHA-256 并与清单声明比对；瞬时不符按 `retry_limit` 生成含重试序号、依赖卷、预计开始时刻的重试计划；连续失败达上限后按声明切换备用卷。
+- 续传：中断事件 `seq=4` 在次序位置 8 的 `P06` 传输途中触发；续传点为最近完整预取且校验通过分片 `P10` 的完成时刻 `2991t`；续传清单 = 次序位置 8 之后的 `[P06, P09, P11, P12, P13, P14]`，构造时排除一切决策时已就绪分片。
+
+### 固定种子样本的预期结果（真值，可与 `truth.json` / `acceptance.json` 对照）
+
+| 分片 | 注入事件 | 处置与结果 |
+| --- | --- | --- |
+| `P07` | `seq=2` 首次拉取摘要不符（瞬时） | 重试 #1 校验通过，`ready@2441t`（原卷 `vol-std-b`） |
+| `P08` | `seq=1` 主卷文件持久损坏 | 初始+2 次重试均不符，切换 `vol-cold-d`，切换后校验通过，`ready@803t` |
+| `P10` | `seq=3` 主卷缺失 | 立即切换 `vol-cold-d` 校验通过，`ready@2991t`，即续传点分片 |
+| `P06` | `seq=4` 传输中断（残留 8542B 前缀） | 续传清单首项重新全量拉取，`ready@3963t` |
+| `P09` | `seq=5` 续传趟主卷缺失 | 切换 `vol-cold-d` 校验通过，`ready@4928t` |
+| `P11` | `seq=6` 主卷缺失且未声明备用卷 | 最终失败 `failed@5878t`，上报 `primary_missing_no_backup` |
+| `P12/P13/P14` | 无直接注入 | 依赖闭包被 `P11` 阻断，状态 `blocked` 并列入受影响下游 |
+| `P90-GHOST` | 引用不存在卷 | 不可调度：未知卷 `vol-missing-x` |
+| `P91-CYC-A/P92-CYC-B` | 互相依赖 | 不可调度：环路径 `P92-CYC-B -> P91-CYC-A -> P92-CYC-B` |
+
+最终凭证：参数版本 `canopy-scan-v2.1.0`，清单 17 片、就绪 10 片（`P01..P10`），未就绪 7 片；摘要汇总值
+`830078e3a49b2ddf9d9146e9cd3049a2691c8dccd526f12d03612a49539d18c1`。
+同一 `samples/seed_config.json` 重跑 `generate` 得到逐字节相同的清单、卷声明、事件序号与中断位置（测试 `SeedDeterminismTests` 与验收项 `seed_reproducibility` 双重保证）。
