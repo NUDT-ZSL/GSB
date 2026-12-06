@@ -1,0 +1,38 @@
+==============================================================================
+可推演结构摘要
+==============================================================================
+参数目录: /home/liang/feedback/uid42a8691e-default-988/params
+定点规模: 1/1000   推演时刻数: 20   步长: 1.0s
+关节 3 个 | 动作 9 条 | 互斥规则 2 条
+
+关节层级（父 -> 子，level 为派生深度）:
+  L0 hip     髋关节    parent=—       力矩上限= 90.000 N·m 安全阈值= 70.000 角度范围=[-10.000, 30.000]°
+  L1 knee    膝关节    parent=hip     力矩上限= 60.000 N·m 安全阈值= 46.000 角度范围=[0.000, 120.000]°
+  L2 ankle   踝关节    parent=knee    力矩上限= 32.000 N·m 安全阈值= 24.000 角度范围=[-25.000, 45.000]°
+动作优先级顺序（数值越小优先级越高）:
+  p5   a_hip_emergency    -> hip     torque=80.000 N·m sign=+1 Δθ= +0.000° tick窗口=[19, 20] fatigue_gain=0.200
+  p40  a_hip_brace        -> hip     torque=20.000 N·m sign=+1 Δθ= +4.000° tick窗口=[16, 19] fatigue_gain=0.100
+  p41  a_hip_swing        -> hip     torque=18.000 N·m sign=-1 Δθ= -3.000° tick窗口=[16, 18] fatigue_gain=0.100
+  p42  a_hip_posture      -> hip     torque=15.000 N·m sign=+1 Δθ= +2.000° tick窗口=[17, 18] fatigue_gain=0.090
+  p10  a_step_knee        -> knee    torque=24.000 N·m sign=+1 Δθ=+10.000° tick窗口=[4, 8] fatigue_gain=0.110
+  p20  a_squat_down       -> knee    torque=30.000 N·m sign=+1 Δθ=+16.000° tick窗口=[2, 5] fatigue_gain=0.130
+  p21  a_squat_up         -> knee    torque=26.000 N·m sign=-1 Δθ=-16.000° tick窗口=[5, 8] fatigue_gain=0.120
+  p30  a_ankle_march      -> ankle   torque=15.000 N·m sign=+1 Δθ= +6.000° tick窗口=[9, 14] fatigue_gain=0.150
+  p31  a_ankle_push       -> ankle   torque=18.000 N·m sign=+1 Δθ= +8.000° tick窗口=[14, 16] fatigue_gain=0.160
+
+互斥规则:
+  M_HIP_SUPPRESS   髋支撑/摆动互斥-低优先级压制 成员=['a_hip_brace', 'a_hip_swing'] 策略=suppress max_defer=0
+  M_HIP_DEFER      髋支撑/姿态冲突-顺延重试 成员=['a_hip_brace', 'a_hip_posture'] 策略=defer max_defer=2
+
+层级保护策略:
+  L0: EMERGENCY_STOP   cap_mode=zero         cooldown=0t 《髋层级(0)急停：切断输出并结束训练时段》
+  L1: LOCK_JOINT       cap_mode=hard_limit   cooldown=2t 《膝层级(1)锁定关节并按力矩上限限矩》
+  L2: CLAMP_JOINT      cap_mode=safety_limit cooldown=1t 《踝层级(2)安全限幅并短时保护》
+
+==============================================================================
+非法参数清单: 错误 0 条，警告 0 条
+==============================================================================
+
+校验结论: 通过，结构可推演（关节层级无环、定点为正整数、引用完整、优先级唯一）。
+
+校验报告已写入: evidence/validation_canonical.json

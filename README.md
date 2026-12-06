@@ -16,3 +16,34 @@
 
 验收：
 以生成器真值核对逐时刻关节受力与角度，用越限叠加样本验证保护裁决，修订参数后局部与全量重算逐时刻一致。
+
+---
+
+## 交付实现与运行方式
+
+本目录已交付一套仅依赖 Python 3 标准库的完整实现，规格见 `SPEC.md`，一键验收：
+
+```bash
+bash run_acceptance.sh
+```
+
+该脚本依次运行 20 项单元测试、参数校验（含非法夹具）、内置参数推演、固定种子样本生成与
+独立真值核对、膝力矩上限修订的闭包局部/全量比对、t=9 崩溃检查点续算一致性、生成器重复
+确定性，并生成 `evidence/ACCEPTANCE_REPORT.md`（当前 9 项验收全部 PASS）。
+
+关键入口：
+
+- 参数文件：`params/joints.json`（关节层级与定点限制）、`params/actions.json`（动作序列与唯一优先级）、`params/rules.json`（互斥规则、疲劳模型、层级保护策略）。
+- 样本生成入口：`python3 generate_sample.py --seed 20261206 --out samples/seed_20261206`（同种子产物逐字节相同，内含 `truth.json` 已知力矩/角度真值清单）。
+- 结构校验与非法清单：`python3 -m prosthetic_train.cli validate --config params`。
+- 逐时刻推演与记录：`python3 -m prosthetic_train.cli run --config params --output records/canonical/record.json`（伴生 `ledger.csv`/`events.csv`/`arbitration.csv` 与 `.checkpoint.json`）。
+- 真值核对：`python3 -m prosthetic_train.cli verify-truth --truth samples/seed_20261206/truth.json --record records/sample/record.json`。
+- 修订与增量比对：`python3 -m prosthetic_train.cli revise --config samples/seed_20261206 --joint knee --limit-fp 48000 --baseline records/sample/record.json --out-dir records/revise_sample`。
+- 崩溃续算：`run --simulate-crash-after 9`（退出码 42 并写检查点）后 `run --resume --output <同一记录路径>`。
+- 单元测试：`python3 -m unittest discover -s tests -v`。
+
+核心结论（内置场景，Q=1000 整数定点）：t=4–7 膝关节蹲起+踏步叠加越安全阈值（归因
+`multi_action_overlay`，L1 `LOCK_JOINT` 限矩）；t=14–15 踝关节在连续踏步疲劳积累后被
+单动作推过阈值（归因 `fatigue_assisted`，L2 `CLAMP_JOINT` 钳到安全阈值）；t=19 髋关节
+高力矩冲击触发 L0 `EMERGENCY_STOP`。修订膝上限后闭包局部重算与全量重算 60 个关节单元
+零分歧，崩溃续算与全量重放账目完全一致。

@@ -1,0 +1,245 @@
+{
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  },
+  "summary": {
+    "config_dir": "/home/liang/feedback/uid42a8691e-default-988/params",
+    "fixed_point_scale": 1000,
+    "horizon_ticks": 20,
+    "tick_seconds": 1.0,
+    "joint_count": 3,
+    "action_count": 9,
+    "mutex_rule_count": 2,
+    "joints": {
+      "hip": {
+        "name": "髋关节",
+        "level": 0,
+        "parent": null,
+        "torque_limit_nm": 90.0,
+        "safety_torque_nm": 70.0,
+        "angle_range_deg": [
+          -10.0,
+          30.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 12.0,
+        "recovery_rate": 0.1
+      },
+      "knee": {
+        "name": "膝关节",
+        "level": 1,
+        "parent": "hip",
+        "torque_limit_nm": 60.0,
+        "safety_torque_nm": 46.0,
+        "angle_range_deg": [
+          0.0,
+          120.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 18.0,
+        "recovery_rate": 0.15
+      },
+      "ankle": {
+        "name": "踝关节",
+        "level": 2,
+        "parent": "knee",
+        "torque_limit_nm": 32.0,
+        "safety_torque_nm": 24.0,
+        "angle_range_deg": [
+          -25.0,
+          45.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 12.0,
+        "recovery_rate": 0.12
+      }
+    },
+    "actions_by_joint": {
+      "hip": [
+        {
+          "id": "a_hip_emergency",
+          "name": "极限冲击-髋保护验证",
+          "priority": 5,
+          "torque_nm": 80.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 0.0,
+          "window_ticks": [
+            19,
+            20
+          ],
+          "fatigue_gain": 0.2
+        },
+        {
+          "id": "a_hip_brace",
+          "name": "髋部支撑",
+          "priority": 40,
+          "torque_nm": 20.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 4.0,
+          "window_ticks": [
+            16,
+            19
+          ],
+          "fatigue_gain": 0.1
+        },
+        {
+          "id": "a_hip_swing",
+          "name": "髋部摆动",
+          "priority": 41,
+          "torque_nm": 18.0,
+          "torque_sign": -1,
+          "angle_delta_deg": -3.0,
+          "window_ticks": [
+            16,
+            18
+          ],
+          "fatigue_gain": 0.1
+        },
+        {
+          "id": "a_hip_posture",
+          "name": "姿态调整",
+          "priority": 42,
+          "torque_nm": 15.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 2.0,
+          "window_ticks": [
+            17,
+            18
+          ],
+          "fatigue_gain": 0.09
+        }
+      ],
+      "knee": [
+        {
+          "id": "a_step_knee",
+          "name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_nm": 24.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 10.0,
+          "window_ticks": [
+            4,
+            8
+          ],
+          "fatigue_gain": 0.11
+        },
+        {
+          "id": "a_squat_down",
+          "name": "蹲起-下蹲",
+          "priority": 20,
+          "torque_nm": 30.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 16.0,
+          "window_ticks": [
+            2,
+            5
+          ],
+          "fatigue_gain": 0.13
+        },
+        {
+          "id": "a_squat_up",
+          "name": "蹲起-起身",
+          "priority": 21,
+          "torque_nm": 26.0,
+          "torque_sign": -1,
+          "angle_delta_deg": -16.0,
+          "window_ticks": [
+            5,
+            8
+          ],
+          "fatigue_gain": 0.12
+        }
+      ],
+      "ankle": [
+        {
+          "id": "a_ankle_march",
+          "name": "踏步-踝背屈",
+          "priority": 30,
+          "torque_nm": 15.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 6.0,
+          "window_ticks": [
+            9,
+            14
+          ],
+          "fatigue_gain": 0.15
+        },
+        {
+          "id": "a_ankle_push",
+          "name": "蹬地-踝发力",
+          "priority": 31,
+          "torque_nm": 18.0,
+          "torque_sign": 1,
+          "angle_delta_deg": 8.0,
+          "window_ticks": [
+            14,
+            16
+          ],
+          "fatigue_gain": 0.16
+        }
+      ]
+    },
+    "mutex_rules": [
+      {
+        "id": "M_HIP_SUPPRESS",
+        "name": "髋支撑/摆动互斥-低优先级压制",
+        "actions": [
+          "a_hip_brace",
+          "a_hip_swing"
+        ],
+        "on_conflict": "suppress",
+        "max_defer": 0
+      },
+      {
+        "id": "M_HIP_DEFER",
+        "name": "髋支撑/姿态冲突-顺延重试",
+        "actions": [
+          "a_hip_brace",
+          "a_hip_posture"
+        ],
+        "on_conflict": "defer",
+        "max_defer": 2
+      }
+    ],
+    "protection_policies": {
+      "0": {
+        "code": "EMERGENCY_STOP",
+        "label": "髋层级(0)急停：切断输出并结束训练时段",
+        "cap_mode": "zero",
+        "ratio_fp": 0,
+        "cooldown_ticks": 0
+      },
+      "1": {
+        "code": "LOCK_JOINT",
+        "label": "膝层级(1)锁定关节并按力矩上限限矩",
+        "cap_mode": "hard_limit",
+        "ratio_fp": 1000,
+        "cooldown_ticks": 2
+      },
+      "2": {
+        "code": "CLAMP_JOINT",
+        "label": "踝层级(2)安全限幅并短时保护",
+        "cap_mode": "safety_limit",
+        "ratio_fp": 1000,
+        "cooldown_ticks": 1
+      }
+    },
+    "fatigue_model": {
+      "max_fatigue_fp": 1000,
+      "attribution_fatigue_share_bp": 3000
+    },
+    "priority_order": [
+      "a_hip_emergency",
+      "a_step_knee",
+      "a_squat_down",
+      "a_squat_up",
+      "a_ankle_march",
+      "a_ankle_push",
+      "a_hip_brace",
+      "a_hip_swing",
+      "a_hip_posture"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "format": "prosthetic-rules/v1",
+  "seed": 20261206,
+  "fixed_point_scale": 1000,
+  "horizon": 20,
+  "tick_seconds_fp": 1000,
+  "fatigue_model": {
+    "max_fatigue_fp": 1000,
+    "attribution_fatigue_share_bp": 3000
+  },
+  "mutex_rules": [
+    {
+      "id": "M_HIP_SUPPRESS",
+      "name": "髋支撑/摆动互斥-低优先级压制",
+      "actions": [
+        "a_hip_brace",
+        "a_hip_swing"
+      ],
+      "on_conflict": "suppress",
+      "max_defer": 0
+    },
+    {
+      "id": "M_HIP_DEFER",
+      "name": "髋支撑/姿态冲突-顺延重试",
+      "actions": [
+        "a_hip_brace",
+        "a_hip_posture"
+      ],
+      "on_conflict": "defer",
+      "max_defer": 2
+    }
+  ],
+  "protection_policies": {
+    "0": {
+      "code": "EMERGENCY_STOP",
+      "label": "髋层级(0)急停：切断输出并结束训练时段",
+      "cap_mode": "zero",
+      "ratio_fp": 0,
+      "cooldown_ticks": 0
+    },
+    "1": {
+      "code": "LOCK_JOINT",
+      "label": "膝层级(1)锁定关节并按力矩上限限矩",
+      "cap_mode": "hard_limit",
+      "ratio_fp": 1000,
+      "cooldown_ticks": 2
+    },
+    "2": {
+      "code": "CLAMP_JOINT",
+      "label": "踝层级(2)安全限幅并短时保护",
+      "cap_mode": "safety_limit",
+      "ratio_fp": 1000,
+      "cooldown_ticks": 1
+    }
+  }
+}

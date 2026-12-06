@@ -1,0 +1,3070 @@
+{
+  "format": "prosthetic-train-record/v1",
+  "seed": 20261206,
+  "config_dir": "/home/liang/feedback/uid42a8691e-default-988/records/revise_ankle/revised_params",
+  "config_fingerprint": {
+    "joints.json": "959fcf3a9fdebcbb5f04ecf7218d4eafdab99f67dedd8c6bf4063a0a7f1c4640",
+    "actions.json": "2a634d7775170f5a1c951051b4d2727b02ef4e51233434c951a1249819848e33",
+    "rules.json": "8c020472aad1ae5eb868ccab245feac1a58aea75d571cf4a8d43849a23c98ad2"
+  },
+  "fixed_point_scale": 1000,
+  "horizon": 20,
+  "last_complete_tick": 19,
+  "status": "complete",
+  "structure_summary": {
+    "config_dir": "/home/liang/feedback/uid42a8691e-default-988/records/revise_ankle/revised_params",
+    "fixed_point_scale": 1000,
+    "horizon_ticks": 20,
+    "tick_seconds": 1.0,
+    "joint_count": 3,
+    "action_count": 9,
+    "mutex_rule_count": 2,
+    "joints": {
+      "hip": {
+        "name": "髋关节",
+        "level": 0,
+        "parent": null,
+        "torque_limit_nm": 89.608,
+        "safety_torque_nm": 68.124,
+        "angle_range_deg": [
+          -10.0,
+          30.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 12.201,
+        "recovery_rate": 0.099
+      },
+      "knee": {
+        "name": "膝关节",
+        "level": 1,
+        "parent": "hip",
+        "torque_limit_nm": 60.463,
+        "safety_torque_nm": 45.426,
+        "angle_range_deg": [
+          0.0,
+          120.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 17.897,
+        "recovery_rate": 0.148
+      },
+      "ankle": {
+        "name": "踝关节",
+        "level": 2,
+        "parent": "knee",
+        "torque_limit_nm": 22.0,
+        "safety_torque_nm": 23.661,
+        "angle_range_deg": [
+          -25.0,
+          45.0
+        ],
+        "angle_init_deg": 0.0,
+        "fatigue_coeff": 11.74,
+        "recovery_rate": 0.113
+      }
+    },
+    "actions_by_joint": {
+      "hip": [
+        {
+          "id": "a_hip_emergency",
+          "name": "极限冲击-髋保护验证",
+          "priority": 5,
+          "torque_nm": 94.738,
+          "torque_sign": 1,
+          "angle_delta_deg": 0.0,
+          "window_ticks": [
+            19,
+            20
+          ],
+          "fatigue_gain": 0.219
+        },
+        {
+          "id": "a_hip_brace",
+          "name": "髋部支撑",
+          "priority": 40,
+          "torque_nm": 19.441,
+          "torque_sign": 1,
+          "angle_delta_deg": 4.0,
+          "window_ticks": [
+            16,
+            19
+          ],
+          "fatigue_gain": 0.102
+        },
+        {
+          "id": "a_hip_swing",
+          "name": "髋部摆动",
+          "priority": 41,
+          "torque_nm": 17.618,
+          "torque_sign": -1,
+          "angle_delta_deg": -3.0,
+          "window_ticks": [
+            16,
+            18
+          ],
+          "fatigue_gain": 0.096
+        },
+        {
+          "id": "a_hip_posture",
+          "name": "姿态调整",
+          "priority": 42,
+          "torque_nm": 15.452,
+          "torque_sign": 1,
+          "angle_delta_deg": 2.0,
+          "window_ticks": [
+            17,
+            18
+          ],
+          "fatigue_gain": 0.086
+        }
+      ],
+      "knee": [
+        {
+          "id": "a_step_knee",
+          "name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_nm": 24.995,
+          "torque_sign": 1,
+          "angle_delta_deg": 10.0,
+          "window_ticks": [
+            4,
+            8
+          ],
+          "fatigue_gain": 0.111
+        },
+        {
+          "id": "a_squat_down",
+          "name": "蹲起-下蹲",
+          "priority": 20,
+          "torque_nm": 30.683,
+          "torque_sign": 1,
+          "angle_delta_deg": 16.0,
+          "window_ticks": [
+            2,
+            5
+          ],
+          "fatigue_gain": 0.126
+        },
+        {
+          "id": "a_squat_up",
+          "name": "蹲起-起身",
+          "priority": 21,
+          "torque_nm": 26.991,
+          "torque_sign": -1,
+          "angle_delta_deg": -16.0,
+          "window_ticks": [
+            5,
+            8
+          ],
+          "fatigue_gain": 0.126
+        }
+      ],
+      "ankle": [
+        {
+          "id": "a_ankle_march",
+          "name": "踏步-踝背屈",
+          "priority": 30,
+          "torque_nm": 14.95,
+          "torque_sign": 1,
+          "angle_delta_deg": 6.0,
+          "window_ticks": [
+            9,
+            14
+          ],
+          "fatigue_gain": 0.14
+        },
+        {
+          "id": "a_ankle_push",
+          "name": "蹬地-踝发力",
+          "priority": 31,
+          "torque_nm": 18.97,
+          "torque_sign": 1,
+          "angle_delta_deg": 8.0,
+          "window_ticks": [
+            14,
+            16
+          ],
+          "fatigue_gain": 0.168
+        }
+      ]
+    },
+    "mutex_rules": [
+      {
+        "id": "M_HIP_SUPPRESS",
+        "name": "髋支撑/摆动互斥-低优先级压制",
+        "actions": [
+          "a_hip_brace",
+          "a_hip_swing"
+        ],
+        "on_conflict": "suppress",
+        "max_defer": 0
+      },
+      {
+        "id": "M_HIP_DEFER",
+        "name": "髋支撑/姿态冲突-顺延重试",
+        "actions": [
+          "a_hip_brace",
+          "a_hip_posture"
+        ],
+        "on_conflict": "defer",
+        "max_defer": 2
+      }
+    ],
+    "protection_policies": {
+      "0": {
+        "code": "EMERGENCY_STOP",
+        "label": "髋层级(0)急停：切断输出并结束训练时段",
+        "cap_mode": "zero",
+        "ratio_fp": 0,
+        "cooldown_ticks": 0
+      },
+      "1": {
+        "code": "LOCK_JOINT",
+        "label": "膝层级(1)锁定关节并按力矩上限限矩",
+        "cap_mode": "hard_limit",
+        "ratio_fp": 1000,
+        "cooldown_ticks": 2
+      },
+      "2": {
+        "code": "CLAMP_JOINT",
+        "label": "踝层级(2)安全限幅并短时保护",
+        "cap_mode": "safety_limit",
+        "ratio_fp": 1000,
+        "cooldown_ticks": 1
+      }
+    },
+    "fatigue_model": {
+      "max_fatigue_fp": 1000,
+      "attribution_fatigue_share_bp": 3000
+    },
+    "priority_order": [
+      "a_hip_emergency",
+      "a_step_knee",
+      "a_squat_down",
+      "a_squat_up",
+      "a_ankle_march",
+      "a_ankle_push",
+      "a_hip_brace",
+      "a_hip_swing",
+      "a_hip_posture"
+    ]
+  },
+  "ticks": [
+    {
+      "t": 0,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [],
+      "decisions": [],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {}
+      }
+    },
+    {
+      "t": 1,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [],
+      "decisions": [],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {}
+      }
+    },
+    {
+      "t": 2,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 16000,
+          "angle_raw_fp": 16000,
+          "angle_clamped": false,
+          "fatigue_fp": 126,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 30683,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 30683,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 30683,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_squat_down@2",
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "torque_fp": 30683,
+          "torque_sign": 1,
+          "angle_delta_fp": 16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 2,
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "occurrence_id": "a_squat_down@2",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 20 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {}
+      }
+    },
+    {
+      "t": 3,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 32000,
+          "angle_raw_fp": 32000,
+          "angle_clamped": false,
+          "fatigue_fp": 252,
+          "fatigue_start_fp": 126,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 30683,
+          "fatigue_contrib_fp": 2255,
+          "demand_fp": 32938,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 32938,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_squat_down@3",
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "torque_fp": 30683,
+          "torque_sign": 1,
+          "angle_delta_fp": 16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 3,
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "occurrence_id": "a_squat_down@3",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 20 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {}
+      }
+    },
+    {
+      "t": 4,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 58000,
+          "angle_raw_fp": 58000,
+          "angle_clamped": false,
+          "fatigue_fp": 489,
+          "fatigue_start_fp": 252,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 55678,
+          "fatigue_contrib_fp": 4510,
+          "demand_fp": 60188,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 60188,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_step_knee@4",
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "torque_fp": 24995,
+          "torque_sign": 1,
+          "angle_delta_fp": 10000,
+          "fatigue_gain_fp": 111,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        },
+        {
+          "order": 2,
+          "occurrence_id": "a_squat_down@4",
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "torque_fp": 30683,
+          "torque_sign": 1,
+          "angle_delta_fp": 16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 4,
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "occurrence_id": "a_step_knee@4",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 4,
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "joint": "knee",
+          "priority": 20,
+          "occurrence_id": "a_squat_down@4",
+          "outcome": "executed",
+          "order": 2,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 20 排序生效，进入唯一执行序列第 2 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E04-knee"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 6
+        }
+      }
+    },
+    {
+      "t": 5,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 52000,
+          "angle_raw_fp": 52000,
+          "angle_clamped": false,
+          "fatigue_fp": 726,
+          "fatigue_start_fp": 489,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 51986,
+          "fatigue_contrib_fp": 8751,
+          "demand_fp": 60737,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 60463,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_step_knee@5",
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "torque_fp": 24995,
+          "torque_sign": 1,
+          "angle_delta_fp": 10000,
+          "fatigue_gain_fp": 111,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        },
+        {
+          "order": 2,
+          "occurrence_id": "a_squat_up@5",
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "torque_fp": 26991,
+          "torque_sign": -1,
+          "angle_delta_fp": -16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 5,
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "occurrence_id": "a_step_knee@5",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 5,
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "occurrence_id": "a_squat_up@5",
+          "outcome": "executed",
+          "order": 2,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E05-knee"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 7
+        }
+      }
+    },
+    {
+      "t": 6,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 46000,
+          "angle_raw_fp": 46000,
+          "angle_clamped": false,
+          "fatigue_fp": 963,
+          "fatigue_start_fp": 726,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 51986,
+          "fatigue_contrib_fp": 12993,
+          "demand_fp": 64979,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 60463,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_step_knee@6",
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "torque_fp": 24995,
+          "torque_sign": 1,
+          "angle_delta_fp": 10000,
+          "fatigue_gain_fp": 111,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        },
+        {
+          "order": 2,
+          "occurrence_id": "a_squat_up@6",
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "torque_fp": 26991,
+          "torque_sign": -1,
+          "angle_delta_fp": -16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 6,
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "occurrence_id": "a_step_knee@6",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 6,
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "occurrence_id": "a_squat_up@6",
+          "outcome": "executed",
+          "order": 2,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E06-knee"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 8
+        }
+      }
+    },
+    {
+      "t": 7,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 1000,
+          "fatigue_start_fp": 963,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 51986,
+          "fatigue_contrib_fp": 17234,
+          "demand_fp": 69220,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 60463,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_step_knee@7",
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "torque_fp": 24995,
+          "torque_sign": 1,
+          "angle_delta_fp": 10000,
+          "fatigue_gain_fp": 111,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        },
+        {
+          "order": 2,
+          "occurrence_id": "a_squat_up@7",
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "torque_fp": 26991,
+          "torque_sign": -1,
+          "angle_delta_fp": -16000,
+          "fatigue_gain_fp": 126,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 7,
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "joint": "knee",
+          "priority": 10,
+          "occurrence_id": "a_step_knee@7",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 7,
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "joint": "knee",
+          "priority": 21,
+          "occurrence_id": "a_squat_up@7",
+          "outcome": "executed",
+          "order": 2,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E07-knee"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 8,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 852,
+          "fatigue_start_fp": 1000,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 17897,
+          "demand_fp": 17897,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 17897,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 30687,
+          "safety_fp": 23661,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [],
+      "decisions": [],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 9,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 704,
+          "fatigue_start_fp": 852,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 15248,
+          "demand_fp": 15248,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 15248,
+          "protection_code": "LOCK_JOINT",
+          "protection_active": true
+        },
+        "ankle": {
+          "angle_fp": 6000,
+          "angle_raw_fp": 6000,
+          "angle_clamped": false,
+          "fatigue_fp": 140,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 14950,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 14950,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 14950,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_march@9",
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "torque_fp": 14950,
+          "torque_sign": 1,
+          "angle_delta_fp": 6000,
+          "fatigue_gain_fp": 140,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 9,
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "occurrence_id": "a_ankle_march@9",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 10,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 556,
+          "fatigue_start_fp": 704,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 12599,
+          "demand_fp": 12599,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 12599,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 12000,
+          "angle_raw_fp": 12000,
+          "angle_clamped": false,
+          "fatigue_fp": 280,
+          "fatigue_start_fp": 140,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 14950,
+          "fatigue_contrib_fp": 1643,
+          "demand_fp": 16593,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 16593,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_march@10",
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "torque_fp": 14950,
+          "torque_sign": 1,
+          "angle_delta_fp": 6000,
+          "fatigue_gain_fp": 140,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 10,
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "occurrence_id": "a_ankle_march@10",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 11,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 408,
+          "fatigue_start_fp": 556,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 9950,
+          "demand_fp": 9950,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 9950,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 18000,
+          "angle_raw_fp": 18000,
+          "angle_clamped": false,
+          "fatigue_fp": 420,
+          "fatigue_start_fp": 280,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 14950,
+          "fatigue_contrib_fp": 3287,
+          "demand_fp": 18237,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 18237,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_march@11",
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "torque_fp": 14950,
+          "torque_sign": 1,
+          "angle_delta_fp": 6000,
+          "fatigue_gain_fp": 140,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 11,
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "occurrence_id": "a_ankle_march@11",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 12,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 260,
+          "fatigue_start_fp": 408,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 7301,
+          "demand_fp": 7301,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 7301,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 24000,
+          "angle_raw_fp": 24000,
+          "angle_clamped": false,
+          "fatigue_fp": 560,
+          "fatigue_start_fp": 420,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 14950,
+          "fatigue_contrib_fp": 4930,
+          "demand_fp": 19880,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 19880,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_march@12",
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "torque_fp": 14950,
+          "torque_sign": 1,
+          "angle_delta_fp": 6000,
+          "fatigue_gain_fp": 140,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 12,
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "occurrence_id": "a_ankle_march@12",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 13,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 112,
+          "fatigue_start_fp": 260,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 4653,
+          "demand_fp": 4653,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 4653,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 30000,
+          "angle_raw_fp": 30000,
+          "angle_clamped": false,
+          "fatigue_fp": 700,
+          "fatigue_start_fp": 560,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 14950,
+          "fatigue_contrib_fp": 6574,
+          "demand_fp": 21524,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 21524,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_march@13",
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "torque_fp": 14950,
+          "torque_sign": 1,
+          "angle_delta_fp": 6000,
+          "fatigue_gain_fp": 140,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 13,
+          "action_id": "a_ankle_march",
+          "action_name": "踏步-踝背屈",
+          "joint": "ankle",
+          "priority": 30,
+          "occurrence_id": "a_ankle_march@13",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9
+        }
+      }
+    },
+    {
+      "t": 14,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 112,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 2004,
+          "demand_fp": 2004,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 2004,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 38000,
+          "angle_raw_fp": 38000,
+          "angle_clamped": false,
+          "fatigue_fp": 868,
+          "fatigue_start_fp": 700,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 18970,
+          "fatigue_contrib_fp": 8218,
+          "demand_fp": 27188,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 22000,
+          "protection_code": "CLAMP_JOINT",
+          "protection_active": true
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_push@14",
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "joint": "ankle",
+          "priority": 31,
+          "torque_fp": 18970,
+          "torque_sign": 1,
+          "angle_delta_fp": 8000,
+          "fatigue_gain_fp": 168,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 14,
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "joint": "ankle",
+          "priority": 31,
+          "occurrence_id": "a_ankle_push@14",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 31 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E14-ankle"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 15
+        }
+      }
+    },
+    {
+      "t": 15,
+      "joints": {
+        "hip": {
+          "angle_fp": 0,
+          "angle_raw_fp": 0,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 45000,
+          "angle_raw_fp": 46000,
+          "angle_clamped": true,
+          "fatigue_fp": 1000,
+          "fatigue_start_fp": 868,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 18970,
+          "fatigue_contrib_fp": 10190,
+          "demand_fp": 29160,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 22000,
+          "protection_code": "CLAMP_JOINT",
+          "protection_active": true
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_ankle_push@15",
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "joint": "ankle",
+          "priority": 31,
+          "torque_fp": 18970,
+          "torque_sign": 1,
+          "angle_delta_fp": 8000,
+          "fatigue_gain_fp": 168,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 15,
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "joint": "ankle",
+          "priority": 31,
+          "occurrence_id": "a_ankle_push@15",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 31 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E15-ankle"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 16
+        }
+      }
+    },
+    {
+      "t": 16,
+      "joints": {
+        "hip": {
+          "angle_fp": 4000,
+          "angle_raw_fp": 4000,
+          "angle_clamped": false,
+          "fatigue_fp": 102,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 19441,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 19441,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 19441,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 45000,
+          "angle_raw_fp": 45000,
+          "angle_clamped": false,
+          "fatigue_fp": 887,
+          "fatigue_start_fp": 1000,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 11740,
+          "demand_fp": 11740,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 11740,
+          "protection_code": "CLAMP_JOINT",
+          "protection_active": true
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_hip_brace@16",
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "torque_fp": 19441,
+          "torque_sign": 1,
+          "angle_delta_fp": 4000,
+          "fatigue_gain_fp": 102,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 16,
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "occurrence_id": "a_hip_brace@16",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 16,
+          "action_id": "a_hip_swing",
+          "action_name": "髋部摆动",
+          "joint": "hip",
+          "priority": 41,
+          "occurrence_id": "a_hip_swing@16",
+          "outcome": "suppressed",
+          "order": null,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "互斥规则 M_HIP_SUPPRESS《髋支撑/摆动互斥-低优先级压制》：a_hip_swing(priority=41) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 41 优先；策略 suppress，该实例本时刻不执行",
+          "basis_rule_id": "M_HIP_SUPPRESS"
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 16
+        }
+      }
+    },
+    {
+      "t": 17,
+      "joints": {
+        "hip": {
+          "angle_fp": 8000,
+          "angle_raw_fp": 8000,
+          "angle_clamped": false,
+          "fatigue_fp": 204,
+          "fatigue_start_fp": 102,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 19441,
+          "fatigue_contrib_fp": 1244,
+          "demand_fp": 20685,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 20685,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 45000,
+          "angle_raw_fp": 45000,
+          "angle_clamped": false,
+          "fatigue_fp": 774,
+          "fatigue_start_fp": 887,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 10413,
+          "demand_fp": 10413,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 10413,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_hip_brace@17",
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "torque_fp": 19441,
+          "torque_sign": 1,
+          "angle_delta_fp": 4000,
+          "fatigue_gain_fp": 102,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 17,
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "occurrence_id": "a_hip_brace@17",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 17,
+          "action_id": "a_hip_swing",
+          "action_name": "髋部摆动",
+          "joint": "hip",
+          "priority": 41,
+          "occurrence_id": "a_hip_swing@17",
+          "outcome": "suppressed",
+          "order": null,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "互斥规则 M_HIP_SUPPRESS《髋支撑/摆动互斥-低优先级压制》：a_hip_swing(priority=41) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 41 优先；策略 suppress，该实例本时刻不执行",
+          "basis_rule_id": "M_HIP_SUPPRESS"
+        },
+        {
+          "t": 17,
+          "action_id": "a_hip_posture",
+          "action_name": "姿态调整",
+          "joint": "hip",
+          "priority": 42,
+          "occurrence_id": "a_hip_posture@17",
+          "outcome": "deferred",
+          "order": null,
+          "provenance": "natural",
+          "deferred_from": 17,
+          "reason": "互斥规则 M_HIP_DEFER《髋支撑/姿态冲突-顺延重试》：a_hip_posture(priority=42) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 42 优先；策略 defer 且顺延预算 1/2，该实例顺延至时刻 18 重试",
+          "basis_rule_id": "M_HIP_DEFER"
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [
+          {
+            "action_id": "a_hip_posture",
+            "origin": 17,
+            "retries": 1
+          }
+        ],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 16
+        }
+      }
+    },
+    {
+      "t": 18,
+      "joints": {
+        "hip": {
+          "angle_fp": 12000,
+          "angle_raw_fp": 12000,
+          "angle_clamped": false,
+          "fatigue_fp": 306,
+          "fatigue_start_fp": 204,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 19441,
+          "fatigue_contrib_fp": 2489,
+          "demand_fp": 21930,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 21930,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 45000,
+          "angle_raw_fp": 45000,
+          "angle_clamped": false,
+          "fatigue_fp": 661,
+          "fatigue_start_fp": 774,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 9086,
+          "demand_fp": 9086,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 9086,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_hip_brace@18",
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "torque_fp": 19441,
+          "torque_sign": 1,
+          "angle_delta_fp": 4000,
+          "fatigue_gain_fp": 102,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        }
+      ],
+      "decisions": [
+        {
+          "t": 18,
+          "action_id": "a_hip_brace",
+          "action_name": "髋部支撑",
+          "joint": "hip",
+          "priority": 40,
+          "occurrence_id": "a_hip_brace@18",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 18,
+          "action_id": "a_hip_posture",
+          "action_name": "姿态调整",
+          "joint": "hip",
+          "priority": 42,
+          "occurrence_id": "a_hip_posture@17->@18",
+          "outcome": "deferred",
+          "order": null,
+          "provenance": "deferred",
+          "deferred_from": 17,
+          "reason": "互斥规则 M_HIP_DEFER《髋支撑/姿态冲突-顺延重试》：a_hip_posture(priority=42) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 42 优先；策略 defer 且顺延预算 2/2，该实例顺延至时刻 19 重试",
+          "basis_rule_id": "M_HIP_DEFER"
+        }
+      ],
+      "event_ids": [],
+      "runtime": {
+        "deferred": [
+          {
+            "action_id": "a_hip_posture",
+            "origin": 17,
+            "retries": 2
+          }
+        ],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 16
+        }
+      }
+    },
+    {
+      "t": 19,
+      "joints": {
+        "hip": {
+          "angle_fp": 14000,
+          "angle_raw_fp": 14000,
+          "angle_clamped": false,
+          "fatigue_fp": 611,
+          "fatigue_start_fp": 306,
+          "fatigue_phase": "accumulate",
+          "action_torque_fp": 110190,
+          "fatigue_contrib_fp": 3733,
+          "demand_fp": 113923,
+          "limit_fp": 89608,
+          "safety_fp": 68124,
+          "applied_fp": 0,
+          "protection_code": "EMERGENCY_STOP",
+          "protection_active": true
+        },
+        "knee": {
+          "angle_fp": 40000,
+          "angle_raw_fp": 40000,
+          "angle_clamped": false,
+          "fatigue_fp": 0,
+          "fatigue_start_fp": 0,
+          "fatigue_phase": "steady",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 0,
+          "demand_fp": 0,
+          "limit_fp": 60463,
+          "safety_fp": 45426,
+          "applied_fp": 0,
+          "protection_code": null,
+          "protection_active": false
+        },
+        "ankle": {
+          "angle_fp": 45000,
+          "angle_raw_fp": 45000,
+          "angle_clamped": false,
+          "fatigue_fp": 548,
+          "fatigue_start_fp": 661,
+          "fatigue_phase": "recover",
+          "action_torque_fp": 0,
+          "fatigue_contrib_fp": 7760,
+          "demand_fp": 7760,
+          "limit_fp": 22000,
+          "safety_fp": 23661,
+          "applied_fp": 7760,
+          "protection_code": null,
+          "protection_active": false
+        }
+      },
+      "execution_sequence": [
+        {
+          "order": 1,
+          "occurrence_id": "a_hip_emergency@19",
+          "action_id": "a_hip_emergency",
+          "action_name": "极限冲击-髋保护验证",
+          "joint": "hip",
+          "priority": 5,
+          "torque_fp": 94738,
+          "torque_sign": 1,
+          "angle_delta_fp": 0,
+          "fatigue_gain_fp": 219,
+          "provenance": "natural",
+          "deferred_from": null,
+          "defer_count": 0
+        },
+        {
+          "order": 2,
+          "occurrence_id": "a_hip_posture@17->@19",
+          "action_id": "a_hip_posture",
+          "action_name": "姿态调整",
+          "joint": "hip",
+          "priority": 42,
+          "torque_fp": 15452,
+          "torque_sign": 1,
+          "angle_delta_fp": 2000,
+          "fatigue_gain_fp": 86,
+          "provenance": "deferred",
+          "deferred_from": 17,
+          "defer_count": 2
+        }
+      ],
+      "decisions": [
+        {
+          "t": 19,
+          "action_id": "a_hip_emergency",
+          "action_name": "极限冲击-髋保护验证",
+          "joint": "hip",
+          "priority": 5,
+          "occurrence_id": "a_hip_emergency@19",
+          "outcome": "executed",
+          "order": 1,
+          "provenance": "natural",
+          "deferred_from": null,
+          "reason": "优先级 5 排序生效，进入唯一执行序列第 1 位",
+          "basis_rule_id": null
+        },
+        {
+          "t": 19,
+          "action_id": "a_hip_posture",
+          "action_name": "姿态调整",
+          "joint": "hip",
+          "priority": 42,
+          "occurrence_id": "a_hip_posture@17->@19",
+          "outcome": "executed",
+          "order": 2,
+          "provenance": "deferred",
+          "deferred_from": 17,
+          "reason": "优先级 42 排序生效，进入唯一执行序列第 2 位",
+          "basis_rule_id": null
+        }
+      ],
+      "event_ids": [
+        "E19-hip"
+      ],
+      "runtime": {
+        "deferred": [],
+        "protection_until": {
+          "knee": 9,
+          "ankle": 16,
+          "hip": 19
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E04-knee",
+      "t": 4,
+      "joint": "knee",
+      "joint_name": "膝关节",
+      "level": 1,
+      "demand_fp": 60188,
+      "safety_fp": 45426,
+      "limit_fp": 60463,
+      "excess_over_safety_fp": 14762,
+      "hard_limit_breach": false,
+      "action_torque_fp": 55678,
+      "fatigue_contrib_fp": 4510,
+      "fatigue_level_fp": 252,
+      "source_action_ids": [
+        "a_step_knee",
+        "a_squat_down"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_fp": 24995,
+          "provenance": "natural",
+          "deferred_from": null
+        },
+        {
+          "action_id": "a_squat_down",
+          "action_name": "蹲起-下蹲",
+          "priority": 20,
+          "torque_fp": 30683,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "multi_action_overlay",
+        "basis": "每个动作单独力矩均不超过安全阈值 45.426 N·m（定点 45426），但 2 个动作叠加 55.678 N·m（定点 55678）后越限（来源：a_step_knee、a_squat_down）；疲劳附加 4.510 N·m（占比 7.49%）进一步抬高负荷",
+        "action_share_bp": 9250,
+        "fatigue_share_bp": 749,
+        "max_single_action_fp": 30683,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": true
+      },
+      "protection_code": "LOCK_JOINT",
+      "protection_label": "膝层级(1)锁定关节并按力矩上限限矩",
+      "protection_cap_mode": "hard_limit",
+      "applied_fp": 60188
+    },
+    {
+      "event_id": "E05-knee",
+      "t": 5,
+      "joint": "knee",
+      "joint_name": "膝关节",
+      "level": 1,
+      "demand_fp": 60737,
+      "safety_fp": 45426,
+      "limit_fp": 60463,
+      "excess_over_safety_fp": 15311,
+      "hard_limit_breach": true,
+      "action_torque_fp": 51986,
+      "fatigue_contrib_fp": 8751,
+      "fatigue_level_fp": 489,
+      "source_action_ids": [
+        "a_step_knee",
+        "a_squat_up"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_fp": 24995,
+          "provenance": "natural",
+          "deferred_from": null
+        },
+        {
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "priority": 21,
+          "torque_fp": 26991,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "multi_action_overlay",
+        "basis": "每个动作单独力矩均不超过安全阈值 45.426 N·m（定点 45426），但 2 个动作叠加 51.986 N·m（定点 51986）后越限（来源：a_step_knee、a_squat_up）；疲劳附加 8.751 N·m（占比 14.40%）进一步抬高负荷",
+        "action_share_bp": 8559,
+        "fatigue_share_bp": 1440,
+        "max_single_action_fp": 26991,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": true
+      },
+      "protection_code": "LOCK_JOINT",
+      "protection_label": "膝层级(1)锁定关节并按力矩上限限矩",
+      "protection_cap_mode": "hard_limit",
+      "applied_fp": 60463
+    },
+    {
+      "event_id": "E06-knee",
+      "t": 6,
+      "joint": "knee",
+      "joint_name": "膝关节",
+      "level": 1,
+      "demand_fp": 64979,
+      "safety_fp": 45426,
+      "limit_fp": 60463,
+      "excess_over_safety_fp": 19553,
+      "hard_limit_breach": true,
+      "action_torque_fp": 51986,
+      "fatigue_contrib_fp": 12993,
+      "fatigue_level_fp": 726,
+      "source_action_ids": [
+        "a_step_knee",
+        "a_squat_up"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_fp": 24995,
+          "provenance": "natural",
+          "deferred_from": null
+        },
+        {
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "priority": 21,
+          "torque_fp": 26991,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "multi_action_overlay",
+        "basis": "每个动作单独力矩均不超过安全阈值 45.426 N·m（定点 45426），但 2 个动作叠加 51.986 N·m（定点 51986）后越限（来源：a_step_knee、a_squat_up）；疲劳附加 12.993 N·m（占比 19.99%）进一步抬高负荷",
+        "action_share_bp": 8000,
+        "fatigue_share_bp": 1999,
+        "max_single_action_fp": 26991,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": true
+      },
+      "protection_code": "LOCK_JOINT",
+      "protection_label": "膝层级(1)锁定关节并按力矩上限限矩",
+      "protection_cap_mode": "hard_limit",
+      "applied_fp": 60463
+    },
+    {
+      "event_id": "E07-knee",
+      "t": 7,
+      "joint": "knee",
+      "joint_name": "膝关节",
+      "level": 1,
+      "demand_fp": 69220,
+      "safety_fp": 45426,
+      "limit_fp": 60463,
+      "excess_over_safety_fp": 23794,
+      "hard_limit_breach": true,
+      "action_torque_fp": 51986,
+      "fatigue_contrib_fp": 17234,
+      "fatigue_level_fp": 963,
+      "source_action_ids": [
+        "a_step_knee",
+        "a_squat_up"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_step_knee",
+          "action_name": "踏步-膝驱动",
+          "priority": 10,
+          "torque_fp": 24995,
+          "provenance": "natural",
+          "deferred_from": null
+        },
+        {
+          "action_id": "a_squat_up",
+          "action_name": "蹲起-起身",
+          "priority": 21,
+          "torque_fp": 26991,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "multi_action_overlay",
+        "basis": "每个动作单独力矩均不超过安全阈值 45.426 N·m（定点 45426），但 2 个动作叠加 51.986 N·m（定点 51986）后越限（来源：a_step_knee、a_squat_up）；疲劳附加 17.234 N·m（占比 24.89%）进一步抬高负荷",
+        "action_share_bp": 7510,
+        "fatigue_share_bp": 2489,
+        "max_single_action_fp": 26991,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": true
+      },
+      "protection_code": "LOCK_JOINT",
+      "protection_label": "膝层级(1)锁定关节并按力矩上限限矩",
+      "protection_cap_mode": "hard_limit",
+      "applied_fp": 60463
+    },
+    {
+      "event_id": "E14-ankle",
+      "t": 14,
+      "joint": "ankle",
+      "joint_name": "踝关节",
+      "level": 2,
+      "demand_fp": 27188,
+      "safety_fp": 23661,
+      "limit_fp": 22000,
+      "excess_over_safety_fp": 3527,
+      "hard_limit_breach": true,
+      "action_torque_fp": 18970,
+      "fatigue_contrib_fp": 8218,
+      "fatigue_level_fp": 700,
+      "source_action_ids": [
+        "a_ankle_push"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "priority": 31,
+          "torque_fp": 18970,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "fatigue_assisted",
+        "basis": "动作叠加力矩 18.970 N·m（定点 18970）未超过安全阈值 23.661 N·m（定点 23661），但疲劳附加 8.218 N·m（疲劳占比 30.22%）使总受力 27.188 N·m（定点 27188）越过阈值；疲劳积累是临界推动因素，涉及动作 a_ankle_push",
+        "action_share_bp": 6977,
+        "fatigue_share_bp": 3022,
+        "max_single_action_fp": 18970,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": false
+      },
+      "protection_code": "CLAMP_JOINT",
+      "protection_label": "踝层级(2)安全限幅并短时保护",
+      "protection_cap_mode": "safety_limit",
+      "applied_fp": 22000
+    },
+    {
+      "event_id": "E15-ankle",
+      "t": 15,
+      "joint": "ankle",
+      "joint_name": "踝关节",
+      "level": 2,
+      "demand_fp": 29160,
+      "safety_fp": 23661,
+      "limit_fp": 22000,
+      "excess_over_safety_fp": 5499,
+      "hard_limit_breach": true,
+      "action_torque_fp": 18970,
+      "fatigue_contrib_fp": 10190,
+      "fatigue_level_fp": 868,
+      "source_action_ids": [
+        "a_ankle_push"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_ankle_push",
+          "action_name": "蹬地-踝发力",
+          "priority": 31,
+          "torque_fp": 18970,
+          "provenance": "natural",
+          "deferred_from": null
+        }
+      ],
+      "attribution": {
+        "verdict": "fatigue_assisted",
+        "basis": "动作叠加力矩 18.970 N·m（定点 18970）未超过安全阈值 23.661 N·m（定点 23661），但疲劳附加 10.190 N·m（疲劳占比 34.94%）使总受力 29.160 N·m（定点 29160）越过阈值；疲劳积累是临界推动因素，涉及动作 a_ankle_push",
+        "action_share_bp": 6505,
+        "fatigue_share_bp": 3494,
+        "max_single_action_fp": 18970,
+        "culprit_action_id": null,
+        "crosses_without_fatigue": false
+      },
+      "protection_code": "CLAMP_JOINT",
+      "protection_label": "踝层级(2)安全限幅并短时保护",
+      "protection_cap_mode": "safety_limit",
+      "applied_fp": 22000
+    },
+    {
+      "event_id": "E19-hip",
+      "t": 19,
+      "joint": "hip",
+      "joint_name": "髋关节",
+      "level": 0,
+      "demand_fp": 113923,
+      "safety_fp": 68124,
+      "limit_fp": 89608,
+      "excess_over_safety_fp": 45799,
+      "hard_limit_breach": true,
+      "action_torque_fp": 110190,
+      "fatigue_contrib_fp": 3733,
+      "fatigue_level_fp": 306,
+      "source_action_ids": [
+        "a_hip_emergency",
+        "a_hip_posture"
+      ],
+      "source_actions": [
+        {
+          "action_id": "a_hip_emergency",
+          "action_name": "极限冲击-髋保护验证",
+          "priority": 5,
+          "torque_fp": 94738,
+          "provenance": "natural",
+          "deferred_from": null
+        },
+        {
+          "action_id": "a_hip_posture",
+          "action_name": "姿态调整",
+          "priority": 42,
+          "torque_fp": 15452,
+          "provenance": "deferred",
+          "deferred_from": 17
+        }
+      ],
+      "attribution": {
+        "verdict": "action_setting_over_limit",
+        "basis": "动作 `a_hip_emergency` 的单点力矩 94.738 N·m（定点 94738）已单独超过安全阈值 68.124 N·m（定点 68124），属于动作力矩设定不当；叠加动作与疲劳贡献为次要因素",
+        "action_share_bp": 9672,
+        "fatigue_share_bp": 327,
+        "max_single_action_fp": 94738,
+        "culprit_action_id": "a_hip_emergency",
+        "crosses_without_fatigue": true
+      },
+      "protection_code": "EMERGENCY_STOP",
+      "protection_label": "髋层级(0)急停：切断输出并结束训练时段",
+      "protection_cap_mode": "zero",
+      "applied_fp": 0
+    }
+  ],
+  "decisions": [
+    {
+      "t": 2,
+      "action_id": "a_squat_down",
+      "action_name": "蹲起-下蹲",
+      "joint": "knee",
+      "priority": 20,
+      "occurrence_id": "a_squat_down@2",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 20 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 3,
+      "action_id": "a_squat_down",
+      "action_name": "蹲起-下蹲",
+      "joint": "knee",
+      "priority": 20,
+      "occurrence_id": "a_squat_down@3",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 20 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 4,
+      "action_id": "a_step_knee",
+      "action_name": "踏步-膝驱动",
+      "joint": "knee",
+      "priority": 10,
+      "occurrence_id": "a_step_knee@4",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 4,
+      "action_id": "a_squat_down",
+      "action_name": "蹲起-下蹲",
+      "joint": "knee",
+      "priority": 20,
+      "occurrence_id": "a_squat_down@4",
+      "outcome": "executed",
+      "order": 2,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 20 排序生效，进入唯一执行序列第 2 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 5,
+      "action_id": "a_step_knee",
+      "action_name": "踏步-膝驱动",
+      "joint": "knee",
+      "priority": 10,
+      "occurrence_id": "a_step_knee@5",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 5,
+      "action_id": "a_squat_up",
+      "action_name": "蹲起-起身",
+      "joint": "knee",
+      "priority": 21,
+      "occurrence_id": "a_squat_up@5",
+      "outcome": "executed",
+      "order": 2,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 6,
+      "action_id": "a_step_knee",
+      "action_name": "踏步-膝驱动",
+      "joint": "knee",
+      "priority": 10,
+      "occurrence_id": "a_step_knee@6",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 6,
+      "action_id": "a_squat_up",
+      "action_name": "蹲起-起身",
+      "joint": "knee",
+      "priority": 21,
+      "occurrence_id": "a_squat_up@6",
+      "outcome": "executed",
+      "order": 2,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 7,
+      "action_id": "a_step_knee",
+      "action_name": "踏步-膝驱动",
+      "joint": "knee",
+      "priority": 10,
+      "occurrence_id": "a_step_knee@7",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 10 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 7,
+      "action_id": "a_squat_up",
+      "action_name": "蹲起-起身",
+      "joint": "knee",
+      "priority": 21,
+      "occurrence_id": "a_squat_up@7",
+      "outcome": "executed",
+      "order": 2,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 21 排序生效，进入唯一执行序列第 2 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 9,
+      "action_id": "a_ankle_march",
+      "action_name": "踏步-踝背屈",
+      "joint": "ankle",
+      "priority": 30,
+      "occurrence_id": "a_ankle_march@9",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 10,
+      "action_id": "a_ankle_march",
+      "action_name": "踏步-踝背屈",
+      "joint": "ankle",
+      "priority": 30,
+      "occurrence_id": "a_ankle_march@10",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 11,
+      "action_id": "a_ankle_march",
+      "action_name": "踏步-踝背屈",
+      "joint": "ankle",
+      "priority": 30,
+      "occurrence_id": "a_ankle_march@11",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 12,
+      "action_id": "a_ankle_march",
+      "action_name": "踏步-踝背屈",
+      "joint": "ankle",
+      "priority": 30,
+      "occurrence_id": "a_ankle_march@12",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 13,
+      "action_id": "a_ankle_march",
+      "action_name": "踏步-踝背屈",
+      "joint": "ankle",
+      "priority": 30,
+      "occurrence_id": "a_ankle_march@13",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 30 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 14,
+      "action_id": "a_ankle_push",
+      "action_name": "蹬地-踝发力",
+      "joint": "ankle",
+      "priority": 31,
+      "occurrence_id": "a_ankle_push@14",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 31 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 15,
+      "action_id": "a_ankle_push",
+      "action_name": "蹬地-踝发力",
+      "joint": "ankle",
+      "priority": 31,
+      "occurrence_id": "a_ankle_push@15",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 31 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 16,
+      "action_id": "a_hip_brace",
+      "action_name": "髋部支撑",
+      "joint": "hip",
+      "priority": 40,
+      "occurrence_id": "a_hip_brace@16",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 16,
+      "action_id": "a_hip_swing",
+      "action_name": "髋部摆动",
+      "joint": "hip",
+      "priority": 41,
+      "occurrence_id": "a_hip_swing@16",
+      "outcome": "suppressed",
+      "order": null,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "互斥规则 M_HIP_SUPPRESS《髋支撑/摆动互斥-低优先级压制》：a_hip_swing(priority=41) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 41 优先；策略 suppress，该实例本时刻不执行",
+      "basis_rule_id": "M_HIP_SUPPRESS"
+    },
+    {
+      "t": 17,
+      "action_id": "a_hip_brace",
+      "action_name": "髋部支撑",
+      "joint": "hip",
+      "priority": 40,
+      "occurrence_id": "a_hip_brace@17",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 17,
+      "action_id": "a_hip_swing",
+      "action_name": "髋部摆动",
+      "joint": "hip",
+      "priority": 41,
+      "occurrence_id": "a_hip_swing@17",
+      "outcome": "suppressed",
+      "order": null,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "互斥规则 M_HIP_SUPPRESS《髋支撑/摆动互斥-低优先级压制》：a_hip_swing(priority=41) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 41 优先；策略 suppress，该实例本时刻不执行",
+      "basis_rule_id": "M_HIP_SUPPRESS"
+    },
+    {
+      "t": 17,
+      "action_id": "a_hip_posture",
+      "action_name": "姿态调整",
+      "joint": "hip",
+      "priority": 42,
+      "occurrence_id": "a_hip_posture@17",
+      "outcome": "deferred",
+      "order": null,
+      "provenance": "natural",
+      "deferred_from": 17,
+      "reason": "互斥规则 M_HIP_DEFER《髋支撑/姿态冲突-顺延重试》：a_hip_posture(priority=42) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 42 优先；策略 defer 且顺延预算 1/2，该实例顺延至时刻 18 重试",
+      "basis_rule_id": "M_HIP_DEFER"
+    },
+    {
+      "t": 18,
+      "action_id": "a_hip_brace",
+      "action_name": "髋部支撑",
+      "joint": "hip",
+      "priority": 40,
+      "occurrence_id": "a_hip_brace@18",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 40 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 18,
+      "action_id": "a_hip_posture",
+      "action_name": "姿态调整",
+      "joint": "hip",
+      "priority": 42,
+      "occurrence_id": "a_hip_posture@17->@18",
+      "outcome": "deferred",
+      "order": null,
+      "provenance": "deferred",
+      "deferred_from": 17,
+      "reason": "互斥规则 M_HIP_DEFER《髋支撑/姿态冲突-顺延重试》：a_hip_posture(priority=42) 与已生效动作 a_hip_brace(priority=40) 同属规则成员，按优先级 40 < 42 优先；策略 defer 且顺延预算 2/2，该实例顺延至时刻 19 重试",
+      "basis_rule_id": "M_HIP_DEFER"
+    },
+    {
+      "t": 19,
+      "action_id": "a_hip_emergency",
+      "action_name": "极限冲击-髋保护验证",
+      "joint": "hip",
+      "priority": 5,
+      "occurrence_id": "a_hip_emergency@19",
+      "outcome": "executed",
+      "order": 1,
+      "provenance": "natural",
+      "deferred_from": null,
+      "reason": "优先级 5 排序生效，进入唯一执行序列第 1 位",
+      "basis_rule_id": null
+    },
+    {
+      "t": 19,
+      "action_id": "a_hip_posture",
+      "action_name": "姿态调整",
+      "joint": "hip",
+      "priority": 42,
+      "occurrence_id": "a_hip_posture@17->@19",
+      "outcome": "executed",
+      "order": 2,
+      "provenance": "deferred",
+      "deferred_from": 17,
+      "reason": "优先级 42 排序生效，进入唯一执行序列第 2 位",
+      "basis_rule_id": null
+    }
+  ],
+  "event_count": 7,
+  "decision_count": 26,
+  "comparison": {
+    "consistent": true,
+    "joint_cells_compared": 60,
+    "tick_count_local": 20,
+    "tick_count_full": 20,
+    "diff_count": 0,
+    "events_consistent": true,
+    "first_divergence": null,
+    "first_divergence_summary": null,
+    "divergence_explanation": null,
+    "diffs": []
+  },
+  "recompute_mode": "local_closure",
+  "closure": {
+    "modified_parameter": "joint:ankle:torque_limit_fp",
+    "affected_actions": [
+      "a_ankle_march",
+      "a_ankle_push"
+    ],
+    "action_dependency_paths": {
+      "a_ankle_march": [
+        "直接依赖：动作 `a_ankle_march`（踏步-踝背屈）引用被修改关节 `ankle`"
+      ],
+      "a_ankle_push": [
+        "直接依赖：动作 `a_ankle_push`（蹬地-踝发力）引用被修改关节 `ankle`"
+      ]
+    },
+    "action_closure_ticks": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "closure_ticks": [
+      {
+        "t": 9,
+        "reasons": [
+          "动作 `a_ankle_march`（踏步-踝背屈）生效窗口 [9,14)"
+        ]
+      },
+      {
+        "t": 10,
+        "reasons": [
+          "动作 `a_ankle_march`（踏步-踝背屈）生效窗口 [9,14)"
+        ]
+      },
+      {
+        "t": 11,
+        "reasons": [
+          "动作 `a_ankle_march`（踏步-踝背屈）生效窗口 [9,14)"
+        ]
+      },
+      {
+        "t": 12,
+        "reasons": [
+          "动作 `a_ankle_march`（踏步-踝背屈）生效窗口 [9,14)"
+        ]
+      },
+      {
+        "t": 13,
+        "reasons": [
+          "动作 `a_ankle_march`（踏步-踝背屈）生效窗口 [9,14)"
+        ]
+      },
+      {
+        "t": 14,
+        "reasons": [
+          "动作 `a_ankle_push`（蹬地-踝发力）生效窗口 [14,16)"
+        ]
+      },
+      {
+        "t": 15,
+        "reasons": [
+          "动作 `a_ankle_push`（蹬地-踝发力）生效窗口 [14,16)"
+        ]
+      },
+      {
+        "t": 16,
+        "reasons": [
+          "时间递推闭包：t=16 的状态继承自 t=15 的疲劳/角度/保护/顺延状态"
+        ]
+      },
+      {
+        "t": 17,
+        "reasons": [
+          "时间递推闭包：t=17 的状态继承自 t=16 的疲劳/角度/保护/顺延状态"
+        ]
+      },
+      {
+        "t": 18,
+        "reasons": [
+          "时间递推闭包：t=18 的状态继承自 t=17 的疲劳/角度/保护/顺延状态"
+        ]
+      },
+      {
+        "t": 19,
+        "reasons": [
+          "时间递推闭包：t=19 的状态继承自 t=18 的疲劳/角度/保护/顺延状态"
+        ]
+      }
+    ],
+    "first_closure_tick": 9,
+    "recompute_ticks": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "recompute_reason": "动作闭包最早时刻 t0 之后，角度/疲劳/保护锁存/顺延队列沿时刻递推，故按时间展开闭包重放 [t0, horizon)；t<t0 前缀沿用基线且不受新上限影响"
+  },
+  "based_on_record": "/home/liang/feedback/uid42a8691e-default-988/records/sample/record.json"
+}

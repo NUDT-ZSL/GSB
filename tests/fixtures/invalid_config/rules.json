@@ -1,0 +1,26 @@
+{
+  "format": "prosthetic-rules/v1",
+  "fixed_point_scale": 1000,
+  "horizon": 10,
+  "tick_seconds_fp": 1000,
+  "fatigue_model": {"max_fatigue_fp": 1000, "attribution_fatigue_share_bp": 3000},
+  "mutex_rules": [
+    {
+      "id": "M_BAD_REF",
+      "name": "引用不存在动作的互斥规则",
+      "actions": ["a_dup_priority", "a_action_ghost"],
+      "on_conflict": "suppress",
+      "max_defer": 0
+    },
+    {
+      "id": "M_BAD_POLICY",
+      "name": "非法冲突策略",
+      "actions": ["a_dup_priority"],
+      "on_conflict": "explode",
+      "max_defer": -1
+    }
+  ],
+  "protection_policies": {
+    "1": {"code": "LOCK_JOINT", "label": "膝保护", "cap_mode": "hard_limit", "ratio_fp": 1000, "cooldown_ticks": 1}
+  }
+}
