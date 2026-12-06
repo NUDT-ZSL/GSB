@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电池可靠性试验优先级推荐台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f1ea;
+      --ink: #17221d;
+      --muted: #607066;
+      --panel: #fffdf8;
+      --line: #d8d2c6;
+      --accent: #1d6b50;
+      --accent-soft: #dcebe3;
+      --warn: #9a5b15;
+      --warn-soft: #f8e9d4;
+      --bad: #9e3b35;
+      --bad-soft: #f6dfdd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 10% 5%, #e4efe7 0, transparent 28%),
+                  radial-gradient(circle at 95% 15%, #f1e4cf 0, transparent 26%),
+                  var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 72px; }
+    header { display: flex; justify-content: space-between; gap: 24px; align-items: end; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 40px); letter-spacing: -.03em; }
+    .subtitle { color: var(--muted); max-width: 720px; margin-top: 8px; }
+    .badge {
+      display: inline-flex; gap: 8px; align-items: center;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.7); padding: 8px 12px; color: var(--muted);
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .search {
+      margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap;
+      padding: 14px; background: rgba(255,253,248,.88); border: 1px solid var(--line);
+      border-radius: 16px; box-shadow: 0 12px 32px rgba(52, 64, 55, .08);
+    }
+    .search input {
+      flex: 1 1 300px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: white; font: inherit;
+    }
+    .search button {
+      border: 0; border-radius: 10px; padding: 12px 18px; background: var(--accent);
+      color: white; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .search button:hover { background: #16543e; }
+    .quick { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
+    .quick button {
+      background: transparent; color: var(--muted); border: 1px solid var(--line);
+      padding: 5px 10px; font-size: 12px;
+    }
+    .status { margin-top: 18px; color: var(--muted); min-height: 24px; }
+    .error {
+      margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+      background: var(--bad-soft); border: 1px solid #e4b9b5; color: var(--bad);
+      white-space: pre-wrap;
+    }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(310px, .85fr); gap: 18px; margin-top: 18px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      padding: 18px; box-shadow: 0 8px 26px rgba(52, 64, 55, .05);
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .pill { border-radius: 999px; padding: 4px 10px; background: var(--accent-soft); color: #22533f; font-size: 13px; }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pill.bad { background: var(--bad-soft); color: var(--bad); }
+    .rec {
+      border-top: 1px solid var(--line); padding: 16px 0 8px;
+    }
+    .rec:first-of-type { border-top: 0; }
+    .rec-head { display: flex; justify-content: space-between; gap: 14px; align-items: start; }
+    .rank { color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: .04em; }
+    .rec h3 { margin: 2px 0 4px; font-size: 18px; }
+    .score {
+      text-align: right; min-width: 110px; font-variant-numeric: tabular-nums;
+    }
+    .score strong { font-size: 22px; }
+    .score small { display: block; color: var(--muted); }
+    .breakdown {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric { background: #f6f3ec; border-radius: 10px; padding: 9px 10px; }
+    .metric span { display: block; color: var(--muted); font-size: 12px; }
+    .metric b { font-size: 16px; }
+    .chain { margin-top: 10px; }
+    .chain summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+    .case {
+      margin: 10px 0; padding: 10px 12px; border-left: 3px solid #86ad9b;
+      background: #f8f8f3; border-radius: 0 8px 8px 0;
+    }
+    .case b { color: #24473b; }
+    .features { color: var(--muted); font-size: 13px; }
+    .feature-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+    .feature-list span {
+      background: white; border: 1px solid var(--line); border-radius: 7px;
+      padding: 2px 7px; font-size: 12px;
+    }
+    .excluded {
+      margin-top: 14px; border: 1px solid #e6c9c5; background: #fff8f7;
+      border-radius: 12px; padding: 12px;
+    }
+    .excluded h4 { margin: 0 0 8px; color: var(--bad); }
+    .excluded li { margin: 5px 0; }
+    .rules { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; color: var(--bad); }
+    .empty { color: var(--muted); padding: 12px 0; }
+    .suggestions { margin: 0; padding-left: 18px; }
+    .suggestions li { margin: 5px 0; }
+    footer { margin-top: 26px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 820px) {
+      header { display: block; }
+      .badge { margin-top: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      .breakdown { grid-template-columns: 1fr; }
+      .rec-head { display: block; }
+      .score { text-align: left; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>电池可靠性试验优先级推荐台</h1>
+      <p class="subtitle">依据本地历史台账、曲线异常特征与工位占用代价，给出可核查的试验排序和逐案证据链。只读演示页，数据由本机 SQLite 提供。</p>
+    </div>
+    <div class="badge"><span class="dot"></span>离线服务 · 本机回环</div>
+  </header>
+
+  <form class="search" id="search-form">
+    <input id="batch-id" name="batch_id" placeholder="输入批次号，例如 B-2026-003" autocomplete="off" required>
+    <button type="submit">获取推荐</button>
+    <div class="quick" id="quick-list"></div>
+  </form>
+  <div class="status" id="status">输入批次号后开始查询。</div>
+  <div id="error"></div>
+
+  <section class="grid" id="result" hidden>
+    <div class="panel">
+      <h2>推荐试验顺序</h2>
+      <div class="meta" id="batch-meta"></div>
+      <div id="recommendations"></div>
+      <div id="excluded-wrap"></div>
+    </div>
+    <div class="panel">
+      <h2>特征向量与置信辅助</h2>
+      <div id="feature-vector"></div>
+      <h2 style="margin-top:20px">建议补充观测</h2>
+      <ul class="suggestions" id="suggestions"></ul>
+      <div id="basis"></div>
+    </div>
+  </section>
+  <footer>排序公式由本地配置读取；同分按试验项目编号升序。接口响应固定序列化，重复查询输出逐字节一致。</footer>
+</main>
+
+<script>
+const FEATURE_ORDER = [
+  "platform_voltage_offset_mv",
+  "resistance_rise_rate_mohm_per_100_cycles",
+  "abnormal_spike_frequency_per_100_cycles",
+  "temperature_rise_rate_c_per_cycle"
+];
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function fmt(value, digits = 2) {
+  if (value === null || value === undefined) return "缺失";
+  return Number(value).toFixed(digits).replace(/\.00$/, "");
+}
+
+function setStatus(text) { document.getElementById("status").textContent = text; }
+function clearError() { document.getElementById("error").replaceChildren(); }
+function showError(message) {
+  const box = document.getElementById("error");
+  box.replaceChildren(el("div", "error", message));
+}
+
+function addQuickButtons(batches) {
+  const quick = document.getElementById("quick-list");
+  quick.replaceChildren();
+  batches.slice(0, 8).forEach(batch => {
+    const button = el("button", "", batch.batch_id);
+    button.type = "button";
+    button.onclick = () => {
+      document.getElementById("batch-id").value = batch.batch_id;
+      document.getElementById("search-form").requestSubmit();
+    };
+    quick.appendChild(button);
+  });
+}
+
+async function loadBatches() {
+  try {
+    const response = await fetch("/api/batches", {cache: "no-store"});
+    const data = await response.json();
+    addQuickButtons(data.batches || []);
+  } catch (_) {
+    // The demo remains usable with manual batch entry.
+  }
+}
+
+function renderFeatureVector(data) {
+  const root = document.getElementById("feature-vector");
+  root.replaceChildren();
+  const wrap = el("div", "feature-list");
+  FEATURE_ORDER.forEach(name => {
+    const item = data.feature_vector.values[name];
+    const pill = el("span", "");
+    pill.textContent = `${item.feature_label}：${fmt(item.raw_value)} / z=${fmt(item.normalized_value)}`;
+    wrap.appendChild(pill);
+  });
+  root.appendChild(wrap);
+  const range = data.feature_vector.cycle_range;
+  root.appendChild(el("div", "features", range ? `循环区间：${range[0]}–${range[1]}` : "循环区间：缺失"));
+
+  const unavailable = FEATURE_ORDER.filter(name => !data.feature_vector.availability[name]?.available);
+  if (unavailable.length) {
+    const warn = el("div", "excluded");
+    warn.appendChild(el("h4", "", "特征不可用"));
+    const list = el("ul", "");
+    unavailable.forEach(name => {
+      const info = data.feature_vector.availability[name];
+      list.appendChild(el("li", "", `${name}：${info.reason}`));
+    });
+    warn.appendChild(list);
+    root.appendChild(warn);
+  }
+}
+
+function renderRuleList(item) {
+  const list = el("ul", "");
+  (item.exclusion_rules || []).forEach(rule => {
+    const row = el("li", "");
+    row.appendChild(el("span", "rules", `${rule.rule_id || "NO_RULE"} · ${rule.reason_code}`));
+    row.appendChild(el("span", "", ` — ${rule.reason}`));
+    list.appendChild(row);
+  });
+  return list;
+}
+
+function renderEvidenceCase(caseItem) {
+  const box = el("div", "case");
+  box.appendChild(el("b", "", `${caseItem.case_id} · 相似度 ${fmt(caseItem.similarity_score, 3)}`));
+  box.appendChild(el("div", "features",
+    `失效模式：${caseItem.failure_mode_label}｜循环区间 ${caseItem.cycle_range[0]}–${caseItem.cycle_range[1]}｜重叠 ${fmt(caseItem.cycle_overlap, 3)}`));
+  if (caseItem.observed_anomalies && caseItem.observed_anomalies.length) {
+    box.appendChild(el("div", "features", `异常记录：${caseItem.observed_anomalies.join("；")}`));
+  }
+  const features = el("div", "feature-list");
+  (caseItem.matched_features || []).forEach(feature => {
+    const chip = el("span", "");
+    chip.textContent = `${feature.feature_label} z批=${fmt(feature.batch_normalized_value, 3)} / z案=${fmt(feature.case_normalized_value, 3)}`;
+    features.appendChild(chip);
+  });
+  box.appendChild(features);
+  return box;
+}
+
+function renderRecommendation(item) {
+  const root = el("div", "rec");
+  const head = el("div", "rec-head");
+  const title = el("div", "");
+  title.appendChild(el("div", "rank", `PRIORITY ${item.rank}`));
+  title.appendChild(el("h3", "", `${item.test_item_id} · ${item.test_item_name}`));
+  const mode = el("div", "meta", "");
+  item.failure_modes.forEach(failure => {
+    mode.appendChild(el("span", "pill", `${failure.failure_mode_label} [${failure.failure_mode_id}]`));
+  });
+  if (item.low_confidence) mode.appendChild(el("span", "pill warn", "低置信"));
+  title.appendChild(mode);
+  head.appendChild(title);
+
+  const score = el("div", "score");
+  score.appendChild(el("strong", "", fmt(item.evidence_score, 4)));
+  score.appendChild(el("small", "", "证据强度总分"));
+  head.appendChild(score);
+  root.appendChild(head);
+
+  const breakdown = el("div", "breakdown");
+  const parts = [
+    ["相似度分", item.score_breakdown.similarity_score],
+    ["紧迫度分", item.score_breakdown.urgency_score],
+    ["代价惩罚", item.score_breakdown.cost_penalty]
+  ];
+  parts.forEach(([label, value]) => {
+    const metric = el("div", "metric");
+    metric.appendChild(el("span", "", label));
+    metric.appendChild(el("b", "", fmt(value, 4)));
+    breakdown.appendChild(metric);
+  });
+  root.appendChild(breakdown);
+
+  const details = el("details", "chain");
+  details.appendChild(el("summary", "", `证据链：${item.supporting_case_ids.join("、")}`));
+  (item.evidence_chain.cases || []).forEach(caseItem => details.appendChild(renderEvidenceCase(caseItem)));
+  root.appendChild(details);
+  return root;
+}
+
+function renderResult(data) {
+  const result = document.getElementById("result");
+  result.hidden = false;
+  const meta = document.getElementById("batch-meta");
+  meta.replaceChildren();
+  meta.appendChild(el("span", "pill", data.batch_id));
+  meta.appendChild(el("span", "pill", data.chemistry));
+  meta.appendChild(el("span", data.basis_status === "MATCHED_SAME_CHEMISTRY" ? "pill" : "pill warn", data.basis_status));
+  meta.appendChild(el("span", "pill", `同体系案例 ${data.same_chemistry_case_count || 0}`));
+
+  const recRoot = document.getElementById("recommendations");
+  recRoot.replaceChildren();
+  if (!data.recommendations.length) {
+    recRoot.appendChild(el("div", "empty", data.basis_message || "没有存活候选。"));
+  } else {
+    data.recommendations.forEach(item => recRoot.appendChild(renderRecommendation(item)));
+  }
+
+  const excludedRoot = document.getElementById("excluded-wrap");
+  excludedRoot.replaceChildren();
+  const excluded = el("div", "excluded");
+  excluded.appendChild(el("h4", "", `被排除候选（${data.excluded_candidates.length}）`));
+  if (!data.excluded_candidates.length) {
+    excluded.appendChild(el("div", "empty", "本次没有候选被排除规则剔除。"));
+  }
+  data.excluded_candidates.forEach(item => {
+    const block = el("div", "");
+    block.appendChild(el("b", "", `${item.test_item_id} · ${item.test_item_name}`));
+    block.appendChild(renderRuleList(item));
+    excluded.appendChild(block);
+  });
+  excludedRoot.appendChild(excluded);
+
+  renderFeatureVector(data);
+  const suggestions = document.getElementById("suggestions");
+  suggestions.replaceChildren();
+  if (!data.suggested_observations.length) {
+    suggestions.appendChild(el("li", "empty", "当前四项特征均可用，无额外补测建议。"));
+  } else {
+    data.suggested_observations.forEach(item => {
+      suggestions.appendChild(el("li", "", `${item.feature_label}：${item.action}`));
+    });
+  }
+  const basis = document.getElementById("basis");
+  basis.replaceChildren();
+  const box = el("div", "features", data.basis_message || "");
+  basis.appendChild(box);
+}
+
+async function queryBatch(batchId) {
+  clearError();
+  setStatus(`正在查询 ${batchId} …`);
+  try {
+    const response = await fetch(`/api/batches/${encodeURIComponent(batchId)}/recommendations`, {cache: "no-store"});
+    const body = await response.json();
+    if (!response.ok) {
+      const code = body.error_code || body.code || response.status;
+      setStatus("查询失败");
+      showError(`${response.status} ${code}\n${body.message || ""}\n${JSON.stringify(body.details || {})}`);
+      document.getElementById("result").hidden = true;
+      return;
+    }
+    setStatus(`已返回 ${body.recommendations.length} 条推荐、${body.excluded_candidates.length} 条排除候选。`);
+    renderResult(body);
+  } catch (error) {
+    setStatus("请求失败");
+    showError(String(error));
+  }
+}
+
+document.getElementById("search-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const value = document.getElementById("batch-id").value.trim();
+  if (value) {
+    history.replaceState(null, "", `/?batch_id=${encodeURIComponent(value)}`);
+    queryBatch(value);
+  }
+});
+
+loadBatches();
+const initial = new URLSearchParams(location.search).get("batch_id");
+if (initial) {
+  document.getElementById("batch-id").value = initial;
+  queryBatch(initial);
+}
+</script>
+</body>
+</html>

@@ -1,20 +1,152 @@
-某电池可靠性试验室只有 4 个充放电循环工位和 2 个高温老化工位，在用电池批次积压近百个，试验工程师拿到每个批次的容量保持率、内阻与充放电曲线摘要后，说不清哪批电池该先上哪项寿命或异常充放电试验。室里的历史试验台账记录了往期批次的试验项目、判定的失效模式以及当时的异常特征，但这些结论与曲线摘要从未连成可检索的推荐依据，工程师只能凭经验翻台账，工位经常被排在并不紧迫的批次占用。试验室希望有一套本机离线服务：录入批次台账后，为每个批次排出应优先开展的试验项目，并让工程师能逐条查看触发该推荐的历史案例与异常特征。
+# 电池可靠性试验优先级推荐服务
 
-任务环境与准备：
-准备 Python 3.10 及以上运行环境，并用 pip 安装 NumPy 与 requests，用于特征计算和接口自测。
-在工作目录下放置本地确定性样本生成器，用固定种子产出电池批次台账、充放电曲线摘要与历史试验记录 JSON，并附带若干批次已知失效模式标注作为核对依据。
-SQLite 使用 Python 标准库 sqlite3，数据库文件在首次启动时由服务自动建表并导入样本，无需另装数据库服务。
-以 python -m battery_lab.server 启动 http.server 服务并监听本机端口，接口自测通过本机回环地址发起请求。
+本机离线服务将电池批次台账、充放电曲线摘要、历史试验案例与失效模式映射连成可检索的推荐依据。服务只用 Python 标准库 `sqlite3` 和 `http.server` 持久化、查询并提供接口，不引入额外数据库或 Web 服务进程。
 
-业务要求：
-1. 从充放电曲线摘要中提取平台电压偏移、内阻上升速率、异常尖峰频次与温升速率四项异常特征，按化学体系分别做稳健归一化（以该体系历史特征的中位数与四分位距为尺度），输出可跨批次比较的特征向量；同一电池体系内定量缩放曲线时序不得改变特征向量的相对排序。
-2. 依据历史试验台账中相似工况与异常模式为批次匹配候选试验项目，相似度同时使用归一化异常特征的距离与循环区间重叠度，候选须携带支撑它的历史案例编号集合；当某批次在台账中找不到化学体系相同的任一案例时，须显式标记为无同体系依据而非静默返回空列表。
-3. 按试验项目与失效模式、异常特征之间的关联规则过滤候选：化学体系不符的试验项、循环区间与该规则适用区间不相交的试验项必须被排除，并记录每条被排除候选所命中的排除规则编号，供工程师核查过滤是否过严或过松。
-4. 对存活候选按证据强度、工位占用代价与紧迫度加权排序，权重从本地配置文件读取；同分候选按试验项目编号升序打破并列，保证同一批次在相同输入与配置下重复执行的排序结果完全一致。
-5. 为每条推荐试验项目输出证据链，包含被采纳的历史案例编号、命中的具体异常特征名称与其归一化数值、关联的失效模式标签，以及证据强度分解为相似度分、紧迫度分与代价惩罚三项的分值明细，不得只给单个汇总分。
-6. 对证据强度低于可配置阈值的推荐标记低置信，并给出建议补充的观测项（如缺失的温升速率记录或因循环次数过少无法判定的平台电压偏移），使工程师能判断补测哪些数据有望提升置信度。
-7. 把电池批次台账、历史试验记录与失效模式映射表持久化到本地 SQLite，推荐结果须能按批次号回查其引用的每条历史案例与失效模式；查询不存在的批次号时 HTTP 接口返回 404 与 E_BATCH_MISSING 业务码，台账中缺少完整曲线的批次返回 422 与 E_CURVE_INCOMPLETE 业务码。
-8. 提供基于 http.server 的本地 JSON 接口与只读演示页面，工程师可提交批次号获取排序推荐与证据链、查看被排除候选及排除规则编号；接口对同一批次重复请求须返回逐字节一致的响应体，页面直接读取 SQLite，不引入额外服务进程。
+## 快速启动
 
-验收：
-用带已知失效模式的人工批次样本核对特征值、排除规则命中、排序顺序与证据链可回查，重复请求响应逐字节一致。
+要求 Python 3.10 及以上。
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 generate_samples.py
+python3 -m battery_lab.server --host 127.0.0.1 --port 8000
+```
+
+打开 `http://127.0.0.1:8000/` 使用只读演示页。
+
+首次启动会自动创建 `data/battery_lab.sqlite3`、建表并导入 `data/samples/*.json`。样本文件缺失时，服务也会按 `battery_lab/config.json` 中的固定种子自动生成。
+
+常用参数：
+
+```bash
+python3 -m battery_lab.server --port 8000 --reset-db
+python3 -m battery_lab.server --db /tmp/battery_lab.sqlite3
+python3 -m battery_lab.server --config /path/to/config.json
+```
+
+## 本地样本
+
+`generate_samples.py` 和 `battery_lab/sample_generator.py` 使用固定随机种子 `20261207` 生成以下确定性数据：
+
+- `data/samples/batches.json`：批次台账、曲线摘要、循环区间、容量保持率与内阻。
+- `data/samples/history.json`：往期试验项目、失效模式、工况、循环区间与异常特征。
+- `data/samples/failure_modes.json`：失效模式与异常特征映射。
+- `data/samples/test_items.json`：试验项目、工位类型与占用代价。
+- `data/samples/association_rules.json`：化学体系、循环区间等关联/排除规则。
+- `data/samples/known_failure_labels.json`：人工批次已知失效模式与建议核对试验项，仅供验收参考，不参与排序。
+
+样本包含正常批次、平台电压下移、内阻增长、热异常、异常尖峰、无同体系历史案例、缺少温度记录、循环过少以及缺少完整曲线等场景。
+
+## 特征与归一化
+
+服务从曲线摘要中提取四项特征：
+
+| 字段 | 含义 |
+| --- | --- |
+| `platform_voltage_offset_mv` | 放电中段平台电压相对该化学体系参考值的偏移，单位 mV |
+| `resistance_rise_rate_mohm_per_100_cycles` | 内阻随循环次数的线性上升速率，单位 mΩ/100 循环 |
+| `abnormal_spike_frequency_per_100_cycles` | 基于局部中值残差的孤立电压尖峰频次，单位次/100 循环 |
+| `temperature_rise_rate_c_per_cycle` | 按归一化循环时序拟合的温升速率，单位 °C/循环 |
+
+温升使用归一化时间轴，且平台电压、尖峰与内阻特征不依赖绝对时间轴，因此同一体系内将 `elapsed_s` 等时序定量缩放不会改变特征向量与相对排序。
+
+每个化学体系独立使用其历史案例的中位数与四分位距做稳健归一化：
+
+```text
+z = (raw - median) / IQR
+```
+
+IQR 退化时依次回退到 MAD、标准差和单位尺度，归一化参数与样本数随响应输出，便于核查。
+
+## 推荐逻辑
+
+1. 批次必须存在，且曲线裸数据满足完整结构；不存在返回 `404 E_BATCH_MISSING`，缺曲线返回 `422 E_CURVE_INCOMPLETE`。
+2. 只用同化学体系历史案例生成候选试验项。若一个同体系案例都没有，响应显式给出 `NO_SAME_CHEMISTRY_EVIDENCE`。
+3. 案例相似度同时使用归一化特征距离与循环区间重叠度：
+
+```text
+feature_similarity = 1 / (1 + RMS(feature_z_distance))
+case_similarity = 0.72 * feature_similarity + 0.28 * cycle_overlap
+```
+
+4. 关联规则逐项审计。化学体系不符、循环区间与规则适用区间不相交的候选被排除，响应记录命中的 `rule_id`、`reason_code` 与说明。
+5. 存活候选按配置权重排序：
+
+```text
+total = similarity_weight * similarity
+      + urgency_weight * urgency
+      - cost_weight * cost_penalty
+```
+
+6. 总分为 6 位小数；同分严格按 `test_item_id` 升序打破并列。
+7. 低于 `low_confidence_threshold` 的推荐标记 `low_confidence=true`，并输出补测建议。
+
+权重、工位代价、低置信阈值与化学体系参考平台均在 `battery_lab/config.json` 中读取。
+
+每条推荐都包含 `score_breakdown` 的相似度分、紧迫度分、代价惩罚、权重与加权贡献；`evidence_chain` 包含采纳的案例编号、案例相似度、命中异常特征及其归一化值、失效模式标签和原始异常描述。
+
+## HTTP 接口
+
+所有 JSON 响应使用排序键、紧凑分隔符和固定小数位，不含动态时间戳；同一批次相同数据与配置的推荐响应体逐字节一致，并会写入 `recommendation_snapshots` 表。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| `GET` | `/`、`/demo` | 只读演示页 |
+| `GET` | `/health` | 健康检查 |
+| `GET` | `/api/batches` | 批次列表 |
+| `GET` | `/api/batches/{batch_id}` | 批次台账详情 |
+| `GET` | `/api/batches/{batch_id}/recommendations` | 推荐、证据链与排除审计 |
+| `GET` | `/api/recommend?batch_id={id}` | 推荐接口查询式别名 |
+| `GET` | `/api/recommendations/{batch_id}` | 推荐接口路径式别名 |
+| `POST` | `/api/recommend` | JSON 请求体 `{"batch_id": "..."}` |
+| `GET` | `/api/cases/{case_id}` | 回查历史案例及失效模式 |
+| `GET` | `/api/failure-modes` | 失效模式映射 |
+| `GET` | `/api/failure-modes/{failure_mode_id}` | 单个失效模式 |
+| `GET` | `/api/rules` | 关联与排除规则 |
+
+推荐响应主要字段：
+
+- `feature_vector`：原始特征、归一化值、可用性原因、循环区间与归一化参数。
+- `recommendations`：按序推荐、三项分值明细、采纳案例、特征命中、失效模式、低置信标记与补测建议。
+- `excluded_candidates`：被排除候选、支撑案例、`exclusion_rule_ids` 与逐规则原因。
+- `basis_status` / `basis_message`：同体系依据状态。
+- `acceptance_reference`：人工标签核对信息，明确标注不参与排序。
+
+示例：
+
+```bash
+curl http://127.0.0.1:8000/api/batches/B-2026-003/recommendations
+curl http://127.0.0.1:8000/api/cases/CASE-002-NMC
+curl -X POST http://127.0.0.1:8000/api/recommend \
+  -H 'Content-Type: application/json' \
+  -d '{"batch_id":"B-2026-003"}'
+```
+
+## SQLite 表
+
+- `batches`：批次台账与曲线摘要 JSON。
+- `history_cases`：历史案例、工况、特征、失效模式与循环区间。
+- `failure_modes`、`test_items`、`association_rules`：映射、项目与规则。
+- `feature_normalizers`：各化学体系四项特征的中位数、IQR、尺度与回退方式。
+- `known_failure_labels`：人工验收标签。
+- `recommendation_snapshots`：按批次保存的确定性响应体。
+
+页面和 API 数据均来自同一服务进程对 SQLite 的读取，不启动第二个服务。
+
+## 验收与测试
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 generate_samples.py
+python3 -m pytest -q
+```
+
+测试覆盖：
+
+- 固定种子样本逐文件字节一致。
+- 四项特征值与人工模式核对。
+- 曲线时序整体缩放后特征值不变。
+- 化学体系稳健归一化与参数回查。
+- 规则排除编号、无同体系依据、低置信补测提示。
+- 推荐证据链案例和失效模式可从 SQLite 回查。
+- HTTP `404 E_BATCH_MISSING`、`422 E_CURVE_INCOMPLETE`、GET/POST 推荐响应以及重复请求字节一致。
