@@ -15,3 +15,37 @@
 
 验收：
 以生成器内嵌事件真值核对细化边界偏差与类型准确率，并用独立参考检测器比对起止时刻、检查重叠事件的分离效果。
+
+---
+
+## 实现与使用
+
+纯 Python 3 + NumPy，全部离线本机执行，无需网络与第三方服务。
+
+### 目录结构
+
+- `gate_audio/generator.py`：固定种子录音生成器（背景水流 + 水泵轰鸣 + 三类事件注入，逐字节可复现），同时生成设备运行日志、闸门启闭记录与水位记录样本
+- `gate_audio/features.py`：固定帧长/帧移的梅尔频谱、短时能量包络、频谱平稳度、频谱质心与频带比
+- `gate_audio/segmentation.py`：滑动历史分位数噪声底 + 自适应双门限初切分
+- `gate_audio/separate.py`：紧邻事件谷值拆分与叠加敲击（频带比尖峰 + 衰减校验）分离标注
+- `gate_audio/refine.py`：能量爬升前沿阈值交叉的边界细化，输出收缩量
+- `gate_audio/classify.py`：声学先验 + 日志交叉验证归类，超窗降置信
+- `gate_audio/alerts.py`：高置信异常敲击的联动告警建议与水位关联标注
+- `gate_audio/reference.py`：独立参考检测器（全局中位数 + MAD 单门限 + 形态学）与逐事件偏差比对
+- `gate_audio/pipeline.py`：主流程编排与边界核对报告生成
+
+### 运行
+
+```bash
+python3 scripts/generate_sample.py data      # 生成录音/真值/日志样本（固定种子）
+python3 scripts/run_analysis.py data outputs # 离线分析，输出 events.json 与 report.md
+python3 tests/test_acceptance.py             # 验收：真值核对 + 参考检测器交叉比对
+```
+
+### 输出
+
+- `data/recording.wav`：单通道 16 kHz 录音（同一配置重复生成 sha256 一致）
+- `data/events_truth.json`：内嵌事件真值（起止采样点 + 类型标签）
+- `data/device_log.csv` / `gate_log.csv` / `water_level.csv`：设备日志、闸门启闭与水位记录
+- `outputs/events.json`：候选与细化事件（起止采样点/秒、收缩量、类型、置信度、交叉验证依据）、告警建议、参考检测器偏差分布
+- `outputs/report.md`：边界核对报告，供事后回看
