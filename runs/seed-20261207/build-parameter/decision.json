@@ -1,0 +1,1105 @@
+{
+  "account": {
+    "affected_target_count": 1,
+    "budget": {
+      "budget_remaining_ms": 526000,
+      "budget_status": "ok",
+      "per_test_timeout_ms": 60000,
+      "per_test_timeout_violations": [],
+      "selected_planned_duration_ms": 74000,
+      "total_ms": 600000
+    },
+    "commit_id": "commit-build-parameter-6c6e3d7613f5",
+    "degradation_event_count": 1,
+    "input_fingerprint": "6f0a580a226ef758207637fe2156cd67aecf95608640c79b20b40088e27d3726",
+    "partial_rebuild_count": 1,
+    "rebuild_count": 0,
+    "run_key": "seed-20261207::build-parameter::6f0a580a226ef758",
+    "scenario_id": "build-parameter",
+    "seed": 20261207,
+    "target_cache_key_hit_count": 0,
+    "target_cache_key_hit_rate": 0.0,
+    "target_reuse_rate": 0.0,
+    "target_reuse_verdict_count": 0,
+    "test_totals": {
+      "affected_test_count": 4,
+      "catalog_test_count": 21,
+      "out_of_scope_count": 17,
+      "run_count": 3,
+      "selected_duration_ms": 74000,
+      "skipped_count": 1,
+      "skipped_historical_duration_ms": 16000,
+      "time_saved_ms": 16000
+    },
+    "unit_cache_hit_count": 1,
+    "unit_cache_hit_rate": 0.5,
+    "unit_cache_total": 2,
+    "verdict_counts": {
+      "partial_rebuild": 1,
+      "rebuild": 0,
+      "reuse": 0
+    }
+  },
+  "cache_key_caliber": {
+    "algorithm": "sha256(canonical_json({key_schema,target_id,scope,scope_name,dependency_fingerprint,build_parameters,toolchain_version}))",
+    "build_parameters_normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+    "canonicalization": "UTF-8; object keys sorted; compact JSON; deterministic arrays",
+    "dependency_fingerprint_algorithm": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+    "key_schema": "build-cache-key/v1",
+    "toolchain_normalization": "trimmed semver-ish string"
+  },
+  "commit": {
+    "base_commit": "base-20261207",
+    "changed_files": [
+      {
+        "after_raw_sha256": "cb861048979f6dafbd45008ed4a39a836f0a6d8156ec84cd0de176783ce44575",
+        "after_semantic_sha256": "c18f772dd56b3f32ef0eb74d9fe643aa173c9e4e1f0789bcce45e0611c52df57",
+        "before_raw_sha256": "f5f7595f5a7925da5ee2aa013ae682a9caf3677c0658eb35b5c780be49e0b266",
+        "before_semantic_sha256": "67707f38d9aa96d85a61f38e7d3956b28bff3d1e22043675c12e9735c069d572",
+        "change_type": "build_parameter",
+        "mode": "semantic",
+        "note": "Scoped query_api timeout parameter changes; indexer unit key stays stable.",
+        "path": "config/search-parameters.json"
+      }
+    ],
+    "commit_id": "commit-build-parameter-6c6e3d7613f5",
+    "message": "build(search): raise query timeout parameter from 250ms to 500ms"
+  },
+  "declaration_audit": {
+    "conflict_count": 1,
+    "conflict_target_ids": [
+      "billing-service"
+    ],
+    "conflicts": [
+      {
+        "code": "DECLARATION_FIELD_SEMANTIC_CONFLICT",
+        "declaration_versions": [
+          "build-v1",
+          "build-v2"
+        ],
+        "field": "build_parameters.optimization",
+        "impact": "Cannot safely compare cache keys across semantic definitions; force conservative rebuild.",
+        "scope": "target",
+        "semantic_descriptors": {
+          "build-v1": {
+            "encoding": "O0|O1|O2|O3",
+            "normalization": "enum-label/v1",
+            "semantic_type": "optimization_level",
+            "unit": "enum-label"
+          },
+          "build-v2": {
+            "encoding": "integer-0|1|2|3",
+            "normalization": "numeric-level/v1",
+            "semantic_type": "optimization_level",
+            "unit": "numeric-level"
+          }
+        },
+        "target_id": "billing-service",
+        "values_by_version": {
+          "build-v1": "O1",
+          "build-v2": 2
+        }
+      }
+    ],
+    "note": "Audits every declared target, including targets outside this commit's affected closure.",
+    "target_count": 5
+  },
+  "declaration_summary": {
+    "conflicts": [],
+    "declaration_versions": [
+      "build-v1",
+      "build-v2",
+      "build-v3"
+    ]
+  },
+  "degradation_recomputation": {
+    "degradation_events": [
+      {
+        "code": "TARGET_CACHE_KEY_MISS",
+        "details": {
+          "cache_key": "bde81626470ad4343c7b80637d9728b90964c7e910d5541ea68ce9e1229f1c84",
+          "logical_cache_key": "build-cache-key/v1|search-service|target:search-service|dep:17d883251f2e|params:1ba6c5f7decb|tc:3f50ac6809f8",
+          "unit_hit_count": 1,
+          "unit_total": 2
+        },
+        "reason": "Current unified target cache key has no available cache record",
+        "severity": "conservative_rebuild_scope",
+        "target_id": "search-service"
+      }
+    ],
+    "phase_1_affected_target_ids": [
+      "search-service"
+    ],
+    "reason_policy": "Cache-key absence removes the reuse proof; declaration semantic conflicts invalidate cross-version key comparison. Both trigger conservative adjudication.",
+    "recomputed_impact": {
+      "affected_set_changed": false,
+      "affected_target_ids_after": [
+        "search-service"
+      ],
+      "conservative_rebuild_target_ids": [],
+      "partial_rebuild_target_ids": [
+        "search-service"
+      ],
+      "reuse_target_ids": []
+    },
+    "test_selection_delta": {
+      "after_conservative": {
+        "run_count": 3,
+        "run_test_ids": [
+          "T-SEARCH-E2E",
+          "T-SEARCH-PARAMETER-REGRESSION",
+          "T-SEARCH-QUERY"
+        ],
+        "skipped_count": 1,
+        "skipped_test_ids": [
+          "T-SEARCH-INDEXER"
+        ]
+      },
+      "before_conservative": {
+        "run_count": 3,
+        "run_test_ids": [
+          "T-SEARCH-E2E",
+          "T-SEARCH-PARAMETER-REGRESSION",
+          "T-SEARCH-QUERY"
+        ],
+        "skipped_count": 1,
+        "skipped_test_ids": [
+          "T-SEARCH-INDEXER"
+        ]
+      },
+      "newly_skipped": [],
+      "promoted_to_run": [],
+      "removed_from_skip": []
+    }
+  },
+  "impact_closure": {
+    "affected_target_ids": [
+      "search-service"
+    ],
+    "affected_target_node_ids": [
+      "target:search-service"
+    ],
+    "changed_files": [
+      {
+        "after_raw_sha256": "cb861048979f6dafbd45008ed4a39a836f0a6d8156ec84cd0de176783ce44575",
+        "after_semantic_sha256": "c18f772dd56b3f32ef0eb74d9fe643aa173c9e4e1f0789bcce45e0611c52df57",
+        "before_raw_sha256": "f5f7595f5a7925da5ee2aa013ae682a9caf3677c0658eb35b5c780be49e0b266",
+        "before_semantic_sha256": "67707f38d9aa96d85a61f38e7d3956b28bff3d1e22043675c12e9735c069d572",
+        "change_type": "build_parameter",
+        "file_id": "file:config/search-parameters.json",
+        "note": "Scoped query_api timeout parameter changes; indexer unit key stays stable.",
+        "path": "config/search-parameters.json"
+      }
+    ],
+    "targets": {
+      "target:search-service": {
+        "affected_unit_node_ids": [
+          "unit:search-service/query_api"
+        ],
+        "affected_units": [
+          "query_api"
+        ],
+        "path_count": 1,
+        "paths": [
+          {
+            "edge_types": [
+              "impact",
+              "impact"
+            ],
+            "labels": [
+              "config/search-parameters.json",
+              "search-service/query_api",
+              "search-service"
+            ],
+            "nodes": [
+              "file:config/search-parameters.json",
+              "unit:search-service/query_api",
+              "target:search-service"
+            ],
+            "path": "config/search-parameters.json -> search-service/query_api -> search-service",
+            "path_id": "path-file:config/sear",
+            "trigger_files": [
+              "config/search-parameters.json"
+            ]
+          }
+        ],
+        "paths_truncated": false,
+        "primary_path": {
+          "edge_types": [
+            "impact",
+            "impact"
+          ],
+          "labels": [
+            "config/search-parameters.json",
+            "search-service/query_api",
+            "search-service"
+          ],
+          "nodes": [
+            "file:config/search-parameters.json",
+            "unit:search-service/query_api",
+            "target:search-service"
+          ],
+          "path": "config/search-parameters.json -> search-service/query_api -> search-service",
+          "path_id": "path-file:config/sear",
+          "trigger_files": [
+            "config/search-parameters.json"
+          ]
+        },
+        "reported_path_count": 1,
+        "source_closure_file_count": 4,
+        "status": "affected",
+        "target_id": "search-service",
+        "target_node_id": "target:search-service",
+        "trigger_change_types": [
+          "build_parameter"
+        ],
+        "trigger_files": [
+          "config/search-parameters.json"
+        ]
+      }
+    }
+  },
+  "input_fingerprint": "6f0a580a226ef758207637fe2156cd67aecf95608640c79b20b40088e27d3726",
+  "run_key": "seed-20261207::build-parameter::6f0a580a226ef758",
+  "scenario_id": "build-parameter",
+  "scenario_title": "改构建参数提交",
+  "schema_version": "cache-kernel-report/1.0",
+  "seed": 20261207,
+  "sequence": 3,
+  "target_decisions": [
+    {
+      "affected_units": [
+        "query_api"
+      ],
+      "cache": {
+        "artifact_id": null,
+        "cache_hit": false,
+        "cache_key": "bde81626470ad4343c7b80637d9728b90964c7e910d5541ea68ce9e1229f1c84",
+        "cache_record_id": null,
+        "dependency_closure": {
+          "file_count": 4,
+          "files": [
+            {
+              "hash_basis": "generated-normalized-source-sha256/v1",
+              "path": "config/search-parameters.json",
+              "semantic_sha256": "c18f772dd56b3f32ef0eb74d9fe643aa173c9e4e1f0789bcce45e0611c52df57"
+            },
+            {
+              "hash_basis": "generated-normalized-source-sha256/v1",
+              "path": "src/common/validation.py",
+              "semantic_sha256": "2f8b19ef22d620dafab7c2d52395757ed12834fe4499be7cdc9b8450c4b9661c"
+            },
+            {
+              "hash_basis": "generated-normalized-source-sha256/v1",
+              "path": "src/search/indexer.py",
+              "semantic_sha256": "dc293d0fc3dab00b7179d2a0aab3c38195200ef3af41aa22b518447b3f9784fd"
+            },
+            {
+              "hash_basis": "generated-normalized-source-sha256/v1",
+              "path": "src/search/query.py",
+              "semantic_sha256": "8a247223ddc782e7bc37d61bd2cb6dd08f411f7d91be88a0730bcfd29584e897"
+            }
+          ]
+        },
+        "field_sources": [
+          {
+            "declaration_version": "build-v3",
+            "detail": {
+              "file_count": 4
+            },
+            "field": "dependency_fingerprint",
+            "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+            "scope": "search-service",
+            "source_ref": "source_graph.reachable_files[*].semantic_sha256"
+          },
+          {
+            "declaration_version": "build-v3",
+            "field": "toolchain_version",
+            "normalization": "trimmed semver-ish string",
+            "scope": "search-service",
+            "source_ref": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version",
+            "value": {
+              "effective_units": {
+                "indexer_lib": "python-3.12.7",
+                "query_api": "python-3.12.7"
+              },
+              "target_default": "python-3.12.7"
+            }
+          },
+          {
+            "declaration_version": "build-v3",
+            "field": "build_parameters.effective_units",
+            "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+            "scope": "search-service",
+            "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.effective_units",
+            "value": {
+              "indexer_lib": {
+                "optimization": "O2",
+                "parallel_jobs": 4,
+                "platform": "linux-x86_64",
+                "shard_count": 8
+              },
+              "query_api": {
+                "optimization": "O2",
+                "parallel_jobs": 4,
+                "platform": "linux-x86_64",
+                "query_timeout_ms": 500
+              }
+            }
+          },
+          {
+            "declaration_version": "build-v3",
+            "field": "build_parameters.target_defaults",
+            "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+            "scope": "search-service",
+            "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.target_defaults",
+            "value": {
+              "optimization": "O2",
+              "parallel_jobs": 4,
+              "platform": "linux-x86_64"
+            }
+          }
+        ],
+        "key_field_basis": [
+          {
+            "component": "key_schema",
+            "digest": "dcd026260d34231acac35c259f613b622f071941765dd8cf964567ed89bddba9",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "constant",
+            "source_declaration": "cache_kernel.keys.KEY_SCHEMA"
+          },
+          {
+            "component": "target_id",
+            "digest": "ce4b8c3c2ebb65a706ccc577b90d1a32f07f7f7db83b63a8cab9a42c7334026c",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "exact string",
+            "source_declaration": "source_graph target node / build_declarations.targets"
+          },
+          {
+            "component": "scope",
+            "digest": "aa962f43aa13b734bd1704f05204720de1c69a6c1a3969fd131c78c6240e7f57",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "enum: target|unit",
+            "source_declaration": "kernel key scope"
+          },
+          {
+            "component": "scope_name",
+            "digest": "ce4b8c3c2ebb65a706ccc577b90d1a32f07f7f7db83b63a8cab9a42c7334026c",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "exact string",
+            "source_declaration": "target id or graph build unit name"
+          },
+          {
+            "component": "dependency_fingerprint",
+            "digest": "6da45f2156d21266da22eb47e8b23057ebebaa9886475725fa49de3db82054e6",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+            "source_declaration": "source_graph reachable file semantic hashes"
+          },
+          {
+            "component": "build_parameters",
+            "digest": "1ba6c5f7decb86fab225642820139e20c847c5ef9a82dd97d0083bda5ec56a19",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+            "source_declaration": "build_declarations.targets.search-service.declarations[build-v3]"
+          },
+          {
+            "component": "toolchain_version",
+            "digest": "3f50ac6809f86a9a5579fc9cd7845e5b4837b0271912ff412b5bbc70174d6dcc",
+            "match_basis": "component used to compute current cache_key; no exact cache record",
+            "normalization": "trimmed semver-ish string",
+            "source_declaration": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version"
+          }
+        ],
+        "logical_cache_key": "build-cache-key/v1|search-service|target:search-service|dep:17d883251f2e|params:1ba6c5f7decb|tc:3f50ac6809f8",
+        "match_count": 0,
+        "matched_record": null
+      },
+      "declaration": {
+        "active_declaration_version": "build-v3",
+        "conflict_codes": [],
+        "conflicts": [],
+        "declaration_versions": [
+          "build-v1",
+          "build-v2",
+          "build-v3"
+        ]
+      },
+      "introduction": {
+        "path_count": 1,
+        "paths": [
+          {
+            "edge_types": [
+              "impact",
+              "impact"
+            ],
+            "labels": [
+              "config/search-parameters.json",
+              "search-service/query_api",
+              "search-service"
+            ],
+            "nodes": [
+              "file:config/search-parameters.json",
+              "unit:search-service/query_api",
+              "target:search-service"
+            ],
+            "path": "config/search-parameters.json -> search-service/query_api -> search-service",
+            "path_id": "path-file:config/sear",
+            "trigger_files": [
+              "config/search-parameters.json"
+            ]
+          }
+        ],
+        "paths_truncated": false,
+        "primary_path": {
+          "edge_types": [
+            "impact",
+            "impact"
+          ],
+          "labels": [
+            "config/search-parameters.json",
+            "search-service/query_api",
+            "search-service"
+          ],
+          "nodes": [
+            "file:config/search-parameters.json",
+            "unit:search-service/query_api",
+            "target:search-service"
+          ],
+          "path": "config/search-parameters.json -> search-service/query_api -> search-service",
+          "path_id": "path-file:config/sear",
+          "trigger_files": [
+            "config/search-parameters.json"
+          ]
+        },
+        "reported_path_count": 1
+      },
+      "reasons": [
+        "source dependency closure affects target via: config/search-parameters.json -> search-service/query_api -> search-service",
+        "reusable units: indexer_lib",
+        "rebuild units: query_api",
+        "unaffected exact-key units reuse artifacts; changed-key/missing units rebuild"
+      ],
+      "reuse_safe": false,
+      "target_id": "search-service",
+      "target_node_id": "target:search-service",
+      "test_account": {
+        "run_count": 3,
+        "run_test_ids": [
+          "T-SEARCH-E2E",
+          "T-SEARCH-PARAMETER-REGRESSION",
+          "T-SEARCH-QUERY"
+        ],
+        "skipped_count": 1,
+        "skipped_test_ids": [
+          "T-SEARCH-INDEXER"
+        ]
+      },
+      "trigger_change_types": [
+        "build_parameter"
+      ],
+      "trigger_files": [
+        "config/search-parameters.json"
+      ],
+      "unit_cache_hit_count": 1,
+      "unit_reusable_count": 1,
+      "unit_total": 2,
+      "units": [
+        {
+          "artifact_id": "ART-search-service-indexer_lib-e0c6e46174d6",
+          "cache_hit": true,
+          "cache_key": "e0c6e46174d684a7e0e44d2368ce839a0de320bfd9613d812c033b864f7bd955",
+          "cache_record": {
+            "artifact_id": "ART-search-service-indexer_lib-e0c6e46174d6",
+            "artifact_path": "cache-artifacts/20261207/search-service/indexer_lib/e0c6e46174d684a7.artifact",
+            "cache_key": "e0c6e46174d684a7e0e44d2368ce839a0de320bfd9613d812c033b864f7bd955",
+            "cache_record_id": "CR-20261207-search-service-indexer_lib-e0c6e46174d684a7",
+            "created_round": 135,
+            "hit_count": 2,
+            "scope": "unit",
+            "status": "available",
+            "target_id": "search-service",
+            "unit": "indexer_lib"
+          },
+          "cache_record_id": "CR-20261207-search-service-indexer_lib-e0c6e46174d684a7",
+          "cache_usable": true,
+          "conflict_fields": [],
+          "dependency_closure": {
+            "file_count": 2,
+            "files": [
+              {
+                "hash_basis": "generated-normalized-source-sha256/v1",
+                "path": "src/common/validation.py",
+                "semantic_sha256": "2f8b19ef22d620dafab7c2d52395757ed12834fe4499be7cdc9b8450c4b9661c"
+              },
+              {
+                "hash_basis": "generated-normalized-source-sha256/v1",
+                "path": "src/search/indexer.py",
+                "semantic_sha256": "dc293d0fc3dab00b7179d2a0aab3c38195200ef3af41aa22b518447b3f9784fd"
+              }
+            ]
+          },
+          "field_sources": [
+            {
+              "declaration_version": "build-v3",
+              "detail": {
+                "file_count": 2
+              },
+              "field": "dependency_fingerprint",
+              "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+              "scope": "indexer_lib",
+              "source_ref": "source_graph.reachable_files[*].semantic_sha256"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "toolchain_version",
+              "normalization": "trimmed semver-ish string",
+              "scope": "indexer_lib",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version",
+              "value": "python-3.12.7"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.optimization",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "indexer_lib",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.optimization",
+              "value": "O2"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.parallel_jobs",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "indexer_lib",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.parallel_jobs",
+              "value": 4
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.platform",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "indexer_lib",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.platform",
+              "value": "linux-x86_64"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.shard_count",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "indexer_lib",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].units.indexer_lib.build_parameters.shard_count",
+              "value": 8
+            }
+          ],
+          "key_field_basis": [
+            {
+              "component": "key_schema",
+              "digest": "dcd026260d34231acac35c259f613b622f071941765dd8cf964567ed89bddba9",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "constant",
+              "source_declaration": "cache_kernel.keys.KEY_SCHEMA"
+            },
+            {
+              "component": "target_id",
+              "digest": "ce4b8c3c2ebb65a706ccc577b90d1a32f07f7f7db83b63a8cab9a42c7334026c",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "exact string",
+              "source_declaration": "source_graph target node / build_declarations.targets"
+            },
+            {
+              "component": "scope",
+              "digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "enum: target|unit",
+              "source_declaration": "kernel key scope"
+            },
+            {
+              "component": "scope_name",
+              "digest": "6af3b41617508e6081b028afbb27e65b2fc1ea481e1d057aa4cfe29f314e5fa2",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "exact string",
+              "source_declaration": "target id or graph build unit name"
+            },
+            {
+              "component": "dependency_fingerprint",
+              "digest": "d92bea13909903e1eec0644b02199521e7564d4f48ea8127af477a572f478dd9",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+              "source_declaration": "source_graph reachable file semantic hashes"
+            },
+            {
+              "component": "build_parameters",
+              "digest": "1e9025eafe38d19239f815f549179a57d4d2b9496de8216261867ed0ce8b53c5",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "source_declaration": "build_declarations.targets.search-service.declarations[build-v3]"
+            },
+            {
+              "component": "toolchain_version",
+              "digest": "6f17bfb2768940d281704f270f0c08d050d4973116a389c7cadc945eeee79a2b",
+              "match_basis": "exact canonical component included in cache_key",
+              "normalization": "trimmed semver-ish string",
+              "source_declaration": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version"
+            }
+          ],
+          "logical_cache_key": "build-cache-key/v1|search-service|unit:indexer_lib|dep:0f17452a5bb0|params:1e9025eafe38|tc:6f17bfb27689",
+          "reasons": [
+            "exact_unit_cache_key_hit"
+          ],
+          "unit": "indexer_lib",
+          "verdict": "reuse"
+        },
+        {
+          "artifact_id": null,
+          "cache_hit": false,
+          "cache_key": "a4ffa1e8202d1c3fe95ad02e54da65ff2acd0a0eab09f77c3e786c69f99fe95f",
+          "cache_record": null,
+          "cache_record_id": null,
+          "cache_usable": false,
+          "conflict_fields": [],
+          "dependency_closure": {
+            "file_count": 3,
+            "files": [
+              {
+                "hash_basis": "generated-normalized-source-sha256/v1",
+                "path": "config/search-parameters.json",
+                "semantic_sha256": "c18f772dd56b3f32ef0eb74d9fe643aa173c9e4e1f0789bcce45e0611c52df57"
+              },
+              {
+                "hash_basis": "generated-normalized-source-sha256/v1",
+                "path": "src/common/validation.py",
+                "semantic_sha256": "2f8b19ef22d620dafab7c2d52395757ed12834fe4499be7cdc9b8450c4b9661c"
+              },
+              {
+                "hash_basis": "generated-normalized-source-sha256/v1",
+                "path": "src/search/query.py",
+                "semantic_sha256": "8a247223ddc782e7bc37d61bd2cb6dd08f411f7d91be88a0730bcfd29584e897"
+              }
+            ]
+          },
+          "field_sources": [
+            {
+              "declaration_version": "build-v3",
+              "detail": {
+                "file_count": 3
+              },
+              "field": "dependency_fingerprint",
+              "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+              "scope": "query_api",
+              "source_ref": "source_graph.reachable_files[*].semantic_sha256"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "toolchain_version",
+              "normalization": "trimmed semver-ish string",
+              "scope": "query_api",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version",
+              "value": "python-3.12.7"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.optimization",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "query_api",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.optimization",
+              "value": "O2"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.parallel_jobs",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "query_api",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.parallel_jobs",
+              "value": 4
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.platform",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "query_api",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].build_parameters.platform",
+              "value": "linux-x86_64"
+            },
+            {
+              "declaration_version": "build-v3",
+              "field": "build_parameters.query_timeout_ms",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "scope": "query_api",
+              "source_ref": "build_declarations.targets.search-service.declarations[build-v3].units.query_api.build_parameters.query_timeout_ms",
+              "value": 500
+            }
+          ],
+          "key_field_basis": [
+            {
+              "component": "key_schema",
+              "digest": "dcd026260d34231acac35c259f613b622f071941765dd8cf964567ed89bddba9",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "constant",
+              "source_declaration": "cache_kernel.keys.KEY_SCHEMA"
+            },
+            {
+              "component": "target_id",
+              "digest": "ce4b8c3c2ebb65a706ccc577b90d1a32f07f7f7db83b63a8cab9a42c7334026c",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "exact string",
+              "source_declaration": "source_graph target node / build_declarations.targets"
+            },
+            {
+              "component": "scope",
+              "digest": "f5ed203d0a3d577629eb40b1223fe79f193591f7ae9bcee1af637fdcf2457444",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "enum: target|unit",
+              "source_declaration": "kernel key scope"
+            },
+            {
+              "component": "scope_name",
+              "digest": "0d37f19ee26cc841f2acb60479c8d68673426fd68a7824000c455181be467f1d",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "exact string",
+              "source_declaration": "target id or graph build unit name"
+            },
+            {
+              "component": "dependency_fingerprint",
+              "digest": "f990bcd6f995c4d39da7af6907cdf044e6e947346c1941032ee3386993e97862",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "sha256(canonical_json({algorithm, files:[{path,semantic_sha256}]}))",
+              "source_declaration": "source_graph reachable file semantic hashes"
+            },
+            {
+              "component": "build_parameters",
+              "digest": "2ad6d2b6838ad80dba568ef0da41cc0bad6f640aa5837c2fd3a9fddcbec7b266",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "deep-sorted canonical JSON; unit overrides target defaults",
+              "source_declaration": "build_declarations.targets.search-service.declarations[build-v3]"
+            },
+            {
+              "component": "toolchain_version",
+              "digest": "6f17bfb2768940d281704f270f0c08d050d4973116a389c7cadc945eeee79a2b",
+              "match_basis": "component used to compute current cache_key; no exact cache record",
+              "normalization": "trimmed semver-ish string",
+              "source_declaration": "build_declarations.targets.search-service.declarations[build-v3].toolchain_version"
+            }
+          ],
+          "logical_cache_key": "build-cache-key/v1|search-service|unit:query_api|dep:18ea50a9c222|params:2ad6d2b6838a|tc:6f17bfb27689",
+          "reasons": [
+            "no_exact_unit_cache_key"
+          ],
+          "unit": "query_api",
+          "verdict": "rebuild"
+        }
+      ],
+      "verdict": "partial_rebuild",
+      "verdict_label": "部分重建"
+    }
+  ],
+  "test_selection": {
+    "budget": {
+      "budget_remaining_ms": 526000,
+      "budget_status": "ok",
+      "per_test_timeout_ms": 60000,
+      "per_test_timeout_violations": [],
+      "selected_planned_duration_ms": 74000,
+      "total_ms": 600000
+    },
+    "coverage_by_target": {
+      "search-service": [
+        "T-SEARCH-E2E",
+        "T-SEARCH-PARAMETER-REGRESSION",
+        "T-SEARCH-QUERY"
+      ]
+    },
+    "out_of_scope_tests": [
+      {
+        "covered_targets": [
+          "billing-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-BILLING-GUARD",
+        "test_name": "billing regression guard suite"
+      },
+      {
+        "covered_targets": [
+          "billing-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-BILLING-INVOICE",
+        "test_name": "billing invoice unit tests"
+      },
+      {
+        "covered_targets": [
+          "billing-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-BILLING-RUNTIME",
+        "test_name": "billing dependency runtime tests"
+      },
+      {
+        "covered_targets": [
+          "checkout-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CHECKOUT-CART",
+        "test_name": "checkout cart unit tests"
+      },
+      {
+        "covered_targets": [
+          "checkout-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CHECKOUT-DEPENDENCY-REGRESSION",
+        "test_name": "checkout commerce dependency failure case"
+      },
+      {
+        "covered_targets": [
+          "checkout-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CHECKOUT-GUARD",
+        "test_name": "checkout regression guard suite"
+      },
+      {
+        "covered_targets": [
+          "checkout-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CHECKOUT-RUNTIME",
+        "test_name": "checkout dependency runtime tests"
+      },
+      {
+        "covered_targets": [
+          "core-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CORE-CLI",
+        "test_name": "core CLI command tests"
+      },
+      {
+        "covered_targets": [
+          "core-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CORE-GUARD",
+        "test_name": "core regression guard suite"
+      },
+      {
+        "covered_targets": [
+          "core-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CORE-LIB",
+        "test_name": "core library unit tests"
+      },
+      {
+        "covered_targets": [
+          "core-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-CORE-SMOKE",
+        "test_name": "core end-to-end smoke duplicate"
+      },
+      {
+        "covered_targets": [
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-API",
+        "test_name": "payment API unit tests"
+      },
+      {
+        "covered_targets": [
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-CHARGE",
+        "test_name": "payment charge unit tests"
+      },
+      {
+        "covered_targets": [
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-DEPENDENCY-REGRESSION",
+        "test_name": "payment commerce dependency failure case"
+      },
+      {
+        "covered_targets": [
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-GUARD",
+        "test_name": "payment regression guard suite"
+      },
+      {
+        "covered_targets": [
+          "core-service",
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-INTEGRATION",
+        "test_name": "core-payment shared comment integration"
+      },
+      {
+        "covered_targets": [
+          "payment-service"
+        ],
+        "decision": "out_of_scope",
+        "reason": "covers_no_affected_target",
+        "test_id": "T-PAYMENT-RUNTIME",
+        "test_name": "payment dependency runtime tests"
+      }
+    ],
+    "selected_tests": [
+      {
+        "covered_points": [
+          {
+            "target_id": "search-service",
+            "unit": null
+          }
+        ],
+        "decision": "run",
+        "estimated_duration_ms": 34000,
+        "latest_evidence_id": "EV-20261207-T-SEARCH-E2E-T0-R2",
+        "passed_evidence_count": 3,
+        "reasons": [
+          "covers_rebuild_or_partial_scope"
+        ],
+        "suite": "search",
+        "test_id": "T-SEARCH-E2E",
+        "test_name": "search end-to-end timeout suite"
+      },
+      {
+        "covered_points": [
+          {
+            "target_id": "search-service",
+            "unit": "query_api"
+          }
+        ],
+        "decision": "run",
+        "estimated_duration_ms": 22000,
+        "latest_evidence_id": "EV-20261207-T-SEARCH-PARAMETER-REGRESSION-T0-R2",
+        "passed_evidence_count": 3,
+        "reasons": [
+          "mandatory_regression_guard",
+          "covers_rebuild_or_partial_scope"
+        ],
+        "suite": "search",
+        "test_id": "T-SEARCH-PARAMETER-REGRESSION",
+        "test_name": "search query parameter failure case"
+      },
+      {
+        "covered_points": [
+          {
+            "target_id": "search-service",
+            "unit": "query_api"
+          }
+        ],
+        "decision": "run",
+        "estimated_duration_ms": 18000,
+        "latest_evidence_id": "EV-20261207-T-SEARCH-QUERY-T0-R2",
+        "passed_evidence_count": 3,
+        "reasons": [
+          "covers_rebuild_or_partial_scope"
+        ],
+        "suite": "search",
+        "test_id": "T-SEARCH-QUERY",
+        "test_name": "search query unit tests"
+      }
+    ],
+    "skipped_tests": [
+      {
+        "budget_margin": {
+          "budget_remaining_ms": 526000,
+          "budget_total_ms": 600000,
+          "per_test_timeout_ms": 60000,
+          "selected_planned_duration_ms": 74000,
+          "skipped_test_historical_duration_ms": 16000
+        },
+        "coverage_guarantees": [
+          {
+            "covered_by_executing_tests": [
+              "T-SEARCH-E2E",
+              "T-SEARCH-PARAMETER-REGRESSION",
+              "T-SEARCH-QUERY"
+            ],
+            "matching_current_key_evidence": [],
+            "reuse_safe": false,
+            "target_cache_key": "bde81626470ad4343c7b80637d9728b90964c7e910d5541ea68ce9e1229f1c84",
+            "target_id": "search-service",
+            "target_verdict": "partial_rebuild",
+            "unit": "indexer_lib"
+          }
+        ],
+        "covered_points": [
+          {
+            "target_id": "search-service",
+            "unit": "indexer_lib"
+          }
+        ],
+        "decision": "skipped",
+        "evidence_chain": [
+          {
+            "cache_key": "c66fd830e15831e1c6504461e99757656facd3271cf816e6297796a0049ffd1c",
+            "duration_ms": 16000,
+            "evidence_id": "EV-20261207-T-SEARCH-INDEXER-T0-R0",
+            "round": 1289,
+            "source": "test_evidence",
+            "status": "passed"
+          },
+          {
+            "cache_key": "c66fd830e15831e1c6504461e99757656facd3271cf816e6297796a0049ffd1c",
+            "duration_ms": 16000,
+            "evidence_id": "EV-20261207-T-SEARCH-INDEXER-T0-R1",
+            "round": 1290,
+            "source": "test_evidence",
+            "status": "passed"
+          },
+          {
+            "cache_key": "c66fd830e15831e1c6504461e99757656facd3271cf816e6297796a0049ffd1c",
+            "duration_ms": 16000,
+            "evidence_id": "EV-20261207-T-SEARCH-INDEXER-T0-R2",
+            "round": 1291,
+            "source": "test_evidence",
+            "status": "passed"
+          }
+        ],
+        "historical_pass_round": 1291,
+        "latest_evidence_id": "EV-20261207-T-SEARCH-INDEXER-T0-R2",
+        "skip_reason": "covered_by_other_executing_tests",
+        "suite": "search",
+        "test_id": "T-SEARCH-INDEXER",
+        "test_name": "search indexer unit tests"
+      }
+    ],
+    "totals": {
+      "affected_test_count": 4,
+      "catalog_test_count": 21,
+      "out_of_scope_count": 17,
+      "run_count": 3,
+      "selected_duration_ms": 74000,
+      "skipped_count": 1,
+      "skipped_historical_duration_ms": 16000,
+      "time_saved_ms": 16000
+    }
+  },
+  "verdict_labels": {
+    "partial_rebuild": "部分重建",
+    "rebuild": "保守重建",
+    "reuse": "复用缓存"
+  }
+}
