@@ -1,0 +1,1861 @@
+{
+  "batch_id": "flood-gate-20260715-fixed",
+  "seed": 20260715,
+  "timezone": "Asia/Shanghai",
+  "slots": 4,
+  "retry_limit": 2,
+  "partition_naming": {
+    "telemetry": "telemetry/dt=YYYY-MM-DD/hour=HH/telemetry-{shard:03d}.csv",
+    "opening": "opening/dt=YYYY-MM-DD/hour=HH/opening-{shard:03d}.csv"
+  },
+  "telemetry_columns": [
+    "record_id",
+    "station_id",
+    "observed_at",
+    "water_level_m",
+    "gate_position_m",
+    "alarm_code",
+    "quality_flag"
+  ],
+  "opening_columns": [
+    "confirm_id",
+    "station_id",
+    "confirmed_at",
+    "open_degree_m",
+    "operator_id",
+    "confirm_status"
+  ],
+  "queries": [
+    {
+      "query_id": "Q01",
+      "title": "夜间北站水位与告警",
+      "window": {
+        "window_id": "W_Q01_0715_0000_0600",
+        "start": "2026-07-15T00:00:00+08:00",
+        "end": "2026-07-15T06:00:00+08:00",
+        "label": "07-15 00:00 ~ 07-15 06:00"
+      },
+      "station_group": "north",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-15T06:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-15T06:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q02",
+      "title": "上午北站水位与告警",
+      "window": {
+        "window_id": "W_Q02_0715_0700_1200",
+        "start": "2026-07-15T07:00:00+08:00",
+        "end": "2026-07-15T12:00:00+08:00",
+        "label": "07-15 07:00 ~ 07-15 12:00"
+      },
+      "station_group": "north",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T07:00:00+08:00",
+              "2026-07-15T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T07:00:00+08:00",
+              "2026-07-15T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q03",
+      "title": "午间北站高告警",
+      "window": {
+        "window_id": "W_Q03_0715_1200_1800",
+        "start": "2026-07-15T12:00:00+08:00",
+        "end": "2026-07-15T18:00:00+08:00",
+        "label": "07-15 12:00 ~ 07-15 18:00"
+      },
+      "station_group": "north",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "alarm_codes": [
+        "A01",
+        "A02"
+      ],
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T12:00:00+08:00",
+              "2026-07-15T18:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          },
+          {
+            "field": "alarm_code",
+            "op": "in",
+            "value": [
+              "A01",
+              "A02"
+            ]
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T12:00:00+08:00",
+              "2026-07-15T18:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q04",
+      "title": "晚间北站全量",
+      "window": {
+        "window_id": "W_Q04_0715_1800_2400",
+        "start": "2026-07-15T18:00:00+08:00",
+        "end": "2026-07-16T00:00:00+08:00",
+        "label": "07-15 18:00 ~ 07-16 00:00"
+      },
+      "station_group": "north",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T18:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T18:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q05",
+      "title": "夜间南站全量",
+      "window": {
+        "window_id": "W_Q05_0715_0000_0800",
+        "start": "2026-07-15T00:00:00+08:00",
+        "end": "2026-07-15T08:00:00+08:00",
+        "label": "07-15 00:00 ~ 07-15 08:00"
+      },
+      "station_group": "south",
+      "station_ids": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-15T08:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-15T08:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q06",
+      "title": "白天南站闸位告警",
+      "window": {
+        "window_id": "W_Q06_0715_0800_1600",
+        "start": "2026-07-15T08:00:00+08:00",
+        "end": "2026-07-15T16:00:00+08:00",
+        "label": "07-15 08:00 ~ 07-15 16:00"
+      },
+      "station_group": "south",
+      "station_ids": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "alarm_codes": [
+        "A02"
+      ],
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T08:00:00+08:00",
+              "2026-07-15T16:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          },
+          {
+            "field": "alarm_code",
+            "op": "in",
+            "value": [
+              "A02"
+            ]
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T08:00:00+08:00",
+              "2026-07-15T16:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A02"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q07",
+      "title": "晚间南站全量",
+      "window": {
+        "window_id": "W_Q07_0715_1600_2400",
+        "start": "2026-07-15T16:00:00+08:00",
+        "end": "2026-07-16T00:00:00+08:00",
+        "label": "07-15 16:00 ~ 07-16 00:00"
+      },
+      "station_group": "south",
+      "station_ids": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T16:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T16:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q08",
+      "title": "次日上午东站全量",
+      "window": {
+        "window_id": "W_Q08_0716_0000_1200",
+        "start": "2026-07-16T00:00:00+08:00",
+        "end": "2026-07-16T12:00:00+08:00",
+        "label": "07-16 00:00 ~ 07-16 12:00"
+      },
+      "station_group": "east",
+      "station_ids": [
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T00:00:00+08:00",
+              "2026-07-16T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T00:00:00+08:00",
+              "2026-07-16T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q09",
+      "title": "次日下午东站雨情",
+      "window": {
+        "window_id": "W_Q09_0716_1200_2400",
+        "start": "2026-07-16T12:00:00+08:00",
+        "end": "2026-07-17T00:00:00+08:00",
+        "label": "07-16 12:00 ~ 07-17 00:00"
+      },
+      "station_group": "east",
+      "station_ids": [
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18"
+      ],
+      "alarm_codes": [
+        "A03"
+      ],
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T12:00:00+08:00",
+              "2026-07-17T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          },
+          {
+            "field": "alarm_code",
+            "op": "in",
+            "value": [
+              "A03"
+            ]
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T12:00:00+08:00",
+              "2026-07-17T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q10",
+      "title": "首日全部闸站",
+      "window": {
+        "window_id": "W_Q10_0715_ALL",
+        "start": "2026-07-15T00:00:00+08:00",
+        "end": "2026-07-16T00:00:00+08:00",
+        "label": "07-15 00:00 ~ 07-16 00:00"
+      },
+      "station_group": "all",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12",
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T00:00:00+08:00",
+              "2026-07-16T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12",
+              "S13",
+              "S14",
+              "S15",
+              "S16",
+              "S17",
+              "S18"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q11",
+      "title": "次日防洪重点站",
+      "window": {
+        "window_id": "W_Q11_0716_FLOOD",
+        "start": "2026-07-16T00:00:00+08:00",
+        "end": "2026-07-17T00:00:00+08:00",
+        "label": "07-16 00:00 ~ 07-17 00:00"
+      },
+      "station_group": "flood_key",
+      "station_ids": [
+        "S02",
+        "S05",
+        "S08",
+        "S11",
+        "S14",
+        "S17"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T00:00:00+08:00",
+              "2026-07-17T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S02",
+              "S05",
+              "S08",
+              "S11",
+              "S14",
+              "S17"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T00:00:00+08:00",
+              "2026-07-17T00:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S02",
+              "S05",
+              "S08",
+              "S11",
+              "S14",
+              "S17"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q12",
+      "title": "第三日核心槽位站",
+      "window": {
+        "window_id": "W_Q12_0717_CORE",
+        "start": "2026-07-17T00:00:00+08:00",
+        "end": "2026-07-17T12:00:00+08:00",
+        "label": "07-17 00:00 ~ 07-17 12:00"
+      },
+      "station_group": "core_slots",
+      "station_ids": [
+        "S01",
+        "S03",
+        "S07",
+        "S09",
+        "S13",
+        "S15"
+      ],
+      "alarm_codes": null,
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-17T00:00:00+08:00",
+              "2026-07-17T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S03",
+              "S07",
+              "S09",
+              "S13",
+              "S15"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-17T00:00:00+08:00",
+              "2026-07-17T12:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S03",
+              "S07",
+              "S09",
+              "S13",
+              "S15"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A02",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q13",
+      "title": "跨夜防洪相交组",
+      "window": {
+        "window_id": "W_Q13_0715_18_0716_06",
+        "start": "2026-07-15T18:00:00+08:00",
+        "end": "2026-07-16T06:00:00+08:00",
+        "label": "07-15 18:00 ~ 07-16 06:00"
+      },
+      "station_group": "flood_key",
+      "station_ids": [
+        "S02",
+        "S05",
+        "S08",
+        "S11",
+        "S14",
+        "S17"
+      ],
+      "alarm_codes": [
+        "A01",
+        "A03"
+      ],
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T18:00:00+08:00",
+              "2026-07-16T06:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S02",
+              "S05",
+              "S08",
+              "S11",
+              "S14",
+              "S17"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          },
+          {
+            "field": "alarm_code",
+            "op": "in",
+            "value": [
+              "A01",
+              "A03"
+            ]
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-15T18:00:00+08:00",
+              "2026-07-16T06:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S02",
+              "S05",
+              "S08",
+              "S11",
+              "S14",
+              "S17"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A01",
+            "A03"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    },
+    {
+      "query_id": "Q14",
+      "title": "次日南北连片闸组",
+      "window": {
+        "window_id": "W_Q14_0716_0600_1800",
+        "start": "2026-07-16T06:00:00+08:00",
+        "end": "2026-07-16T18:00:00+08:00",
+        "label": "07-16 06:00 ~ 07-16 18:00"
+      },
+      "station_group": "north_south",
+      "station_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "alarm_codes": [
+        "A02"
+      ],
+      "telemetry_predicate": {
+        "all": [
+          {
+            "field": "observed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T06:00:00+08:00",
+              "2026-07-16T18:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "quality_flag",
+            "op": "eq",
+            "value": "OK"
+          },
+          {
+            "field": "alarm_code",
+            "op": "in",
+            "value": [
+              "A02"
+            ]
+          }
+        ]
+      },
+      "opening_predicate": {
+        "all": [
+          {
+            "field": "confirmed_at",
+            "op": "between",
+            "value": [
+              "2026-07-16T06:00:00+08:00",
+              "2026-07-16T18:00:00+08:00"
+            ]
+          },
+          {
+            "field": "station_id",
+            "op": "in",
+            "value": [
+              "S01",
+              "S02",
+              "S03",
+              "S04",
+              "S05",
+              "S06",
+              "S07",
+              "S08",
+              "S09",
+              "S10",
+              "S11",
+              "S12"
+            ]
+          },
+          {
+            "field": "confirm_status",
+            "op": "eq",
+            "value": "CONFIRMED"
+          }
+        ]
+      },
+      "telemetry_projection": [
+        "record_id",
+        "station_id",
+        "observed_at",
+        "water_level_m",
+        "gate_position_m",
+        "alarm_code",
+        "quality_flag"
+      ],
+      "opening_projection": [
+        "confirm_id",
+        "station_id",
+        "confirmed_at",
+        "open_degree_m",
+        "operator_id",
+        "confirm_status"
+      ],
+      "group_by": [
+        "station_id",
+        "window_id"
+      ],
+      "aggregations": [
+        {
+          "name": "water_level_mean",
+          "source": "telemetry",
+          "function": "avg",
+          "field": "water_level_m"
+        },
+        {
+          "name": "alarm_count",
+          "source": "telemetry",
+          "function": "count_alarm",
+          "field": "alarm_code",
+          "codes": [
+            "A02"
+          ]
+        },
+        {
+          "name": "opening_count",
+          "source": "opening",
+          "function": "count",
+          "field": "confirm_id"
+        }
+      ]
+    }
+  ]
+}
