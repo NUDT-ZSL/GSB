@@ -1,19 +1,167 @@
-船舶进坞检验时，检验员要在检测系统里查看船体外板的多层防腐涂层与腐蚀凹坑叠加后的合成外观，判断某处凹坑是否已被面前几层涂层完全遮住、某段涂层厚度异常是否只是外观色偏。现有渲染只能给出单张合成图，无法说清某一像素上涂层的先后顺序与不透明度贡献，检验员改掉某一层厚度后也说不准周边像素的合成结果是否被连带改动。检验员手头有按固定整数种子生成的船体测厚点、焊缝影像与舱室位置数据，多层透明涂层分界面几何与逐层不透明度、折射率，腐蚀凹坑深度场，相机位姿与背景舱室图像，以及一组解析透明球壳的厚度-颜色参考，需要一套本机可反复运行的透明合成内核，把层序、遮挡、色偏与改动影响都落到可复核的数值上。
+# 船体多层透明涂层合成与复核内核
 
-任务环境与准备：
-准备 Python 运行环境，并安装运行所需的 NumPy。
-在仓库内建立可反复执行的固定整数种子样本生成入口，产出船体测厚点、焊缝影像与舱室位置数据、多层透明涂层分界面几何与逐层不透明度、折射率、腐蚀凹坑深度场、相机位姿与背景舱室图像以及解析透明球壳厚度-颜色参考，样本文件随仓库提供，不依赖外部数据集。
-提供本机可运行的主入口，一次执行完成片段表与合成图生成、凹坑可见性判定、解析参考色偏核对、单层修改后的局部重合成、局部与全量逐像素比对以及诊断视图落盘，结果目录结构在运行说明中约定。
+本仓库实现一套仅依赖 Python + NumPy 的本机透明合成内核。它读取固定整数种子生成的船体检测样本，完成逐像素深度剥离、透明度加权合成、腐蚀凹坑可见性、解析球壳色偏核对、单层修改后的局部重合成、局部/全量逐像素比对和离屏诊断图输出。所有几何、层序、遮挡和色偏结论都落在可反查的片段表与结果文件中。
 
-业务要求：
-1. 读取按固定种子生成的船体测厚点、焊缝影像与舱室位置数据，以及多层透明涂层分界面几何、逐层不透明度与折射率，构建内部场景模型并保留层编号与分界面来源；当分界面几何出现退化三角面、逐层不透明度越界或测厚点与舱室编号冲突时返回 E_GEOM 或 E_ATTR 并指出具体层与分界面，不得以默认层补位静默继续。
-2. 由相机位姿与多层分界面几何逐像素做深度剥离，输出每像素按深度升序排列的透明片段表，每个片段带所属涂层编号、深度、不透明度与排序键，并输出排序键的分布统计（各层片段计数、深度极值与排序键重复像素数）；片段表需能反查回原始分界面与三角形编号。
-3. 在每个深度窗口内按不透明度做前后向加权合成，输出最终透明合成图像，同时标注半透明叠加层数超过预设上限的像素清单与该像素实际叠加层数，合成结果须与片段表的层序一致，不得按三角形提交顺序代替深度排序。
-4. 把腐蚀凹坑深度场与各涂层分界面叠加，输出每个凹坑在每层之下的可见性标记、被完全遮挡的凹坑区域清单及各凹坑最深可见层编号；可见性判定须依赖片段表给出的遮挡关系，而不是单独对该凹坑重做一次射线查询。
-5. 以解析透明球壳的厚度-颜色参考为独立依据核对合成色偏，输出逐层色偏方向与量值、超差像素分布以及超差像素所属的层与凹坑；色偏核对需区分厚度因素与不透明度加权造成的偏差。
-6. 在单层涂层厚度或折射率修改后，按分界面与像素依赖推导受影响像素与受影响层，只对受影响区域重新做深度剥离与合成，输出局部重合成图像与受影响像素、层的清单；未受影响的层不得重新参与剥离。
-7. 将局部重合成结果与全量重合成逐像素比对，输出一致性结论、未受影响像素完全相同的校验结果，以及首个出现分歧的像素位置与其所属层；存在差异时须给出该像素在两次合成中的片段表差异。
-8. 把这些结果在离屏图像上呈现为逐层合成诊断视图，叠加各涂层排序顺序、半透明超限像素与凹坑被遮挡位置，视图复用与合成阶段相同的片段表与相机数据，不得另行假设可见性；诊断视图落盘文件供检验员复核。
+## 环境
 
-验收：
-以解析球壳厚度-颜色参考核对色偏，用两层与四层叠加及完全遮挡凹坑样本核对排序与可见性，单层厚度修改后局部与全量重合成逐像素一致。
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+运行环境只需要 NumPy；PNG 写入、CSV/JSON 读写均使用标准库实现。
+
+## 固定种子样本
+
+样本已经随仓库放在 `data/` 下，也可以用同一入口重新生成：
+
+```bash
+python3 generate_samples.py --preset all
+```
+
+固定默认种子为 `20261206`，生成三个场景：
+
+| 目录 | 用途 |
+| --- | --- |
+| `data/scene_two_layers/` | 两层透明涂层样本，凹坑仍可见 |
+| `data/scene_four_layers/` | 四层透明涂层样本，含局部厚层异常和部分遮挡 |
+| `data/scene_occluded_pit/` | 四层完全遮挡凹坑样本 |
+
+每个场景目录包含：
+
+- `scene.npz`：各涂层分界面顶点/三角形、基底网格、凹坑深度场
+- `metadata.json`：相机位姿、层编号、分界面来源、逐层不透明度/折射率/名义厚度、凹坑参数
+- `measurements.csv`：船体测厚点及所属舱室编号
+- `cabins.json`：舱室位置
+- `weld_image.npy`：焊缝影像
+- `background_cabin.npy`：背景舱室图像
+- `sphere_shell_reference.csv`：解析透明球壳厚度-颜色参考
+- `generation_manifest.json`：种子、层数、文件 SHA-256，便于复核样本未被改动
+
+## 一次执行
+
+四层主场景：
+
+```bash
+python3 run_inspection.py \
+  --data data/scene_four_layers \
+  --output output/scene_four_layers
+```
+
+两层验收场景：
+
+```bash
+python3 run_inspection.py \
+  --data data/scene_two_layers \
+  --output output/scene_two_layers \
+  --modify-layer 1
+```
+
+完全遮挡场景：
+
+```bash
+python3 run_inspection.py \
+  --data data/scene_occluded_pit \
+  --output output/scene_occluded_pit
+```
+
+默认修改第 1 层厚度 `+0.004 m`；也可以只改折射率：
+
+```bash
+python3 run_inspection.py \
+  --data data/scene_four_layers \
+  --output output/ior_case \
+  --modify-layer 2 \
+  --thickness-delta 0 \
+  --ior 1.63
+```
+
+可调参数：
+
+- `--max-overlays`：半透明叠加层数上限，默认 `2`
+- `--modify-layer`：单层修改的层编号，默认 `1`
+- `--thickness-delta`：分界面沿相机方向平移量，默认 `0.004 m`
+- `--ior`：修改后的折射率，默认沿用原值
+- `--transmittance-threshold`：凹坑在终端基底前仍可见的累计透射率阈值，默认 `0.05`
+- `--color-tolerance`：色偏超差 RGB L2 阈值，默认 `0.020`
+
+场景校验失败时进程返回非零，并输出结构化错误到 stderr 与 `output/.../error.json`：
+
+```json
+{"code": "E_ATTR", "message": "opacity out of bounds", "layer_id": 1, "interface_id": "IF-L1", "source": "scene.npz:layer_1_vertices", "attribute": "opacity", "value": 1.25}
+```
+
+`E_GEOM` 用于退化三角面、非法三角形索引、分界面缺失或凹坑场尺寸不符；`E_ATTR` 用于不透明度/折射率/厚度越界、测厚点与舱室编号冲突等。校验是 fail-closed 的：缺失层属性不会用默认值补位。
+
+## 输出目录
+
+```text
+output/<scene>/
+  manifest.json
+  summary.json
+  acceptance.json
+  fragments/
+    fragments.csv              # 每片段：像素、深度序、层号、深度、不透明度、分界面、三角形号、排序键
+    pixel_index.csv            # 全图像素索引及每像素片段数/层清单/深度范围
+    stats.json                 # 各层片段计数、深度极值、重复排序键像素数
+  composite/
+    composite.png / .npy
+    nominal_reference_composite.png
+    layer_contributions.npz    # 每层实际/名义贡献、厚度、前缀透射率
+    over_limit_pixels.csv      # 半透明叠加超限像素及实际层数/层清单
+    over_limit_summary.json
+  pits/
+    visibility.json            # 每凹坑-每层的覆盖/可见标记、最深可见层
+    fully_occluded_regions.json
+    visibility_masks.npz
+  color_audit/
+    layer_shifts.json          # 逐层厚度因素、不透明度加权因素的方向/量值
+    over_tolerance_pixels.csv  # 超差像素、所属层、所属凹坑、两类偏差分量
+    color_deltas.npz
+  local_recompose/
+    local_composite.png / .npy
+    local_fragments.csv
+    affected_pixels.csv        # 逐个受影响像素、重剥离层与依赖层
+    affected_layers.json
+  comparison/
+    comparison.json            # 一致性、未受影响像素完全相同校验、首个分歧
+    first_fragment_difference.json
+    full_after_modification_fragments.csv
+    full_after_modification.png / .npy
+  diagnostics/
+    diagnostic_view.png
+    diagnostic_metadata.json
+    diagnostic_rank_map.npy
+    overlay_limit_mask.npy
+    occluded_pit_mask.npy
+```
+
+## 数值语义
+
+- 相机从负 z 朝向 `+z`；基底位于 `z=0`，凹坑深度向 `+z` 增加。分界面为三角网格。
+- 每个像素的所有透明分界面和终端基底都做射线/三角形求交。片段按 `(深度, 层号, 分界面, 三角形号, 类型)` 排序，深度始终是第一排序键，不使用三角形提交顺序。
+- 片段表的 `source` 与 `triangle_index` 可直接反查到 `scene.npz` 中对应分界面数组与三角形编号。
+- 合成为前向累计透射率加权：`C += T * alpha * tint`，之后 `T *= (1-alpha)`。终端基底不透明度为 1。
+- 凹坑可见性只读取同一片段表：某一层前缀后的累计透射率高于阈值时，凹坑在该层下可见；全叠层累计透射率不超过阈值时，凹坑列为完全遮挡。最深可见层是仍保留可见凹坑像素的最大层编号。
+- 色偏分解区分：
+  - 厚度因素：`T * alpha * (C_ref(t_measured) - C_ref(t_nominal))`
+  - 不透明度加权因素：`T * (alpha_scene - alpha_shell_ref(t_measured)) * C_ref(t_measured)`
+  - 渲染色与参考查表的残差单独输出。`alpha_shell_ref` 由解析球壳透射率表独立计算。
+- 单层厚度修改只平移该层分界面；局部重合成只重新求交 `repeeled_layers`，其他层片段和终端基底片段逐条复用原片段表。相邻层的厚度依赖单独列在 `dependency_layers` 中，其颜色可由缓存深度重算，但不重新参与剥离。
+- 诊断视图把相同片段表的排序号、半透明超限掩码、遮挡凹坑掩码叠加到合成图上，不另做射线查询。
+
+## 验收测试
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+测试覆盖：
+
+- 解析球壳色参考的单调性、通道差异、CSV 往返一致性
+- 两层/四层片段深度排序、分界面和三角形反查
+- 两层前缀与四层全叠层下的凹坑可见性及完全遮挡
+- `E_GEOM` / `E_ATTR` 的层、分界面、三角形与测厚点/舱室诊断上下文
+- 单层厚度和单层折射率修改后的局部/全量逐像素完全一致
+- 未受影响像素与修改前合成逐像素完全相同
