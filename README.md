@@ -17,3 +17,38 @@
 
 验收：
 以人工标注的构件目标配对与极性判定为真值核对准确率，并用多构件混写、否定句与跨句指代样本检查汇总计数一致。
+
+## 工具使用
+
+本目录已实现一套本机离线运行的观点抽取工具 `recycle_tool`（仅依赖 Python 3 + jieba + NumPy，无外部服务）。
+
+### 数据文件（`data/`）
+
+- `feedbacks.json`：反馈文本（含批次与提交方原始写法）
+- `component_lexicon.json`：构件类别词表（类别 / 材料 / 别名）
+- `sentiment_lexicon.json`：状态与情感词表（评价词极性与强度、否定词、程度副词权重）
+- `submitter_types.json`：提交方类型标识（别名归一）
+- `reuse_rules.json`：再利用判定规则表（强度裁剪区间 + 有序规则）
+- `gold_annotations.json`：人工标注样本（目标配对与极性真值）
+
+### 运行
+
+```bash
+python3 -m recycle_tool.main run                    # 抽取+汇总+入库+基准核对
+python3 -m recycle_tool.main history --category 砌块  # 按构件类别回看历史判定依据
+python3 -m recycle_tool.main evaluate               # 仅核对人工标注基准
+python3 -m unittest discover -s tests -v            # 验收测试
+```
+
+### 输出
+
+- `output/tokens.json`：词形、句内起止字符偏移、词性序列（偏移与原文逐字对齐）
+- `output/dependencies.json`：依存弧方向与关系类型（nsubj/dobj/conj/neg/advmod）
+- `output/opinions.json`：评价目标（类别、评价词原文与位置、修正前后极性/强度、持有者、指代来源）
+- `output/dangling.json`：悬空评价与原因码（NO_ANTECEDENT / UNMAPPED_COMPONENT）
+- `output/holders.json`：逐条文本的持有者归属记录
+- `output/unmapped_candidates.json`：无法映射到词表的构件候选词
+- `output/summary.json`：逐构件类别状态意见表与再利用判定（可再利用 / 需复检 / 退运）
+- `output/review_list.json`：需人工复核条目清单
+- `output/evaluation.json`：基准核对准确率与不一致明细
+- `store/opinions.db`：SQLite 持久化（runs / opinions / dangling / decisions 四表）
