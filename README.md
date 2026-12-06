@@ -17,3 +17,16 @@
 
 验收：
 以逐像素解析辐照度核对误差与收敛判定，用构造的像差亮点样本检验超差归因，并验证单灯调整后局部重算与全量重算逐像素一致。
+
+---
+
+## 实现入口
+
+完整实现位于 `aspheric_caustic_diag/`，详细模型、数据结构和错误码见 `aspheric_caustic_diag/README.md`。
+
+```bash
+cd aspheric_caustic_diag
+python3 -m aspheric_caustic verify --output ./output/acceptance --seed 20261206
+```
+
+验收结果写入 `aspheric_caustic_diag/output/acceptance/verification.json`，包括解析参考收敛、像差/噪声归因、单灯局部重算与全量重算逐像素一致性检查。
