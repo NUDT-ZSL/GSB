@@ -16,3 +16,7 @@
 
 验收：
 以生成样本来核对逐视野检测精确率、召回率与分层密度误差，并检查重复视野合并与待复核标记是否符合预期。
+
+---
+
+**组件实现、环境准备、运行方式与验收指标见 [`docs/USAGE.md`](docs/USAGE.md)；一键示例：`bash setup_env.sh && .venv/bin/python run_demo.py --strict`。**
