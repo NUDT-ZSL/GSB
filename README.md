@@ -17,3 +17,93 @@
 
 验收：
 以生成器内嵌因果真值核对批次关联与门控失败判定，用三类构造样本检查裁决分支，并验证多次发布的一致性差异批次与持久化记录可回看。
+
+---
+
+## 本地实现与复现方式
+
+上述需求已实现为仅依赖 Python 标准库的命令行工具，当前环境使用 Python 3.14 验证；建议 WSL Ubuntu 使用 Python 3.10 及以上版本。
+
+### 目录结构
+
+- `main.py:1`：命令行内核入口。
+- `dns_rollout/generator.py:1`：固定种子确定性样本生成器与内嵌真值。
+- `dns_rollout/loader.py:1`：三类输入装载、字段级校验、错误收集与稳定排序。
+- `dns_rollout/analyzer.py:1`：批次归属、关联强度、因果置信度和批次裁决。
+- `dns_rollout/consistency.py:1`：多次发布按批次序号对齐与差异来源识别。
+- `dns_rollout/persistence.py:1`：版本化复盘存储与回放读取。
+- `dns_rollout/truth.py:1`：生成器内嵌真值自动核对。
+- `tests/test_pipeline.py:1`：端到端验收测试，包含逐字节复现、三类真值、版本保留和 CLI。
+- `scripts/acceptance_check.sh:1`：一键验收脚本。
+
+### 常用命令
+
+```bash
+# 1. 生成固定种子样本；相同 seed/parameters 重复生成的文件逐字节相同
+python3 main.py generate --out data/sample --seed 20261207 --releases 2
+
+# 2. 装载、关联、因果判定、裁决，并写入 output/latest 与 review_store
+python3 main.py analyze --input data/sample --output output/latest --store review_store
+
+# 3. 只核对内嵌真值（不写复盘存储）
+python3 main.py verify --input data/sample --output output/verify --no-persist
+
+# 4. 运行自动化验收测试
+python3 -m unittest discover -s tests -v
+
+# 5. 查看某次回滚批次的版本历史与依据
+python3 main.py history --store review_store --service dns-resolution --batch B01 --release R1
+python3 main.py replay --store review_store --service dns-resolution --batch B01 --release R1
+python3 main.py replay --store review_store --service dns-resolution --batch B01 --release R1 --version v001
+
+# 6. 从版本化存储读取各次发布并做一致性核验
+python3 main.py consistency --store review_store --service dns-resolution
+
+# 或执行完整一键验收流程
+bash scripts/acceptance_check.sh
+```
+
+### 输入契约
+
+默认读取 `data/sample/` 下的三个 JSONL 文件，每行一个 JSON 对象：
+
+- `batch_events.jsonl`：`event_id`、`release_id`、`batch_id`、`instance_id`、`event_type`、`logical_time`；`event_type` 允许 `created`、`ready`、`probe_failed`、`terminated`，也兼容中文事件名。
+- `alerts.jsonl`：`alert_id`、`release_id`、`endpoint`、`severity`、`alert_type`、`category`、`trigger_time`、`recover_time`。解析错误类通过 `category=resolution_error` 或 `alert_type` 中的 `dns_resolution_error`、`dns_timeout`、`解析错误` 等标记识别。
+- `instance_mapping.jsonl`：`mapping_id`、`release_id`、`batch_id`、`batch_seq`、`instance_id`、`endpoint`、`traffic_state`。
+
+`release_id` 用于区分同一服务的多次滚动发布；缺失时按 `default` 处理。装载错误写入 `output/latest/load_errors.jsonl`，每条包含 `batch_id` 或 `alert_id`、`field_path`、`code`、来源文件和行号。合法批次事件按 `logical_time` 稳定排序，并赋予全局 `sequence` 作为探测失败事件序号。
+
+### 判定口径
+
+- 归属批次取最早 `created` 事件所在批次；实例活跃区间为 `[created_time, terminated_time]`，无终止事件时右端开放。
+- `ready`/`probe_failed` 必须位于实例生命周期和批次起止窗口内；无创建事件、终止早于就绪、同一实例跨批次重复就绪会生成 `attribution_conflicts.jsonl` 并排除出后续关联。
+- 告警触发时刻位于活跃区间内时 `time_distance_seconds=0`；位于终止后 `--grace-seconds` 余量内时，时间距为 `trigger_time - terminated_time`；更早于创建或超出余量不建立关联。
+- 关联强度：`strength = 100 * time_score * instance_count_score`，其中 `time_score = 1 - distance/grace`（距离为 0 时为 1），`instance_count_score = 1/sqrt(participating_instance_count)`。每条关联对的 `strength_components` 记录所有分项取值和解释。
+- 因果成立条件：同一实例在告警前有探测失败、告警属于解析错误类、告警时实例仍在活跃映射区间且 `traffic_state=active`。置信度为 `100 * (0.45*time_score + 0.25*failure_count_score + 0.30*severity_score)`；`time_score` 综合时序先后和最近失败近因，失败次数得分 `min(1, 0.6+0.2*n)`，严重级别 `critical/high/warning/info` 分别为 `1.0/0.8/0.6/0.4`。
+- 裁决优先级：存在 `established` 因果链 -> `rollback`（回滚）；否则存在跨批次同时告警 -> `hold`（保持观察）；否则存在关联但因果不成立或存在归属冲突/门控未通过 -> `hold`；无任何关联且全部管辖实例就绪 -> `proceed`（继续推进）。
+- 一致性核验按 `batch_seq`（或 `batch_id`）对齐 `R1/R2`，比较门控状态、探测失败序号、关联对语义键、因果状态和裁决；差异来源包括 `association_added`、`association_removed`、`causal_flip`、`decision_change`、`gate_result_change`。
+
+### 输出与复盘存储
+
+`output/latest/` 写出：
+
+- `load_errors.jsonl`：字段级装载错误。
+- `batch_attribution.json`：批次、管辖实例、活跃区间、就绪/探测记录和归属冲突。
+- `attribution_conflicts.jsonl`：异常实例冲突记录。
+- `associations.jsonl`：告警-批次-实例关联对、时间距、参与实例数和强度分项。
+- `causal_chains.jsonl`：成立因果链或不成立判定、时序证据和置信度。
+- `batch_decisions.json`：逐批次裁决、原因列表和结构化依据。
+- `consistency.json`：多次发布一致性差异和首个门控失败告警关联差异。
+- `truth_check.json`：生成器内嵌真值核对结果。
+
+复盘存储按 `review_store/<service>/batches/<batch_id>/releases/<release_id>/submission-<UTC时间>__<run_id>__v<版本号>/` 组织；每个版本目录包含该批次当时的裁决、归属、关联对、因果链、冲突和清单。`history.jsonl` 追加版本索引，`latest.json` 只指向最新版本，旧版本目录不会被覆盖。自动化测试会构造“删除 R1/B01 原因告警后再次提交”的场景，验证 `v001` 仍保留 `rollback`，最新版本变为 `hold`。
+
+### 默认样本验收结果
+
+默认种子 `20261207`、两轮发布的样本包含 68 条批次事件、7 条告警、20 条映射；其中 6 条输入违规和 6 条归属冲突记录被正确识别。当前实现的自动核对结果为 `7/7` 通过，关键真值如下：
+
+- `AL-R1-CAUSE` -> `R1/B01`、实例 `r1-b01-cause`：两次告警前探测失败，最近失败早告警 3 个逻辑时刻；因果 `established`，置信度 `99.44`，裁决 `rollback`，证据序号为探测事件 `4,5`。
+- `AL-R1-TIMING` -> `R1/B02`：告警在时刻 5，探测失败在时刻 12、就绪在时刻 20；因果判定 `not_established/PROBE_FAILURE_AFTER_ALERT`，裁决 `hold`。
+- `AL-R1-CROSS` -> 同时关联 `R1/B03` 与 `R1/B04` 的两个实例：两条关联对均标记跨批次，`participating_instance_count=2`，强度均为 `70.71`，两批裁决均为 `hold`。
+- `R1/B05` 全部实例就绪且无告警：裁决 `proceed`。
+- 两轮发布首个门控失败告警关联差异为 `B01 #seq1`（`R1 -> R2`），来源包含 `causal_flip`、`decision_change`、`gate_result_change`；R1 为 `established/rollback`，R2 因探测失败移到告警之后变为 `not_established/hold`。

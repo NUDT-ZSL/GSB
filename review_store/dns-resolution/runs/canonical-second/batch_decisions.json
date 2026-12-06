@@ -1,0 +1,534 @@
+[
+  {
+    "decision_id": "DEC-R1-B01",
+    "decision_sequence": 1,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B01",
+    "batch_seq": 1,
+    "decision": "rollback",
+    "decision_label_zh": "回滚",
+    "decision_code": "ESTABLISHED_GATE_FAILURE_CAUSAL_CHAIN",
+    "gate_status": "failed",
+    "summary": "批次 B01 存在 1 条成立的门控失败因果链，涉及告警 AL-R1-CAUSE；按风险优先原则建议回滚。",
+    "reasons": [
+      "批次 B01 存在 1 条成立的门控失败因果链，涉及告警 AL-R1-CAUSE；按风险优先原则建议回滚。",
+      "因果链依据：告警前探测失败序号 5，置信度分别为 99.44。",
+      "本批参与判定的探测失败事件序号：4, 5；事件标识：BE-R1-B01-CAUSE-PF-01, BE-R1-B01-CAUSE-PF-02。",
+      "本批参与判定的告警标识：AL-R1-CAUSE。"
+    ],
+    "rule_trace": [
+      "R1: 存在 established 因果链 -> rollback"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R1-CAUSE"
+      ],
+      "association_pair_ids": [
+        "PAIR-00001"
+      ],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [
+        "CHAIN-00001"
+      ],
+      "established_alert_ids": [
+        "AL-R1-CAUSE"
+      ],
+      "probe_failure_sequences": [
+        4,
+        5
+      ],
+      "probe_failure_event_ids": [
+        "BE-R1-B01-CAUSE-PF-01",
+        "BE-R1-B01-CAUSE-PF-02"
+      ],
+      "probe_failure_event_refs": [
+        {
+          "event_id": "BE-R1-B01-CAUSE-PF-01",
+          "sequence": 4,
+          "event_type": "probe_failed",
+          "logical_time": 1700020324,
+          "batch_id": "B01",
+          "release_id": "R1"
+        },
+        {
+          "event_id": "BE-R1-B01-CAUSE-PF-02",
+          "sequence": 5,
+          "event_type": "probe_failed",
+          "logical_time": 1700020328,
+          "batch_id": "B01",
+          "release_id": "R1"
+        }
+      ],
+      "attribution_conflict_codes": [
+        "CROSS_BATCH_DUPLICATE_READY"
+      ],
+      "governed_instance_ids": [
+        "r1-b01-cause",
+        "r1-b01-healthy"
+      ],
+      "excluded_instance_ids": [
+        "r1-conflict-cross-ready"
+      ]
+    }
+  },
+  {
+    "decision_id": "DEC-R1-B02",
+    "decision_sequence": 2,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B02",
+    "batch_seq": 2,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "ASSOCIATED_ALERT_WITHOUT_ESTABLISHED_CAUSALITY",
+    "gate_status": "degraded",
+    "summary": "批次 B02 有关联告警 AL-R1-TIMING，但因果判定未成立（PROBE_FAILURE_AFTER_ALERT），需要继续观察时序与探针记录。",
+    "reasons": [
+      "批次 B02 有关联告警 AL-R1-TIMING，但因果判定未成立（PROBE_FAILURE_AFTER_ALERT），需要继续观察时序与探针记录。",
+      "本批参与判定的探测失败事件序号：10；事件标识：BE-R1-B02-TIMING-PF-AFTER-ALERT。",
+      "本批参与判定的告警标识：AL-R1-TIMING。"
+    ],
+    "rule_trace": [
+      "R3: 有关联告警但因果不成立 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R1-TIMING"
+      ],
+      "association_pair_ids": [
+        "PAIR-00002"
+      ],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [
+        10
+      ],
+      "probe_failure_event_ids": [
+        "BE-R1-B02-TIMING-PF-AFTER-ALERT"
+      ],
+      "probe_failure_event_refs": [
+        {
+          "event_id": "BE-R1-B02-TIMING-PF-AFTER-ALERT",
+          "sequence": 10,
+          "event_type": "probe_failed",
+          "logical_time": 1700021328,
+          "batch_id": "B02",
+          "release_id": "R1"
+        }
+      ],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r1-b02-healthy",
+        "r1-b02-timing"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R1-B03",
+    "decision_sequence": 3,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B03",
+    "batch_seq": 3,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "CROSS_BATCH_SIMULTANEOUS_ALERT",
+    "gate_status": "passed",
+    "summary": "批次 B03 的告警 AL-R1-CROSS 同时关联多个批次，现有记录不能把影响唯一归因到本批门控，保持观察并核对共享端点流量。",
+    "reasons": [
+      "批次 B03 的告警 AL-R1-CROSS 同时关联多个批次，现有记录不能把影响唯一归因到本批门控，保持观察并核对共享端点流量。",
+      "本批参与判定的告警标识：AL-R1-CROSS。"
+    ],
+    "rule_trace": [
+      "R2: 无成立因果链但存在跨批次同时告警 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R1-CROSS"
+      ],
+      "association_pair_ids": [
+        "PAIR-00003"
+      ],
+      "cross_batch_alert_ids": [
+        "AL-R1-CROSS"
+      ],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r1-b03-cross-a"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R1-B04",
+    "decision_sequence": 4,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B04",
+    "batch_seq": 4,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "CROSS_BATCH_SIMULTANEOUS_ALERT",
+    "gate_status": "passed",
+    "summary": "批次 B04 的告警 AL-R1-CROSS 同时关联多个批次，现有记录不能把影响唯一归因到本批门控，保持观察并核对共享端点流量。",
+    "reasons": [
+      "批次 B04 的告警 AL-R1-CROSS 同时关联多个批次，现有记录不能把影响唯一归因到本批门控，保持观察并核对共享端点流量。",
+      "本批参与判定的告警标识：AL-R1-CROSS。"
+    ],
+    "rule_trace": [
+      "R2: 无成立因果链但存在跨批次同时告警 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R1-CROSS"
+      ],
+      "association_pair_ids": [
+        "PAIR-00004"
+      ],
+      "cross_batch_alert_ids": [
+        "AL-R1-CROSS"
+      ],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r1-b04-cross-b"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R1-B05",
+    "decision_sequence": 5,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B05",
+    "batch_seq": 5,
+    "decision": "proceed",
+    "decision_label_zh": "继续推进",
+    "decision_code": "NO_ASSOCIATION_ALL_READY_PASSED",
+    "gate_status": "passed",
+    "summary": "批次 B05 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。",
+    "reasons": [
+      "批次 B05 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。"
+    ],
+    "rule_trace": [
+      "R5: 无任何关联告警且管辖实例全部就绪 -> proceed"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r1-b05-clean"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R1-B06",
+    "decision_sequence": 6,
+    "service_id": "dns-resolution",
+    "release_id": "R1",
+    "batch_id": "B06",
+    "batch_seq": 6,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "ATTRIBUTION_CONFLICT_REQUIRES_REVIEW",
+    "gate_status": "unknown",
+    "summary": "批次 B06 存在归属冲突 CROSS_BATCH_DUPLICATE_READY, INSTANCE_CREATION_NOT_FOUND, TERMINATED_BEFORE_READY，异常实例已排除出关联；在归属核对完成前不应自动推进。",
+    "reasons": [
+      "批次 B06 存在归属冲突 CROSS_BATCH_DUPLICATE_READY, INSTANCE_CREATION_NOT_FOUND, TERMINATED_BEFORE_READY，异常实例已排除出关联；在归属核对完成前不应自动推进。"
+    ],
+    "rule_trace": [
+      "R4: 存在归属冲突且无关联告警 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [
+        "CROSS_BATCH_DUPLICATE_READY",
+        "INSTANCE_CREATION_NOT_FOUND",
+        "TERMINATED_BEFORE_READY"
+      ],
+      "governed_instance_ids": [],
+      "excluded_instance_ids": [
+        "r1-conflict-cross-ready",
+        "r1-conflict-no-create",
+        "r1-conflict-term-early"
+      ]
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B01",
+    "decision_sequence": 7,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B01",
+    "batch_seq": 1,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "ASSOCIATED_ALERT_WITHOUT_ESTABLISHED_CAUSALITY",
+    "gate_status": "degraded",
+    "summary": "批次 B01 有关联告警 AL-R2-CAUSE-FLIP，但因果判定未成立（PROBE_FAILURE_AFTER_ALERT），需要继续观察时序与探针记录。",
+    "reasons": [
+      "批次 B01 有关联告警 AL-R2-CAUSE-FLIP，但因果判定未成立（PROBE_FAILURE_AFTER_ALERT），需要继续观察时序与探针记录。",
+      "本批参与判定的探测失败事件序号：38, 40；事件标识：BE-R2-B01-FLIP-PF-AFTER-ALERT-1, BE-R2-B01-FLIP-PF-AFTER-ALERT-2。",
+      "本批参与判定的告警标识：AL-R2-CAUSE-FLIP。"
+    ],
+    "rule_trace": [
+      "R3: 有关联告警但因果不成立 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R2-CAUSE-FLIP"
+      ],
+      "association_pair_ids": [
+        "PAIR-00005"
+      ],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [
+        38,
+        40
+      ],
+      "probe_failure_event_ids": [
+        "BE-R2-B01-FLIP-PF-AFTER-ALERT-1",
+        "BE-R2-B01-FLIP-PF-AFTER-ALERT-2"
+      ],
+      "probe_failure_event_refs": [
+        {
+          "event_id": "BE-R2-B01-FLIP-PF-AFTER-ALERT-1",
+          "sequence": 38,
+          "event_type": "probe_failed",
+          "logical_time": 1700040334,
+          "batch_id": "B01",
+          "release_id": "R2"
+        },
+        {
+          "event_id": "BE-R2-B01-FLIP-PF-AFTER-ALERT-2",
+          "sequence": 40,
+          "event_type": "probe_failed",
+          "logical_time": 1700040338,
+          "batch_id": "B01",
+          "release_id": "R2"
+        }
+      ],
+      "attribution_conflict_codes": [
+        "CROSS_BATCH_DUPLICATE_READY"
+      ],
+      "governed_instance_ids": [
+        "r2-b01-cause-flip",
+        "r2-b01-healthy"
+      ],
+      "excluded_instance_ids": [
+        "r2-conflict-cross-ready"
+      ]
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B02",
+    "decision_sequence": 8,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B02",
+    "batch_seq": 2,
+    "decision": "proceed",
+    "decision_label_zh": "继续推进",
+    "decision_code": "NO_ASSOCIATION_ALL_READY_PASSED",
+    "gate_status": "passed",
+    "summary": "批次 B02 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。",
+    "reasons": [
+      "批次 B02 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。"
+    ],
+    "rule_trace": [
+      "R5: 无任何关联告警且管辖实例全部就绪 -> proceed"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r2-b02-clean"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B03",
+    "decision_sequence": 9,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B03",
+    "batch_seq": 3,
+    "decision": "proceed",
+    "decision_label_zh": "继续推进",
+    "decision_code": "NO_ASSOCIATION_ALL_READY_PASSED",
+    "gate_status": "passed",
+    "summary": "批次 B03 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。",
+    "reasons": [
+      "批次 B03 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。"
+    ],
+    "rule_trace": [
+      "R5: 无任何关联告警且管辖实例全部就绪 -> proceed"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r2-b03-clean"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B04",
+    "decision_sequence": 10,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B04",
+    "batch_seq": 4,
+    "decision": "proceed",
+    "decision_label_zh": "继续推进",
+    "decision_code": "NO_ASSOCIATION_ALL_READY_PASSED",
+    "gate_status": "passed",
+    "summary": "批次 B04 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。",
+    "reasons": [
+      "批次 B04 的 1 个管辖实例均有就绪记录，且没有告警落入活跃区间或判定余量，允许继续推进。"
+    ],
+    "rule_trace": [
+      "R5: 无任何关联告警且管辖实例全部就绪 -> proceed"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r2-b04-clean"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B05",
+    "decision_sequence": 11,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B05",
+    "batch_seq": 5,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "ASSOCIATED_ALERT_WITHOUT_ESTABLISHED_CAUSALITY",
+    "gate_status": "passed",
+    "summary": "批次 B05 有关联告警 AL-R2-ADDED-NONRES，但因果判定未成立（ALERT_TYPE_NOT_RESOLUTION_ERROR），需要继续观察时序与探针记录。",
+    "reasons": [
+      "批次 B05 有关联告警 AL-R2-ADDED-NONRES，但因果判定未成立（ALERT_TYPE_NOT_RESOLUTION_ERROR），需要继续观察时序与探针记录。",
+      "本批参与判定的告警标识：AL-R2-ADDED-NONRES。"
+    ],
+    "rule_trace": [
+      "R3: 有关联告警但因果不成立 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [
+        "AL-R2-ADDED-NONRES"
+      ],
+      "association_pair_ids": [
+        "PAIR-00006"
+      ],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [],
+      "governed_instance_ids": [
+        "r2-b05-added"
+      ],
+      "excluded_instance_ids": []
+    }
+  },
+  {
+    "decision_id": "DEC-R2-B06",
+    "decision_sequence": 12,
+    "service_id": "dns-resolution",
+    "release_id": "R2",
+    "batch_id": "B06",
+    "batch_seq": 6,
+    "decision": "hold",
+    "decision_label_zh": "保持观察",
+    "decision_code": "ATTRIBUTION_CONFLICT_REQUIRES_REVIEW",
+    "gate_status": "unknown",
+    "summary": "批次 B06 存在归属冲突 CROSS_BATCH_DUPLICATE_READY, INSTANCE_CREATION_NOT_FOUND, TERMINATED_BEFORE_READY，异常实例已排除出关联；在归属核对完成前不应自动推进。",
+    "reasons": [
+      "批次 B06 存在归属冲突 CROSS_BATCH_DUPLICATE_READY, INSTANCE_CREATION_NOT_FOUND, TERMINATED_BEFORE_READY，异常实例已排除出关联；在归属核对完成前不应自动推进。"
+    ],
+    "rule_trace": [
+      "R4: 存在归属冲突且无关联告警 -> hold"
+    ],
+    "evidence": {
+      "alert_ids": [],
+      "association_pair_ids": [],
+      "cross_batch_alert_ids": [],
+      "established_chain_ids": [],
+      "established_alert_ids": [],
+      "probe_failure_sequences": [],
+      "probe_failure_event_ids": [],
+      "probe_failure_event_refs": [],
+      "attribution_conflict_codes": [
+        "CROSS_BATCH_DUPLICATE_READY",
+        "INSTANCE_CREATION_NOT_FOUND",
+        "TERMINATED_BEFORE_READY"
+      ],
+      "governed_instance_ids": [],
+      "excluded_instance_ids": [
+        "r2-conflict-cross-ready",
+        "r2-conflict-no-create",
+        "r2-conflict-term-early"
+      ]
+    }
+  }
+]

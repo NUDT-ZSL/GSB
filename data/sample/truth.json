@@ -1,0 +1,97 @@
+{
+  "schema": "dns-rollout-truth/1",
+  "generator_version": "1.0.0",
+  "seed": 20261207,
+  "parameters": {
+    "releases": 2,
+    "grace_seconds": 30
+  },
+  "service_id": "dns-resolution",
+  "truths": [
+    {
+      "truth_id": "TRUTH-CAUSE-PROBE-FAILURE-LEADS-ALERT",
+      "kind": "probe_failure_causes_alert",
+      "release_id": "R1",
+      "batch_id": "B01",
+      "batch_seq": 1,
+      "alert_id": "AL-R1-CAUSE",
+      "instance_id": "r1-b01-cause",
+      "expected_associated": true,
+      "expected_causal_status": "established",
+      "expected_decision": "rollback",
+      "expected_min_confidence": 90.0,
+      "expected_probe_failure_count_before_alert": 2
+    },
+    {
+      "truth_id": "TRUTH-ALERT-BEFORE-READY-AND-FAILURE",
+      "kind": "alert_before_ready",
+      "release_id": "R1",
+      "batch_id": "B02",
+      "batch_seq": 2,
+      "alert_id": "AL-R1-TIMING",
+      "instance_id": "r1-b02-timing",
+      "expected_associated": true,
+      "expected_causal_status": "not_established",
+      "expected_reason_code": "PROBE_FAILURE_AFTER_ALERT",
+      "expected_decision": "hold"
+    },
+    {
+      "truth_id": "TRUTH-CROSS-BATCH-SIMULTANEOUS",
+      "kind": "cross_batch_simultaneous_alert",
+      "release_id": "R1",
+      "alert_id": "AL-R1-CROSS",
+      "endpoint": "dns.shared.internal:53",
+      "batch_ids": [
+        "B03",
+        "B04"
+      ],
+      "instance_ids": [
+        "r1-b03-cross-a",
+        "r1-b04-cross-b"
+      ],
+      "expected_cross_batch": true,
+      "expected_pair_count": 2,
+      "expected_causal_status": "not_established",
+      "expected_decisions": {
+        "B03": "hold",
+        "B04": "hold"
+      }
+    },
+    {
+      "truth_id": "TRUTH-CLEAN-ALL-READY-PROCEED",
+      "kind": "clean_all_ready_proceed",
+      "release_id": "R1",
+      "batch_id": "B05",
+      "batch_seq": 5,
+      "expected_decision": "proceed",
+      "expected_association_count": 0
+    }
+  ],
+  "expected_load_error_codes": [
+    "BATCH_ID_EMPTY",
+    "EVENT_TYPE_NOT_ALLOWED",
+    "LOGICAL_TIME_INVALID",
+    "MAPPING_ENDPOINT_EMPTY",
+    "ALERT_ENDPOINT_NOT_IN_MAPPING",
+    "SEVERITY_NOT_ALLOWED"
+  ],
+  "expected_attribution_conflict_codes": [
+    "INSTANCE_CREATION_NOT_FOUND",
+    "TERMINATED_BEFORE_READY",
+    "CROSS_BATCH_DUPLICATE_READY"
+  ],
+  "expected_first_consistency_difference": {
+    "batch_seq": 1,
+    "batch_id": "B01",
+    "release_pair": [
+      "R1",
+      "R2"
+    ],
+    "difference_sources": [
+      "causal_flip",
+      "decision_change",
+      "gate_result_change"
+    ],
+    "gate_failure_alert_difference": true
+  }
+}
