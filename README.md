@@ -1,19 +1,155 @@
-种质库管理员每天要审一批保存申请，每份申请往往同时提到两三种种子以及多项质量性状，例如“这批大豆发芽率偏低、含水偏高，另附玉米与高粱各一份”，还夹杂“芸豆”“菜豆”这类地方叫法与简写。标注员对同一份申请是否同时标上父类“豆科”与具体种名意见不一，漏标与矛盾标签时有发生，管理员难以据此安排入库和复检。管理员手上有一批历年已标注申请文本、种子类别与质量特征标注、种质质量特征对照表以及待审的新申请，希望有一套本机离线运行的工具，先规范化文本，再给出多标签判定与逐标签概率，并明确指出层级矛盾与需人工复核的条目。
+# 种质保存申请离线审读工具
 
-任务环境与准备：
-准备 Python 3 运行环境，并安装 NumPy、scikit-learn 与 jieba 作为分类、特征计算与中文分词的依赖。
-在本地仓库放置历史申请文本、种子类别与质量特征标注、种质质量特征对照表、层级约束表与待审申请样本，全部以 UTF-8 文本与 JSON 文件提供，不依赖网络与真实账号。
-提供命令行入口读取上述样本并输出判定结果、指标对比与复核清单，运行产物写入工作目录下的 SQLite 数据库文件。
+这是一个不依赖网络与账号的本机命令行工具。它把历史申请训练成一对多逻辑回归多标签分类器，用分层验证集搜索逐标签阈值，再对待审申请完成中文分词、规范词归一、多标签判定、层级修正、人工复核与 SQLite 留档。
 
-业务要求：
-1. 读入申请文本与种质质量特征对照表，对每份申请完成中文分词与词性标注，按对照表中的种子名称、质量性状词与别名表把命中片段归一为规范词形，数量与百分比描述保留原写法；输出每份申请的规范化词序列及其在原文中的起止字符偏移，偏移须与原文逐字对齐，供管理员回查原句。
-2. 依据种子类别与质量特征标注构造词与字符n-gram特征，训练一对多逻辑回归多标签分类器，为每份申请输出阈值化后的标签集合以及每个标签的连续概率；训练与推断使用同一份特征词表，未见词按未知处理而不静默丢弃，并给出特征维度与训练样本数。
-3. 按类别层级约束表校验多标签结果，识别父类存在而子类缺失、子类存在而父类缺失、以及互斥标签共存的非法组合；修正时依据逐标签概率选择被补入的父类或保留概率较高的互斥项，输出修正前后标签差异清单与每条非法组合的触发规则编号。
-4. 在验证集上按标签频率分层搜索各类判定阈值，低频标签与高频标签分别给出候选阈值序列，以多标签精确率、召回率与F1为搜索目标；输出阈值调整前后逐标签与整体指标对比，并说明阈值不唯一时的确定选择规则。
-5. 为每份存在标签概率低于置信阈值的申请生成人工复核清单，列出可能相关的候选标签、对应概率与来自该申请原文的证据片段；证据片段须能按字符偏移在原文中原样取回，不属于原文的片段一律不得写入清单。
-6. 读入种质质量特征对照表中的父子关系与互斥关系，校验层级约束表自身是否完备，报告引用了不存在父级的标签、层级成环以及互斥关系不对称等结构问题；存在结构问题时拒绝使用该约束表做层级修正，并返回 E_HIER 业务码与首个违规条目。
-7. 把每份申请的规范化文本、标签集合、逐标签概率、层级修正记录与复核项写入本地 SQLite 库，同一申请编号重复提交时以最新一次判定整体替换旧记录并保留一条修订记录；查询某申请时须能回读到本次判定所依据的特征维度与阈值版本。
-8. 以历史标注申请按类别频率分层划分验证集，用独立编写的指标脚本对同一批预测复核精确率、召回率与F1，并对人工构造的同时含两类种子特征与层级矛盾标签的样本检查约束修正与复核清单；分母为零的标签指标按约定取值输出，不得出现除零异常中断整批处理。
+## 快速开始
 
-验收：
-以分层验证集的多标签F1与独立指标脚本比对，用层级矛盾样本检验修正与E_HIER，并核对复核证据片段可在原文按偏移取回。
+环境要求：Python 3.10+、NumPy、SciPy、scikit-learn、jieba。
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 main.py run
+```
+
+`python3 main.py run` 等价于：
+
+```bash
+python3 main.py run \
+  --historical data/historical_applications.json \
+  --pending data/pending_applications.json \
+  --catalog data/seed_catalog.json \
+  --hierarchy data/hierarchy_constraints.json \
+  --db germplasm_review.sqlite3 \
+  --report artifacts/run_report.json \
+  --validation-predictions artifacts/validation_predictions.json
+```
+
+也可以使用 `python3 -m germplasm_review`，或安装后使用 `germplasm-review`。省略子命令时默认执行 `run`。
+
+主要产物：
+
+- `germplasm_review.sqlite3`：待审申请的最新判定与修订记录。
+- `artifacts/run_report.json`：规范化词序列、逐标签概率、修正记录、阈值对比、复核清单。
+- `artifacts/validation_predictions.json`：供独立指标脚本复算的验证集预测。
+- stdout：与报告同结构的 JSON；`business_code=E_HIER` 或结构错误时进程返回码为 `2`。
+
+## 常用命令
+
+```bash
+# 查询同一申请的最新判定、特征维度、阈值版本与修订记录
+python3 main.py query --db germplasm_review.sqlite3 P-001
+
+# 校验层级表；失效示例会返回 E_HIER、首个违规条目和退出码 2
+python3 main.py validate-hierarchy --hierarchy data/hierarchy_invalid.json
+
+# 独立复算验证集指标，并与 run_report 中的 F1 比对
+python3 scripts/evaluate_metrics.py \
+  --predictions artifacts/validation_predictions.json \
+  --report artifacts/run_report.json \
+  --output artifacts/independent_metrics.json
+
+# 自动测试
+python3 -m unittest discover -s tests -v
+```
+
+## 处理流程
+
+1. **规范化**：jieba 词性标注，加最长词表匹配；种子名、父类、质量性状及别名被替换为规范词，数字、百分比和计量单位保留原写法。每个词项带有原文半开区间 `[start, end)`，可通过 `text[start:end]` 原样回取。
+2. **特征与模型**：规范化词的 unigram/bigram、词类型、词性、2–4 字符 n-gram；训练集内建固定特征词表，未见特征显式汇总到 `<UNK>` 维度并报告次数，不使用测试期重分词后的新词表。
+3. **多标签分类**：`OneVsRestClassifier(LogisticRegression(liblinear, class_weight="balanced"))`，输出每标签连续概率和阈值化标签。
+4. **层级修正**：识别父类缺失、子类缺失和互斥共存。子类存在而父类缺失时补入概率最高的父类；互斥项保留概率较高者；父类存在但具体子类不唯一时不擅自补猜，进入人工复核。每条违规包含 `rule_id`、标签、概率与动作。
+5. **阈值搜索**：按标签频率划分为低频/高频候选序列，在分层验证集上逐标签最大化 F1。并列时依次比较精确率、召回率、与 0.50 的距离，最后取较大阈值，保证结果确定。
+6. **人工复核**：概率低于 `--confidence` 的标签生成候选项；证据只记录原文实际切片，并标记 `verified_slice=true`。
+7. **SQLite**：同一 `application_id` 再提交时整体替换最新快照，并写一条包含旧快照、新快照、特征维度与阈值版本的修订记录。
+8. **独立验收**：`scripts/evaluate_metrics.py` 不导入本包指标模块，自行复算 micro/macro/samples 精确率、召回率与 F1。
+
+指标约定：对应分母为零时取 `0.0`，不产生除零异常。
+
+## 数据契约
+
+所有文件均为 UTF-8 JSON。
+
+### 申请文件
+
+```json
+[
+  {
+    "application_id": "P-001",
+    "text": "现收到黄豆发芽率偏低、含水偏高，另附苞谷与红粮各一份。",
+    "labels": ["豆科", "大豆", "发芽率偏低", "含水率偏高", "禾本科", "玉米", "高粱"]
+  }
+]
+```
+
+历史申请使用 `labels` 作为监督标注；待审申请可不带 `labels`。
+
+### 种质质量特征对照表
+
+```json
+{
+  "version": "seed-catalog-v1",
+  "labels": [
+    {"name": "豆科", "type": "parent", "aliases": ["豆类"]},
+    {"name": "大豆", "type": "seed", "parent": "豆科", "aliases": ["黄豆", "毛豆"]},
+    {"name": "发芽率", "type": "trait", "predictable": false, "aliases": ["出苗率"]},
+    {"name": "发芽率偏低", "type": "quality", "aliases": ["发芽率低", "出苗率偏低"]}
+  ],
+  "parent_relations": [
+    {"rule_id": "H101", "parent": "豆科", "child": "大豆"}
+  ],
+  "mutual_exclusions": [
+    {"rule_id": "X101", "from": "发芽率偏低", "to": "发芽正常"}
+  ]
+}
+```
+
+`type=trait` 且 `predictable=false` 的词只参与归一化和证据匹配，不作为分类标签。目录也接受 `seeds`、`categories`、`quality_traits`、`parent_child`、`exclusions` 等常用别名键。
+
+### 层级约束表
+
+```json
+{
+  "version": "hierarchy-v1",
+  "labels": ["豆科", "大豆", "发芽率偏低", "发芽正常"],
+  "parent_rules": [
+    {"rule_id": "H101", "parent": "豆科", "child": "大豆"}
+  ],
+  "exclusion_rules": [
+    {"rule_id": "X101", "from": "发芽率偏低", "to": "发芽正常"},
+    {"rule_id": "X102", "from": "发芽正常", "to": "发芽率偏低"}
+  ]
+}
+```
+
+结构校验覆盖未知父级/子类、未知互斥标签、层级成环和仅在单侧声明的互斥边。任一项失败即返回：
+
+```json
+{
+  "ok": false,
+  "business_code": "E_HIER",
+  "first_violation": {
+    "type": "unknown_parent",
+    "rule_id": "H990",
+    "labels": ["大豆", "不存在的豆科亚门"]
+  }
+}
+```
+
+此时仍可输出模型概率，但不会执行任何层级修正。
+
+## SQLite
+
+- `applications`：当前快照，含 `normalized_tokens_json`、`labels_json`、`probabilities_json`、`corrections_json`、`violations_json`、`review_items_json`、`feature_dimension`、`threshold_version`、`hierarchy_version`、`model_version`。
+- `application_revisions`：每次覆盖前的一条修订记录，含旧快照、新快照和判定依据版本。
+- `run_metadata`：最近一次训练与阈值元数据。
+
+`query` 会返回当前快照与 `revisions` 数组。
+
+## 样例与测试
+
+- `data/historical_applications.json`：120 份可复现历史申请。
+- `data/pending_applications.json`：12 份待审申请，含地方别名、数字百分比和歧义文本。
+- `data/hierarchy_invalid.json`：未知父级、成环和互斥反向声明缺失的失效示例。
+- `tools/generate_sample_data.py`：重新生成上述样例。
+
+测试覆盖偏移逐字对齐、别名归一、未知特征、层级修正、`E_HIER`、阈值确定性、零分母、SQLite 修订、独立指标复算及复核证据回取。
