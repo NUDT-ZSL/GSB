@@ -16,3 +16,32 @@
 
 验收：
 逐会话核对匹配节点满足码率、编解码与并发声明，逐节点占用不超上限且可由会话累加复现，不可匹配原因与边界样本结论正确。
+
+## 使用说明
+
+环境：Python 3，`pip install -r requirements.txt`（Flask + NumPy）。
+
+```bash
+# 1. 按固定种子生成确定性输入（会话/节点/链路事件）与真值
+python3 -m gsb generate --config config/seed_config.json --data data
+
+# 2. 全量匹配，输出结构化 JSON（含装载错误、来源声明、可行性矩阵、
+#    匹配清单、回退记录、占用账目、不可匹配诊断）
+python3 -m gsb run --data data --out out/result.json
+
+# 3. 验收校验：逐会话约束、逐节点上限、账目累加复现、真值一致性
+python3 -m gsb verify --data data
+
+# 4. 变更后仅重算受影响窗口，并与全量重算逐会话比对
+echo '{"sessions":["sess-000"],"nodes":["node-00"]}' > changes.json
+python3 -m gsb recompute --data data --changes changes.json
+
+# 5. 启动占用诊断视图（支持 ?node_id= 与 ?window_id= 筛选）
+python3 -m gsb serve --data data --port 5000
+```
+
+HTTP 接口：`/` 诊断视图，`/api/result`、`/api/occupancy`、`/api/fallbacks`、
+`/api/unmatched` 结构化 JSON，`POST /api/recompute` 增量重算。
+
+同一 `config/seed_config.json` 下事件顺序、窗口切分与真值占用完全可复现；
+`data/ground_truth.json` 仅供对照，不参与匹配判定。
