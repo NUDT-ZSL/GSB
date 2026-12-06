@@ -17,3 +17,31 @@
 
 验收：
 以样本内嵌原始波形与全量顺序解码为基准，逐采样点核对区间片段、命中块集合与解码账目，覆盖跨块边界、块损坏与相邻块重叠三类情形。
+
+---
+
+## 实现与运行（GSB 归档与回取内核）
+
+本仓库已按上述需求实现一套纯本机、可反复运行的 Python 内核（包 `seis_archive/`，
+仅依赖 NumPy；账目使用标准库 `sqlite3`）。完整说明见 `docs/USAGE.md`。
+
+快速开始：
+
+```bash
+bash scripts/bootstrap.sh   # 可选：创建 .venv 并安装 numpy/pytest
+bash scripts/run_demo.sh    # 一键：生成固定种子样本 -> 归档 -> 全量基准 -> 回取 -> 验收
+python3 -m pytest tests/    # 单元测试 + 临时目录端到端验收
+```
+
+固定目录：样本 `samples/demo/`（含内嵌真值 `input/waveforms.npz`），
+运行产物 `run/demo/`（块文件、清单、压缩账目、`ledger.sqlite3`、片段 NPZ/JSON、
+`reports/verify_report.json` 与 `REPORT.md`）。
+
+分步入口：`gen-sample` / `load` / `archive` / `benchmark` / `query --all` /
+`verify` / `ledger list|show <query_id>`。
+
+内置 11 条查询覆盖全部关键分支：`q02_sta01_cross_boundary`（跨块边界）、
+`q05_sta02_overlap`（相邻块重叠、先写入块取舍）、`q06_sta03_corrupt_inner`
+（块校验失败 + 缺口标记）、`q08_sta04_repair`（损坏块由重叠可信邻块补齐并标注来源）、
+`q10_sta05_missing_inner`（块文件缺失）等。最近一次 `run-all` 验收结果：
+7 项顶层检查与 118 项查询细项全部通过。

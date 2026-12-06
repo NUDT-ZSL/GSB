@@ -1,0 +1,184 @@
+{
+  "schema": "gsb-queries/v1",
+  "queries": [
+    {
+      "query_id": "q01_sta01_short_inside",
+      "station": "STA01",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:10+08:00",
+      "end_time": "2026-01-01T00:00:16+08:00",
+      "idx_start_ground_truth": 1000,
+      "idx_end_ground_truth": 1600,
+      "sample_rate_hz": 100,
+      "scenario": "short_window",
+      "description": "单块内部短窗（块内偏移 1000，600 点）",
+      "tags": [
+        "single_block",
+        "offset"
+      ]
+    },
+    {
+      "query_id": "q02_sta01_cross_boundary",
+      "station": "STA01",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:38+08:00",
+      "end_time": "2026-01-01T00:00:45+08:00",
+      "idx_start_ground_truth": 3800,
+      "idx_end_ground_truth": 4500,
+      "sample_rate_hz": 100,
+      "scenario": "cross_block_boundary",
+      "description": "跨 4096 块边界：b0 偏移 3800 取 296 点，b1 偏移 0 取 404 点",
+      "tags": [
+        "required",
+        "cross_block_boundary"
+      ]
+    },
+    {
+      "query_id": "q03_sta01_boundary_aligned",
+      "station": "STA01",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:40.960000+08:00",
+      "end_time": "2026-01-01T00:00:50.960000+08:00",
+      "idx_start_ground_truth": 4096,
+      "idx_end_ground_truth": 5096,
+      "sample_rate_hz": 100,
+      "scenario": "boundary_aligned",
+      "description": "窗口起点与块边界 4096 严格对齐",
+      "tags": [
+        "boundary_aligned"
+      ]
+    },
+    {
+      "query_id": "q04_sta01_multi_block",
+      "station": "STA01",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:30+08:00",
+      "end_time": "2026-01-01T00:02:00+08:00",
+      "idx_start_ground_truth": 3000,
+      "idx_end_ground_truth": 12000,
+      "sample_rate_hz": 100,
+      "scenario": "multi_block",
+      "description": "跨 3 个块的长窗，用于解码量与压缩账目对照",
+      "tags": [
+        "multi_block",
+        "accounting"
+      ]
+    },
+    {
+      "query_id": "q05_sta02_overlap",
+      "station": "STA02",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:19+08:00",
+      "end_time": "2026-01-01T00:00:21+08:00",
+      "idx_start_ground_truth": 1900,
+      "idx_end_ground_truth": 2100,
+      "sample_rate_hz": 100,
+      "scenario": "adjacent_overlap",
+      "description": "相邻块重叠区 [1744,2000)：窗口含重叠 [1900,2000)，先写入的 b0 取舍",
+      "tags": [
+        "required",
+        "adjacent_overlap",
+        "first_writer_wins"
+      ]
+    },
+    {
+      "query_id": "q06_sta03_corrupt_inner",
+      "station": "STA03",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:32+08:00",
+      "end_time": "2026-01-01T00:00:42+08:00",
+      "idx_start_ground_truth": 3200,
+      "idx_end_ground_truth": 4200,
+      "sample_rate_hz": 100,
+      "scenario": "checksum_failure",
+      "description": "窗口完全位于被损坏的 b2 [3000,4500)，校验失败且无邻块覆盖 -> 缺口标记",
+      "tags": [
+        "required",
+        "checksum_failure",
+        "gap"
+      ]
+    },
+    {
+      "query_id": "q07_sta03_corrupt_edge",
+      "station": "STA03",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:43+08:00",
+      "end_time": "2026-01-01T00:00:47+08:00",
+      "idx_start_ground_truth": 4300,
+      "idx_end_ground_truth": 4700,
+      "sample_rate_hz": 100,
+      "scenario": "checksum_failure_boundary",
+      "description": "跨损坏块尾部与正常 b3：[4300,4500) 不可信缺口，[4500,4700) 正常",
+      "tags": [
+        "checksum_failure",
+        "mixed_fragment"
+      ]
+    },
+    {
+      "query_id": "q08_sta04_repair",
+      "station": "STA04",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:33+08:00",
+      "end_time": "2026-01-01T00:00:35+08:00",
+      "idx_start_ground_truth": 3300,
+      "idx_end_ground_truth": 3500,
+      "sample_rate_hz": 100,
+      "scenario": "corrupt_with_neighbor_repair",
+      "description": "损坏 b1 与可信 b2 的重叠区，由 b2 同序号采样补齐并标注来源",
+      "tags": [
+        "corruption",
+        "repair",
+        "overlap"
+      ]
+    },
+    {
+      "query_id": "q09_sta04_unrepaired_core",
+      "station": "STA04",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:24+08:00",
+      "end_time": "2026-01-01T00:00:28+08:00",
+      "idx_start_ground_truth": 2400,
+      "idx_end_ground_truth": 2800,
+      "sample_rate_hz": 100,
+      "scenario": "corrupt_no_coverage",
+      "description": "损坏 b1 的非重叠核心区，无相邻块覆盖 -> 不可信缺口清单",
+      "tags": [
+        "corruption",
+        "gap",
+        "untrusted"
+      ]
+    },
+    {
+      "query_id": "q10_sta05_missing_inner",
+      "station": "STA05",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:22+08:00",
+      "end_time": "2026-01-01T00:00:28+08:00",
+      "idx_start_ground_truth": 2200,
+      "idx_end_ground_truth": 2800,
+      "sample_rate_hz": 100,
+      "scenario": "missing_block_gap",
+      "description": "命中块 b2 文件被移除，窗口完全落在缺口 [2000,3000)",
+      "tags": [
+        "missing_block",
+        "gap_marker"
+      ]
+    },
+    {
+      "query_id": "q11_sta05_gap_cross",
+      "station": "STA05",
+      "channel": "BHZ",
+      "start_time": "2026-01-01T00:00:18+08:00",
+      "end_time": "2026-01-01T00:00:32+08:00",
+      "idx_start_ground_truth": 1800,
+      "idx_end_ground_truth": 3200,
+      "sample_rate_hz": 100,
+      "scenario": "gap_with_valid_edges",
+      "description": "窗口跨 b1 正常尾段、b2 缺失缺口、b3 正常头段",
+      "tags": [
+        "missing_block",
+        "mixed_fragment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "schema": "gsb-verify-report/v1",
+  "all_passed": true,
+  "sample_dir": "/home/liang/feedback/uid42a8691e-default-1066/samples/demo",
+  "run_dir": "/home/liang/feedback/uid42a8691e-default-1066/run/demo",
+  "summary": {
+    "top_level_checks": 7,
+    "top_level_failed": 0,
+    "queries": 11,
+    "queries_passed": 11,
+    "query_checks": 118,
+    "query_checks_failed": 0,
+    "blocks_archived": 27,
+    "fault_blocks": [
+      "STA03.BHZ.b0002",
+      "STA04.BHZ.b0001",
+      "STA05.BHZ.b0002"
+    ]
+  },
+  "checks": [
+    {
+      "id": "sample.truth_embedded",
+      "title": "样本内嵌 int32 原始波形真值齐全",
+      "passed": true,
+      "detail": "NPZ 数组 ['STA01__BHZ', 'STA02__BHZ', 'STA03__BHZ', 'STA04__BHZ', 'STA05__BHZ']"
+    },
+    {
+      "id": "load.errors",
+      "title": "装载错误清单覆盖缺字段/未声明通道/采样率冲突/坏时刻",
+      "passed": true,
+      "detail": "REC-ERR-001 期望 missing_field -> [('missing_field', 'waveform_records.json:records[5].channel'), ('array_key_missing', 'waveform_records.json:records[5].array_key')]；REC-ERR-002 期望 channel_not_declared -> [('channel_not_declared', 'waveform_records.json:records[6].channel'), ('array_key_missing', 'waveform_records.json:records[6].array_key')]；REC-ERR-003 期望 sample_rate_conflict -> [('sample_rate_conflict', 'waveform_records.json:records[7].sample_rate_hz')]；REC-ERR-004 期望 missing_field -> [('missing_field', 'waveform_records.json:records[8].station')]；REC-ERR-005 期望 invalid_start_time -> [('invalid_start_time', 'waveform_records.json:records[9].start_time')]；REC-ERR-006 期望 missing_field -> [('missing_field', 'waveform_records.json:records[10].block_frames')]；有效记录 5 条，错误条目 8 条"
+    },
+    {
+      "id": "load.index_preview",
+      "title": "逐台站逐通道块起止序号索引已生成",
+      "passed": true,
+      "detail": "channels=5"
+    },
+    {
+      "id": "archive.lossless_vs_truth",
+      "title": "全部正常块编码无损且块序号切片与内嵌真值一致（故障块除外）",
+      "passed": true,
+      "detail": "核对 27 个块，故障块 ['STA03.BHZ.b0002', 'STA04.BHZ.b0001', 'STA05.BHZ.b0002']"
+    },
+    {
+      "id": "baseline.account_totals",
+      "title": "全量基准字节账目与清单载荷合计一致",
+      "passed": true,
+      "detail": "baseline blocks=27 compressed=130706 vs manifest 130706"
+    },
+    {
+      "id": "queries.all",
+      "title": "全部 11 个查询的偏移/片段/账目/分支核对通过",
+      "passed": true,
+      "detail": "11/11 查询通过"
+    },
+    {
+      "id": "scenarios.required_coverage",
+      "title": "跨块边界/块校验失败/相邻块重叠三类必查场景及修复/缺口分支均被核对",
+      "passed": true,
+      "detail": "scenario checks=['scenario.checksum_failure', 'scenario.corrupt_boundary_mix', 'scenario.corrupt_repair', 'scenario.corrupt_unrepaired', 'scenario.cross_boundary', 'scenario.gap_cross', 'scenario.missing_gap', 'scenario.overlap']"
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "q01_sta01_short_inside",
+      "scenario": "short_window",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q01_sta01_short_inside.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q01_sta01_short_inside.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q01_sta01_short_inside.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[1000,1600) vs grid [1000,1600)"
+        },
+        {
+          "id": "q01_sta01_short_inside.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA01.BHZ.b0000'] expected=['STA01.BHZ.b0000']"
+        },
+        {
+          "id": "q01_sta01_short_inside.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA01.BHZ.b0000:off=1000,n=600"
+        },
+        {
+          "id": "q01_sta01_short_inside.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=600，修复点=0，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q01_sta01_short_inside.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q01_sta01_short_inside.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q01_sta01_short_inside.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q01_sta01_short_inside.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=9726B, archive_base=130706B, save=120980B (92.5589%)"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 1,
+        "valid": 600,
+        "repaired": 0,
+        "gap": 0,
+        "credibility": "trusted"
+      }
+    },
+    {
+      "query_id": "q02_sta01_cross_boundary",
+      "scenario": "cross_block_boundary",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q02_sta01_cross_boundary.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q02_sta01_cross_boundary.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q02_sta01_cross_boundary.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[3800,4500) vs grid [3800,4500)"
+        },
+        {
+          "id": "q02_sta01_cross_boundary.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA01.BHZ.b0000', 'STA01.BHZ.b0001'] expected=['STA01.BHZ.b0000', 'STA01.BHZ.b0001']"
+        },
+        {
+          "id": "q02_sta01_cross_boundary.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA01.BHZ.b0000:off=3800,n=296；STA01.BHZ.b0001:off=0,n=404"
+        },
+        {
+          "id": "q02_sta01_cross_boundary.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=700，修复点=0，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q02_sta01_cross_boundary.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=2"
+        },
+        {
+          "id": "q02_sta01_cross_boundary.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q02_sta01_cross_boundary.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q02_sta01_cross_boundary.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=19452B, archive_base=130706B, save=111254B (85.1177%)"
+        },
+        {
+          "id": "scenario.cross_boundary",
+          "title": "跨块边界窗口偏移计算正确（4096 边界）",
+          "passed": true,
+          "detail": "hits=['STA01.BHZ.b0000', 'STA01.BHZ.b0001']; b0={'block_id': 'STA01.BHZ.b0000', 'block_index': 0, 'seq_start': 0, 'seq_end': 4096, 'offset_start': 3800, 'decode_count': 296, 'window_seq_start': 3800, 'window_seq_end': 4096}; b1={'block_id': 'STA01.BHZ.b0001', 'block_index': 1, 'seq_start': 4096, 'seq_end': 8192, 'offset_start': 0, 'decode_count': 404, 'window_seq_start': 4096, 'window_seq_end': 4500}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 2,
+        "valid": 700,
+        "repaired": 0,
+        "gap": 0,
+        "credibility": "trusted"
+      }
+    },
+    {
+      "query_id": "q03_sta01_boundary_aligned",
+      "scenario": "boundary_aligned",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q03_sta01_boundary_aligned.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[4096,5096) vs grid [4096,5096)"
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA01.BHZ.b0001'] expected=['STA01.BHZ.b0001']"
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA01.BHZ.b0001:off=0,n=1000"
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=1000，修复点=0，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q03_sta01_boundary_aligned.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=9726B, archive_base=130706B, save=120980B (92.5589%)"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 1,
+        "valid": 1000,
+        "repaired": 0,
+        "gap": 0,
+        "credibility": "trusted"
+      }
+    },
+    {
+      "query_id": "q04_sta01_multi_block",
+      "scenario": "multi_block",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q04_sta01_multi_block.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q04_sta01_multi_block.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q04_sta01_multi_block.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[3000,12000) vs grid [3000,12000)"
+        },
+        {
+          "id": "q04_sta01_multi_block.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA01.BHZ.b0000', 'STA01.BHZ.b0001', 'STA01.BHZ.b0002'] expected=['STA01.BHZ.b0000', 'STA01.BHZ.b0001', 'STA01.BHZ.b0002']"
+        },
+        {
+          "id": "q04_sta01_multi_block.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA01.BHZ.b0000:off=3000,n=1096；STA01.BHZ.b0001:off=0,n=4096；STA01.BHZ.b0002:off=0,n=3808"
+        },
+        {
+          "id": "q04_sta01_multi_block.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=9000，修复点=0，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q04_sta01_multi_block.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=3"
+        },
+        {
+          "id": "q04_sta01_multi_block.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q04_sta01_multi_block.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q04_sta01_multi_block.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=30716B, archive_base=130706B, save=99990B (76.4999%)"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 3,
+        "valid": 9000,
+        "repaired": 0,
+        "gap": 0,
+        "credibility": "trusted"
+      }
+    },
+    {
+      "query_id": "q05_sta02_overlap",
+      "scenario": "adjacent_overlap",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q05_sta02_overlap.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q05_sta02_overlap.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q05_sta02_overlap.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[1900,2100) vs grid [1900,2100)"
+        },
+        {
+          "id": "q05_sta02_overlap.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA02.BHZ.b0000', 'STA02.BHZ.b0001'] expected=['STA02.BHZ.b0000', 'STA02.BHZ.b0001']"
+        },
+        {
+          "id": "q05_sta02_overlap.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA02.BHZ.b0000:off=1900,n=100；STA02.BHZ.b0001:off=156,n=200"
+        },
+        {
+          "id": "q05_sta02_overlap.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=200，修复点=0，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q05_sta02_overlap.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=2"
+        },
+        {
+          "id": "q05_sta02_overlap.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q05_sta02_overlap.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q05_sta02_overlap.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=9496B, archive_base=130706B, save=121210B (92.7348%)"
+        },
+        {
+          "id": "scenario.overlap",
+          "title": "相邻块重叠按先写入块取舍并写明丢弃区间",
+          "passed": true,
+          "detail": "{\"detail\":\"序号区间 [1900,2000) 被 2 个相邻块覆盖；按归档写入顺序保留 STA02.BHZ.b0000 的采样，丢弃 STA02.BHZ.b0001 在该重叠区间的重复取值。\",\"discarded\":[{\"block_id\":\"STA02.BHZ.b0001\",\"decode_count\":100,\"offset_start\":156,\"seq_end\":2000,\"seq_start\":1900}],\"loser_block_ids\":[\"STA02.BHZ.b0001\"],\"rule\":\"first_writer_wins\",\"seq_end\":2000,\"seq_start\":1900,\"winner_block_id\":\"STA02.BHZ.b0000\"}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 2,
+        "valid": 200,
+        "repaired": 0,
+        "gap": 0,
+        "credibility": "trusted"
+      }
+    },
+    {
+      "query_id": "q06_sta03_corrupt_inner",
+      "scenario": "checksum_failure",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q06_sta03_corrupt_inner.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[3200,4200) vs grid [3200,4200)"
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA03.BHZ.b0002'] expected=['STA03.BHZ.b0002']"
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA03.BHZ.b0002:off=200,n=1000"
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=0，修复点=0，缺口点=1000，不一致=[]"
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q06_sta03_corrupt_inner.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=3748B, archive_base=130706B, save=126958B (97.1325%)"
+        },
+        {
+          "id": "scenario.checksum_failure",
+          "title": "块校验失败输出损坏标记/降级并保留缺口",
+          "passed": true,
+          "detail": "corrupt=['payload_corrupt']; gap={'seq_start': 3200, 'seq_end': 4200, 'block_id': 'STA03.BHZ.b0002', 'offset_start': 200, 'reason': '命中块载荷摘要校验失败，解码内容已隔离'}; credibility=degraded"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 1,
+        "valid": 0,
+        "repaired": 0,
+        "gap": 1000,
+        "credibility": "degraded"
+      }
+    },
+    {
+      "query_id": "q07_sta03_corrupt_edge",
+      "scenario": "checksum_failure_boundary",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q07_sta03_corrupt_edge.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[4300,4700) vs grid [4300,4700)"
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA03.BHZ.b0002', 'STA03.BHZ.b0003'] expected=['STA03.BHZ.b0002', 'STA03.BHZ.b0003']"
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA03.BHZ.b0002:off=1300,n=200；STA03.BHZ.b0003:off=0,n=200"
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=200，修复点=0，缺口点=200，不一致=[]"
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=2"
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q07_sta03_corrupt_edge.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=7496B, archive_base=130706B, save=123210B (94.265%)"
+        },
+        {
+          "id": "scenario.corrupt_boundary_mix",
+          "title": "损坏块尾部缺口与相邻正常块拼接",
+          "passed": true,
+          "detail": "{\"block_id\":\"STA03.BHZ.b0002\",\"offset_start\":1300,\"reason\":\"命中块载荷摘要校验失败，解码内容已隔离\",\"seq_end\":4500,\"seq_start\":4300}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 2,
+        "valid": 200,
+        "repaired": 0,
+        "gap": 200,
+        "credibility": "degraded"
+      }
+    },
+    {
+      "query_id": "q08_sta04_repair",
+      "scenario": "corrupt_with_neighbor_repair",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q08_sta04_repair.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q08_sta04_repair.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q08_sta04_repair.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[3300,3500) vs grid [3300,3500)"
+        },
+        {
+          "id": "q08_sta04_repair.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA04.BHZ.b0001', 'STA04.BHZ.b0002'] expected=['STA04.BHZ.b0001', 'STA04.BHZ.b0002']"
+        },
+        {
+          "id": "q08_sta04_repair.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA04.BHZ.b0001:off=1700,n=200；STA04.BHZ.b0002:off=100,n=200"
+        },
+        {
+          "id": "q08_sta04_repair.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=200，修复点=200，缺口点=0，不一致=[]"
+        },
+        {
+          "id": "q08_sta04_repair.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q08_sta04_repair.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q08_sta04_repair.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q08_sta04_repair.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=9496B, archive_base=130706B, save=121210B (92.7348%)"
+        },
+        {
+          "id": "scenario.corrupt_repair",
+          "title": "损坏块由重叠可信邻块补齐并标注来源",
+          "passed": true,
+          "detail": "{\"fault_block_id\":\"STA04.BHZ.b0001\",\"sample_count\":200,\"seq_end\":3500,\"seq_start\":3300,\"source_block_id\":\"STA04.BHZ.b0002\",\"source_offset_end\":300,\"source_offset_start\":100}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 2,
+        "valid": 200,
+        "repaired": 200,
+        "gap": 0,
+        "credibility": "repaired"
+      }
+    },
+    {
+      "query_id": "q09_sta04_unrepaired_core",
+      "scenario": "corrupt_no_coverage",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q09_sta04_unrepaired_core.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[2400,2800) vs grid [2400,2800)"
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA04.BHZ.b0001'] expected=['STA04.BHZ.b0001']"
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA04.BHZ.b0001:off=800,n=400"
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=0，修复点=0，缺口点=400，不一致=[]"
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q09_sta04_unrepaired_core.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=4748B, archive_base=130706B, save=125958B (96.3674%)"
+        },
+        {
+          "id": "scenario.corrupt_unrepaired",
+          "title": "损坏块无邻块覆盖时列入不可信区间",
+          "passed": true,
+          "detail": "{\"block_id\":\"STA04.BHZ.b0001\",\"offset_start\":800,\"reason\":\"命中块载荷摘要校验失败，解码内容已隔离\",\"seq_end\":2800,\"seq_start\":2400}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 1,
+        "valid": 0,
+        "repaired": 0,
+        "gap": 400,
+        "credibility": "degraded"
+      }
+    },
+    {
+      "query_id": "q10_sta05_missing_inner",
+      "scenario": "missing_block_gap",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q10_sta05_missing_inner.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q10_sta05_missing_inner.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q10_sta05_missing_inner.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[2200,2800) vs grid [2200,2800)"
+        },
+        {
+          "id": "q10_sta05_missing_inner.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA05.BHZ.b0002'] expected=['STA05.BHZ.b0002']"
+        },
+        {
+          "id": "q10_sta05_missing_inner.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA05.BHZ.b0002:off=200,n=600"
+        },
+        {
+          "id": "q10_sta05_missing_inner.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=0，修复点=0，缺口点=600，不一致=[]"
+        },
+        {
+          "id": "q10_sta05_missing_inner.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=1"
+        },
+        {
+          "id": "q10_sta05_missing_inner.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q10_sta05_missing_inner.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q10_sta05_missing_inner.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=0B, archive_base=130706B, save=130706B (100.0%)"
+        },
+        {
+          "id": "scenario.missing_gap",
+          "title": "块文件缺失保留缺口标记且不以零填补",
+          "passed": true,
+          "detail": "hit_status=missing_file; gap={'seq_start': 2200, 'seq_end': 2800, 'block_id': 'STA05.BHZ.b0002', 'offset_start': 200, 'reason': '命中块文件缺失（块缺口）'}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 1,
+        "valid": 0,
+        "repaired": 0,
+        "gap": 600,
+        "credibility": "degraded"
+      }
+    },
+    {
+      "query_id": "q11_sta05_gap_cross",
+      "scenario": "gap_with_valid_edges",
+      "passed": true,
+      "checks": [
+        {
+          "id": "q11_sta05_gap_cross.deterministic",
+          "title": "重复回取结果 JSON 与首次一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q11_sta05_gap_cross.npz",
+          "title": "片段 NPZ 与内存结果一致",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q11_sta05_gap_cross.conversion",
+          "title": "起止时刻精确换算到采样序号",
+          "passed": true,
+          "detail": "[1800,3200) vs grid [1800,3200)"
+        },
+        {
+          "id": "q11_sta05_gap_cross.hit_set",
+          "title": "二分定位命中块集合正确且窗口外块未解码",
+          "passed": true,
+          "detail": "got=['STA05.BHZ.b0001', 'STA05.BHZ.b0002', 'STA05.BHZ.b0003'] expected=['STA05.BHZ.b0001', 'STA05.BHZ.b0002', 'STA05.BHZ.b0003']"
+        },
+        {
+          "id": "q11_sta05_gap_cross.offsets",
+          "title": "块内起始偏移与采样条数正确",
+          "passed": true,
+          "detail": "STA05.BHZ.b0001:off=800,n=200；STA05.BHZ.b0002:off=0,n=1000；STA05.BHZ.b0003:off=0,n=200"
+        },
+        {
+          "id": "q11_sta05_gap_cross.truth_samples",
+          "title": "片段逐采样点与内嵌真值一致（缺口位置为空标记）",
+          "passed": true,
+          "detail": "有效精确点=400，修复点=0，缺口点=1000，不一致=[]"
+        },
+        {
+          "id": "q11_sta05_gap_cross.provenance",
+          "title": "来源区间连续覆盖且可回溯到基准块切片",
+          "passed": true,
+          "detail": "区间数=3"
+        },
+        {
+          "id": "q11_sta05_gap_cross.account_identity",
+          "title": "解码字节/块数账目恒等式成立",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "id": "q11_sta05_gap_cross.ledger_idempotent",
+          "title": "SQLite 账目持久化且重复执行账目一致",
+          "passed": true,
+          "detail": "signature={\"account\":{\"bas..."
+        },
+        {
+          "id": "q11_sta05_gap_cross.savings",
+          "title": "回取相对全量基准的解码量节省账目正确",
+          "passed": true,
+          "detail": "query=4996B, archive_base=130706B, save=125710B (96.1777%)"
+        },
+        {
+          "id": "scenario.gap_cross",
+          "title": "缺口两侧正常片段正确拼接",
+          "passed": true,
+          "detail": "{\"block_id\":\"STA05.BHZ.b0002\",\"offset_start\":0,\"reason\":\"命中块文件缺失（块缺口）\",\"seq_end\":3000,\"seq_start\":2000}"
+        }
+      ],
+      "summary": {
+        "hit_blocks": 3,
+        "valid": 400,
+        "repaired": 0,
+        "gap": 1000,
+        "credibility": "degraded"
+      }
+    }
+  ]
+}

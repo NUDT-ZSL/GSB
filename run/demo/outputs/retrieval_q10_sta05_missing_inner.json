@@ -1,0 +1,195 @@
+{
+  "schema": "gsb-retrieval-result/v1",
+  "query_id": "q10_sta05_missing_inner",
+  "scenario": "missing_block_gap",
+  "description": "命中块 b2 文件被移除，窗口完全落在缺口 [2000,3000)",
+  "tags": [
+    "missing_block",
+    "gap_marker"
+  ],
+  "request": {
+    "query_id": "q10_sta05_missing_inner",
+    "station": "STA05",
+    "channel": "BHZ",
+    "start_time": "2026-01-01T00:00:22+08:00",
+    "end_time": "2026-01-01T00:00:28+08:00",
+    "scenario": "missing_block_gap",
+    "description": "命中块 b2 文件被移除，窗口完全落在缺口 [2000,3000)",
+    "tags": [
+      "missing_block",
+      "gap_marker"
+    ]
+  },
+  "index_conversion": {
+    "record_start_time": "2026-01-01T00:00:00+08:00",
+    "sample_rate_hz": 100,
+    "idx_start": 2200,
+    "idx_end": 2800,
+    "sample_count": 600,
+    "conversion": "time -> Fraction exact sample index, half-open [start,end)"
+  },
+  "offset_table": [
+    {
+      "block_id": "STA05.BHZ.b0002",
+      "block_index": 2,
+      "seq_start": 2000,
+      "seq_end": 3000,
+      "offset_start": 200,
+      "decode_count": 600,
+      "window_seq_start": 2200,
+      "window_seq_end": 2800
+    }
+  ],
+  "hit_blocks": [
+    {
+      "hit_order": 0,
+      "block_id": "STA05.BHZ.b0002",
+      "station": "STA05",
+      "channel": "BHZ",
+      "block_index": 2,
+      "seq_start": 2000,
+      "seq_end": 3000,
+      "offset_start": 200,
+      "decode_count": 600,
+      "window_seq_start": 2200,
+      "window_seq_end": 2800,
+      "codec": "delta",
+      "width": 20,
+      "raw_bytes": 4000,
+      "payload_bytes": 0,
+      "archive_payload_bytes": 2498,
+      "candidate_bytes": {
+        "bitpack": 2625,
+        "delta": 2498
+      },
+      "used_for_repair": false,
+      "repair_slice_samples": 0,
+      "decode": {
+        "status": "missing_file",
+        "reasons": [
+          "块文件不存在: blocks/STA05__BHZ/b0002.blk"
+        ],
+        "payload_sha_expected": "7799a88759ca322220e616783daa4ec925e75b1130855e9711f8daaa1854050d",
+        "payload_sha_actual": null,
+        "content_sha_expected": "9a7a722015ef080230b8cce7c2d2710ee3b5257f80ec36343d855fde8a891a56",
+        "content_sha_actual": null,
+        "payload_bytes_read": 0
+      }
+    }
+  ],
+  "overlap_records": [],
+  "corruption_records": [
+    {
+      "block_id": "STA05.BHZ.b0002",
+      "station": "STA05",
+      "channel": "BHZ",
+      "block_index": 2,
+      "digest_status": "missing_file",
+      "reasons": [
+        "块文件不存在: blocks/STA05__BHZ/b0002.blk"
+      ],
+      "seq_start": 2200,
+      "seq_end": 2800,
+      "offset_start": 200,
+      "decode_count": 600,
+      "degradation": "该块解码值不予采用；窗口内对应序号改由可信邻块补齐，无覆盖时保留缺口标记并列入不可信区间。"
+    }
+  ],
+  "gap_records": [
+    {
+      "seq_start": 2200,
+      "seq_end": 2800,
+      "block_id": "STA05.BHZ.b0002",
+      "offset_start": 200,
+      "reason": "命中块文件缺失（块缺口）"
+    }
+  ],
+  "repair_records": [],
+  "adjudications": [
+    {
+      "kind": "gap",
+      "seq_start": 2200,
+      "seq_end": 2800,
+      "fault_block_id": "STA05.BHZ.b0002",
+      "rule": "retain_gap_marker",
+      "detail": "[2200,2800) 保留缺口标记，不以零值填补：命中块文件缺失（块缺口）"
+    },
+    {
+      "kind": "corruption",
+      "seq_start": 2200,
+      "seq_end": 2800,
+      "fault_block_id": "STA05.BHZ.b0002",
+      "rule": "digest_verification",
+      "detail": "STA05.BHZ.b0002 状态 missing_file：块文件不存在: blocks/STA05__BHZ/b0002.blk"
+    }
+  ],
+  "provenance_intervals": [
+    {
+      "interval_order": 0,
+      "seq_start": 2200,
+      "seq_end": 2800,
+      "kind": "gap",
+      "source_block_id": "STA05.BHZ.b0002",
+      "source_offset_start": 200,
+      "source_offset_end": 800,
+      "valid": false,
+      "note": "命中块文件缺失（块缺口）"
+    }
+  ],
+  "fragment": {
+    "sample_count": 600,
+    "valid_count": 0,
+    "direct_count": 0,
+    "repaired_count": 0,
+    "gap_count": 600,
+    "sha256": "b9c4c95c9ea422d41bcdb1f75bdb330e694a0d3c973a385ee6981c7e399890f3",
+    "npz": "outputs/fragments/q10_sta05_missing_inner.npz",
+    "gap_encoding": "NPZ valid=0 的位置为缺口标记，values 占位为 0，绝不用零值充当真实采样"
+  },
+  "credibility": {
+    "status": "degraded",
+    "statement": "片段共 600 个采样：0 个直接可信、0 个由可信相邻块补齐、600 个为无覆盖缺口标记；存在不可信区间，逐采样比对时缺口位置必须为空标记而非零值。",
+    "untrusted_intervals": [
+      {
+        "seq_start": 2200,
+        "seq_end": 2800,
+        "start_time": "2026-01-01T00:00:22+08:00",
+        "end_time": "2026-01-01T00:00:28+08:00",
+        "block_id": "STA05.BHZ.b0002",
+        "reason": "命中块文件缺失（块缺口）"
+      }
+    ],
+    "repaired_intervals": []
+  },
+  "account": {
+    "hit_blocks": 1,
+    "blocks_read": 0,
+    "blocks_missing": 1,
+    "hit_compressed_bytes": 0,
+    "hit_raw_bytes": 4000,
+    "planned_slice_raw_bytes": 2400,
+    "window_raw_bytes": 2400,
+    "repair_assist_blocks": 0,
+    "repair_assist_compressed_bytes": 0,
+    "repair_extra_blocks": 0,
+    "repair_extra_compressed_bytes": 0,
+    "repair_extra_block_ids": [],
+    "total_decoded_compressed_bytes": 0,
+    "total_decoded_raw_bytes": 4000,
+    "query_block_compression_ratio": 0.0,
+    "note": "compressed_bytes 为块载荷实际读取字节（回取解码输入）；raw_bytes 为整块解码输出字节；planned_slice_raw_bytes 为偏移表窗口切片的逻辑字节；故障补齐复用命中块计入 repair_assist，计划外额外解码块计入 repair_extra。"
+  },
+  "baseline_comparison": {
+    "baseline_archive_blocks": 27,
+    "baseline_archive_compressed_bytes": 130706,
+    "baseline_archive_raw_bytes": 212320,
+    "baseline_channel_blocks": 4,
+    "baseline_channel_compressed_bytes": 9992,
+    "baseline_channel_raw_bytes": 16000,
+    "savings_vs_archive_bytes": 130706,
+    "savings_vs_archive_pct": 100.0,
+    "savings_vs_channel_bytes": 9992,
+    "savings_vs_channel_pct": 100.0,
+    "interpretation": "全量顺序解码读取归档全部块；本次回取只读取二分命中块（损坏/缺口补齐复用的邻块已在命中集合内并单独标注），解码量节省 = 基准总载荷字节 - 本次解码载荷字节。"
+  }
+}

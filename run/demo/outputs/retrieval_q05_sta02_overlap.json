@@ -1,0 +1,231 @@
+{
+  "schema": "gsb-retrieval-result/v1",
+  "query_id": "q05_sta02_overlap",
+  "scenario": "adjacent_overlap",
+  "description": "相邻块重叠区 [1744,2000)：窗口含重叠 [1900,2000)，先写入的 b0 取舍",
+  "tags": [
+    "required",
+    "adjacent_overlap",
+    "first_writer_wins"
+  ],
+  "request": {
+    "query_id": "q05_sta02_overlap",
+    "station": "STA02",
+    "channel": "BHZ",
+    "start_time": "2026-01-01T00:00:19+08:00",
+    "end_time": "2026-01-01T00:00:21+08:00",
+    "scenario": "adjacent_overlap",
+    "description": "相邻块重叠区 [1744,2000)：窗口含重叠 [1900,2000)，先写入的 b0 取舍",
+    "tags": [
+      "required",
+      "adjacent_overlap",
+      "first_writer_wins"
+    ]
+  },
+  "index_conversion": {
+    "record_start_time": "2026-01-01T00:00:00+08:00",
+    "sample_rate_hz": 100,
+    "idx_start": 1900,
+    "idx_end": 2100,
+    "sample_count": 200,
+    "conversion": "time -> Fraction exact sample index, half-open [start,end)"
+  },
+  "offset_table": [
+    {
+      "block_id": "STA02.BHZ.b0000",
+      "block_index": 0,
+      "seq_start": 0,
+      "seq_end": 2000,
+      "offset_start": 1900,
+      "decode_count": 100,
+      "window_seq_start": 1900,
+      "window_seq_end": 2000
+    },
+    {
+      "block_id": "STA02.BHZ.b0001",
+      "block_index": 1,
+      "seq_start": 1744,
+      "seq_end": 3744,
+      "offset_start": 156,
+      "decode_count": 200,
+      "window_seq_start": 1900,
+      "window_seq_end": 2100
+    }
+  ],
+  "hit_blocks": [
+    {
+      "hit_order": 0,
+      "block_id": "STA02.BHZ.b0000",
+      "station": "STA02",
+      "channel": "BHZ",
+      "block_index": 0,
+      "seq_start": 0,
+      "seq_end": 2000,
+      "offset_start": 1900,
+      "decode_count": 100,
+      "window_seq_start": 1900,
+      "window_seq_end": 2000,
+      "codec": "delta",
+      "width": 19,
+      "raw_bytes": 8000,
+      "payload_bytes": 4748,
+      "archive_payload_bytes": 4748,
+      "candidate_bytes": {
+        "bitpack": 5250,
+        "delta": 4748
+      },
+      "used_for_repair": false,
+      "repair_slice_samples": 0,
+      "decode": {
+        "status": "ok",
+        "reasons": [],
+        "payload_sha_expected": "31d8b06c21679907b7eeea1cacadd37f48c92ed5906790cad07a3334c7df39c8",
+        "payload_sha_actual": "31d8b06c21679907b7eeea1cacadd37f48c92ed5906790cad07a3334c7df39c8",
+        "content_sha_expected": "7d1404273153c600a57a75de5b9877ac89705e5b3fe2b0673f957f8233b34bbc",
+        "content_sha_actual": "7d1404273153c600a57a75de5b9877ac89705e5b3fe2b0673f957f8233b34bbc",
+        "payload_bytes_read": 4748
+      }
+    },
+    {
+      "hit_order": 1,
+      "block_id": "STA02.BHZ.b0001",
+      "station": "STA02",
+      "channel": "BHZ",
+      "block_index": 1,
+      "seq_start": 1744,
+      "seq_end": 3744,
+      "offset_start": 156,
+      "decode_count": 200,
+      "window_seq_start": 1900,
+      "window_seq_end": 2100,
+      "codec": "delta",
+      "width": 19,
+      "raw_bytes": 8000,
+      "payload_bytes": 4748,
+      "archive_payload_bytes": 4748,
+      "candidate_bytes": {
+        "bitpack": 5250,
+        "delta": 4748
+      },
+      "used_for_repair": false,
+      "repair_slice_samples": 0,
+      "decode": {
+        "status": "ok",
+        "reasons": [],
+        "payload_sha_expected": "66c7c370f5673b8a2903dfccbbd9e361c2e2896dc6c9325f04a6a0f8166cc36c",
+        "payload_sha_actual": "66c7c370f5673b8a2903dfccbbd9e361c2e2896dc6c9325f04a6a0f8166cc36c",
+        "content_sha_expected": "e4e2dabcedbe8aee5ea39dfde684b1c586a2577d551b8704b4765a187bfa2e15",
+        "content_sha_actual": "e4e2dabcedbe8aee5ea39dfde684b1c586a2577d551b8704b4765a187bfa2e15",
+        "payload_bytes_read": 4748
+      }
+    }
+  ],
+  "overlap_records": [
+    {
+      "seq_start": 1900,
+      "seq_end": 2000,
+      "winner_block_id": "STA02.BHZ.b0000",
+      "loser_block_ids": [
+        "STA02.BHZ.b0001"
+      ],
+      "discarded": [
+        {
+          "block_id": "STA02.BHZ.b0001",
+          "offset_start": 156,
+          "decode_count": 100,
+          "seq_start": 1900,
+          "seq_end": 2000
+        }
+      ],
+      "rule": "first_writer_wins",
+      "detail": "序号区间 [1900,2000) 被 2 个相邻块覆盖；按归档写入顺序保留 STA02.BHZ.b0000 的采样，丢弃 STA02.BHZ.b0001 在该重叠区间的重复取值。"
+    }
+  ],
+  "corruption_records": [],
+  "gap_records": [],
+  "repair_records": [],
+  "adjudications": [
+    {
+      "kind": "overlap",
+      "seq_start": 1900,
+      "seq_end": 2000,
+      "winner_block_id": "STA02.BHZ.b0000",
+      "loser_block_ids": [
+        "STA02.BHZ.b0001"
+      ],
+      "rule": "first_writer_wins",
+      "detail": "序号区间 [1900,2000) 被 2 个相邻块覆盖；按归档写入顺序保留 STA02.BHZ.b0000 的采样，丢弃 STA02.BHZ.b0001 在该重叠区间的重复取值。"
+    }
+  ],
+  "provenance_intervals": [
+    {
+      "interval_order": 0,
+      "seq_start": 1900,
+      "seq_end": 2000,
+      "kind": "value",
+      "source_block_id": "STA02.BHZ.b0000",
+      "source_offset_start": 1900,
+      "source_offset_end": 2000,
+      "valid": true,
+      "note": "可信块直接解码并按先写入规则拼接"
+    },
+    {
+      "interval_order": 1,
+      "seq_start": 2000,
+      "seq_end": 2100,
+      "kind": "value",
+      "source_block_id": "STA02.BHZ.b0001",
+      "source_offset_start": 256,
+      "source_offset_end": 356,
+      "valid": true,
+      "note": "可信块直接解码并按先写入规则拼接"
+    }
+  ],
+  "fragment": {
+    "sample_count": 200,
+    "valid_count": 200,
+    "direct_count": 200,
+    "repaired_count": 0,
+    "gap_count": 0,
+    "sha256": "c8e363cad85c6abe60ea851620c17c1a8a50e04b09f578a64daeb28dae9cf010",
+    "npz": "outputs/fragments/q05_sta02_overlap.npz",
+    "gap_encoding": "NPZ valid=0 的位置为缺口标记，values 占位为 0，绝不用零值充当真实采样"
+  },
+  "credibility": {
+    "status": "trusted",
+    "statement": "片段全部 200 个采样均来自摘要核验通过的命中块，按先写入规则拼接，可信度完整。",
+    "untrusted_intervals": [],
+    "repaired_intervals": []
+  },
+  "account": {
+    "hit_blocks": 2,
+    "blocks_read": 2,
+    "blocks_missing": 0,
+    "hit_compressed_bytes": 9496,
+    "hit_raw_bytes": 16000,
+    "planned_slice_raw_bytes": 1200,
+    "window_raw_bytes": 800,
+    "repair_assist_blocks": 0,
+    "repair_assist_compressed_bytes": 0,
+    "repair_extra_blocks": 0,
+    "repair_extra_compressed_bytes": 0,
+    "repair_extra_block_ids": [],
+    "total_decoded_compressed_bytes": 9496,
+    "total_decoded_raw_bytes": 16000,
+    "query_block_compression_ratio": 1.68492,
+    "note": "compressed_bytes 为块载荷实际读取字节（回取解码输入）；raw_bytes 为整块解码输出字节；planned_slice_raw_bytes 为偏移表窗口切片的逻辑字节；故障补齐复用命中块计入 repair_assist，计划外额外解码块计入 repair_extra。"
+  },
+  "baseline_comparison": {
+    "baseline_archive_blocks": 27,
+    "baseline_archive_compressed_bytes": 130706,
+    "baseline_archive_raw_bytes": 212320,
+    "baseline_channel_blocks": 6,
+    "baseline_channel_compressed_bytes": 24368,
+    "baseline_channel_raw_bytes": 41120,
+    "savings_vs_archive_bytes": 121210,
+    "savings_vs_archive_pct": 92.7348,
+    "savings_vs_channel_bytes": 14872,
+    "savings_vs_channel_pct": 61.0309,
+    "interpretation": "全量顺序解码读取归档全部块；本次回取只读取二分命中块（损坏/缺口补齐复用的邻块已在命中集合内并单独标注），解码量节省 = 基准总载荷字节 - 本次解码载荷字节。"
+  }
+}

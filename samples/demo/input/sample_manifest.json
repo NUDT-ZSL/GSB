@@ -1,0 +1,96 @@
+{
+  "schema": "gsb-sample-manifest/v1",
+  "seed": 20261207,
+  "start_time": "2026-01-01T00:00:00+08:00",
+  "sample_rate_hz": 100,
+  "sample_dir": "/home/liang/feedback/uid42a8691e-default-1066/samples/demo",
+  "files": {
+    "waveforms.npz": {
+      "sha256": "ed9156cee41b5f0b9fc242708559154f5bc84a31555d1711490bf393a71c9147",
+      "bytes": 197282,
+      "arrays": {
+        "STA01__BHZ": {
+          "samples": 18000,
+          "raw_sha256": "295eceee238a3edb3d2f7298eb265c5a0366d1c70307ea71b93df1c2594c4f91"
+        },
+        "STA02__BHZ": {
+          "samples": 9000,
+          "raw_sha256": "572d52a52d27475fc9f0a7d6096ec83d20642fefc6d6790e0ff324eb62cf79f0"
+        },
+        "STA03__BHZ": {
+          "samples": 6000,
+          "raw_sha256": "8ce1d424aecc33dfa757bb04ce6c996e856b73125c37e52695de17fa567e628a"
+        },
+        "STA04__BHZ": {
+          "samples": 12000,
+          "raw_sha256": "1923a2a212ff697fb3519a9f8a86b1edac2edbd3a386223ae40b14a17a33c758"
+        },
+        "STA05__BHZ": {
+          "samples": 4000,
+          "raw_sha256": "7f5c0feb8c28e625fdff1ed8ccea852e36ef1877f26d08449754f7cc45283798"
+        }
+      }
+    },
+    "waveform_records.json": {
+      "records": 11
+    },
+    "block_config.json": {
+      "channels": 5
+    },
+    "queries.json": {
+      "queries": 11
+    },
+    "injections.json": {
+      "corrupt_payload": 2,
+      "remove_block_file": 1
+    }
+  },
+  "datasets": [
+    {
+      "station": "STA01",
+      "channel": "BHZ",
+      "array_key": "STA01__BHZ",
+      "n_samples": 18000,
+      "block_frames": 4096,
+      "overlap_frames": 0,
+      "label": "正常连续记录，含跨块边界查询与真实阶跃/尖峰特征"
+    },
+    {
+      "station": "STA02",
+      "channel": "BHZ",
+      "array_key": "STA02__BHZ",
+      "n_samples": 9000,
+      "block_frames": 2000,
+      "overlap_frames": 256,
+      "label": "相邻块重叠 256 帧（重叠注入样本）"
+    },
+    {
+      "station": "STA03",
+      "channel": "BHZ",
+      "array_key": "STA03__BHZ",
+      "n_samples": 6000,
+      "block_frames": 1500,
+      "overlap_frames": 0,
+      "label": "第 2 块载荷注入损坏（块校验失败，无相邻覆盖）"
+    },
+    {
+      "station": "STA04",
+      "channel": "BHZ",
+      "array_key": "STA04__BHZ",
+      "n_samples": 12000,
+      "block_frames": 2000,
+      "overlap_frames": 400,
+      "label": "重叠布局且第 1 块损坏，重叠邻块可补齐"
+    },
+    {
+      "station": "STA05",
+      "channel": "BHZ",
+      "array_key": "STA05__BHZ",
+      "n_samples": 4000,
+      "block_frames": 1000,
+      "overlap_frames": 0,
+      "label": "第 2 块文件被移除（缺口标记样本）"
+    }
+  ],
+  "note": "waveforms.npz 内嵌的 int32 原始波形即逐采样真值；queries 中 idx_*_ground_truth 仅用于生成自检，回取程序只允许使用起止时刻。"
+}
