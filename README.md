@@ -18,3 +18,21 @@ SQLite 使用 Python 标准库 sqlite3 连接本地数据库文件，复核接�
 
 验收：
 以样本内嵌页码真值核对阅读顺序链与冲突页标记，用独立形状匹配比对各缺损匹配对与置信度分档，并重跑同批样本确认顺序链与证据写入结果一致。
+
+## 工具使用
+
+```bash
+# 生成确定性样本并运行流水线（结论写入 SQLite）
+python3 run_pipeline.py --generate --samples samples --db restore.db
+
+# 仅重跑流水线（同版本幂等重写，旧版本自动驳回）
+python3 run_pipeline.py --samples samples --db restore.db
+
+# 启动复核接口与页面
+python3 -m guji_restore.server --db restore.db --port 8000
+
+# 验收（25 项检查）
+python3 acceptance.py
+```
+
+模块划分：`guji_restore/sample_gen.py`（确定性样本构造）、`measure.py`（页边/折痕/版心/缺损轮廓测量）、`orientation.py`（装订朝向推断与证据裁决）、`ordering.py`（候选阅读顺序链）、`conflicts.py`（冲突校验）、`defects.py`（跨页缺损匹配与置信度分档）、`storage.py`（SQLite 证据与批次版本管理）、`server.py`（http.server 复核接口）。
