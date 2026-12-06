@@ -1,0 +1,137 @@
+{
+  "segment_id": "seg_marker_bad",
+  "verdict": "OK",
+  "actions": [],
+  "marker_evidence": {
+    "requires_action": false,
+    "action": null,
+    "metrics": {
+      "residual_rms_m": 7.624777308686718e-07,
+      "residual_p95_m": 1.1063796112404042e-06,
+      "residual_max_m": 1.743237663367554e-05,
+      "jitter_frame_count": 0,
+      "jitter_frames": [],
+      "missing_marker_samples": 0,
+      "ik_angle_mean_deg": 0.00025821880576311893,
+      "ik_angle_p95_deg": 0.0005304672337472604,
+      "ik_angle_max_deg": 0.00179950736460458,
+      "ik_within_tolerance_ratio": 1.0,
+      "limit_violation_count": 0,
+      "interp_recon_missing_rmse_m": 0.0,
+      "interp_recon_missing_max_m": 0.0
+    },
+    "rules": [
+      {
+        "rule": "marker_residual_p95",
+        "actual": 1e-06,
+        "threshold": 0.015,
+        "unit": "m",
+        "fired": false,
+        "detail": "95th percentile raw-vs-smoothed marker residual"
+      },
+      {
+        "rule": "marker_residual_max",
+        "actual": 1.7e-05,
+        "threshold": 0.03,
+        "unit": "m",
+        "fired": false,
+        "detail": "largest single-marker residual (outlier spikes)"
+      },
+      {
+        "rule": "ik_angle_p95",
+        "actual": 0.00053,
+        "threshold": 6.0,
+        "unit": "deg",
+        "fired": false,
+        "detail": "95th percentile IK-vs-truth joint angle geodesic error"
+      },
+      {
+        "rule": "ik_angle_max",
+        "actual": 0.0018,
+        "threshold": 10.0,
+        "unit": "deg",
+        "fired": false,
+        "detail": "maximum IK-vs-truth joint angle error"
+      },
+      {
+        "rule": "jitter_frames",
+        "actual": 0.0,
+        "threshold": 5.0,
+        "unit": "frames",
+        "fired": false,
+        "detail": "frames whose high-frequency residual exceeds the jitter threshold"
+      }
+    ],
+    "affected_frames": {
+      "jitter_frames": [],
+      "ik_out_of_tolerance_frames": [],
+      "occlusion_runs_hint": []
+    },
+    "interpretation": "Marker-side evidence is within thresholds: the recovered angles agree with truth and residuals are consistent with measurement noise."
+  },
+  "weight_evidence": {
+    "requires_action": false,
+    "action": null,
+    "attribution_basis": "defects detected on analytic/truth-angle skinning with the delivered weights (marker/IK errors cannot explain these)",
+    "metrics": {
+      "stretch_record_count": 0,
+      "stretch_unique_edge_count": 0,
+      "stretch_frame_count": 0,
+      "stretch_frames": [],
+      "stretch_edge_ids": [],
+      "max_stretch_ratio": 0.0,
+      "penetration_record_count": 0,
+      "penetration_unique_vertex_count": 0,
+      "penetration_frame_count": 0,
+      "penetration_frames": [],
+      "penetration_vertex_ids": [],
+      "max_penetration_depth_m": 0.0,
+      "observed_ik_pass": {
+        "stretch_record_count": 0,
+        "stretch_unique_edge_count": 0,
+        "max_stretch_ratio": 0.0,
+        "penetration_record_count": 0,
+        "penetration_unique_vertex_count": 0,
+        "max_penetration_depth_m": 0.0
+      }
+    },
+    "rules": [
+      {
+        "rule": "stretch_records",
+        "actual": 0,
+        "threshold": 100,
+        "unit": "edge-frame records",
+        "fired": false,
+        "detail": "Over-limit edge stretch events across frames"
+      },
+      {
+        "rule": "stretch_ratio_extreme",
+        "actual": 0.0,
+        "threshold": 4.0,
+        "unit": "ratio",
+        "fired": false,
+        "detail": "Maximum edge length / rest length (spike signature)"
+      },
+      {
+        "rule": "penetration_records",
+        "actual": 0,
+        "threshold": 100,
+        "unit": "vertex-face records",
+        "fired": false,
+        "detail": "Vertices crossing non-incident oriented faces"
+      },
+      {
+        "rule": "penetration_vertices",
+        "actual": 0,
+        "threshold": 8,
+        "unit": "vertices",
+        "fired": false,
+        "detail": "Distinct penetrated vertices"
+      }
+    ],
+    "top_stretch_edges": [],
+    "top_penetration_vertices": [],
+    "interpretation": "Weight-side evidence is within thresholds: the skinned mesh has no over-limit stretch or oriented penetration."
+  },
+  "separation_note": "Only one causal stream crossed its thresholds."
+}
