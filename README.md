@@ -16,3 +16,28 @@
 
 验收：
 用生成器内嵌公制真值核对尺度因子与关键点间距误差，留出点独立复核可判定结果是否可用于修复决策。
+
+## 内核使用说明（本机离线，仅依赖 NumPy）
+
+```bash
+# 1. 生成固定种子巡检数据集（照片/内参/位姿/参考间距/基线几何/内嵌真值）
+python main.py generate --seed 20261207 --out data
+
+# 2. 运行巡检内核：相对深度 -> 最小二乘尺度 -> 公制测量 -> 区域分析 -> 留出复核 -> 持久化
+python main.py run --data data --batch batch_001 --store store
+
+# 3. 验收：对照生成器内嵌公制真值核对尺度因子、关键点间距、区域清单与留出复核
+python main.py verify --data data --batch batch_001 --store store
+
+# 4. 可复现性：固定种子重跑一致性、参考点乱序不变性、离群参考点杠杆标记复现
+python main.py repro --data data --batch batch_001
+
+# 5. 历史回查：按作品 / 批次 / 关键点查询尺度依据与测量记录
+python main.py query --store store --artwork relief_01 --batch batch_001 --keypoint A2
+```
+
+- 业务码：`E_INPUT` 输入缺失/不一致拒收；`E_DEPTH` 负深度或反投影越界关键点拒收；
+  `W_COND` 尺度求解数值条件告警；`E_HOLDOUT` 留出复核超阈（结果不可用于修复决策）；
+  `E_VERSION` 持久化记录版本不兼容拒绝读取。
+- 记录格式以 `format_version` 区分（当前为 1），存储于 `store/<作品>/<批次>/` 下，
+  包含尺度因子与杠杆诊断、公制测量表、变化区域清单、复核结论及相对深度/残差/低纹理数组。
