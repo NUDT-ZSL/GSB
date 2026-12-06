@@ -17,3 +17,21 @@
 
 验收：
 以生成器内嵌的动作类别与档位真值核对各核准确率及选定核，并确认逐样本近邻相似度可由样本矩阵独立重算一致。
+
+---
+
+## 本仓库实现与运行指引
+
+上述任务已完整实现为可复现的 Python 流水线，详细说明见 [`USAGE.md`](USAGE.md)。
+
+```bash
+python3 -m pip install -r requirements.txt   # 仅需 numpy、scikit-learn；sqlite3 为标准库
+python3 run_analysis.py                      # 固定种子生成主数据 + 线性/非线性对照，写 SQLite 与报告
+python3 verify_acceptance.py                  # 独立验收：110 项检查（真值/变换重建/相似度重算/选核）
+python3 query_db.py batches                   # 按批次查询回看
+```
+
+- 固定种子与全部可调参数在 `config.json`（种子 `20261207`）；支持 `--set key=value` 覆盖样本数、特征维数、类别比例等，改配置重跑会生成新批次，不覆盖历史。
+- 结果数据库：`results/biomech_kernels.db`（批次/划分/准确率/选核/逐样本近邻证据/误判清单/重放检查共 10 张表）。
+- 面向教练的结论文本：`results/reports/kernel_comparison_report.md` 与 `results/reports/<batch_id>_report.md`；CSV 明细在 `results/reports/csv/`；验收日志在 `results/reports/acceptance_check.txt`。
+- 固定种子下的结论：主数据选定 RBF（档位准确率 96.94%，线性/多项式 84.44%）；线性可分构造集按平局规则选定线性核（100%），强非线性同心环集选定 RBF（97.08% vs 线性 55.83%），选核随数据结构改变。
