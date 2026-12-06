@@ -1,0 +1,181 @@
+{
+  "format": "alab-verify-report-v1",
+  "ok": true,
+  "n_checks": 12,
+  "n_passed": 12,
+  "checks": [
+    {
+      "id": "C0_env",
+      "name": "Python 3.10+ 与 NumPy 环境",
+      "ok": true,
+      "detail": "python=3.10.22 numpy=2.2.6",
+      "metrics": {
+        "python": "3.10.22",
+        "numpy": "2.2.6",
+        "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43"
+      }
+    },
+    {
+      "id": "C1_validation",
+      "name": "语料格式/长度/对齐与非法标注拒绝",
+      "ok": true,
+      "detail": "8 个刺激段全部对齐；6 个非法标注用例均给出原因并拒绝/隔离",
+      "metrics": {
+        "n_main": 8,
+        "n_fixture_cases": 6,
+        "n_rejected_reasons": 6
+      }
+    },
+    {
+      "id": "C2_tone_masking",
+      "name": "纯音掩蔽阈值解析偏差与静音/噪声复杂度区分",
+      "ok": true,
+      "detail": "纯音曲线最大偏差 0.000 dB（容差 2.0）；静音 CI=0.00e+00/PE=0.00e+00，噪声 CI=71.7/PE=6026",
+      "metrics": {
+        "max_curve_err_db": 0.0005,
+        "masker_band_err_db": 0.0001,
+        "artifact_recompute_err": 0.0,
+        "silence_complexity": 0.0,
+        "silence_pe_bits": 0.0,
+        "noise_complexity": 71.745,
+        "noise_pe_bits": 6026.5,
+        "tone_band": 8
+      }
+    },
+    {
+      "id": "C3_budget_accounts",
+      "name": "预算约束与分配账目独立复算",
+      "ok": true,
+      "detail": "总分配 819778<=预算 820000（99.973%）；独立贪心选步与 PCM 码率复算全部一致；λ greedy=9.023e-05 ≈ bisect=9.023e-05",
+      "metrics": {
+        "budget": 820000,
+        "total_allocated": 819778,
+        "usage_ratio": 0.99972927,
+        "independent_greedy_total": 819778,
+        "independent_status": "ok",
+        "q_mismatches": 0,
+        "rate_mismatches": 0,
+        "lambda_greedy": 9.0231188e-05,
+        "lambda_bisection": 9.023118825268739e-05,
+        "lambda_consistent": true
+      }
+    },
+    {
+      "id": "C4_quality",
+      "name": "码流解码与感知质量独立复算、下限判定",
+      "ok": true,
+      "detail": "8 条码流全部可解码且长度一致；评分独立复算最大偏差 3.23e-07；不达标清单=空",
+      "metrics": {
+        "decoded_segments": 8,
+        "max_score_recompute_diff": 3.2320986120826234e-07,
+        "below_floor": []
+      }
+    },
+    {
+      "id": "C5_sensitive",
+      "name": "敏感区间平滑量化对比与再分配建议",
+      "ok": true,
+      "detail": "8 段平滑后评分均不低于处理前（平均 ΔQ=+0.0085）；建议总码率 814180<=预算 820000，逐段依据齐全",
+      "metrics": {
+        "mean_smooth_score_delta": 0.008511,
+        "min_smooth_score_delta": 0.001299,
+        "recommended_total": 814180,
+        "budget": 820000,
+        "n_segments": 8
+      }
+    },
+    {
+      "id": "C6_incremental",
+      "name": "标注/标签修改依赖闭包增量与全量逐段一致",
+      "ok": true,
+      "detail": "E1-E4 增量与全量逐段逐字段一致，首个不一致为 null；E1 的 7 个未受影响段账目与此前完全相同",
+      "metrics": {
+        "overall_all_match": true,
+        "persisted_all_match": true,
+        "first_mismatch": null,
+        "e1_unaffected": 7,
+        "compared_segments": 8
+      }
+    },
+    {
+      "id": "C7_query",
+      "name": "诊断视图筛选与账目一致、条件压力可定位",
+      "ok": true,
+      "detail": "视图/CSV/筛选与账目完全一致；预算占用最高条件=background_noise，压力指数定位=background_noise",
+      "metrics": {
+        "n_rows": 8,
+        "budget_pressure_condition": "background_noise",
+        "top_bits_condition": "background_noise",
+        "condition_bits": {
+          "quiet_baseline": 152715,
+          "background_noise": 239699,
+          "reverb_tail": 195944,
+          "burst_masking": 225822
+        },
+        "quality_risk_condition": "reverb_tail"
+      }
+    },
+    {
+      "id": "C8_event_paths",
+      "name": "预算/标注事件处理路径、确定性顺序与复用统计",
+      "ok": true,
+      "detail": "四类事件路径齐全；交叠按 标注→预算 确定性处理；预算事件复用 8+ 段 PE",
+      "metrics": {
+        "steps": [
+          "E1_annotation_change",
+          "E2_label_change",
+          "E3_budget_change",
+          "E4_overlap_batch"
+        ],
+        "e3_psycho_reused": 11,
+        "e4_order": [
+          "annotation_change",
+          "budget_change"
+        ],
+        "reuse_totals": {
+          "psycho_reused": 22,
+          "psycho_recomputed": 2,
+          "coeffs_reused": 16,
+          "coeffs_recomputed": 0
+        }
+      }
+    },
+    {
+      "id": "C9_mdct_pr",
+      "name": "整数 MDCT 无量化往返重建精度",
+      "ok": true,
+      "detail": "整数系数往返最大绝对误差 1.0 样本（仅整数化舍入）",
+      "metrics": {
+        "max_abs_err": 1.0
+      }
+    },
+    {
+      "id": "C10_attribution_rules",
+      "name": "三类失败归因规则确定性",
+      "ok": true,
+      "detail": "budget/sensitive/mask 三类归因均按规则命中",
+      "metrics": {
+        "budget_case": "budget_insufficient",
+        "sensitive_case": "sensitive_uncovered",
+        "mask_case": "mask_misestimation"
+      }
+    },
+    {
+      "id": "C11_stress_diagnostic",
+      "name": "紧预算下不达标段归因与敏感平滑修复弧",
+      "ok": true,
+      "detail": "压力预算 650000 下不达标段 ['seg_05_reverb_a'] 均有合法归因；敏感平滑修复 ['seg_05_reverb_a']",
+      "metrics": {
+        "stress_budget": 650000,
+        "allocator_status": "cap_violated",
+        "below_floor": [
+          "seg_05_reverb_a"
+        ],
+        "recovered_by_smooth": [
+          "seg_05_reverb_a"
+        ],
+        "evidence_ok": true
+      }
+    }
+  ]
+}
