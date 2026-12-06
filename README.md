@@ -16,3 +16,31 @@
 
 验收：
 以合成样本真值核对峰位偏差、峰高与相邻峰分离度，用单峰、双峰紧邻与纯本底噪声样本检验峰定位与分离收益判定，固定种子重跑逐项一致。
+
+---
+
+## 实现与运行（本机离线工具）
+
+上述需求已实现为 `dairy_lab` Python 包（NumPy + SciPy + 标准库 sqlite3，无外部网络依赖）。
+完整使用说明见 [`USAGE.md`](USAGE.md)。
+
+```bash
+# 一键：生成固定种子样本 → 运行四个批次 → 34 项验收自检 → SQLite 回看
+bash scripts/run_demo.sh
+
+# 或分步
+export PYTHONPATH=src
+python3 -m dairy_lab.cli generate-all --data-root data/batches
+python3 -m dairy_lab.cli run-all --data-root data/batches -v
+python3 -m dairy_lab.cli verify          # 真值核对/错误码/字节一致性/SQLite/JS
+python3 -m dairy_lab.cli query -b DEMO-BATCH-01
+```
+
+- 批次配置：`configs/samples/*.json`；判定阈值与配置版本：`configs/pipeline.json`
+- 每批次产物：`output/batches/<批次号>/`（`features.csv`、`separation_mask.npz/.csv`、
+  `events.csv`、`peaks.csv`、`peaks_pre.csv`、`retest_suggestions.csv`、`results.json`、
+  `diagnostic.html`）
+- SQLite 留痕：`output/lab_analysis.db`（`runs/mask_summary/peaks/events/retest_suggestions`）
+- 验收结果：当前环境 `python3 -m dairy_lab.cli verify` 为 34/34 通过
+  （单峰 Δt≈0.11s/Δh≈2.5%；双峰 Rs 0.713 vs 真值 0.732；纯噪声样本正确判重测；
+  生成器两次运行全部文件 SHA256 一致；分析重跑 CSV 字节一致）。

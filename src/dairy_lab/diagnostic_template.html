@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乳品液相检测批次诊断视图 - __BATCH_ID__</title>
+<style>
+:root {
+  --bg:#f4f6fa; --card:#ffffff; --ink:#1f2733; --muted:#667085;
+  --line:#dde3ec; --blue:#1f6feb; --blue-soft:#e8f0fe;
+  --red:#d12f2f; --red-soft:#fdecec; --amber:#b76e00; --amber-soft:#fff3e0;
+  --green:#1a7f37; --green-soft:#e7f6ec; --gray:#98a2b3;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+       background:var(--bg); color:var(--ink); font-size:14px; }
+header { background:linear-gradient(120deg,#10243e,#1f4e79); color:#fff; padding:18px 28px; }
+header h1 { margin:0 0 6px; font-size:20px; }
+header .meta { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:12.5px; opacity:.92; }
+.badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+.badge.ok { background:var(--green-soft); color:var(--green); }
+.badge.bad { background:var(--red-soft); color:var(--red); }
+.badge.info { background:var(--blue-soft); color:var(--blue); }
+.badge.warn { background:var(--amber-soft); color:var(--amber); }
+main { max-width:1180px; margin:0 auto; padding:18px 22px 60px; }
+section.card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+               padding:16px 18px; margin:16px 0; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+section.card h2 { font-size:16px; margin:0 0 12px; display:flex; align-items:center; gap:10px; }
+section.card h2 .sub { font-size:12px; color:var(--muted); font-weight:400; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px; }
+.ch-card { border:1px solid var(--line); border-radius:10px; padding:12px 14px; background:#fbfcfe; }
+.ch-card h3 { margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; align-items:center; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; font-size:12.5px; }
+.kv dt { color:var(--muted); } .kv dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.reasons { margin-top:8px; }
+.reason { font-size:12px; background:var(--red-soft); color:#8a1c1c; border-radius:6px;
+          padding:4px 8px; margin:4px 0; }
+.reason.ok { background:var(--green-soft); color:var(--green); }
+canvas.plot { width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; display:block; }
+.curve-block { margin:14px 0; }
+.curve-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+.curve-head .ch-name { font-weight:700; font-size:14px; min-width:42px; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); }
+.legend label { display:inline-flex; align-items:center; gap:5px; cursor:pointer; user-select:none; }
+.swatch { width:16px; height:4px; border-radius:2px; display:inline-block; }
+.swatch.tri { width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent;
+              border-bottom:11px solid var(--red); border-radius:0; }
+.swatch.circ { width:10px; height:10px; border-radius:50%; border:2px solid var(--amber); background:#fff; }
+.swatch.dot { width:9px; height:9px; border-radius:50%; background:var(--green); }
+table { border-collapse:collapse; width:100%; font-size:12.5px; }
+th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; white-space:nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align:left; }
+th { background:#f0f3f8; color:#344054; font-weight:600; }
+.table-wrap { max-height:380px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+.tabs { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.tab-btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 16px;
+           cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); }
+.tab-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.tf-layout { display:grid; grid-template-columns:300px 1fr; gap:14px; }
+@media (max-width:900px){ .tf-layout { grid-template-columns:1fr; } }
+.event-list { max-height:430px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+.event-item { border-bottom:1px solid var(--line); }
+.event-item:last-child { border-bottom:none; }
+.event-row { width:100%; text-align:left; background:#fff; border:none; padding:9px 12px;
+             cursor:pointer; font-size:12.5px; display:flex; flex-direction:column; gap:2px; }
+.event-row:hover { background:#f6f8fc; }
+.event-item.selected .event-row { background:var(--amber-soft); }
+.event-row .top { display:flex; justify-content:space-between; font-weight:700; }
+.event-row .sub { color:var(--muted); font-size:11.5px; }
+.event-detail { padding:8px 12px 10px; font-size:12px; background:#fcfaf5; display:none;
+                border-top:1px dashed var(--line); }
+.event-item.expanded .event-detail { display:block; }
+.event-detail table td, .event-detail table th { padding:3px 6px; }
+.tf-controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px; font-size:12.5px; }
+button.btn { border:1px solid var(--blue); background:var(--blue-soft); color:var(--blue);
+             border-radius:7px; padding:5px 12px; cursor:pointer; font-size:12.5px; font-weight:600; }
+button.btn.ghost { border-color:var(--line); background:#fff; color:var(--muted); }
+.hint { font-size:12px; color:var(--muted); margin-top:6px; }
+.foot { color:var(--muted); font-size:12px; line-height:1.7; word-break:break-all; }
+.toggle-line { display:flex; gap:14px; flex-wrap:wrap; margin:4px 0 10px; font-size:12.5px; }
+.toggle-line label { cursor:pointer; }
+.mono { font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <h1>乳品液相检测批次诊断视图 · <span id="h-batch"></span></h1>
+  <div class="meta" id="h-meta"></div>
+</header>
+<main>
+  <section class="card" id="sec-conclusion">
+    <h2>批次结论与重测建议 <span class="sub">判定依据随 SQLite 运行记录保存（配置版本 + 时间戳）</span></h2>
+    <div class="grid" id="conclusion-grid"></div>
+  </section>
+
+  <section class="card">
+    <h2>各通道曲线与峰参数变化 <span class="sub">灰：原始曲线；蓝：分离后曲线；红三角：分离后峰；橙圈：分离前峰；绿点：合成真值（仅样本）</span></h2>
+    <div class="toggle-line" id="curve-toggles"></div>
+    <div id="curve-plots"></div>
+  </section>
+
+  <section class="card">
+    <h2>逐峰参数清单与分离前后漂移</h2>
+    <div class="table-wrap" id="peak-table-wrap"></div>
+  </section>
+
+  <section class="card">
+    <h2>异常声事件与时频掩码 <span class="sub">展开事件可高亮对应时频掩码区域（红橙覆盖为 NMF 干扰掩码）</span></h2>
+    <div class="tabs" id="tf-tabs"></div>
+    <div class="tf-layout">
+      <div>
+        <div class="event-list" id="event-list"></div>
+        <div class="hint" id="event-hint"></div>
+      </div>
+      <div>
+        <div class="tf-controls">
+          <label><input type="checkbox" id="show-mask" checked> 叠加干扰掩码</label>
+          <label><input type="checkbox" id="show-events" checked> 事件区间</label>
+          <button class="btn ghost" id="reset-zoom">显示全时段</button>
+          <span class="hint" id="tf-zoom-label"></span>
+        </div>
+        <canvas class="plot" id="tf-canvas" width="980" height="420"></canvas>
+        <div class="hint">纵轴：频率 (Hz)；横轴：时间 (s)；底色为对数幅度谱，红橙覆盖为分离掩码。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>重测理由条目与信噪比改善</h2>
+    <div class="table-wrap" id="retest-table-wrap"></div>
+  </section>
+
+  <section class="card">
+    <h2>产物与复现信息</h2>
+    <div class="foot" id="foot-info"></div>
+  </section>
+</main>
+<script>
+window.__DATA__ = __DATA_JSON__;
+</script>
+<script>
+"use strict";
+const D = window.__DATA__;
+const CHANNELS = Object.keys(D.channels || {});
+const $ = (id) => document.getElementById(id);
+const fmt = (v, n) => { n = (n === undefined) ? 3 : n; return (v === null || v === undefined || v === "") ? "—" : Number(v).toFixed(n); };
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+function badge(text, cls) { return '<span class="badge ' + cls + '">' + text + '</span>'; }
+
+const VIRIDIS = [[68,1,84],[71,44,122],[59,81,139],[44,113,142],[33,144,141],
+                 [39,173,129],[92,200,99],[170,220,50],[253,231,37]];
+function cmap(t) {
+  t = clamp(t, 0, 1);
+  const x = t * (VIRIDIS.length - 1);
+  const i = Math.floor(x), f = x - i;
+  const a = VIRIDIS[i], b = VIRIDIS[Math.min(i+1, VIRIDIS.length-1)];
+  return [Math.round(a[0]+(b[0]-a[0])*f), Math.round(a[1]+(b[1]-a[1])*f), Math.round(a[2]+(b[2]-a[2])*f)];
+}
+
+function renderHeader() {
+  $("h-batch").textContent = D.batch_id + (D.title ? " · " + D.title : "");
+  const retestChannels = CHANNELS.filter((c) => D.channels[c].quality.needs_retest).length;
+  $("h-meta").innerHTML =
+    "<span>配置版本：<b>" + D.config_version + "</b></span>" +
+    "<span>工具版本：" + D.tool_version + "</span>" +
+    "<span>运行时间(UTC)：" + D.run_timestamp_utc + "</span>" +
+    "<span>Run ID：<span class='mono'>" + (D.run_id || "—") + "</span></span>" +
+    "<span>采样率：曲线 " + D.sample_rates.curve_fs + " Hz / 录音 " +
+      D.sample_rates.audio_fs + " Hz（n_fft=" + D.sample_rates.n_fft +
+      ", hop=" + D.sample_rates.hop_length + "）</span>" +
+    "<span>" + badge(retestChannels === 0 ? "全部通道通过" : retestChannels + " 个通道需重测",
+                  retestChannels === 0 ? "ok" : "bad") + "</span>";
+}
+
+function renderConclusion() {
+  const grid = $("conclusion-grid");
+  grid.innerHTML = "";
+  CHANNELS.forEach((ch) => {
+    const c = D.channels[ch], q = c.quality, s = c.separation;
+    const card = document.createElement("div");
+    card.className = "ch-card";
+    const reasons = q.reason_codes ? q.reason_details.split(" | ") : [];
+    card.innerHTML =
+      "<h3><span>" + ch + "</span>" +
+        badge(q.needs_retest ? "需重测" : "建议通过", q.needs_retest ? "bad" : "ok") + "</h3>" +
+      "<dl class='kv'>" +
+        "<dt>SNR 分离前/后</dt><dd>" + fmt(q.snr_pre_db,2) + " / " + fmt(q.snr_post_db,2) + " dB</dd>" +
+        "<dt>SNR 改善</dt><dd>" + (q.snr_gain_db >= 0 ? "+" : "") + fmt(q.snr_gain_db,2) + " dB</dd>" +
+        "<dt>峰数 前→后</dt><dd>" + q.n_peaks_pre + " → " + q.n_peaks_post + "</dd>" +
+        "<dt>最大峰位漂移</dt><dd>" + fmt(q.max_pos_drift_s,3) + " s</dd>" +
+        "<dt>最大峰高漂移</dt><dd>" + (q.max_height_drift_ratio ? (q.max_height_drift_ratio*100).toFixed(1)+"%" : "—") + "</dd>" +
+        "<dt>NMF 干扰能量占比</dt><dd>" + (s.interference_ratio*100).toFixed(1) + "%</dd>" +
+        "<dt>异常声事件</dt><dd>" + c.events.length + " 段</dd>" +
+      "</dl>" +
+      "<div class='reasons'>" +
+        (reasons.length ? reasons.map((r) => "<div class='reason'>" + escapeHtml(r) + "</div>").join("")
+                        : "<div class='reason ok'>未触发重测规则：分离收益与峰形漂移均在容差内</div>") +
+      "</div>";
+    grid.appendChild(card);
+  });
+}
+
+const curveToggles = { raw:true, sep:true, prePeaks:true, postPeaks:true, truth:true, events:true };
+function renderCurveToggles() {
+  const box = $("curve-toggles");
+  const items = [
+    ["raw","原始曲线","#9aa3af","line"], ["sep","分离后曲线","#1f6feb","line"],
+    ["prePeaks","分离前峰","#d9820b","circ"], ["postPeaks","分离后峰","#d12f2f","tri"],
+    ["truth","真值峰","#1a7f37","dot"], ["events","事件区间","#b76e00","band"]
+  ];
+  box.innerHTML = items.map((it) => {
+    const key=it[0], label=it[1], color=it[2], kind=it[3];
+    const swatch = kind === "line" ? "<span class='swatch' style='background:"+color+"'></span>"
+      : kind === "tri" ? "<span class='swatch tri'></span>"
+      : kind === "circ" ? "<span class='swatch circ'></span>"
+      : kind === "dot" ? "<span class='swatch dot'></span>"
+      : "<span class='swatch' style='background:rgba(183,110,0,.25);border:1px solid #b76e00'></span>";
+    return "<label><input type='checkbox' data-key='"+key+"' checked>"+swatch+label+"</label>";
+  }).join("");
+  box.querySelectorAll("input").forEach((cb) => cb.addEventListener("change", () => {
+    curveToggles[cb.dataset.key] = cb.checked;
+    drawAllCurves();
+  }));
+}
+
+function nearestIndex(arr, value) {
+  let best = 0, bd = Infinity;
+  for (let i=0;i<arr.length;i++) { const d=Math.abs(arr[i]-value); if (d<bd){bd=d;best=i;} }
+  return best;
+}
+
+function drawCurveBlock(ch) {
+  const c = D.channels[ch];
+  const wrap = document.createElement("div");
+  wrap.className = "curve-block";
+  const head = document.createElement("div");
+  head.className = "curve-head";
+  head.innerHTML = "<span class='ch-name'>"+ch+"</span>" +
+    "<span class='legend'><span>检出后峰 "+c.peaks_post.length+" 个</span>" +
+    "<span>分离前峰 "+c.peaks_pre.length+" 个</span>" +
+    "<span>剔除离群样本 "+c.curve_diag.n_outliers+" 个</span></span>";
+  const canvas = document.createElement("canvas");
+  canvas.className = "plot"; canvas.width = 1040; canvas.height = 240;
+  wrap.appendChild(head); wrap.appendChild(canvas);
+  $("curve-plots").appendChild(wrap);
+  drawCurve(canvas, ch);
+}
+
+function drawCurve(canvas, ch) {
+  const c = D.channels[ch];
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  const padL=58, padR=16, padT=14, padB=26;
+  const pw = W-padL-padR, ph = H-padT-padB;
+  const t = c.curve_t;
+  const sepCurve = c.curve_post_smooth && c.curve_post_smooth.length === t.length
+    ? c.curve_post_smooth : c.curve_separated;
+  let yMin = Infinity, yMax = -Infinity;
+  const consider = (arr) => { for (const v of arr) { if (v<yMin) yMin=v; if (v>yMax) yMax=v; } };
+  if (curveToggles.raw) consider(c.curve_raw);
+  if (curveToggles.sep) consider(sepCurve);
+  if (!isFinite(yMin)) { consider(c.curve_raw); consider(c.curve_separated); }
+  const yPad = (yMax-yMin)*0.08 || 0.1; yMin-=yPad; yMax+=yPad;
+  const xOf = (tt) => padL + (tt - t[0]) / (t[t.length-1]-t[0]) * pw;
+  const yOf = (yy) => padT + ph - (yy-yMin)/(yMax-yMin) * ph;
+
+  ctx.strokeStyle = "#eef1f6"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#667085"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+  for (let g=0; g<=4; g++) {
+    const yy = yMin + (yMax-yMin)*g/4;
+    const py = yOf(yy);
+    ctx.beginPath(); ctx.moveTo(padL,py); ctx.lineTo(W-padR,py); ctx.stroke();
+    ctx.fillText(yy.toFixed(2), padL-6, py+4);
+  }
+  ctx.textAlign = "center";
+  const tStep = Math.max(1, Math.ceil(t.length/8));
+  for (let i=0;i<t.length;i+=tStep) {
+    const px = xOf(t[i]);
+    ctx.strokeStyle = "#f2f4f8";
+    ctx.beginPath(); ctx.moveTo(px,padT); ctx.lineTo(px,padT+ph); ctx.stroke();
+    ctx.fillStyle = "#667085"; ctx.fillText(t[i].toFixed(1)+"s", px, H-8);
+  }
+
+  if (curveToggles.events) {
+    c.events.forEach((ev) => {
+      const x0 = xOf(clamp(ev.start_s, t[0], t[t.length-1]));
+      const x1 = xOf(clamp(ev.end_s, t[0], t[t.length-1]));
+      ctx.fillStyle = "rgba(183,110,0,0.13)";
+      ctx.fillRect(x0, padT, Math.max(2,x1-x0), ph);
+      ctx.strokeStyle = "rgba(183,110,0,0.55)";
+      ctx.setLineDash([4,3]); ctx.strokeRect(x0, padT, Math.max(2,x1-x0), ph);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#b76e00"; ctx.textAlign="left"; ctx.font="10px sans-serif";
+      ctx.fillText("事件#"+ev.event_index+" "+ev.trigger_type, x0+3, padT+11);
+    });
+  }
+
+  function path(arr, color, width) {
+    ctx.beginPath();
+    for (let i=0;i<t.length;i++) {
+      const px = xOf(t[i]), py = yOf(arr[i]);
+      if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+  }
+  if (curveToggles.raw) path(c.curve_raw, "rgba(154,163,175,0.75)", 1);
+  if (curveToggles.sep) path(sepCurve, "#1f6feb", 1.6);
+
+  if (curveToggles.truth) c.truth_peaks.forEach((p) => {
+    const ti = nearestIndex(t, p.t_s);
+    const px = xOf(p.t_s), py = yOf(c.curve_separated[ti]) - 8;
+    ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI*2);
+    ctx.fillStyle = "#1a7f37"; ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  if (curveToggles.prePeaks) c.peaks_pre.forEach((p) => {
+    const px = xOf(p.time_s), py = yOf(p.height);
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2);
+    ctx.strokeStyle = "#d9820b"; ctx.lineWidth = 2; ctx.stroke();
+  });
+  if (curveToggles.postPeaks) c.peaks_post.forEach((p) => {
+    const px = xOf(p.time_s), py = yOf(p.height);
+    ctx.beginPath();
+    ctx.moveTo(px, py-11); ctx.lineTo(px-7, py+3); ctx.lineTo(px+7, py+3); ctx.closePath();
+    ctx.fillStyle = "#d12f2f"; ctx.fill();
+    ctx.fillStyle = "#d12f2f"; ctx.font = "bold 10px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("#"+p.peak_index+"", px, py-14);
+  });
+  ctx.strokeStyle = "#c7cedb"; ctx.lineWidth = 1;
+  ctx.strokeRect(padL, padT, pw, ph);
+}
+
+function drawAllCurves() {
+  const box = $("curve-plots");
+  box.innerHTML = "";
+  CHANNELS.forEach(drawCurveBlock);
+}
+
+function renderPeakTable() {
+  const wrap = $("peak-table-wrap");
+  let html = "<table><thead><tr><th class='l'>通道</th><th>阶段</th><th>#</th><th>峰位(s)</th>" +
+    "<th>峰高</th><th>谷宽(s)</th><th>FWHM(s)</th><th>谷深</th><th>分离度</th><th>置信度</th>" +
+    (D.truth_peaks && D.truth_peaks.length ? "<th class='l'>真值核对</th>" : "") +
+    "</tr></thead><tbody>";
+  const truthByCh = {};
+  (D.truth_peaks||[]).forEach((p) => { (truthByCh[p.channel] = truthByCh[p.channel] || []).push(p); });
+  CHANNELS.forEach((ch) => {
+    const c = D.channels[ch];
+    [["pre",c.peaks_pre],["post",c.peaks_post]].forEach((pair) => {
+      const stage = pair[0], list = pair[1];
+      list.forEach((p) => {
+        let truthCell = "";
+        if (stage === "post" && truthByCh[ch]) {
+          const candidates = truthByCh[ch].filter((t) => t.true_t_s != null)
+            .map((t) => ({t:t, d:Math.abs(t.true_t_s - p.time_s)}))
+            .sort((a,b)=>a.d-b.d);
+          const tp = candidates[0];
+          if (tp && tp.d < 0.8) {
+            const herr = tp.t.true_amplitude ? Math.abs(p.height - tp.t.true_amplitude) / tp.t.true_amplitude : null;
+            truthCell = "<td class='l' style='color:#1a7f37'>Δt="+tp.d.toFixed(3)+"s" +
+              (herr!=null ? " / Δh="+(herr*100).toFixed(1)+"%" : "") + "</td>";
+          } else {
+            truthCell = "<td class='l' style='color:#b76e00'>无匹配真值</td>";
+          }
+        } else if (D.truth_peaks && D.truth_peaks.length) {
+          truthCell = "<td></td>";
+        }
+        html += "<tr><td class='l'>"+ch+"</td><td>"+(stage==="post"?"<b>分离后</b>":"分离前")+"</td>" +
+          "<td>"+p.peak_index+"</td><td>"+fmt(p.time_s,3)+"</td><td>"+fmt(p.height,4)+"</td>" +
+          "<td>"+fmt(p.width_valley_s,3)+"</td><td>"+fmt(p.width_fwhm_s,3)+"</td>" +
+          "<td>"+fmt(p.valley_depth,3)+"</td><td>"+fmt(p.resolution_prev,3)+"</td>" +
+          "<td>"+(p.confidence*100).toFixed(0)+"%</td>"+truthCell+"</tr>";
+      });
+    });
+  });
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+function renderRetestTable() {
+  const wrap = $("retest-table-wrap");
+  let html = "<table><thead><tr><th class='l'>通道</th><th>结论</th><th>SNR前(dB)</th>" +
+    "<th>SNR后(dB)</th><th>改善(dB)</th><th>峰位漂移(s)</th><th>峰高漂移</th>" +
+    "<th>峰数 前→后</th><th>干扰占比</th><th class='l'>理由条目</th></tr></thead><tbody>";
+  CHANNELS.forEach((ch) => {
+    const q = D.channels[ch].quality;
+    html += "<tr><td class='l'><b>"+ch+"</b></td>" +
+      "<td>"+badge(q.needs_retest?"需重测":"通过", q.needs_retest?"bad":"ok")+"</td>" +
+      "<td>"+fmt(q.snr_pre_db,2)+"</td><td>"+fmt(q.snr_post_db,2)+"</td>" +
+      "<td>"+(q.snr_gain_db>=0?"+":"")+fmt(q.snr_gain_db,2)+"</td>" +
+      "<td>"+fmt(q.max_pos_drift_s,3)+"</td>" +
+      "<td>"+(q.max_height_drift_ratio?(q.max_height_drift_ratio*100).toFixed(1)+"%":"—")+"</td>" +
+      "<td>"+q.n_peaks_pre+" → "+q.n_peaks_post+"</td>" +
+      "<td>"+(q.interference_ratio*100).toFixed(1)+"%</td>" +
+      "<td class='l' style='white-space:normal;min-width:260px'>"+
+        (q.reason_details ? escapeHtml(q.reason_details) : "<span style='color:#1a7f37'>无</span>")+"</td></tr>";
+  });
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+let tfChannel = CHANNELS[0] || null;
+let selectedEvent = -1;
+let zoomWindow = null;
+
+function renderTfTabs() {
+  const tabs = $("tf-tabs");
+  tabs.innerHTML = "";
+  CHANNELS.forEach((ch) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (ch === tfChannel ? " active" : "");
+    btn.textContent = ch + "（" + D.channels[ch].events.length + " 事件）";
+    btn.addEventListener("click", () => { tfChannel = ch; selectedEvent = -1; zoomWindow = null;
+      renderTfTabs(); renderEventList(); drawTf(); });
+    tabs.appendChild(btn);
+  });
+}
+
+function renderEventList() {
+  const box = $("event-list");
+  const c = D.channels[tfChannel];
+  box.innerHTML = "";
+  if (!c.events.length) {
+    box.innerHTML = "<div style='padding:14px;color:var(--muted);font-size:12.5px'>该通道未聚合出满足时长/间隔约束的异常声事件。</div>";
+    $("event-hint").textContent = "门限：能量对数门限 " + c.frame_thresholds.energy_threshold.toFixed(2) +
+      "，平坦度门限 " + c.frame_thresholds.flatness_threshold.toFixed(3) +
+      "；最短 " + c.frame_thresholds.min_frames + " 帧，最大桥接 " + c.frame_thresholds.max_gap_frames + " 帧。";
+    return;
+  }
+  c.events.forEach((ev, i) => {
+    const item = document.createElement("div");
+    item.className = "event-item" + (i === selectedEvent ? " selected expanded" : "");
+    const truthMatch = (c.truth_events||[]).filter((t) =>
+      !(t.end_s < ev.start_s || t.start_s > ev.end_s)).map((t) => t.event_id).join(",");
+    item.innerHTML =
+      "<button class='event-row'><span class='top'><span>事件 #"+ev.event_index+" · "+ev.trigger_type+
+        "</span><span>"+fmt(ev.duration_s,2)+"s</span></span>" +
+      "<span class='sub'>"+fmt(ev.start_s,2)+" – "+fmt(ev.end_s,2)+" s · 帧 "+ev.start_frame+
+        "–"+ev.end_frame+" · "+ev.candidate_frames+" 候选帧</span>" +
+      "<span class='sub'>能量峰 "+fmt(ev.energy_peak,2)+" / 平坦度峰 "+fmt(ev.flatness_peak,3)+
+        (truthMatch ? " · 真值区间: "+truthMatch : "") + "</span></button>" +
+      "<div class='event-detail'><table><tbody>" +
+      "<tr><th class='l'>触发门限类型</th><td>"+ev.trigger_type+"</td></tr>" +
+      "<tr><th class='l'>起止帧</th><td>"+ev.start_frame+" → "+ev.end_frame+"</td></tr>" +
+      "<tr><th class='l'>起止时间(s)</th><td>"+fmt(ev.start_s,4)+" → "+fmt(ev.end_s,4)+"</td></tr>" +
+      "<tr><th class='l'>能量/平坦度峰值</th><td>"+fmt(ev.energy_peak,4)+" / "+fmt(ev.flatness_peak,4)+"</td></tr>" +
+      "<tr><th class='l'>事件窗掩码平均占比</th><td id='mask-stat-"+i+"'>计算中…</td></tr>" +
+      "</tbody></table></div>";
+    item.querySelector(".event-row").addEventListener("click", () => {
+      if (selectedEvent === i) { selectedEvent = -1; zoomWindow = null; }
+      else {
+        selectedEvent = i;
+        const pad = Math.max(0.4, ev.duration_s*0.35);
+        const tMax = c.viz_times[c.viz_times.length-1];
+        zoomWindow = [Math.max(0, ev.start_s-pad), Math.min(tMax, ev.end_s+pad)];
+      }
+      renderEventList(); drawTf(); computeEventMaskStat(i);
+    });
+    box.appendChild(item);
+  });
+  $("event-hint").textContent = "点击事件可展开详情并在时频图上高亮对应掩码区域；再次点击取消。";
+  if (selectedEvent >= 0) computeEventMaskStat(selectedEvent);
+}
+
+function computeEventMaskStat(i) {
+  const c = D.channels[tfChannel];
+  const ev = c.events[i]; if (!ev) return;
+  const el = $("mask-stat-"+i); if (!el) return;
+  const mt = c.mask_interf_viz, tt = c.viz_times;
+  let sum=0, n=0;
+  const i0 = tt.findIndex((x) => x >= ev.start_s);
+  let i1 = tt.findIndex((x) => x > ev.end_s);
+  if (i1 < 0) i1 = tt.length;
+  for (let r=0;r<mt.length;r++) for (let k=Math.max(0,i0); k<i1; k++) { sum += mt[r][k]; n++; }
+  el.textContent = n ? (sum/n*100).toFixed(1) + "%" : "—";
+}
+
+function vizColRange(c, t0, t1) {
+  const tt = c.viz_times, nt = tt.length;
+  let k0 = 0, k1 = nt-1;
+  for (let k=0;k<nt;k++) { if (tt[k] >= t0) { k0 = k; break; } }
+  for (let k=nt-1;k>=0;k--) { if (tt[k] <= t1) { k1 = k; break; } }
+  if (k1 < k0) { k0 = 0; k1 = nt-1; }
+  return [k0, k1];
+}
+
+function buildHeatImage(matrix, nf, nt, colorize) {
+  const off = document.createElement("canvas"); off.width=nt; off.height=nf;
+  const octx = off.getContext("2d");
+  const img = octx.createImageData(nt, nf);
+  for (let r=0;r<nf;r++) {
+    const row = matrix[nf-1-r];
+    for (let k=0;k<nt;k++) {
+      const px = colorize(row[k], r, k);
+      const idx = (r*nt+k)*4;
+      img.data[idx]=px[0]; img.data[idx+1]=px[1]; img.data[idx+2]=px[2]; img.data[idx+3]=px[3];
+    }
+  }
+  octx.putImageData(img,0,0);
+  return off;
+}
+
+function drawTf() {
+  const canvas = $("tf-canvas");
+  const W = canvas.width, H = canvas.height;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,W,H);
+  const c = D.channels[tfChannel]; if (!c) return;
+  const padL=62, padR=14, padT=14, padB=30;
+  const pw = W-padL-padR, ph = H-padT-padB;
+  const spec = c.log_mag_viz, mask = c.mask_interf_viz;
+  const nf = spec.length, nt = spec[0].length;
+  let lo = Infinity, hi = -Infinity;
+  spec.forEach((row) => row.forEach((v) => { if(v<lo)lo=v; if(v>hi)hi=v; }));
+  if (hi-lo < 1e-6) hi = lo+1;
+
+  const tFull0 = c.viz_times[0], tFull1 = c.viz_times[c.viz_times.length-1];
+  const t0 = zoomWindow ? zoomWindow[0] : tFull0;
+  const t1 = zoomWindow ? zoomWindow[1] : tFull1;
+  const fMax = c.viz_freqs[c.viz_freqs.length-1];
+  const xOfT = (tt) => padL + clamp((tt-t0)/(t1-t0),0,1)*pw;
+  const yOfF = (ff) => padT + ph - clamp(ff/fMax,0,1)*ph;
+  const kr = vizColRange(c, t0, t1);
+  const srcK0 = kr[0], srcK1 = kr[1], srcW = srcK1-srcK0+1;
+
+  const specOff = buildHeatImage(spec, nf, nt, (v) => {
+    const col = cmap((v-lo)/(hi-lo));
+    return [col[0],col[1],col[2],255];
+  });
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(specOff, srcK0, 0, srcW, nf, padL, padT, pw, ph);
+
+  if ($("show-mask").checked) {
+    const maskOff = buildHeatImage(mask, nf, nt, (v) => [255,96,0,Math.round(clamp(v,0,1)*170)]);
+    ctx.drawImage(maskOff, srcK0, 0, srcW, nf, padL, padT, pw, ph);
+  }
+
+  ctx.strokeStyle = "#c7cedb"; ctx.lineWidth=1; ctx.strokeRect(padL,padT,pw,ph);
+  ctx.font="11px sans-serif"; ctx.textAlign="right";
+  for (let g=0;g<=4;g++) {
+    const f = fMax*g/4, py=yOfF(f);
+    ctx.beginPath(); ctx.moveTo(padL,py); ctx.lineTo(W-padR,py);
+    ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.stroke();
+    ctx.fillStyle="#475467"; ctx.fillText(f.toFixed(0), padL-6, py+4);
+  }
+  ctx.textAlign="center";
+  for (let g=0;g<=6;g++) {
+    const tt = t0+(t1-t0)*g/6, px=xOfT(tt);
+    ctx.fillStyle="#475467"; ctx.fillText(tt.toFixed(1), px, H-10);
+  }
+
+  if ($("show-events").checked) {
+    c.events.forEach((ev,i) => {
+      if (ev.end_s < t0 || ev.start_s > t1) return;
+      const x0=xOfT(ev.start_s), x1=xOfT(ev.end_s);
+      const selected = i===selectedEvent;
+      ctx.fillStyle = selected ? "rgba(255,235,59,0.28)" : "rgba(255,255,255,0.10)";
+      ctx.fillRect(x0,padT,Math.max(2,x1-x0),ph);
+      ctx.strokeStyle = selected ? "#ffeb3b" : "rgba(255,255,255,0.7)";
+      ctx.lineWidth = selected ? 2.5 : 1.2;
+      ctx.setLineDash(selected ? [] : [5,4]);
+      ctx.strokeRect(x0,padT,Math.max(2,x1-x0),ph);
+      ctx.setLineDash([]);
+      if (selected) {
+        ctx.fillStyle="#ffeb3b"; ctx.font="bold 12px sans-serif"; ctx.textAlign="left";
+        ctx.fillText("事件 #"+ev.event_index+" 对应掩码区域", x0+6, padT+18);
+      }
+    });
+  }
+  $("tf-zoom-label").textContent = zoomWindow
+    ? "已缩放至事件窗 "+t0.toFixed(2)+"–"+t1.toFixed(2)+" s" : "全时段 "+tFull0.toFixed(1)+"–"+tFull1.toFixed(1)+" s";
+}
+
+function renderFoot() {
+  const p = D.artifact_paths || {};
+  $("foot-info").innerHTML =
+    "批次目录：<span class='mono'>"+escapeHtml(D.batch_dir)+"</span><br>" +
+    "特征数据表：<span class='mono'>"+escapeHtml(p.features_csv||"")+"</span><br>" +
+    "分离掩码矩阵：<span class='mono'>"+escapeHtml(p.separation_mask_npz||"")+
+      "</span> / 长表 <span class='mono'>"+escapeHtml(p.separation_mask_csv||"")+"</span><br>" +
+    "逐峰清单：<span class='mono'>"+escapeHtml(p.peaks_csv||"")+"</span>（分离前 "+
+      "<span class='mono'>"+escapeHtml(p.peaks_pre_csv||"")+"</span>）<br>" +
+    "事件区间：<span class='mono'>"+escapeHtml(p.events_csv||"")+"</span>；" +
+    "重测建议：<span class='mono'>"+escapeHtml(p.retest_suggestions_csv||"")+"</span><br>" +
+    "SQLite：<span class='mono'>"+escapeHtml(D.db_path||"")+"</span>；" +
+    "结果 JSON：<span class='mono'>"+escapeHtml(p.results_json||"")+"</span><br>" +
+    "本视图为离线自包含页面，无外部网络依赖；重新运行流水线会生成新的 SQLite run 记录，可按批次号回看。";
+}
+
+function init() {
+  renderHeader();
+  renderConclusion();
+  renderCurveToggles();
+  drawAllCurves();
+  renderPeakTable();
+  renderRetestTable();
+  renderTfTabs();
+  renderEventList();
+  drawTf();
+  renderFoot();
+  $("show-mask").addEventListener("change", drawTf);
+  $("show-events").addEventListener("change", drawTf);
+  $("reset-zoom").addEventListener("click", () => { selectedEvent=-1; zoomWindow=null;
+    renderEventList(); drawTf(); });
+  window.addEventListener("resize", () => { drawAllCurves(); drawTf(); });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
