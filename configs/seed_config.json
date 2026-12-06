@@ -1,0 +1,95 @@
+{
+  "seed": 20261207,
+  "pipeline_version": "1.0.0",
+  "description": "连片农田土壤采样空间聚类、特征筛选与高斯过程不确定性预测的固定种子配置",
+  "paths": {
+    "ledger_dir": "data/ledger",
+    "truth_dir": "data/truth",
+    "output_dir": "output",
+    "database": "output/soil_pipeline.sqlite"
+  },
+  "validation": {
+    "coord_x_range": [0.0, 1200.0],
+    "coord_y_range": [0.0, 900.0],
+    "property_ranges": {
+      "organic_matter_gkg": [0.0, 200.0],
+      "ph_h2o": [3.0, 10.0],
+      "total_nitrogen_gkg": [0.0, 12.0],
+      "available_phosphorus_mgkg": [0.0, 300.0],
+      "clay_pct": [0.0, 100.0]
+    },
+    "require_horizon": true
+  },
+  "generator": {
+    "n_chain": 17,
+    "n_west_meadow": 11,
+    "n_east_calcic": 11,
+    "chain_id_prefix": "S",
+    "chain_first_id": "S001",
+    "om_decimal_error_sample": "S009",
+    "isolated_sample": "S040",
+    "defect_horizon_sample": "S041",
+    "defect_coord_sample": "S042",
+    "defect_missing_y_sample": "S043",
+    "bad_adjacency_unknown_endpoint": ["E9001", "S001", "S999"],
+    "bad_adjacency_blank_endpoint": ["E9002", "S002", ""],
+    "edge_invalid_endpoints": ["E9003", "S041", "S042"],
+    "geom_jitter_scale": 42.0
+  },
+  "graph": {
+    "weight_function": "gaussian",
+    "weight_scale": "median_edge_distance",
+    "weight_scale_fixed_m": null,
+    "eig_tol": 1e-9,
+    "embedding_dim": 8,
+    "geom_audit_radius_m": 140.0,
+    "geom_k": 3
+  },
+  "clustering": {
+    "k_min": 2,
+    "k_max": 6,
+    "n_init": 25,
+    "silhouette_weight": 0.68,
+    "inertia_weight": 0.32,
+    "expected_true_k": 4,
+    "traditional_k": 4,
+    "chain_path_min_size": 6
+  },
+  "features": {
+    "n_repeats": 50,
+    "scoring": "accuracy",
+    "min_importance": 0.03,
+    "min_selected": 2,
+    "max_selected": 4,
+    "corr_redundancy_threshold": 0.85,
+    "classifier_c": 1.0
+  },
+  "gpr": {
+    "kernel_formula": "K = amp_s^2 * RBF(coords; ell_s) + amp_a^2 * RBF(attributes; ell_a) + noise_var * I",
+    "ci_z": 1.959963984540054,
+    "optimizer": "L-BFGS-B",
+    "maxiter": 400,
+    "jitter": 1e-10,
+    "var_spike_ratio": 4.0,
+    "var_spike_mad_z": 8.0,
+    "neighbor_k_fallback": 4
+  },
+  "anomaly": {
+    "mismatch_z_threshold": 3.5,
+    "edge_diff_mad_z": 5.0,
+    "local_edge_weight_min": 0.05,
+    "radius_min_m": 60.0,
+    "radius_max_m": 300.0,
+    "radius_factor_mismatch": 0.8,
+    "radius_factor_uncertainty": 1.15,
+    "region_link_distance_m": 320.0,
+    "severity_z_high": 6.0
+  },
+  "acceptance": {
+    "min_cluster_purity": 0.9,
+    "gp_rtol": 1e-5,
+    "gp_atol": 1e-8,
+    "require_chain_spatial_breaks_zero": true,
+    "require_traditional_breaks": true
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "all_passed": true,
+  "n_checks": 5,
+  "n_passed": 5,
+  "seed": 20261207,
+  "checks": [
+    {
+      "check": "cluster_purity_vs_embedded_truth",
+      "passed": true,
+      "detail": "匈牙利匹配后纯度 1.0000（阈值 0.9），ARI=1.0000，连续土链 17 点全部落在同一预测簇：True",
+      "metrics": {
+        "n_compared": 40,
+        "purity": 1.0,
+        "ari": 1.0,
+        "label_mapping_pred_to_true": {
+          "0": 2,
+          "1": 0,
+          "2": 1,
+          "3": 3
+        },
+        "chain_n_points": 17,
+        "chain_predicted_labels": [
+          1
+        ],
+        "chosen_k": 4,
+        "expected_true_k": 4
+      }
+    },
+    {
+      "check": "chain_and_isolated_anomaly_marking",
+      "passed": true,
+      "detail": "土链有机质跳变点 S009 被标记 spatial_mismatch=True；孤立异常点 S040 被标记 uncertainty_high=True；优先区域覆盖跳变点=True、孤立点=True；空间聚类保持土链=True，传统聚类链上断裂边数=1",
+      "metrics": {
+        "om_sample": "S009",
+        "om_spatial_mismatch": true,
+        "isolated_sample": "S040",
+        "isolated_uncertainty_high": true,
+        "region_coverage": [
+          {
+            "region_id": "PR01",
+            "radius_m": 290,
+            "covers_om_point": true,
+            "covers_isolated_point": false
+          },
+          {
+            "region_id": "PR02",
+            "radius_m": 620,
+            "covers_om_point": false,
+            "covers_isolated_point": true
+          }
+        ],
+        "spatial_chain_preserved": true,
+        "n_traditional_chain_crossings": 1,
+        "anomaly_samples": [
+          "S008",
+          "S009",
+          "S010",
+          "S040"
+        ]
+      }
+    },
+    {
+      "check": "independent_gp_variance_ci_recompute",
+      "passed": true,
+      "detail": "独立 Cholesky GP 复算 200 个性质-点位预测：最大均值绝对差 4.96e-10，最大方差相对差 3.06e-08，最大 CI 端点差 4.99e-10",
+      "metrics": {
+        "n_predictions_checked": 200,
+        "max_abs_mean_diff": 4.958131682997191e-10,
+        "max_rel_var_diff": 3.06067604787521e-08,
+        "max_abs_ci_diff": 4.985132306956075e-10,
+        "tolerance": {
+          "mean_atol": 0.0001,
+          "var_rtol": 0.0001,
+          "ci_atol": 0.0001
+        },
+        "per_property": {
+          "organic_matter_gkg": {
+            "max_abs_mean_diff": 0.0,
+            "max_rel_var_diff": "1.283e-11",
+            "max_abs_ci_diff": 0.0
+          },
+          "ph_h2o": {
+            "max_abs_mean_diff": 0.0,
+            "max_rel_var_diff": "2.668e-08",
+            "max_abs_ci_diff": 0.0
+          },
+          "total_nitrogen_gkg": {
+            "max_abs_mean_diff": 0.0,
+            "max_rel_var_diff": "3.061e-08",
+            "max_abs_ci_diff": 0.0
+          },
+          "available_phosphorus_mgkg": {
+            "max_abs_mean_diff": 0.0,
+            "max_rel_var_diff": "1.589e-10",
+            "max_abs_ci_diff": 0.0
+          },
+          "clay_pct": {
+            "max_abs_mean_diff": 0.0,
+            "max_rel_var_diff": "1.047e-10",
+            "max_abs_ci_diff": 0.0
+          }
+        }
+      }
+    },
+    {
+      "check": "sqlite_persistence_and_restart_lookup",
+      "passed": true,
+      "detail": "SQLite 回查 S009 与 S040 的簇依据/5 性质预测/异常证据齐全；重新打开数据库回查结果一致=True",
+      "metrics": {
+        "db_path": "/home/liang/feedback/uid42a8691e-default-1061/output/soil_pipeline.sqlite",
+        "om_query_ok": true,
+        "iso_query_ok": true,
+        "restart_consistent": true,
+        "om_cluster": 1,
+        "iso_cluster": 3
+      }
+    },
+    {
+      "check": "fixed_seed_reproducibility",
+      "passed": true,
+      "detail": "生成器重跑台账字节差异文件=无；重跑聚类/特征/异常/k表 CSV 完全一致=True；GP 预测最大数值差=0.00e+00",
+      "metrics": {
+        "generator_byte_diffs": [],
+        "csv_comparison": {
+          "clustering_results.csv": {
+            "old_rows": 40,
+            "rerun_rows": 40,
+            "identical": true
+          },
+          "feature_importance.csv": {
+            "old_rows": 5,
+            "rerun_rows": 5,
+            "identical": true
+          },
+          "anomalies.csv": {
+            "old_rows": 6,
+            "rerun_rows": 6,
+            "identical": true
+          },
+          "k_selection.csv": {
+            "old_rows": 5,
+            "rerun_rows": 5,
+            "identical": true
+          }
+        },
+        "gp_max_abs_diff": 0.0,
+        "labels_identical": true
+      }
+    }
+  ]
+}

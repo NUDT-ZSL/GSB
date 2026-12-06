@@ -17,3 +17,23 @@
 
 验收：
 以生成器内嵌的真实空间簇标签核对聚类纯度，用连续土链与孤立异常样本检查异常标记，以独立高斯过程实现复算方差与置信区间，固定种子重跑核对聚类与预测结果一致。
+
+---
+
+## 实现与运行
+
+本仓库已按上述需求实现完整离线管线（代码在 `soil_pipeline/`，入口 `run_pipeline.py`），
+详细说明见 [`USAGE.md`](USAGE.md)。
+
+```bash
+bash setup_env.sh            # 校验/安装 numpy、scipy、scikit-learn（sqlite3 为标准库）
+./run_pipeline.py            # 生成确定性台账 -> 聚类/特征/GP/异常/SQLite -> 五项验收
+python3 run_pipeline.py query S009   # 按采样点编号回查簇依据与预测明细
+python3 -m pytest tests/ -q  # 内置测试
+```
+
+默认固定种子 `20261207`，配置在 `configs/seed_config.json`；台账样本位于
+`data/ledger/`，生成器真值位于 `data/truth/truth.csv`（仅供验收），全部结果输出到
+`output/`（含 `soil_pipeline.sqlite` 与 `acceptance_report.json`）。当前环境五项
+验收全部通过：聚类纯度/ARI=1.0，土链矛盾点 S009 与孤立点 S040 均被正确标记，
+独立 GP 复算一致，固定种子重跑结果完全一致。
