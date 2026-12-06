@@ -17,3 +17,52 @@
 
 验收：
 以固定种子样本核对越限清单、影子轮廓连通性与逐轮声誉手算结果，检查档位边界裁决可复现，增量与全量重推逐项一致。
+
+---
+
+## 本机程序实现（`shadow_rehearsal/`）
+
+上述任务已实现为可反复运行的 Python 程序，仅依赖 `numpy`（栅格化与传播数值计算），诊断视图另用 `matplotlib`/`Pillow`，测试用 `pytest`。当前环境为 Python 3.14 + NumPy 2.5.5，依赖见 `requirements.txt`。
+
+### 一键运行
+
+```bash
+# 可选：安装依赖（环境已预装时会直接满足）
+python3 -m pip install -r requirements.txt
+
+# 一键流水线：生成样本 -> 全量复核 -> 诊断视图 -> pytest -> 独立验收
+bash scripts/run_pipeline.sh
+
+# 或分步执行
+python3 -m shadow_rehearsal generate      # 按固定种子生成 samples/shadow_sample_seed_20261206.json
+python3 -m shadow_rehearsal run           # 全流程并写出 output/ 全部产物
+python3 -m shadow_rehearsal diagnose      # 读取轮廓图与声誉序列，重绘诊断视图与报告
+python3 -m shadow_rehearsal check-schema --sample samples/shadow_sample_seed_20261206.json
+python3 -m shadow_rehearsal incremental --instruction NEG-002 --field impact --value 12.0
+python3 -m pytest -q                      # 29 项单元/集成测试
+python3 scripts/verify_acceptance.py      # 独立第二套计算的验收核对（ACCEPTANCE PASS）
+```
+
+### 仓库结构
+
+- `shadow_rehearsal/sample_gen.py`：固定种子（默认 `20261206`，`numpy.random.default_rng`）确定性样本生成；同种子重复生成逐字段、逐字节一致。
+- `shadow_rehearsal/schema.py`：装载校验。父节点缺失/多根/成环/不可达、`limit_min > limit_max`、`screen.normal` 零向量等返回业务码 `E_SCHEMA` 及 `joint_id`、`field`；通过后输出含关节编号、父编号、限位区间、层深的骨骼摘要。
+- `shadow_rehearsal/posture.py`：逐关节钳制。约定 `overflow_signed_deg = angle_input - angle_clamped`（越上界为正、越下界为负），未越限钳制角等于输入角；FK 采用 `W_j = W_parent·T(offset_j)·Rz(θ_j)` 沿链累乘。
+- `shadow_rehearsal/projection.py`：由灯幕法向构造正交基做正交投影，粗线段/关节圆盘栅格化；8 邻接连通块、4 邻接背景孔洞（闭合环）、跨块断裂像素坐标与缺口宽度、钳制/未钳制差异像素与分区域统计。
+- `shadow_rehearsal/reputation.py`：圈层有向加权图逐轮传播：`contrib = decay·weight·trust_source·wave_source`，`wave_{k+1}=Σ contrib`，声誉逐轮累积，信任按 `rate·wave/scale` 裁剪更新；每轮每条边的贡献依据与每圈层来源圈层均入台账。
+- `shadow_rehearsal/negotiation.py`：`score = 0.8·mean(rep)+0.2·100·mean(trust)`（6 位量化），边界 `[60,70,80]` 采用预定规则 `lower_inclusive_take_upper`（恰落边界归入更高档），结论唯一可复现。
+- `shadow_rehearsal/incremental.py`：修改指令后按有向边求圈层前向依赖闭包与受影响指令集；闭包内重算、跨边界边贡献冻结自基线台账，再与修改后全量重推递归逐项比对，输出一致性报告与首处差异定位。
+- `shadow_rehearsal/diagnose.py`：`output/diagnostic_view.png`（轮廓图叠加区域网格、全部关节、越限关节红圈/未钳制橙叉、钳制-未钳制差异黄块、声誉与信任曲线）与 `output/diagnostic_report.md`（全部中文表格）。
+- `scripts/verify_acceptance.py`：用独立 BFS 与独立参考传播实现核对全部关键结果。
+- `tests/test_shadow_rehearsal.py`：覆盖 `E_SCHEMA` 四类错误、钳制/FK 手算、投影映射、环/断裂缺口、声誉第 1 轮硬编码手算、边界 tie 规则、增量一致性与端到端产物。
+
+### 当前固定样本的关键结果（种子 20261206）
+
+- 26 个关节构成单根树（根 `J_PELVIS`），越限 3 个：`J_F2_R`（越上界 +16.8173°，`REGION-r0-c1`）、`J_F3_R`（越下界 −7.5497°，`REGION-r0-c1`）、`J_ANK_R`（越上界 +12.5289°，`REGION-r2-c2`）。
+- 钳制轮廓：前景 1717 px、连通块 1、闭合环 1（双腿 stance 围成）、断裂 0；与未钳制投影差异 82 px（`r0-c1` 手指区 61、`r2-c2` 踝区 21）。
+- 档位锚点：`NEG-001` 依据 C0（声誉 80.0、信任 0.80）决策分恰为 80.0，命中边界 80 并按规则判 `T3 强化交涉`。
+- 增量演示：把 `NEG-002.impact` 由 `-3` 改为 `+12`，依赖闭包为 `{C2,C3,C4,C5}`、受影响指令 `NEG-002..NEG-005`；增量与全量 30 个圈层-轮次字段行及 5 条裁决逐项一致（最大差 0），并使 `NEG-003` 由 T1 跨到 T2（经 `E9 C2→C3` 传播）、`NEG-005` 由 T0 跨到 T1（经 C2→C4/C5→C4 链）。
+
+### 产物清单（`output/`）
+
+`bone_summary.json`、`posture_verdict.json`、`contour_diagnostics.json`（含前景像素集合）、`contour_diff.json`、`shadow_mask.npz`、`shadow_contour.png`、`reputation_series.json`、`reputation_rounds.csv`、`negotiation_verdicts.json`、`incremental_report.json`、`diagnostic_view.png`、`diagnostic_report.md`、`run_summary.json`；样本文件在 `samples/shadow_sample_seed_20261206.json`。
