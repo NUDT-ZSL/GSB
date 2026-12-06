@@ -1,0 +1,721 @@
+{
+  "config": {
+    "default_positive_ttl_s": 300,
+    "failure_threshold": 3,
+    "recovery_threshold": 2,
+    "rtt_ewma_alpha": 0.5,
+    "rtt_window": 5
+  },
+  "health_samples": [
+    {
+      "id": "H0001",
+      "reason": "rtt_sample",
+      "rtt_ms": 21,
+      "seq": 3,
+      "success": true,
+      "t": 0,
+      "upstream_id": "upstream-east"
+    },
+    {
+      "id": "H0002",
+      "reason": "rtt_sample",
+      "rtt_ms": 34,
+      "seq": 4,
+      "success": true,
+      "t": 0,
+      "upstream_id": "upstream-west"
+    },
+    {
+      "id": "H0003",
+      "reason": "rtt_sample",
+      "rtt_ms": 57,
+      "seq": 5,
+      "success": true,
+      "t": 0,
+      "upstream_id": "upstream-backup"
+    },
+    {
+      "id": "H0004",
+      "reason": "timeout",
+      "rtt_ms": null,
+      "seq": 13,
+      "success": false,
+      "t": 4990,
+      "upstream_id": "upstream-east"
+    },
+    {
+      "id": "H0005",
+      "reason": "timeout",
+      "rtt_ms": null,
+      "seq": 14,
+      "success": false,
+      "t": 4995,
+      "upstream_id": "upstream-east"
+    },
+    {
+      "id": "H0006",
+      "reason": "timeout",
+      "rtt_ms": null,
+      "seq": 15,
+      "success": false,
+      "t": 5012,
+      "upstream_id": "upstream-east"
+    },
+    {
+      "id": "H0007",
+      "reason": "rtt_sample",
+      "rtt_ms": 40,
+      "seq": 16,
+      "success": true,
+      "t": 5013,
+      "upstream_id": "upstream-west"
+    },
+    {
+      "id": "H0008",
+      "reason": "rtt_sample",
+      "rtt_ms": 20,
+      "seq": 30,
+      "success": true,
+      "t": 24000,
+      "upstream_id": "upstream-east"
+    },
+    {
+      "id": "H0009",
+      "reason": "rtt_sample",
+      "rtt_ms": 17,
+      "seq": 31,
+      "success": true,
+      "t": 24001,
+      "upstream_id": "upstream-east"
+    }
+  ],
+  "meta": {
+    "event_order_policy": "at equal t: SOA, health sample, query; then seq",
+    "generator": "dns_kernel.generator.generate_sample",
+    "logical_time_unit": "ms",
+    "sample_digest": "14e3b096a94ba4c7258fae655a91bc15b267a9fa8f64bc9415b9013fc2a2c88c",
+    "scenario": "soa-change-upstream-recovery-concurrency",
+    "seed": 1011,
+    "soa_ttl_unit": "s"
+  },
+  "queries": [
+    {
+      "id": "Q0001",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 6,
+      "source": "remote-office",
+      "t": 1000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0002",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "seq": 7,
+      "source": "remote-office",
+      "t": 1500,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0003",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "seq": 8,
+      "source": "branch-b",
+      "t": 2000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0004",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "seq": 9,
+      "source": "branch-a",
+      "t": 2500,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0005",
+      "qname": "nodata.lab.example",
+      "qtype": "AAAA",
+      "seq": 10,
+      "source": "test-lan",
+      "t": 3000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0006",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "seq": 11,
+      "source": "remote-office",
+      "t": 4000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0007",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "seq": 12,
+      "source": "branch-a",
+      "t": 4500,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0008",
+      "qname": "other.lab.example",
+      "qtype": "A",
+      "seq": 17,
+      "source": "remote-office",
+      "t": 6000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0009",
+      "qname": "other.lab.example",
+      "qtype": "A",
+      "seq": 18,
+      "source": "branch-b",
+      "t": 7000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0010",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "seq": 19,
+      "source": "branch-b",
+      "t": 14000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0011",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 21,
+      "source": "branch-b",
+      "t": 15000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0012",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "seq": 22,
+      "source": "branch-a",
+      "t": 15100,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0013",
+      "qname": "nodata.lab.example",
+      "qtype": "AAAA",
+      "seq": 23,
+      "source": "branch-b",
+      "t": 15200,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0014",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 25,
+      "source": "remote-office",
+      "t": 21000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0015",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "seq": 26,
+      "source": "test-lan",
+      "t": 21050,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0016",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "seq": 27,
+      "source": "remote-office",
+      "t": 22000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0017",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 28,
+      "source": "branch-a",
+      "t": 23000,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0018",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 29,
+      "source": "branch-a",
+      "t": 23999,
+      "zone": "lab.example"
+    },
+    {
+      "id": "Q0019",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 32,
+      "source": "branch-b",
+      "t": 26000,
+      "zone": "lab.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0020",
+      "qname": "burst-a.lab.example",
+      "qtype": "A",
+      "seq": 33,
+      "source": "branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0021",
+      "qname": "burst-a.lab.example",
+      "qtype": "AAAA",
+      "seq": 34,
+      "source": "test-lan",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0022",
+      "qname": "burst-b.lab.example",
+      "qtype": "TXT",
+      "seq": 35,
+      "source": "branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0023",
+      "qname": "burst-c.test.example",
+      "qtype": "A",
+      "seq": 36,
+      "source": "test-lan",
+      "t": 30000,
+      "zone": "test.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0024",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "seq": 37,
+      "source": "branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "arrival_group": "concurrent-30000",
+      "id": "Q0025",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "seq": 38,
+      "source": "branch-a",
+      "t": 30000,
+      "zone": "lab.example"
+    }
+  ],
+  "resolutions": [
+    {
+      "answers": [],
+      "id": "R0001",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0001",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:remote-office",
+      "t": 1000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0002",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0002",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:remote-office",
+      "t": 1500,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0003",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "query_id": "Q0003",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 2000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0004",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "query_id": "Q0004",
+      "rcode": 0,
+      "source": "resolver:branch-a",
+      "t": 2500,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0005",
+      "qname": "nodata.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0005",
+      "rcode": 0,
+      "source": "resolver:test-lan",
+      "t": 3000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 10,
+          "type": "A",
+          "value": "A-2460-ok.lab.example"
+        }
+      ],
+      "id": "R0006",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "query_id": "Q0006",
+      "rcode": 0,
+      "source": "resolver:remote-office",
+      "t": 4000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 10,
+          "type": "A",
+          "value": "A-9057-ok.lab.example"
+        }
+      ],
+      "id": "R0007",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "query_id": "Q0007",
+      "rcode": 0,
+      "source": "resolver:branch-a",
+      "t": 4500,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 10,
+          "type": "A",
+          "value": "A-9234-other.lab.example"
+        }
+      ],
+      "id": "R0008",
+      "qname": "other.lab.example",
+      "qtype": "A",
+      "query_id": "Q0008",
+      "rcode": 0,
+      "source": "resolver:remote-office",
+      "t": 6000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 10,
+          "type": "A",
+          "value": "A-5373-other.lab.example"
+        }
+      ],
+      "id": "R0009",
+      "qname": "other.lab.example",
+      "qtype": "A",
+      "query_id": "Q0009",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 7000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 10,
+          "type": "A",
+          "value": "A-5704-ok.lab.example"
+        }
+      ],
+      "id": "R0010",
+      "qname": "ok.lab.example",
+      "qtype": "A",
+      "query_id": "Q0010",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 14000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0011",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0011",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-b",
+      "t": 15000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0012",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "query_id": "Q0012",
+      "rcode": 0,
+      "source": "resolver:branch-a",
+      "t": 15100,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0013",
+      "qname": "nodata.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0013",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 15200,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0014",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0014",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:remote-office",
+      "t": 21000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0015",
+      "qname": "nodata.lab.example",
+      "qtype": "A",
+      "query_id": "Q0015",
+      "rcode": 0,
+      "source": "resolver:test-lan",
+      "t": 21050,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0016",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0016",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:remote-office",
+      "t": 22000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0017",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0017",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-a",
+      "t": 23000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0018",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0018",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-a",
+      "t": 23999,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0019",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0019",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-b",
+      "t": 26000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 20,
+          "type": "A",
+          "value": "A-7752-burst-a.lab.example"
+        }
+      ],
+      "id": "R0020",
+      "qname": "burst-a.lab.example",
+      "qtype": "A",
+      "query_id": "Q0020",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 20,
+          "type": "AAAA",
+          "value": "AAAA-8840-burst-a.lab.example"
+        }
+      ],
+      "id": "R0021",
+      "qname": "burst-a.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0021",
+      "rcode": 0,
+      "source": "resolver:test-lan",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 20,
+          "type": "TXT",
+          "value": "TXT-1306-burst-b.lab.example"
+        }
+      ],
+      "id": "R0022",
+      "qname": "burst-b.lab.example",
+      "qtype": "TXT",
+      "query_id": "Q0022",
+      "rcode": 0,
+      "source": "resolver:branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [
+        {
+          "ttl_s": 12,
+          "type": "A",
+          "value": "A-5811-burst-c.test.example"
+        }
+      ],
+      "id": "R0023",
+      "qname": "burst-c.test.example",
+      "qtype": "A",
+      "query_id": "Q0023",
+      "rcode": 0,
+      "source": "resolver:test-lan",
+      "t": 30000,
+      "zone": "test.example"
+    },
+    {
+      "answers": [],
+      "id": "R0024",
+      "qname": "missing.lab.example",
+      "qtype": "A",
+      "query_id": "Q0024",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-b",
+      "t": 30000,
+      "zone": "lab.example"
+    },
+    {
+      "answers": [],
+      "id": "R0025",
+      "qname": "missing.lab.example",
+      "qtype": "AAAA",
+      "query_id": "Q0025",
+      "rcode": "NXDOMAIN",
+      "source": "resolver:branch-a",
+      "t": 30000,
+      "zone": "lab.example"
+    }
+  ],
+  "schema": "dns-kernel-sample-v1",
+  "soa_records": [
+    {
+      "authority_ttl": 60,
+      "id": "SOA0001",
+      "minimum": 30,
+      "seq": 1,
+      "serial": 1000,
+      "t": 0,
+      "zone": "lab.example"
+    },
+    {
+      "authority_ttl": 12,
+      "id": "SOA0002",
+      "minimum": 12,
+      "seq": 2,
+      "serial": 2000,
+      "t": 0,
+      "zone": "test.example"
+    },
+    {
+      "authority_ttl": 60,
+      "id": "SOA0003",
+      "minimum": 18,
+      "seq": 20,
+      "serial": 1001,
+      "t": 13507,
+      "zone": "lab.example"
+    },
+    {
+      "authority_ttl": 60,
+      "id": "SOA0004",
+      "minimum": 5,
+      "seq": 24,
+      "serial": 1002,
+      "t": 17052,
+      "zone": "lab.example"
+    }
+  ],
+  "upstreams": [
+    {
+      "base_rtt_ms": 20,
+      "id": "upstream-east",
+      "priority": 0
+    },
+    {
+      "base_rtt_ms": 35,
+      "id": "upstream-west",
+      "priority": 1
+    },
+    {
+      "base_rtt_ms": 55,
+      "id": "upstream-backup",
+      "priority": 2
+    }
+  ]
+}
