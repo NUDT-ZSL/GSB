@@ -1,0 +1,108 @@
+{
+  "schema": "gsb-audit/v1",
+  "seed": 20261206,
+  "counts": {
+    "source_events": 77,
+    "accepted_events": 74,
+    "rejected_events": 3,
+    "matched_events": 71,
+    "unmatched_valid_events": 3,
+    "teams": 4,
+    "subscription_rules_initial": 7,
+    "subscription_changes": 3,
+    "receipts": 95,
+    "windows_per_team": 12,
+    "batch_count": 48,
+    "canonical_deliveries": 117,
+    "unique_team_event_pairs": 117,
+    "unmatched_events": 3,
+    "preemption_records": 19,
+    "confirmation_gaps_delivered_unacked": 24,
+    "deferred_undelivered_gaps": 1,
+    "duplicate_attribution_pairs": 36,
+    "overlap_duplicate_instances": 18,
+    "timeout_resend_instances": 24,
+    "combined_source_attributions": 6,
+    "overlap_instances_on_undelivered": 1,
+    "orphan_receipts": 0,
+    "receipts_for_undelivered": 0,
+    "all_invariants_ok": true
+  },
+  "unmatched_events": [
+    {
+      "event_id": "EV-CO-19",
+      "event_type": "GATE_STATUS",
+      "stand": "C2",
+      "flight_id": "CA1006",
+      "occur_time": 503,
+      "reason_code": "NO_SUBSCRIPTION_MATCH",
+      "reason": "当前生效订阅规则均未覆盖该机位/类型/优先级",
+      "source_file": "/home/liang/feedback/uid42a8691e-default-980/data/sample/events.jsonl",
+      "source_line": 66
+    },
+    {
+      "event_id": "EV-FILL-001",
+      "event_type": "NORMAL_STATUS",
+      "stand": "D1",
+      "flight_id": "CA1005",
+      "occur_time": 513,
+      "reason_code": "NO_SUBSCRIPTION_MATCH",
+      "reason": "当前生效订阅规则均未覆盖该机位/类型/优先级",
+      "source_file": "/home/liang/feedback/uid42a8691e-default-980/data/sample/events.jsonl",
+      "source_line": 69
+    },
+    {
+      "event_id": "EV-FILL-012",
+      "event_type": "BAGGAGE",
+      "stand": "A1",
+      "flight_id": "CA1002",
+      "occur_time": 537,
+      "reason_code": "NO_SUBSCRIPTION_MATCH",
+      "reason": "当前生效订阅规则均未覆盖该机位/类型/优先级",
+      "source_file": "/home/liang/feedback/uid42a8691e-default-980/data/sample/events.jsonl",
+      "source_line": 75
+    }
+  ],
+  "invariant_checks": [
+    {
+      "check": "batch_capacity_respected",
+      "ok": true,
+      "detail": "全部 48 个班组窗口批次投递数均不超过容量"
+    },
+    {
+      "check": "one_canonical_delivery_per_team_event",
+      "ok": true,
+      "detail": "canonical 投递 117 条，唯一 (team,event) 对 117 个"
+    },
+    {
+      "check": "every_delivery_traceable_to_event_and_rule",
+      "ok": true,
+      "detail": "每条投递均回溯到源事件ID与至少一条命中订阅规则"
+    },
+    {
+      "check": "confirmation_gap_excludes_undelivered",
+      "ok": true,
+      "detail": "DELIVERED_UNACKED 缺口均有关联投递；DEFERRED_UNDELIVERED 不计确认缺口"
+    },
+    {
+      "check": "deferred_gap_matches_pending_queue",
+      "ok": true,
+      "detail": "延后未投缺口 1 条， horizon 后仍排队 1 条"
+    },
+    {
+      "check": "preemption_capacity_not_breached",
+      "ok": true,
+      "detail": "19 次插队重排后容量核对全部通过"
+    },
+    {
+      "check": "subscription_change_queue_retention",
+      "ok": true,
+      "detail": "变更前排队事件的规则快照保留核对 10 项"
+    },
+    {
+      "check": "duplicate_attribution_primary_earliest",
+      "ok": true,
+      "detail": "多来源归因主因均为触发时刻最早者"
+    }
+  ]
+}
