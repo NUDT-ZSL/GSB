@@ -1,0 +1,64 @@
+{
+  "connection_count": 6,
+  "input_fingerprint": "91aa75f346554fdb96de877cb2f7d34654bd116d807faaf307fb1dec56377d89",
+  "migration_total": 6,
+  "operational_recommendation": {
+    "actions": [
+      {
+        "action": "提高路径验证超时或排查新路径探测响应；超时流仍保留已确认字节，可按 Range 重建任务",
+        "count": 2,
+        "current_timeout_ms": 1200,
+        "priority": "high",
+        "signal": "validation_timeout"
+      },
+      {
+        "action": "将新发流排队到验证通过后，或在确认安全后放宽迁移验证期间发流限制",
+        "count": 1,
+        "policy": false,
+        "priority": "medium",
+        "signal": "new_stream_during_validation"
+      },
+      {
+        "action": "检查挑战回显、响应来源路径与新路径一致性；失败流需要重新发起分片任务",
+        "count": 1,
+        "priority": "high",
+        "signal": "validation_failed"
+      },
+      {
+        "action": "检查 reset/cancel/closed 流的生命周期；这些流不能在原流上续传",
+        "count": 2,
+        "priority": "medium",
+        "signal": "stream_state_not_allowed"
+      }
+    ],
+    "decision_hint": "优先调整路径验证超时与探测链路"
+  },
+  "run_id": "run-91aa75f346554fdb",
+  "skipped_completed_connections": [
+    "conn-0001",
+    "conn-0002",
+    "conn-0003",
+    "conn-0004",
+    "conn-0005",
+    "conn-0006"
+  ],
+  "stream_count": 17,
+  "totals": {
+    "artifact_count": 4,
+    "completed_confirmed_bytes": 92000,
+    "completed_shard_count": 6,
+    "confirmed_bytes_total": 164816,
+    "interrupted_shard_count": 6,
+    "new_stream_policy_rejections": 1,
+    "pending_confirmed_bytes": 0,
+    "pending_shard_count": 0,
+    "restart_preserved_bytes": 28596,
+    "restart_task_count": 6,
+    "resumable_confirmed_bytes": 44220,
+    "resumable_shard_count": 5,
+    "stream_state_interruptions": 3,
+    "tracked_stream_count": 17,
+    "validation_failed_interruptions": 1,
+    "validation_timeout_interruptions": 2
+  }
+}
