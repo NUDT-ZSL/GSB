@@ -1,0 +1,202 @@
+{
+  "config_version": "generator-config-v1.0.0",
+  "description": "固定种子射电频谱合成样本生成配置。生成器仅使用 NumPy 在本地产生强度数组、天线指向、观测时刻表与真值标注。",
+  "seed": 20261207,
+  "references_path": "references/morphology_refs.json",
+  "output_root": "data/batches",
+  "batches": [
+    {
+      "batch_id": "batch_night_001",
+      "seed": 20261207,
+      "night": "2026-12-07",
+      "freq_axis": {"n_channels": 160, "f_start_mhz": 1200.0, "f_stop_mhz": 1500.0},
+      "time_axis": {"n_frames": 360, "dt_s": 1.0, "t_start_s": 0.0},
+      "noise_sigma": 0.7,
+      "dc_level_mhz": {"center": 100.0, "spread": 2.0},
+      "slow_drift": {"amplitude": 0.45, "period_frames": 260.0, "freq_phase": 0.35},
+      "pointing": {"track_noise_deg": 0.03, "deviation_events": [
+        {"start_frame": 48, "end_frame": 90, "offset_deg": 7.5, "component": "dec_deg", "note": "指向瞬时偏离 SRC_B 约7.5度"}
+      ]},
+      "schedule": [
+        {"block_id": "SCH-01", "start_frame": 0, "end_frame": 45, "target_source_id": "SRC_A", "intent": "宽频瞬变源巡测"},
+        {"block_id": "SCH-02", "start_frame": 46, "end_frame": 105, "target_source_id": "SRC_B", "intent": "闪烁脉冲星跟踪"},
+        {"block_id": "SCH-03", "start_frame": 106, "end_frame": 175, "target_source_id": "SRC_A", "intent": "宽频瞬变源复测"},
+        {"block_id": "SCH-04", "start_frame": 176, "end_frame": 264, "target_source_id": "SRC_B", "intent": "闪烁脉冲星跟踪"},
+        {"block_id": "SCH-05", "start_frame": 265, "end_frame": 359, "target_source_id": "SRC_A", "intent": "宽频瞬变源复测"}
+      ],
+      "events": [
+        {
+          "event_id": "EVT-ADJ-ASTRO-01",
+          "truth_label": "astro",
+          "scenario": "weak_astro_adjacent_strong_rfi",
+          "morphology_ref": "AST_WIDE_TRANSIENT",
+          "source_id": "SRC_A",
+          "start_frame": 126, "end_frame": 166,
+          "center_freq_mhz": 1306.0,
+          "freq_sigma_channels": 3.0,
+          "amplitude": 5.5,
+          "envelope": {"kind": "trapezoid", "rise_frac": 0.28, "decay_frac": 0.32, "ripple_amp": 0.06, "ripple_period_frames": 11},
+          "pointing_consistent": true,
+          "note": "弱而宽的天体信号，与强窄带干扰在相邻频率上并存"
+        },
+        {
+          "event_id": "EVT-ADJ-RFI-01",
+          "truth_label": "rfi",
+          "scenario": "weak_astro_adjacent_strong_rfi",
+          "morphology_ref": "RFI_CW_CARRIER",
+          "source_id": null,
+          "start_frame": 108, "end_frame": 150,
+          "center_freq_mhz": 1286.0,
+          "freq_sigma_channels": 1.15,
+          "amplitude": 30.0,
+          "envelope": {"kind": "trapezoid", "rise_frac": 0.07, "decay_frac": 0.07, "ripple_amp": 0.02, "ripple_period_frames": 3},
+          "pointing_consistent": null,
+          "note": "本站强连续波载波干扰，紧邻弱天体信号低频侧"
+        },
+        {
+          "event_id": "EVT-POINT-DEV-01",
+          "truth_label": "rfi",
+          "scenario": "pointing_deviation",
+          "morphology_ref": "AST_PULSAR_SCINT",
+          "source_id": "SRC_B",
+          "start_frame": 50, "end_frame": 88,
+          "center_freq_mhz": 1332.0,
+          "freq_sigma_channels": 5.5,
+          "amplitude": 5.2,
+          "envelope": {"kind": "multi_peak", "base_level": 0.15, "peak_width_frac": 0.06, "peaks": [
+            {"pos_frac": 0.14, "amp": 0.80},
+            {"pos_frac": 0.37, "amp": 1.00},
+            {"pos_frac": 0.60, "amp": 0.95},
+            {"pos_frac": 0.84, "amp": 0.75}
+          ]},
+          "pointing_consistent": false,
+          "injected_pointing_offset_deg": 7.5,
+          "note": "形态酷似闪烁脉冲星，但事件期间实际指向偏离 SRC_B，构成形态-指向矛盾"
+        },
+        {
+          "event_id": "EVT-SCINT-01",
+          "truth_label": "astro",
+          "scenario": "short_scintillation",
+          "morphology_ref": "AST_PULSAR_SCINT",
+          "source_id": "SRC_B",
+          "start_frame": 202, "end_frame": 228,
+          "center_freq_mhz": 1360.0,
+          "freq_sigma_channels": 7.5,
+          "amplitude": 5.0,
+          "envelope": {"kind": "multi_peak", "base_level": 0.15, "peak_width_frac": 0.055, "peaks": [
+            {"pos_frac": 0.16, "amp": 0.90},
+            {"pos_frac": 0.40, "amp": 1.00},
+            {"pos_frac": 0.63, "amp": 0.92},
+            {"pos_frac": 0.86, "amp": 0.70}
+          ]},
+          "pointing_consistent": true,
+          "note": "短时闪烁，4 个起伏峰，宽频，指向与 SRC_B 一致"
+        },
+        {
+          "event_id": "EVT-RFI-PER-01",
+          "truth_label": "rfi",
+          "scenario": "periodic_switching",
+          "morphology_ref": "RFI_PERIODIC_SWITCH",
+          "source_id": null,
+        "start_frame": 280, "end_frame": 322,
+          "center_freq_mhz": 1448.0,
+          "freq_sigma_channels": 1.5,
+          "amplitude": 12.0,
+          "envelope": {"kind": "switching", "period_frames": 8, "duty": 0.5, "edge_smooth_frames": 1.5},
+          "pointing_consistent": null,
+          "note": "周期性开关类设备干扰，脉冲形态与脉冲星参考部分相似"
+        },
+        {
+          "event_id": "EVT-ASTRO-STD-01",
+          "truth_label": "astro",
+          "scenario": "standard_wide_astro",
+          "morphology_ref": "AST_WIDE_TRANSIENT",
+          "source_id": "SRC_A",
+        "start_frame": 270, "end_frame": 298,
+          "center_freq_mhz": 1422.0,
+          "freq_sigma_channels": 3.6,
+          "amplitude": 4.6,
+          "envelope": {"kind": "trapezoid", "rise_frac": 0.30, "decay_frac": 0.35, "ripple_amp": 0.05, "ripple_period_frames": 9},
+          "pointing_consistent": true,
+          "note": "常规弱宽天体信号，用于混淆统计"
+        },
+        {
+          "event_id": "EVT-RFI-BB-01",
+          "truth_label": "rfi",
+          "scenario": "broadband_impulse",
+          "morphology_ref": "RFI_BROADBAND_IMPULSE",
+          "source_id": null,
+          "start_frame": 178, "end_frame": 194,
+          "center_freq_mhz": 1232.0,
+          "freq_sigma_channels": 6.0,
+          "amplitude": 9.0,
+          "envelope": {"kind": "multi_peak", "base_level": 0.05, "peak_width_frac": 0.045, "peaks": [
+            {"pos_frac": 0.30, "amp": 1.00},
+            {"pos_frac": 0.62, "amp": 0.70}
+          ]},
+          "pointing_consistent": null,
+          "note": "宽带窄脉冲/火花类干扰，边沿陡峭"
+        }
+      ]
+    },
+    {
+      "batch_id": "batch_night_002",
+      "seed": 20261208,
+      "night": "2026-12-08",
+      "freq_axis": {"n_channels": 160, "f_start_mhz": 1200.0, "f_stop_mhz": 1500.0},
+      "time_axis": {"n_frames": 260, "dt_s": 1.0, "t_start_s": 0.0},
+      "noise_sigma": 0.7,
+      "dc_level_mhz": {"center": 100.0, "spread": 2.0},
+      "slow_drift": {"amplitude": 0.45, "period_frames": 240.0, "freq_phase": 0.35},
+      "pointing": {"track_noise_deg": 0.03, "deviation_events": []},
+      "schedule": [
+        {"block_id": "SCH2-01", "start_frame": 0, "end_frame": 120, "target_source_id": "SRC_A", "intent": "宽频瞬变源巡测"},
+        {"block_id": "SCH2-02", "start_frame": 121, "end_frame": 259, "target_source_id": "SRC_A", "intent": "宽频瞬变源复测"}
+      ],
+      "events": [
+        {
+          "event_id": "EVT2-RFI-CW-REC-01",
+          "truth_label": "rfi",
+          "scenario": "recurring_known_rfi",
+          "morphology_ref": "RFI_CW_CARRIER",
+          "source_id": null,
+          "start_frame": 58, "end_frame": 100,
+          "center_freq_mhz": 1286.0,
+          "freq_sigma_channels": 1.15,
+          "amplitude": 30.0,
+          "envelope": {"kind": "trapezoid", "rise_frac": 0.07, "decay_frac": 0.07, "ripple_amp": 0.02, "ripple_period_frames": 3},
+          "pointing_consistent": null,
+          "note": "与 batch_night_001 的 EVT-ADJ-RFI-01 为同一台站设备、同一频点与形态的复现干扰，用于历史确认沿用演示"
+        },
+        {
+          "event_id": "EVT2-ASTRO-WIDE-01",
+          "truth_label": "astro",
+          "scenario": "new_weak_astro",
+          "morphology_ref": "AST_WIDE_TRANSIENT",
+          "source_id": "SRC_A",
+          "start_frame": 150, "end_frame": 188,
+          "center_freq_mhz": 1342.0,
+          "freq_sigma_channels": 3.4,
+          "amplitude": 5.0,
+          "envelope": {"kind": "trapezoid", "rise_frac": 0.30, "decay_frac": 0.35, "ripple_amp": 0.06, "ripple_period_frames": 10},
+          "pointing_consistent": true,
+          "note": "新批次中的弱宽天体信号"
+        },
+        {
+          "event_id": "EVT2-RFI-PER-01",
+          "truth_label": "rfi",
+          "scenario": "periodic_switching",
+          "morphology_ref": "RFI_PERIODIC_SWITCH",
+          "source_id": null,
+        "start_frame": 200, "end_frame": 238,
+          "center_freq_mhz": 1448.0,
+          "freq_sigma_channels": 1.5,
+          "amplitude": 12.0,
+          "envelope": {"kind": "switching", "period_frames": 8, "duty": 0.5, "edge_smooth_frames": 1.5},
+          "pointing_consistent": null,
+          "note": "周期性开关干扰复现"
+        }
+      ]
+    }
+  ]
+}

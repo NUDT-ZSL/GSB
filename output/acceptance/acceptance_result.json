@@ -1,0 +1,194 @@
+{
+  "accepted": true,
+  "generated_at_utc": "2026-12-06T19:34:50+00:00",
+  "config_version": "analysis-config-v1.0.0",
+  "stats": {
+    "confusion": {
+      "astro": {
+        "pred_astro": 3,
+        "pred_rfi": 0
+      },
+      "rfi": {
+        "pred_astro": 0,
+        "pred_rfi": 4
+      }
+    },
+    "matched": 7,
+    "correct_labels": 7,
+    "label_accuracy": 1.0,
+    "boundary_hits": 7,
+    "boundary_hit_rate": 1.0,
+    "match_rate": 1.0,
+    "segment_precision": 1.0,
+    "astro": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "rfi": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "matching_summary": {
+    "n_truth": 7,
+    "n_segments": 7,
+    "unmatched_truth": [],
+    "unmatched_segments": []
+  },
+  "checks": [
+    {
+      "id": "GEN-DETERMINISM",
+      "name": "固定种子生成可复现且覆盖三类必需情形",
+      "passed": true,
+      "detail": "两次渲染数组完全一致=True；覆盖情形=['broadband_impulse', 'periodic_switching', 'pointing_deviation', 'short_scintillation', 'standard_wide_astro', 'weak_astro_adjacent_strong_rfi']",
+      "metrics": {}
+    },
+    {
+      "id": "MATCH-ALL",
+      "name": "全部真值事件均匹配到切分片段",
+      "passed": true,
+      "detail": "真值 7 个，匹配 7 个；未匹配真值=[]；多余片段=[]",
+      "metrics": {
+        "confusion": {
+          "astro": {
+            "pred_astro": 3,
+            "pred_rfi": 0
+          },
+          "rfi": {
+            "pred_astro": 0,
+            "pred_rfi": 4
+          }
+        },
+        "matched": 7,
+        "correct_labels": 7,
+        "label_accuracy": 1.0,
+        "boundary_hits": 7,
+        "boundary_hit_rate": 1.0,
+        "match_rate": 1.0,
+        "segment_precision": 1.0,
+        "astro": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "rfi": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    {
+      "id": "BOUNDARY-HIT",
+      "name": "切分边界命中率达到验收门限(>=85%)",
+      "passed": true,
+      "detail": "边界命中 7/7，命中率 100.00%；判据 IoU>=0.55、帧误差<=8",
+      "metrics": {}
+    },
+    {
+      "id": "LABEL-CONFUSION",
+      "name": "二分标签与真值一致(准确率>=90%)",
+      "passed": true,
+      "detail": "标签准确率 100.00%；混淆矩阵={'astro': {'pred_astro': 3, 'pred_rfi': 0}, 'rfi': {'pred_astro': 0, 'pred_rfi': 4}}",
+      "metrics": {}
+    },
+    {
+      "id": "CASE-ADJACENT",
+      "name": "弱天体紧邻强干扰：双片段分离且裁定正确",
+      "passed": true,
+      "detail": "弱天体 -> `SEG-971B2F1FFF69` 帧130-161 通道53-59 label=astro conf=0.959 边界帧误差(4,5) IoU=0.78；强干扰 -> `SEG-B40399D54349` 帧109-149 通道44-48 label=rfi conf=0.960 边界帧误差(1,1) IoU=0.95；频带不重叠=True",
+      "metrics": {}
+    },
+    {
+      "id": "CASE-SCINT",
+      "name": "短时闪烁：边界命中、天体标签与周期特征",
+      "passed": true,
+      "detail": "-> `SEG-DB13191198BC` label=astro conf=0.942 periods=3 boundary_hit=True IoU=0.85",
+      "metrics": {}
+    },
+    {
+      "id": "CASE-POINTING",
+      "name": "指向偏离：形态-指向矛盾被标记且按规则保守裁定",
+      "passed": true,
+      "detail": "-> `SEG-56C4746C1225` label=rfi conf=0.600(矛盾封顶0.6)；矛盾类型=['astro_morphology_pointing_mismatch', 'astro_rfi_morphology_ambiguous']；未消解=True；指向角距={'SRC_A': 91.147, 'SRC_B': 7.499}；IoU=0.85",
+      "metrics": {
+        "cap": 0.6
+      }
+    },
+    {
+      "id": "REVIEW-ORDER",
+      "name": "复核清单按可信度降序排列",
+      "passed": true,
+      "detail": "可信度序列=[0.96, 0.959, 0.957, 0.951, 0.942, 0.906, 0.6]",
+      "metrics": {}
+    },
+    {
+      "id": "EVIDENCE-TRACE",
+      "name": "证据条目完整且标注特征分量/阈值/配置版本",
+      "passed": true,
+      "detail": "7 个片段共 93 条证据，全部引用 analysis-config-v1.0.0",
+      "metrics": {}
+    },
+    {
+      "id": "ARTIFACTS",
+      "name": "片段目录与全部判定产物落盘",
+      "passed": true,
+      "detail": "必备文件齐全=True；逐片段 JSON 齐全=True；目录=/home/liang/feedback/uid42a8691e-default-1051/output/batch_night_001",
+      "metrics": {}
+    },
+    {
+      "id": "HISTORY-REUSE",
+      "name": "片段标识稳定且历史确认可跨批次沿用",
+      "passed": true,
+      "detail": "同批次重跑按 segment_id 沿用（verdict_source=history_confirmed）；第二批复现片段 `SEG-C465EAD5EE5E`（中心 1285.9 MHz）经复现键/容差匹配继承自 `SEG-B40399D54349`（确认片段 `SEG-B40399D54349`，中心 1286.1 MHz），label=rfi，from_history=True",
+      "metrics": {}
+    },
+    {
+      "id": "SCAN-GRID",
+      "name": "门限扫描网格完整且默认参数点可评估",
+      "passed": true,
+      "detail": "网格点 45 个；默认点 score=1.0，边界命中率=1.0，标签准确率=1.0；最佳点 k=3.8 score=1.0",
+      "metrics": {}
+    }
+  ],
+  "scan_best": {
+    "k_core_sigma": 3.8,
+    "k_edge_sigma": 2.2,
+    "merge_gap_frames": 3,
+    "min_run_frames": 2,
+    "n_segments": 7,
+    "matched_truth": 7,
+    "boundary_hits": 7,
+    "boundary_hit_rate": 1.0,
+    "match_rate": 1.0,
+    "segment_precision": 1.0,
+    "label_accuracy": 1.0,
+    "astro_correct": 3,
+    "astro_as_rfi": 0,
+    "rfi_correct": 4,
+    "rfi_as_astro": 0,
+    "score": 1.0,
+    "is_default": false
+  },
+  "scan_default": {
+    "k_core_sigma": 4.5,
+    "k_edge_sigma": 2.8,
+    "merge_gap_frames": 6,
+    "min_run_frames": 3,
+    "n_segments": 7,
+    "matched_truth": 7,
+    "boundary_hits": 7,
+    "boundary_hit_rate": 1.0,
+    "match_rate": 1.0,
+    "segment_precision": 1.0,
+    "label_accuracy": 1.0,
+    "astro_correct": 3,
+    "astro_as_rfi": 0,
+    "rfi_correct": 4,
+    "rfi_as_astro": 0,
+    "score": 1.0,
+    "is_default": true
+  }
+}

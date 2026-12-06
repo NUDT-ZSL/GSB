@@ -1,0 +1,100 @@
+{
+  "ref_version": "morph-refs-v1.0.0",
+  "description": "本地保存的已知天体源与已知干扰源频谱形态参考。match 区间为逐项特征的理想范围，soft 为相对区间宽度的软容忍比例；pointing_required 表示天体源裁定需要天线指向一致性支持。",
+  "sources": [
+    {"source_id": "SRC_A", "name": "已知天体源 A（宽频弱瞬变）", "ra_deg": 123.45, "dec_deg": 45.67, "associated_ref": "AST_WIDE_TRANSIENT"},
+    {"source_id": "SRC_B", "name": "已知天体源 B（闪烁脉冲星）", "ra_deg": 210.12, "dec_deg": -12.34, "associated_ref": "AST_PULSAR_SCINT"}
+  ],
+  "references": [
+    {
+      "ref_id": "AST_WIDE_TRANSIENT",
+      "origin": "astro",
+      "name": "宽频弱瞬变天体源参考形态（平滑宽包络）",
+      "catalog_source_id": "SRC_A",
+      "pointing_required": true,
+      "match": {
+        "duration_s": {"range": [12.0, 160.0], "soft": 0.30},
+        "bandwidth_mhz": {"range": [10.0, 320.0], "soft": 0.25},
+        "peak_mean_ratio": {"range": [1.10, 2.70], "soft": 0.30},
+        "fluctuation_periods": {"range": [0, 2], "soft": 0.25},
+        "rise_frac": {"range": [0.18, 0.75], "soft": 0.25},
+        "decay_frac": {"range": [0.15, 0.85], "soft": 0.25},
+        "rise_sharpness": {"range": [0.02, 0.35], "soft": 0.30},
+        "decay_sharpness": {"range": [0.02, 0.35], "soft": 0.30}
+      },
+      "component_weights": {"duration": 0.12, "bandwidth": 0.18, "envelope": 0.22, "peak_mean": 0.15, "periodicity": 0.13, "pointing": 0.20}
+    },
+    {
+      "ref_id": "AST_PULSAR_SCINT",
+      "origin": "astro",
+      "name": "脉冲星短时闪烁参考形态（多峰起伏、宽频）",
+      "catalog_source_id": "SRC_B",
+      "pointing_required": true,
+      "match": {
+        "duration_s": {"range": [8.0, 90.0], "soft": 0.35},
+        "bandwidth_mhz": {"range": [20.0, 260.0], "soft": 0.25},
+        "peak_mean_ratio": {"range": [1.70, 6.00], "soft": 0.25},
+        "fluctuation_periods": {"range": [2, 8], "soft": 0.25},
+        "rise_frac": {"range": [0.05, 0.45], "soft": 0.30},
+        "decay_frac": {"range": [0.10, 0.70], "soft": 0.30},
+        "rise_sharpness": {"range": [0.08, 0.55], "soft": 0.30},
+        "decay_sharpness": {"range": [0.08, 0.60], "soft": 0.30}
+      },
+      "component_weights": {"duration": 0.12, "bandwidth": 0.18, "envelope": 0.22, "peak_mean": 0.15, "periodicity": 0.13, "pointing": 0.20}
+    },
+    {
+      "ref_id": "RFI_CW_CARRIER",
+      "origin": "rfi",
+      "name": "本站连续波载波/固定频点干扰参考（窄带、平顶、陡边）",
+      "catalog_source_id": null,
+      "pointing_required": false,
+      "match": {
+        "duration_s": {"range": [8.0, 100000.0], "soft": 0.20},
+        "bandwidth_mhz": {"range": [1.0, 18.0], "soft": 0.45},
+        "peak_mean_ratio": {"range": [1.00, 1.70], "soft": 0.35},
+        "fluctuation_periods": {"range": [0, 1], "soft": 0.25},
+        "rise_frac": {"range": [0.0, 0.18], "soft": 0.45},
+        "decay_frac": {"range": [0.0, 0.18], "soft": 0.45},
+        "rise_sharpness": {"range": [0.25, 1.50], "soft": 0.25},
+        "decay_sharpness": {"range": [0.25, 1.50], "soft": 0.25}
+      },
+      "component_weights": {"duration": 0.10, "bandwidth": 0.25, "envelope": 0.30, "peak_mean": 0.15, "periodicity": 0.20, "pointing": 0.0}
+    },
+    {
+      "ref_id": "RFI_PERIODIC_SWITCH",
+      "origin": "rfi",
+      "name": "周期性开关/扫描设备干扰参考（等周期通断、陡边）",
+      "catalog_source_id": null,
+      "pointing_required": false,
+      "match": {
+        "duration_s": {"range": [10.0, 500.0], "soft": 0.30},
+        "bandwidth_mhz": {"range": [1.0, 60.0], "soft": 0.35},
+        "peak_mean_ratio": {"range": [1.40, 4.50], "soft": 0.30},
+        "fluctuation_periods": {"range": [2, 12], "soft": 0.25},
+        "rise_frac": {"range": [0.0, 0.25], "soft": 0.45},
+        "decay_frac": {"range": [0.0, 0.25], "soft": 0.45},
+        "rise_sharpness": {"range": [0.18, 1.50], "soft": 0.30},
+        "decay_sharpness": {"range": [0.18, 1.50], "soft": 0.30}
+      },
+      "component_weights": {"duration": 0.10, "bandwidth": 0.20, "envelope": 0.25, "peak_mean": 0.15, "periodicity": 0.30, "pointing": 0.0}
+    },
+    {
+      "ref_id": "RFI_BROADBAND_IMPULSE",
+      "origin": "rfi",
+      "name": "宽带脉冲/火花类设备干扰参考（宽带、短历时、极陡边沿）",
+      "catalog_source_id": null,
+      "pointing_required": false,
+      "match": {
+        "duration_s": {"range": [1.0, 60.0], "soft": 0.35},
+        "bandwidth_mhz": {"range": [15.0, 400.0], "soft": 0.25},
+        "peak_mean_ratio": {"range": [1.80, 7.00], "soft": 0.25},
+        "fluctuation_periods": {"range": [0, 3], "soft": 0.25},
+        "rise_frac": {"range": [0.0, 0.15], "soft": 0.50},
+        "decay_frac": {"range": [0.0, 0.30], "soft": 0.50},
+        "rise_sharpness": {"range": [0.30, 2.00], "soft": 0.25},
+        "decay_sharpness": {"range": [0.30, 2.00], "soft": 0.25}
+      },
+      "component_weights": {"duration": 0.10, "bandwidth": 0.25, "envelope": 0.30, "peak_mean": 0.20, "periodicity": 0.15, "pointing": 0.0}
+    }
+  ]
+}

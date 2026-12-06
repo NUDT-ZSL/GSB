@@ -17,3 +17,21 @@
 
 验收：
 以生成器真值逐片段核对切分边界、二分标签与可信度排序，据此检查弱信号紧邻强干扰与指向偏离样本的裁定结果。
+
+---
+
+## 实现与运行（本仓库交付）
+
+上述任务已实现为纯 NumPy 离线流水线，完整命令行参数、产物结构、判据阈值与验收结论见 [`RUNBOOK.md`](RUNBOOK.md)。
+
+```bash
+bash setup_env.sh      # 准备 Python 3 + NumPy 环境（仓库已含可用 .venv）
+./run.sh all          # 生成固定种子样本 -> 分析 -> 确认演示 -> 跨批次沿用 -> 门限扫描 -> 验收
+./run.sh acceptance   # 仅运行真值核对验收（12/12 检查通过时退出码 0）
+./run.sh scan         # 45 个门限参数点的边界命中率与混淆统计
+./.venv/bin/python -m unittest discover -s tests   # 11 个单元测试
+```
+
+- 配置：`config/generate_config.json`（固定种子样本）、`config/analysis_config.json`（裁定阈值，版本 `analysis-config-v1.0.0`）、`config/scan_grid.json`
+- 参考形态：`references/morphology_refs.json`（2 个已知天体源 + 3 类已知干扰形态）
+- 产物：`data/batches/`（样本与分开保存的真值）、`output/<批次>/`（基线/切分/特征/判定/证据/复核清单）、`output/segment_catalog/`（可追溯片段目录与历史确认）、`output/scan/`、`output/acceptance/`
