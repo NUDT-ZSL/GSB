@@ -1,0 +1,257 @@
+{
+  "seed": 20261206,
+  "scenario_id": "harbor-training-20261206",
+  "generator": {
+    "name": "make_sample",
+    "version": 1,
+    "seed": 20261206,
+    "source_unit_choices": [
+      "harbor_control",
+      "pilot_alpha",
+      "pilot_bravo",
+      "harbor_control",
+      "pilot_bravo"
+    ]
+  },
+  "units": [
+    {
+      "id": "pilot_alpha",
+      "name": "引航员甲",
+      "dispatch_slots": 1,
+      "skills": [
+        {
+          "skill": "channel_control",
+          "remaining_cooldown": 1
+        },
+        {
+          "skill": "tug_assist",
+          "current_charges": 2
+        },
+        {
+          "skill": "tug_standby",
+          "remaining_cooldown": 0
+        },
+        {
+          "skill": "engine_order",
+          "remaining_cooldown": 0
+        },
+        {
+          "skill": "pilot_ladder",
+          "current_charges": 0,
+          "charge_recovery": [2, 3, 4]
+        }
+      ]
+    },
+    {
+      "id": "pilot_bravo",
+      "name": "引航员乙",
+      "dispatch_slots": 1,
+      "skills": [
+        {
+          "skill": "channel_control",
+          "remaining_cooldown": 3
+        },
+        {
+          "skill": "tug_assist",
+          "current_charges": 2
+        },
+        {
+          "skill": "engine_order",
+          "remaining_cooldown": 2
+        }
+      ]
+    },
+    {
+      "id": "harbor_control",
+      "name": "航道管制席",
+      "dispatch_slots": 0,
+      "skills": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "channel_control",
+      "name": "航道管制",
+      "base_cooldown": 5,
+      "max_charges": 1,
+      "charge_based": false,
+      "initial_charges": 1,
+      "reduction_cap": 2,
+      "priority": 70,
+      "reduction_sources": [
+        {
+          "id": "harbor_priority",
+          "source_unit": "harbor_control",
+          "amount": 1,
+          "duration_segments": 3,
+          "start_turn": 1
+        },
+        {
+          "id": "captain_override",
+          "source_unit": "pilot_alpha",
+          "amount": 2,
+          "duration_segments": 2,
+          "start_turn": 2
+        }
+      ]
+    },
+    {
+      "id": "tug_assist",
+      "name": "拖轮协助",
+      "base_cooldown": 4,
+      "max_charges": 2,
+      "charge_based": true,
+      "initial_charges": 2,
+      "reduction_cap": 1,
+      "priority": 80,
+      "shared_group": "tug_window",
+      "reduction_sources": [
+        {
+          "id": "tug_escort_bonus",
+          "source_unit": "pilot_bravo",
+          "amount": 1,
+          "duration_segments": 4,
+          "start_turn": 1
+        }
+      ]
+    },
+    {
+      "id": "tug_standby",
+      "name": "拖轮待命",
+      "base_cooldown": 3,
+      "max_charges": 1,
+      "charge_based": false,
+      "reduction_cap": 1,
+      "priority": 50,
+      "shared_group": "tug_window",
+      "reduction_sources": [
+        {
+          "id": "harbor_tug_queue",
+          "source_unit": "harbor_control",
+          "amount": 2,
+          "duration_segments": 2,
+          "start_turn": 3
+        }
+      ]
+    },
+    {
+      "id": "engine_order",
+      "name": "引航员自身技能",
+      "base_cooldown": 2,
+      "max_charges": 1,
+      "charge_based": false,
+      "priority": 60
+    },
+    {
+      "id": "pilot_ladder",
+      "name": "引航员登离轮梯",
+      "base_cooldown": 3,
+      "max_charges": 3,
+      "charge_based": true,
+      "reduction_cap": 2,
+      "priority": 40,
+      "reduction_sources": [
+        {
+          "id": "bravo_safety_margin",
+          "source_unit": "pilot_bravo",
+          "amount": 1,
+          "duration_segments": 3,
+          "start_turn": 1
+        }
+      ]
+    }
+  ],
+  "turns": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "requests": [
+    {
+      "turn": 1,
+      "unit": "pilot_alpha",
+      "skill": "tug_assist"
+    },
+    {
+      "turn": 1,
+      "unit": "pilot_alpha",
+      "skill": "tug_standby"
+    },
+    {
+      "turn": 1,
+      "unit": "pilot_alpha",
+      "skill": "tug_assist"
+    },
+    {
+      "turn": 1,
+      "unit": "pilot_alpha",
+      "skill": "engine_order"
+    },
+    {
+      "turn": 2,
+      "unit": "pilot_alpha",
+      "skill": "pilot_ladder"
+    },
+    {
+      "turn": 3,
+      "unit": "pilot_alpha",
+      "skill": "channel_control"
+    },
+    {
+      "turn": 4,
+      "unit": "pilot_alpha",
+      "skill": "channel_control"
+    },
+    {
+      "turn": 4,
+      "unit": "pilot_alpha",
+      "skill": "engine_order"
+    },
+    {
+      "turn": 4,
+      "unit": "pilot_alpha",
+      "skill": "tug_standby"
+    },
+    {
+      "turn": 5,
+      "unit": "pilot_alpha",
+      "skill": "pilot_ladder"
+    },
+    {
+      "turn": 6,
+      "unit": "pilot_alpha",
+      "skill": "channel_control"
+    },
+    {
+      "turn": 6,
+      "unit": "pilot_alpha",
+      "skill": "tug_assist"
+    },
+    {
+      "turn": 7,
+      "unit": "pilot_alpha",
+      "skill": "tug_standby"
+    },
+    {
+      "turn": 7,
+      "unit": "pilot_alpha",
+      "skill": "engine_order"
+    },
+    {
+      "turn": 8,
+      "unit": "pilot_alpha",
+      "skill": "channel_control"
+    },
+    {
+      "turn": 8,
+      "unit": "pilot_alpha",
+      "skill": "engine_order"
+    }
+  ],
+  "expected": {"format":"harbor-sim-expected-v1","versions":{"legacy-immediate":{"version_id":"legacy-immediate","charge_recovery_policy":"immediate","turns":{"1":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[false,1,0,0,[1,2,3]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["tug_assist"],"rejected":[["tug_standby","preempted","V1-EXCLUSIVE-03","shared_group:tug_window",["tug_assist"]],["tug_assist","duplicate_request","V1-DUPLICATE-05","same_skill:tug_assist",["tug_assist"]],["engine_order","preempted","V1-DISPATCH-04","dispatch_window",["tug_assist"]]]},"pilot_bravo":{"available_skills":["tug_assist"],"skills":{"channel_control":[false,2,null,null,[]],"engine_order":[false,1,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"2":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,1,1,0,[1,2]],"tug_assist":[true,2,1,0,[2]],"tug_standby":[true,0,null,null,[]]},"accepted":["pilot_ladder"],"rejected":[]},"pilot_bravo":{"available_skills":["engine_order","tug_assist"],"skills":{"channel_control":[false,1,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"3":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,1,1,0,[1,1]],"tug_assist":[true,1,1,0,[1]],"tug_standby":[true,0,null,null,[]]},"accepted":["channel_control"],"rejected":[]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"4":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[false,2,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,0,3,0,[]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["engine_order"],"rejected":[["channel_control","cooldown_not_ready","V1-CD-01",null,[]],["tug_standby","preempted","V1-DISPATCH-04","dispatch_window",["engine_order"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"5":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[false,1,null,null,[]],"engine_order":[false,1,null,null,[]],"pilot_ladder":[true,0,3,0,[]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["pilot_ladder"],"rejected":[]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"6":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,2,2,0,[2]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["tug_assist"],"rejected":[["channel_control","preempted","V1-DISPATCH-04","dispatch_window",["tug_assist"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"7":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,1,2,0,[1]],"tug_assist":[true,3,1,0,[3]],"tug_standby":[true,0,null,null,[]]},"accepted":["engine_order"],"rejected":[["tug_standby","preempted","V1-DISPATCH-04","dispatch_window",["engine_order"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"8":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[false,1,null,null,[]],"pilot_ladder":[true,0,3,0,[]],"tug_assist":[true,2,1,0,[2]],"tug_standby":[true,0,null,null,[]]},"accepted":["channel_control"],"rejected":[["engine_order","cooldown_not_ready","V1-CD-01",null,[]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}}}},"strict-next-turn":{"version_id":"strict-next-turn","charge_recovery_policy":"next_turn","turns":{"1":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[false,1,0,0,[1,2,3]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["tug_assist"],"rejected":[["tug_standby","preempted","V2-EXCLUSIVE-13","shared_group:tug_window",["tug_assist"]],["tug_assist","duplicate_request","V2-DUPLICATE-15","same_skill:tug_assist",["tug_assist"]],["engine_order","preempted","V2-DISPATCH-14","dispatch_window",["tug_assist"]]]},"pilot_bravo":{"available_skills":["tug_assist"],"skills":{"channel_control":[false,2,null,null,[]],"engine_order":[false,1,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"2":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[false,1,0,1,[1,2]],"tug_assist":[true,2,1,0,[2]],"tug_standby":[true,0,null,null,[]]},"accepted":[],"rejected":[["pilot_ladder","charge_not_ready","V2-CHARGE-12",null,[]]]},"pilot_bravo":{"available_skills":["engine_order","tug_assist"],"skills":{"channel_control":[false,1,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"3":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,1,1,1,[1]],"tug_assist":[true,1,1,0,[1]],"tug_standby":[true,0,null,null,[]]},"accepted":["channel_control"],"rejected":[]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"4":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[false,2,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,0,2,1,[]],"tug_assist":[true,0,1,1,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["engine_order"],"rejected":[["channel_control","cooldown_not_ready","V2-CD-11",null,[]],["tug_standby","preempted","V2-DISPATCH-14","dispatch_window",["engine_order"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"5":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[false,1,null,null,[]],"engine_order":[false,1,null,null,[]],"pilot_ladder":[true,0,3,0,[]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["pilot_ladder"],"rejected":[]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"6":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,2,2,0,[2]],"tug_assist":[true,0,2,0,[]],"tug_standby":[true,0,null,null,[]]},"accepted":["tug_assist"],"rejected":[["channel_control","preempted","V2-DISPATCH-14","dispatch_window",["tug_assist"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"7":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","engine_order","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"pilot_ladder":[true,1,2,0,[1]],"tug_assist":[true,3,1,0,[3]],"tug_standby":[true,0,null,null,[]]},"accepted":["engine_order"],"rejected":[["tug_standby","preempted","V2-DISPATCH-14","dispatch_window",["engine_order"]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}},"8":{"harbor_control":{"available_skills":[],"skills":{},"accepted":[],"rejected":[]},"pilot_alpha":{"available_skills":["channel_control","pilot_ladder","tug_assist","tug_standby"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[false,1,null,null,[]],"pilot_ladder":[true,0,2,1,[]],"tug_assist":[true,2,1,0,[2]],"tug_standby":[true,0,null,null,[]]},"accepted":["channel_control"],"rejected":[["engine_order","cooldown_not_ready","V2-CD-11",null,[]]]},"pilot_bravo":{"available_skills":["channel_control","engine_order","tug_assist"],"skills":{"channel_control":[true,0,null,null,[]],"engine_order":[true,0,null,null,[]],"tug_assist":[true,0,2,0,[]]},"accepted":[],"rejected":[]}}}}},"differences":[{"turn":2,"unit":"pilot_alpha","skill":"pilot_ladder","availability":{"legacy-immediate":true,"strict-next-turn":false},"remaining_cooldown":{"legacy-immediate":1,"strict-next-turn":1},"remaining_cooldown_delta":0,"charges":{"legacy-immediate":1,"strict-next-turn":0},"charges_delta":-1,"released":{"legacy-immediate":true,"strict-next-turn":false}},{"turn":4,"unit":"pilot_alpha","skill":"pilot_ladder","availability":{"legacy-immediate":true,"strict-next-turn":true},"remaining_cooldown":{"legacy-immediate":0,"strict-next-turn":0},"remaining_cooldown_delta":0,"charges":{"legacy-immediate":3,"strict-next-turn":2},"charges_delta":-1,"released":{"legacy-immediate":false,"strict-next-turn":false}},{"turn":4,"unit":"pilot_alpha","skill":"tug_assist","availability":{"legacy-immediate":true,"strict-next-turn":true},"remaining_cooldown":{"legacy-immediate":0,"strict-next-turn":0},"remaining_cooldown_delta":0,"charges":{"legacy-immediate":2,"strict-next-turn":1},"charges_delta":-1,"released":{"legacy-immediate":false,"strict-next-turn":false}},{"turn":8,"unit":"pilot_alpha","skill":"pilot_ladder","availability":{"legacy-immediate":true,"strict-next-turn":true},"remaining_cooldown":{"legacy-immediate":0,"strict-next-turn":0},"remaining_cooldown_delta":0,"charges":{"legacy-immediate":3,"strict-next-turn":2},"charges_delta":-1,"released":{"legacy-immediate":false,"strict-next-turn":false}}],"illegal_requests":[{"version_id":"legacy-immediate","turn":1,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V1-EXCLUSIVE-03"},{"version_id":"legacy-immediate","turn":1,"unit":"pilot_alpha","skill":"tug_assist","reason":"duplicate_request","rule_clause":"V1-DUPLICATE-05"},{"version_id":"legacy-immediate","turn":1,"unit":"pilot_alpha","skill":"engine_order","reason":"preempted","rule_clause":"V1-DISPATCH-04"},{"version_id":"legacy-immediate","turn":4,"unit":"pilot_alpha","skill":"channel_control","reason":"cooldown_not_ready","rule_clause":"V1-CD-01"},{"version_id":"legacy-immediate","turn":4,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V1-DISPATCH-04"},{"version_id":"legacy-immediate","turn":6,"unit":"pilot_alpha","skill":"channel_control","reason":"preempted","rule_clause":"V1-DISPATCH-04"},{"version_id":"legacy-immediate","turn":7,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V1-DISPATCH-04"},{"version_id":"legacy-immediate","turn":8,"unit":"pilot_alpha","skill":"engine_order","reason":"cooldown_not_ready","rule_clause":"V1-CD-01"},{"version_id":"strict-next-turn","turn":1,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V2-EXCLUSIVE-13"},{"version_id":"strict-next-turn","turn":1,"unit":"pilot_alpha","skill":"tug_assist","reason":"duplicate_request","rule_clause":"V2-DUPLICATE-15"},{"version_id":"strict-next-turn","turn":1,"unit":"pilot_alpha","skill":"engine_order","reason":"preempted","rule_clause":"V2-DISPATCH-14"},{"version_id":"strict-next-turn","turn":2,"unit":"pilot_alpha","skill":"pilot_ladder","reason":"charge_not_ready","rule_clause":"V2-CHARGE-12"},{"version_id":"strict-next-turn","turn":4,"unit":"pilot_alpha","skill":"channel_control","reason":"cooldown_not_ready","rule_clause":"V2-CD-11"},{"version_id":"strict-next-turn","turn":4,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V2-DISPATCH-14"},{"version_id":"strict-next-turn","turn":6,"unit":"pilot_alpha","skill":"channel_control","reason":"preempted","rule_clause":"V2-DISPATCH-14"},{"version_id":"strict-next-turn","turn":7,"unit":"pilot_alpha","skill":"tug_standby","reason":"preempted","rule_clause":"V2-DISPATCH-14"},{"version_id":"strict-next-turn","turn":8,"unit":"pilot_alpha","skill":"engine_order","reason":"cooldown_not_ready","rule_clause":"V2-CD-11"}],"snapshot_turns":[2,4,6]}
+}
