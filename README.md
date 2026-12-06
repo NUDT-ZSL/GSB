@@ -17,3 +17,22 @@ SQLite 数据库文件置于工作区目录，程序退出后可直接用 sqlite
 
 验收：
 以独立副本覆盖检查器逐批次核对归属与页级覆盖，并用人工构造的错误调度案例与节点故障迁移建议验证裁决准确性。
+
+## 实现与运行
+
+本仓库已实现仅依赖 Python 标准库的核验内核，完整契约和命令见 [`USAGE.md`](USAGE.md)，样本说明见 [`samples/README.md`](samples/README.md)。
+
+```bash
+python3 archive_verify.py run \
+  --batches samples/batches.json \
+  --replicas samples/replicas.json \
+  --tasks samples/tasks.json \
+  --events samples/events.json \
+  --db archive_audit.db
+
+python3 coverage_checker.py --batches samples/batches.json --replicas samples/replicas.json --db archive_audit.db
+python3 -m unittest discover -s tests -v
+python3 scripts/acceptance_check.py
+```
+
+SQLite 数据库默认为工作区根目录的 `archive_audit.db`，可使用 `sqlite3` 命令行或 Python `sqlite3` 模块检查 `v_batch_ownership`、`v_task_conflicts`、`v_migration_recommendations` 和 `change_history` 等视图与表。
