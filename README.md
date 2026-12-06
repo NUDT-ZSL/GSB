@@ -17,3 +17,45 @@
 
 验收：
 以人工标注样本核对指称簇、实体链接与事件论元归属的正确性，并用独立参考实现复算指称簇比对分歧，重跑结果稳定。
+
+---
+
+## 使用说明
+
+### 运行环境
+
+Python 3（仅标准库，无需安装第三方包），离线运行。
+
+### 目录结构
+
+- `coref/`：实现代码（分词 `tokenizer.py`、依存 `parser.py`、候选指称 `mentions.py`、
+  相容约束 `constraints.py`、主流程聚类 `clustering.py`、独立参考实现 `reference.py`、
+  实体链接 `linking.py`、事件论元 `events.py`、真值核对 `evaluate.py`、
+  记录持久化 `records.py`、流程编排 `pipeline.py`、命令行入口 `cli.py`）
+- `samples/`：手工单证样本与人工标注真值（与实现代码分离）
+  - `sample01_double_pronoun/`：双人称代词链
+  - `sample02_zero_anaphora/`：零指代继承
+  - `sample03_location_alias/`：地点简称
+  - `sample04_multi_entity/`：同段多实体干扰
+  - 每个样本含 `text.txt`（段落文本）、`meta.json`（段落编号与版本）、
+    `fields.json`（字段标注/规范实体）、`events.json`（事件描述）、
+    `gold.json`（人工标注的指称链、规范实体标识与事件论元归属）
+- `records/coref_records.json`：本地消解记录文件（运行后生成/更新）
+
+### 运行
+
+```bash
+# 处理全部样本段落，结果写入记录文件
+python3 -m coref.cli --samples samples --records records/coref_records.json
+
+# 只处理指定段落
+python3 -m coref.cli --samples samples --records records/coref_records.json \
+    --paragraph CLM-2026-0001
+```
+
+每次运行输出：分词与词性（含逐字对齐的字符偏移）、依存弧、三类候选指称
+（代词/零指代/名词性短语，零指代附继承主语的句法依据）、指称簇与簇级类型、
+被否决的合并及触发约束、实体链接候选排序与置信度和选定理由、人工复核清单、
+事件施事/受事/地点论元归属表、独立参考实现的簇划分比对结果、
+与人工真值核对的准确率，以及本次运行的记录一致性判定
+（首次记录 / 内容未变化结果一致 / 内容未变化结果不一致 / 内容已变化）。
