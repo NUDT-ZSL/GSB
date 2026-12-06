@@ -1,0 +1,3272 @@
+{
+  "defaults": {
+    "decoder_dynamic_table_capacity": 165,
+    "encoder_dynamic_table_capacity": 189,
+    "entry_overhead_bytes": 0,
+    "eviction_policy": "fifo",
+    "hot_field_names": [
+      "station-code",
+      "train-id",
+      "job-type",
+      "event-kind"
+    ],
+    "insertion_policy": "insert_absent",
+    "late_threshold_seconds": 90,
+    "max_table_capacity": 381
+  },
+  "description": "Deterministic rail switchyard stream with repetitive hot headers, long-tail insert pressure, exact encoder-table fill and decoder capacity mismatch.",
+  "generator": {
+    "algorithm": "railcodec/fixed-seed-v1",
+    "decoder_capacity": 165,
+    "encoder_capacity": 189,
+    "first_message_dynamic_bytes": 189,
+    "max_capacity": 381,
+    "message_count": 32,
+    "policy": "insert_absent",
+    "stress_cases": [
+      {
+        "expected_used_bytes": 189,
+        "kind": "capacity_exact_fill",
+        "message_id": "SY-000001"
+      },
+      {
+        "kind": "first_eviction",
+        "note": "a dynamic insertion after a full table evicts the oldest entry",
+        "triggered_by_message_id": "SY-000002"
+      },
+      {
+        "kind": "hot_field_reference_competition",
+        "messages": [
+          "SY-000003",
+          "SY-000005"
+        ],
+        "note": "a hot station-code reference follows long-tail inserts"
+      }
+    ]
+  },
+  "messages": [
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:00:00Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "capacity-exact-fill"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1701"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00001"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00001"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00001"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000001",
+      "payload": {
+        "loads": [
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 18,
+            "wagon": "W0010"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 22,
+            "wagon": "W0011"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 22,
+            "wagon": "W0012"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T08:00:19Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1701"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:07:01Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1701"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00002"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00002"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00002"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000002",
+      "payload": {
+        "event_sequence": 2,
+        "train_id": "G1701",
+        "yard": "BJ-SW-01"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T08:09:49Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1701"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:14:02Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2202"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "42"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00003"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00003"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00003"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000003",
+      "payload": {
+        "loads": [
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 26,
+            "wagon": "W0030"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 26,
+            "wagon": "W0031"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 18,
+            "wagon": "W0032"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T08:14:43Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2202"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:21:03Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2202"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "45"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00004"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00004"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00004"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000004",
+      "payload": {
+        "event_sequence": 4,
+        "train_id": "G2202",
+        "yard": "SH-SW-02"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T08:21:11Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2202"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:28:04Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3101"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "48"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00005"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00005"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00005"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000005",
+      "payload": {
+        "loads": [
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 26,
+            "wagon": "W0050"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 22,
+            "wagon": "W0051"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 22,
+            "wagon": "W0052"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T08:28:12Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:35:05Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3101"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "51"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00006"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00006"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00006"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000006",
+      "payload": {
+        "event_sequence": 6,
+        "train_id": "G3101",
+        "yard": "GZ-SW-03"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T08:35:13Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:42:06Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4102"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00007"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00007"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00007"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000007",
+      "payload": {
+        "loads": [
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 22,
+            "wagon": "W0070"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 30,
+            "wagon": "W0071"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 30,
+            "wagon": "W0072"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T08:44:54Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4102"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:49:07Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4102"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00008"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00008"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00008"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000008",
+      "payload": {
+        "event_sequence": 8,
+        "train_id": "G4102",
+        "yard": "WX-SW-04"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T08:49:26Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4102"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T08:56:08Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "D1703"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "42"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00009"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00009"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00009"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000009",
+      "payload": {
+        "event_sequence": 9,
+        "train_id": "D1703",
+        "yard": "BJ-SW-01"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T08:56:27Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "D1703"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:03:09Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "D1703"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "45"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00010"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00010"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00010"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000010",
+      "payload": {
+        "loads": [
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 22,
+            "wagon": "W0100"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 30,
+            "wagon": "W0101"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 30,
+            "wagon": "W0102"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T09:03:28Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "D1703"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:10:10Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2201"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "48"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00011"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00011"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00011"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000011",
+      "payload": {
+        "event_sequence": 11,
+        "train_id": "G2201",
+        "yard": "SH-SW-02"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T09:12:58Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2201"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:17:00Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2201"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "51"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00012"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00012"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00012"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000012",
+      "payload": {
+        "loads": [
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 26,
+            "wagon": "W0120"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 30,
+            "wagon": "W0121"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 22,
+            "wagon": "W0122"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T09:18:13Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2201"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:24:01Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "D3103"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00013"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00013"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00013"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000013",
+      "payload": {
+        "event_sequence": 13,
+        "train_id": "D3103",
+        "yard": "GZ-SW-03"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T09:28:02Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "D3103"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:31:02Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "D3103"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00014"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00014"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00014"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000014",
+      "payload": {
+        "loads": [
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 26,
+            "wagon": "W0140"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 26,
+            "wagon": "W0141"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 26,
+            "wagon": "W0142"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T09:33:50Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "D3103"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:38:03Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4101"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "42"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00015"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00015"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00015"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000015",
+      "payload": {
+        "event_sequence": 15,
+        "train_id": "G4101",
+        "yard": "WX-SW-04"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T09:40:51Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:45:04Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4101"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "45"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00016"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00016"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00016"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000016",
+      "payload": {
+        "loads": [
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 18,
+            "wagon": "W0160"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 18,
+            "wagon": "W0161"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 22,
+            "wagon": "W0162"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T09:45:12Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:52:05Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1702"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "48"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00017"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00017"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00017"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000017",
+      "payload": {
+        "event_sequence": 17,
+        "train_id": "G1702",
+        "yard": "BJ-SW-01"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T09:52:13Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1702"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T09:59:06Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1702"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "51"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00018"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00018"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00018"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000018",
+      "payload": {
+        "event_sequence": 18,
+        "train_id": "G1702",
+        "yard": "BJ-SW-01"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T09:59:14Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1702"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:06:07Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "D2203"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00019"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00019"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00019"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000019",
+      "payload": {
+        "event_sequence": 19,
+        "train_id": "D2203",
+        "yard": "SH-SW-02"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T10:06:26Z",
+      "station_code": "SH-SW-02",
+      "train_id": "D2203"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:13:08Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "D2203"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00020"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00020"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00020"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000020",
+      "payload": {
+        "event_sequence": 20,
+        "train_id": "D2203",
+        "yard": "SH-SW-02"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T10:13:49Z",
+      "station_code": "SH-SW-02",
+      "train_id": "D2203"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:20:09Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3102"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "42"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00021"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00021"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00021"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000021",
+      "payload": {
+        "event_sequence": 21,
+        "train_id": "G3102",
+        "yard": "GZ-SW-03"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T10:20:17Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3102"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:27:10Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3102"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "45"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00022"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00022"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00022"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000022",
+      "payload": {
+        "event_sequence": 22,
+        "train_id": "G3102",
+        "yard": "GZ-SW-03"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T10:29:58Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3102"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:34:00Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "D4103"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "48"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00023"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00023"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00023"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000023",
+      "payload": {
+        "event_sequence": 23,
+        "train_id": "D4103",
+        "yard": "WX-SW-04"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T10:35:55Z",
+      "station_code": "WX-SW-04",
+      "train_id": "D4103"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:41:01Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "D4103"
+        },
+        {
+          "name": "job-type",
+          "value": "departure"
+        },
+        {
+          "name": "event-kind",
+          "value": "departure_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "51"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00024"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00024"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00024"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        }
+      ],
+      "job_type": "departure",
+      "message_id": "SY-000024",
+      "payload": {
+        "event_sequence": 24,
+        "train_id": "D4103",
+        "yard": "WX-SW-04"
+      },
+      "payload_kind": "departure_event",
+      "received_at": "2026-12-07T10:43:49Z",
+      "station_code": "WX-SW-04",
+      "train_id": "D4103"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:48:02Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1701"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00025"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00025"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00025"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000025",
+      "payload": {
+        "loads": [
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 30,
+            "wagon": "W0250"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 30,
+            "wagon": "W0251"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 18,
+            "wagon": "W0252"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T10:48:10Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1701"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T10:55:03Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "BJ-SW-01"
+        },
+        {
+          "name": "train-id",
+          "value": "G1701"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F1-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00026"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00026"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00026"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000026",
+      "payload": {
+        "event_sequence": 26,
+        "train_id": "G1701",
+        "yard": "BJ-SW-01"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T10:55:22Z",
+      "station_code": "BJ-SW-01",
+      "train_id": "G1701"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:02:04Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2202"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "42"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00027"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00027"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00027"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000027",
+      "payload": {
+        "loads": [
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 18,
+            "wagon": "W0270"
+          },
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 30,
+            "wagon": "W0271"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 22,
+            "wagon": "W0272"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T11:06:05Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2202"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:09:05Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "SH-SW-02"
+        },
+        {
+          "name": "train-id",
+          "value": "G2202"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F2-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "45"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00028"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00028"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00028"
+        },
+        {
+          "name": "platform-no",
+          "value": "P3"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000028",
+      "payload": {
+        "event_sequence": 28,
+        "train_id": "G2202",
+        "yard": "SH-SW-02"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T11:09:13Z",
+      "station_code": "SH-SW-02",
+      "train_id": "G2202"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:16:06Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3101"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-01"
+        },
+        {
+          "name": "wagon-count",
+          "value": "48"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00029"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00029"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00029"
+        },
+        {
+          "name": "platform-no",
+          "value": "P4"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000029",
+      "payload": {
+        "loads": [
+          {
+            "destination": "GZ-SW-03",
+            "load_tons": 30,
+            "wagon": "W0290"
+          },
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 26,
+            "wagon": "W0291"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 30,
+            "wagon": "W0292"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T11:16:47Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:23:07Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "GZ-SW-03"
+        },
+        {
+          "name": "train-id",
+          "value": "G3101"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T3"
+        },
+        {
+          "name": "formation-id",
+          "value": "F3-02"
+        },
+        {
+          "name": "wagon-count",
+          "value": "51"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00030"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00030"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00030"
+        },
+        {
+          "name": "platform-no",
+          "value": "P5"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000030",
+      "payload": {
+        "event_sequence": 30,
+        "train_id": "G3101",
+        "yard": "GZ-SW-03"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T11:27:08Z",
+      "station_code": "GZ-SW-03",
+      "train_id": "G3101"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:30:08Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "hot-recheck",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4102"
+        },
+        {
+          "name": "job-type",
+          "value": "formation_change"
+        },
+        {
+          "name": "event-kind",
+          "value": "load_list"
+        },
+        {
+          "name": "track-no",
+          "value": "T1"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-03"
+        },
+        {
+          "name": "wagon-count",
+          "value": "36"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00031"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00031"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00031"
+        },
+        {
+          "name": "platform-no",
+          "value": "P1"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        }
+      ],
+      "job_type": "formation_change",
+      "message_id": "SY-000031",
+      "payload": {
+        "loads": [
+          {
+            "destination": "WX-SW-04",
+            "load_tons": 22,
+            "wagon": "W0310"
+          },
+          {
+            "destination": "BJ-SW-01",
+            "load_tons": 18,
+            "wagon": "W0311"
+          },
+          {
+            "destination": "SH-SW-02",
+            "load_tons": 18,
+            "wagon": "W0312"
+          }
+        ]
+      },
+      "payload_kind": "load_list",
+      "received_at": "2026-12-07T11:34:09Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4102"
+    },
+    {
+      "capacity_declaration": {
+        "decoder_dynamic_table_capacity": 165,
+        "encoder_dynamic_table_capacity": 189,
+        "max_table_capacity": 381
+      },
+      "event_time": "2026-12-07T11:37:09Z",
+      "generator_tags": [
+        "static-reference",
+        "hot-reference",
+        "long-tail-probe",
+        "eviction-competition"
+      ],
+      "header_fields": [
+        {
+          "name": ":method",
+          "value": "POST"
+        },
+        {
+          "name": ":path",
+          "value": "/rail/switchyard/events"
+        },
+        {
+          "name": "content-type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-yard-protocol",
+          "value": "rail-event-v1"
+        },
+        {
+          "name": "x-priority",
+          "value": "normal"
+        },
+        {
+          "name": "station-code",
+          "value": "WX-SW-04"
+        },
+        {
+          "name": "train-id",
+          "value": "G4102"
+        },
+        {
+          "name": "job-type",
+          "value": "arrival"
+        },
+        {
+          "name": "event-kind",
+          "value": "arrival_event"
+        },
+        {
+          "name": "track-no",
+          "value": "T2"
+        },
+        {
+          "name": "formation-id",
+          "value": "F4-04"
+        },
+        {
+          "name": "wagon-count",
+          "value": "39"
+        },
+        {
+          "name": "load-list-id",
+          "value": "LL-00032"
+        },
+        {
+          "name": "sequence-no",
+          "value": "00032"
+        },
+        {
+          "name": "dispatch-note",
+          "value": "check-00032"
+        },
+        {
+          "name": "platform-no",
+          "value": "P2"
+        }
+      ],
+      "job_type": "arrival",
+      "message_id": "SY-000032",
+      "payload": {
+        "event_sequence": 32,
+        "train_id": "G4102",
+        "yard": "WX-SW-04"
+      },
+      "payload_kind": "arrival_event",
+      "received_at": "2026-12-07T11:39:04Z",
+      "station_code": "WX-SW-04",
+      "train_id": "G4102"
+    }
+  ],
+  "schema_version": "railcodec-v1",
+  "seed": 20261207,
+  "station_configs": [
+    {
+      "decoder_dynamic_table_capacity": 165,
+      "encoder_dynamic_table_capacity": 189,
+      "entry_overhead_bytes": 0,
+      "eviction_policy": "fifo",
+      "hot_field_names": [
+        "station-code",
+        "train-id",
+        "job-type",
+        "event-kind"
+      ],
+      "insertion_policy": "insert_absent",
+      "late_threshold_seconds": 90,
+      "max_table_capacity": 381,
+      "station_code": "BJ-SW-01"
+    },
+    {
+      "decoder_dynamic_table_capacity": 165,
+      "encoder_dynamic_table_capacity": 189,
+      "entry_overhead_bytes": 0,
+      "eviction_policy": "fifo",
+      "hot_field_names": [
+        "station-code",
+        "train-id",
+        "job-type",
+        "event-kind"
+      ],
+      "insertion_policy": "insert_absent",
+      "late_threshold_seconds": 90,
+      "max_table_capacity": 381,
+      "station_code": "SH-SW-02"
+    },
+    {
+      "decoder_dynamic_table_capacity": 165,
+      "encoder_dynamic_table_capacity": 189,
+      "entry_overhead_bytes": 0,
+      "eviction_policy": "fifo",
+      "hot_field_names": [
+        "station-code",
+        "train-id",
+        "job-type",
+        "event-kind"
+      ],
+      "insertion_policy": "insert_absent",
+      "late_threshold_seconds": 90,
+      "max_table_capacity": 381,
+      "station_code": "GZ-SW-03"
+    },
+    {
+      "decoder_dynamic_table_capacity": 165,
+      "encoder_dynamic_table_capacity": 189,
+      "entry_overhead_bytes": 0,
+      "eviction_policy": "fifo",
+      "hot_field_names": [
+        "station-code",
+        "train-id",
+        "job-type",
+        "event-kind"
+      ],
+      "insertion_policy": "insert_absent",
+      "late_threshold_seconds": 90,
+      "max_table_capacity": 381,
+      "station_code": "WX-SW-04"
+    }
+  ]
+}
