@@ -17,3 +17,48 @@
 
 验收：
 以同数据同种子的单大批量参考运行逐更新步比对参数与损失，并用尾批次样本集核对更新次数与账目一致性。
+
+---
+
+## 实现与使用
+
+### 环境准备
+
+```bash
+pip install -r requirements.txt   # 仅依赖 NumPy
+```
+
+### 一键运行
+
+```bash
+python3 train.py all        # 准备数据 -> 构造样本 -> 累积/参考双运行 -> 等价性比对
+python3 train.py selftest   # 确定性重跑、尾批次账目、E_GRAD 路径自检
+```
+
+### 分步命令
+
+```bash
+python3 train.py prepare-data          # 生成 data/base_model_snapshot.npz
+python3 train.py build-samples         # 样本分块 + 批次顺序/初始化快照落盘
+python3 train.py train --mode accum    # 梯度累积运行
+python3 train.py train --mode reference # 单大批量参考运行
+python3 train.py compare               # 输出等价性报告
+```
+
+### 目录结构
+
+- `data/welding_sft_corpus.jsonl`：焊接工艺 SFT 语料（质量结论 + 异常处置记录）
+- `data/train_schedule.json`：微批次、累积步数、优化器与预热/衰减调度配置
+- `data/base_model_snapshot.npz`：冻结的基础模型权重快照
+- `welding_sft/`：样本构造、NumPy 模型、优化器、训练引擎、比对报告
+- `outputs/blocks.json`：分块后的样本（保留源样本标识与忽略索引标签）
+- `outputs/batch_order.json` / `outputs/init_snapshot.npz`：双运行共用的批次顺序与初始参数
+- `outputs/run_accum/`、`outputs/run_reference/`：参数轨迹、逐微批次损失、更新账目
+- `outputs/equivalence_report.json`：逐更新步参数/损失差与等价性结论
+
+### 关键语义
+
+- 样本按真实长度分块，块内不混样本，块末位之后的预测位置全部为忽略索引（-100），标签绝不跨样本边界。
+- 微批次梯度以“损失和”累加进缓冲，达到累积步数才按窗口内有效 token 总数归一化并执行一次优化器更新；学习率只随优化步推进。
+- 尾批次按实际累积的微批次归一化，空槽位补零贡献空批次，更新次数恒为 `ceil(微批次数 / 累积步数)`。
+- 更新前对累积梯度做全局范数裁剪并记录裁剪前后范数；任一参数梯度非有限时返回 `E_GRAD`（退出码 3），不写入半更新状态。
