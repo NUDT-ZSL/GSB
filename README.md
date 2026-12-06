@@ -16,3 +16,58 @@
 
 验收：
 验证分片拼接可恢复原权重、续训损失偏差在容差内、通信量统计与独立参考一致，并核对固定种子下并行对比表与推荐配置可重复。
+
+---
+
+## 实现与使用
+
+代码位于 `feeding_tp/` 包，命令行入口为 `python3 -m feeding_tp <子命令>`，所有产物默认写入 `artifacts/`。
+
+### 快速开始
+
+```bash
+# 1. 生成摄食行为指令样本集、二维分层批次划分记录与初始化参数快照
+python3 -m feeding_tp prepare-data
+
+# 2. 按并行度生成参数分片与切分映射表（自动校验拼接复原）
+python3 -m feeding_tp shard --parallelism 2
+python3 -m feeding_tp shard --parallelism 4
+python3 -m feeding_tp shard --parallelism 8
+
+# 3. 张量并行训练（gloo 回环多进程，实测 All-Reduce 耗时）
+python3 -m feeding_tp train --parallelism 2
+python3 -m feeding_tp train --parallelism 4
+python3 -m feeding_tp train --parallelism 8
+
+# 4. 生成并行配置对比表与推荐配置
+python3 -m feeding_tp compare
+
+# 5. 注入一次通信中断并评估续训可信度
+python3 -m feeding_tp fault-test --parallelism 2 --fault-at-step 20
+
+# 6. 参数分片清单与通信开销账目回看（可按轮次/层名过滤）
+python3 -m feeding_tp view --parallelism 4 --round 0 --layer layers.0.qkv.weight
+
+# 7. 验收（11 项检查）
+python3 verify.py
+```
+
+### 模块说明
+
+- `feeding_tp/dataset.py` — 固定规则样本生成；按 (群体行为, 个体行为) 二维分层划分批次，输出 `artifacts/data/batch_plan.json`（样本编号、分层键、tp_order 消费顺序）。
+- `feeding_tp/sharding.py` — QKV/W1 按列(轴0)、O/W2 按行(轴1)切分；映射表逐分片记录源张量名/切分轴/偏移区间/目标卡；`verify_reassembly` 逐元素校验拼接复原。
+- `feeding_tp/comm.py` — gloo 回环多进程 All-Reduce，`CommLogger` 逐次记录数据量/参与卡/实测耗时，`reference_step_bytes` 提供独立通信量参考。
+- `feeding_tp/train.py` — 训练循环：每步对每层梯度分片归约；`--fault-at-step` 注入中断（进程组退出码 3）；`--resume` 从最近检查点续训。
+- `feeding_tp/checkpoint.py` — 检查点含参数分片、复制参数、切分映射表、样本消费位点、通信日志与版本标识；版本不一致拒绝加载并报告差异位置。
+- `feeding_tp/report.py` — 并行度对比表（损失/吞吐/All-Reduce 耗时/群体与个体准确率）、收敛一致性判定与推荐配置；快照不一致时标记不可比并拒绝推荐。
+
+### 产物布局
+
+```
+artifacts/
+  data/            # 样本集、词表、分层批次划分记录
+  init_snapshot.pt # 固定种子初始化参数快照（跨并行度可比性基准）
+  shards/p{2,4,8}/ # 每卡参数分片 + mapping.json 切分映射表
+  runs/p{2,4,8}/   # run_summary.json、comm_rank0.jsonl、steps.json、checkpoints/
+  runs/comparison.json
+```
