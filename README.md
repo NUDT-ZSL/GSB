@@ -16,3 +16,73 @@
 
 验收：
 以独立重放模拟器逐时刻核对准入序列与显存账本一致，三类构造样本分支判定正确且账本守恒。
+
+---
+
+## 本地实现与运行
+
+本仓库已实现一套仅依赖 Python 标准库与 NumPy 的本机裁决程序，不访问真实设备、推理卡或外部服务。
+
+### 环境准备
+
+要求 Python 3.10+，安装 NumPy：
+
+```bash
+bash setup.sh
+# 或手动：python3 -m pip install -r requirements.txt
+python3 -c "import numpy; print(numpy.__version__)"
+```
+
+### 一键复现
+
+```bash
+bash run_demo.sh
+```
+
+该脚本依次执行：固定种子场景生成、主裁决与报告输出、独立重放核对、`unittest` 回归、构造样本验收。默认种子为 `20261207`，主报告位于 `outputs/seed-20261207/capacity_report.md`，重放核对位于 `outputs/seed-20261207/replay_comparison.json`，构造验收总报告位于 `outputs/acceptance_report.json`。
+
+### 分步命令
+
+```bash
+# 1. 生成确定性场景，可替换 --seed
+python3 generate_scenario.py --seed 20261207 --output scenarios/seed-20261207
+
+# 2. 运行主裁决程序；默认会自动调用独立重放并写出 replay_comparison.json
+python3 adjudicate.py \
+  --scenario scenarios/seed-20261207 \
+  --output outputs/seed-20261207
+
+# 3. 单独运行独立全量重放模拟器并逐时刻对账
+python3 replay_simulator.py \
+  --scenario scenarios/seed-20261207 \
+  --trace outputs/seed-20261207/adjudication_trace.json \
+  --output outputs/seed-20261207/replay_comparison.json
+
+# 4. 回归测试与三类构造样本验收
+python3 -m unittest discover -s tests -v
+python3 -m haptic_map.cli acceptance
+```
+
+### 代码与产物
+
+- `haptic_map/generator.py`：固定种子生成器，产出请求流、模型显存声明、裁决配置和设备配置变更事件。
+- `haptic_map/scenario.py`：输入契约、逐字段校验、`E_REQ`/`E_META` 受理清单和 JSONL 读写。
+- `haptic_map/engine.py`：主裁决引擎、同刻编号、显存账本、队列排序/超时、配置回收和逐秒轨迹。
+- `haptic_map/reporting.py`：NumPy 规模统计、占用曲线、守恒核对、`capacity_report.md/json`。
+- `haptic_map/replay.py`：不导入主引擎的独立重放器和首个差异比对器。
+- `haptic_map/acceptance.py`：准入、超大请求拒绝、排队超时/降级、配置回收、阈值过严、优先级排序构造样本。
+- `scenarios/seed-20261207/`：默认确定性输入；`scenarios/constructed/`：验收构造输入。
+- `outputs/seed-20261207/`：决策 JSONL、账本 JSONL、队列快照/等待轨迹、配置影响、占用曲线、容量报告和重放结果。
+
+### 裁决口径
+
+- 单请求显存估算：`required_mib = base_memory_mib + tile_count * tile_scale_mib_per_tile`，单位统一为 `MiB`。
+- 每个逻辑秒按固定顺序处理：推理完成释放 → 配置变更回收 → 队列超时 → 队列调度 → 同刻请求按流顺序到达 → 时刻快照。
+- 同刻请求使用稳定流顺序，输出 `arrival_order` 与 `same_time_order`。
+- 队列排序键为 `priority DESC, waited_s DESC, enqueue_sequence ASC`；优先级冲突时高优先级先提交，同优先级再比较等待时长。
+- 超时条件为 `waited_s >= queue_timeout_s`。超时时刻若剩余显存仍不足，归因为 `CAPACITY_INSUFFICIENT`；若已可容纳但超时检查先于调度，则归因为 `THRESHOLD_TOO_STRICT`；被配置事件提前移除则归因为 `CONFIG_RECLAIMED`。
+- 配置变更按 `device_id` 与 `affected_model_versions` 同时匹配；在途预留逐条释放，队列名额逐条回收，并核对 `before_total - released = after_total`、逐版本求和等于全局总量、任意时刻不超过服务上限。
+
+### 当前默认场景验证结果
+
+默认种子生成 39 条非空请求行：30 个合法请求、9 条字段/元数据问题；场景包含 `t=0` 同刻到达、`t=8` 突发、优先级差异、非法 JSON/字段/单位、`t=18` 与 `t=45` 配置变更，以及容量不足和阈值过严两类超时。主程序与独立重放核对 `PASS`，构造样本验收 `all_passed=true`，账本不变量通过；相同种子重复运行的决策序列、账本和报告字节一致。

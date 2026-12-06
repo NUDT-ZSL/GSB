@@ -1,0 +1,530 @@
+{
+  "schema_version": "1.0",
+  "engine": "haptic_map.engine.AdjudicationEngine",
+  "seed": 101,
+  "memory_unit": "MiB",
+  "service_capacity_mib": 1000.0,
+  "queue_timeout_s": 20,
+  "queue_order_rule": "priority DESC; waited_s DESC; enqueue_sequence ASC",
+  "timeout_comparison": ">=",
+  "logical_times": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "event_pipeline_order": [
+    "completions",
+    "config_changes",
+    "queue_timeouts",
+    "queue_dispatch",
+    "same_time_arrivals",
+    "tick_snapshot"
+  ],
+  "decision_sequence": [
+    {
+      "decision_seq": 1,
+      "time_s": 0,
+      "action": "ADMIT_ARRIVAL",
+      "reason_code": "ADMIT_SUFFICIENT_FREE_MEMORY",
+      "request_id": "C5-BLOCK",
+      "arrival_order": 1,
+      "model_version": "m-block",
+      "tile_count": 1,
+      "priority": 5,
+      "required_memory_mib": 900.0,
+      "balance_after_model_mib": 900.0,
+      "balance_after_total_mib": 900.0,
+      "free_after_mib": 100.0,
+      "finish_time_s": 4,
+      "ledger_seq": 1
+    },
+    {
+      "decision_seq": 2,
+      "time_s": 1,
+      "action": "QUEUE_ARRIVAL",
+      "reason_code": "QUEUE_INSUFFICIENT_FREE_MEMORY",
+      "request_id": "C5-OLD-LOW",
+      "arrival_order": 2,
+      "model_version": "m-q",
+      "tile_count": 20,
+      "priority": 1,
+      "required_memory_mib": 200.0,
+      "balance_after_model_mib": 0.0,
+      "balance_after_total_mib": 900.0,
+      "free_after_mib": 100.0,
+      "enqueue_sequence": 1,
+      "free_before_mib": 100.0
+    },
+    {
+      "decision_seq": 3,
+      "time_s": 3,
+      "action": "QUEUE_ARRIVAL",
+      "reason_code": "QUEUE_INSUFFICIENT_FREE_MEMORY",
+      "request_id": "C5-NEW-HIGH",
+      "arrival_order": 3,
+      "model_version": "m-q",
+      "tile_count": 20,
+      "priority": 10,
+      "required_memory_mib": 200.0,
+      "balance_after_model_mib": 0.0,
+      "balance_after_total_mib": 900.0,
+      "free_after_mib": 100.0,
+      "enqueue_sequence": 2,
+      "free_before_mib": 100.0
+    },
+    {
+      "decision_seq": 4,
+      "time_s": 4,
+      "action": "COMPLETE",
+      "reason_code": "INFERENCE_COMPLETED",
+      "request_id": "C5-BLOCK",
+      "arrival_order": 1,
+      "model_version": "m-block",
+      "tile_count": 1,
+      "priority": 5,
+      "required_memory_mib": 900.0,
+      "balance_after_model_mib": 0.0,
+      "balance_after_total_mib": 0.0,
+      "free_after_mib": 1000.0,
+      "ledger_seq": 2
+    },
+    {
+      "decision_seq": 5,
+      "time_s": 4,
+      "action": "PROMOTE_QUEUE",
+      "reason_code": "QUEUE_DISPATCH_ADMIT",
+      "request_id": "C5-NEW-HIGH",
+      "arrival_order": 3,
+      "model_version": "m-q",
+      "tile_count": 20,
+      "priority": 10,
+      "required_memory_mib": 200.0,
+      "balance_after_model_mib": 200.0,
+      "balance_after_total_mib": 200.0,
+      "free_after_mib": 800.0,
+      "waited_s": 1,
+      "queue_rank": 1,
+      "ledger_seq": 3
+    },
+    {
+      "decision_seq": 6,
+      "time_s": 4,
+      "action": "PROMOTE_QUEUE",
+      "reason_code": "QUEUE_DISPATCH_ADMIT",
+      "request_id": "C5-OLD-LOW",
+      "arrival_order": 2,
+      "model_version": "m-q",
+      "tile_count": 20,
+      "priority": 1,
+      "required_memory_mib": 200.0,
+      "balance_after_model_mib": 400.0,
+      "balance_after_total_mib": 400.0,
+      "free_after_mib": 600.0,
+      "waited_s": 3,
+      "queue_rank": 2,
+      "ledger_seq": 4
+    }
+  ],
+  "ledger": [
+    {
+      "ledger_seq": 1,
+      "time_s": 0,
+      "operation": "RESERVE",
+      "model_version": "m-block",
+      "request_id": "C5-BLOCK",
+      "config_event_id": null,
+      "amount_mib": 900.0,
+      "signed_change_mib": 900.0,
+      "balance_before_model_mib": 0.0,
+      "balance_after_model_mib": 900.0,
+      "balance_before_total_mib": 0.0,
+      "balance_after_total_mib": 900.0,
+      "reason": "到达时剩余显存充足，准入并记录逐版本预留"
+    },
+    {
+      "ledger_seq": 2,
+      "time_s": 4,
+      "operation": "RELEASE_COMPLETION",
+      "model_version": "m-block",
+      "request_id": "C5-BLOCK",
+      "config_event_id": null,
+      "amount_mib": 900.0,
+      "signed_change_mib": -900.0,
+      "balance_before_model_mib": 900.0,
+      "balance_after_model_mib": 0.0,
+      "balance_before_total_mib": 900.0,
+      "balance_after_total_mib": 0.0,
+      "reason": "推理完成；预留 900 MiB，占用时刻 0s 至 4s"
+    },
+    {
+      "ledger_seq": 3,
+      "time_s": 4,
+      "operation": "RESERVE",
+      "model_version": "m-q",
+      "request_id": "C5-NEW-HIGH",
+      "config_event_id": null,
+      "amount_mib": 200.0,
+      "signed_change_mib": 200.0,
+      "balance_before_model_mib": 0.0,
+      "balance_after_model_mib": 200.0,
+      "balance_before_total_mib": 0.0,
+      "balance_after_total_mib": 200.0,
+      "reason": "按队列顺序第 1 位调度准入"
+    },
+    {
+      "ledger_seq": 4,
+      "time_s": 4,
+      "operation": "RESERVE",
+      "model_version": "m-q",
+      "request_id": "C5-OLD-LOW",
+      "config_event_id": null,
+      "amount_mib": 200.0,
+      "signed_change_mib": 200.0,
+      "balance_before_model_mib": 200.0,
+      "balance_after_model_mib": 400.0,
+      "balance_before_total_mib": 200.0,
+      "balance_after_total_mib": 400.0,
+      "reason": "按队列顺序第 2 位调度准入"
+    }
+  ],
+  "ticks": [
+    {
+      "time_s": 0,
+      "model_reserved_mib": {
+        "m-block": 900.0,
+        "m-q": 0.0
+      },
+      "global_reserved_mib": 900.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 100.0,
+      "active_request_ids": [
+        "C5-BLOCK"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-BLOCK",
+          "device_id": "DEV-C5",
+          "model_version": "m-block",
+          "required_memory_mib": 900.0,
+          "admitted_at_s": 0,
+          "finish_time_s": 4
+        }
+      ],
+      "queue_snapshot": []
+    },
+    {
+      "time_s": 1,
+      "model_reserved_mib": {
+        "m-block": 900.0,
+        "m-q": 0.0
+      },
+      "global_reserved_mib": 900.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 100.0,
+      "active_request_ids": [
+        "C5-BLOCK"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-BLOCK",
+          "device_id": "DEV-C5",
+          "model_version": "m-block",
+          "required_memory_mib": 900.0,
+          "admitted_at_s": 0,
+          "finish_time_s": 4
+        }
+      ],
+      "queue_snapshot": [
+        {
+          "queue_rank": 1,
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "tile_count": 20,
+          "priority": 1,
+          "required_memory_mib": 200.0,
+          "enqueued_at_s": 1,
+          "observed_at_s": 1,
+          "waited_s": 0,
+          "enqueue_sequence": 1,
+          "order_key": {
+            "priority_desc": 1,
+            "waited_s_desc": 0,
+            "enqueue_sequence_asc": 1
+          }
+        }
+      ]
+    },
+    {
+      "time_s": 2,
+      "model_reserved_mib": {
+        "m-block": 900.0,
+        "m-q": 0.0
+      },
+      "global_reserved_mib": 900.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 100.0,
+      "active_request_ids": [
+        "C5-BLOCK"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-BLOCK",
+          "device_id": "DEV-C5",
+          "model_version": "m-block",
+          "required_memory_mib": 900.0,
+          "admitted_at_s": 0,
+          "finish_time_s": 4
+        }
+      ],
+      "queue_snapshot": [
+        {
+          "queue_rank": 1,
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "tile_count": 20,
+          "priority": 1,
+          "required_memory_mib": 200.0,
+          "enqueued_at_s": 1,
+          "observed_at_s": 2,
+          "waited_s": 1,
+          "enqueue_sequence": 1,
+          "order_key": {
+            "priority_desc": 1,
+            "waited_s_desc": 1,
+            "enqueue_sequence_asc": 1
+          }
+        }
+      ]
+    },
+    {
+      "time_s": 3,
+      "model_reserved_mib": {
+        "m-block": 900.0,
+        "m-q": 0.0
+      },
+      "global_reserved_mib": 900.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 100.0,
+      "active_request_ids": [
+        "C5-BLOCK"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-BLOCK",
+          "device_id": "DEV-C5",
+          "model_version": "m-block",
+          "required_memory_mib": 900.0,
+          "admitted_at_s": 0,
+          "finish_time_s": 4
+        }
+      ],
+      "queue_snapshot": [
+        {
+          "queue_rank": 1,
+          "request_id": "C5-NEW-HIGH",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "tile_count": 20,
+          "priority": 10,
+          "required_memory_mib": 200.0,
+          "enqueued_at_s": 3,
+          "observed_at_s": 3,
+          "waited_s": 0,
+          "enqueue_sequence": 2,
+          "order_key": {
+            "priority_desc": 10,
+            "waited_s_desc": 0,
+            "enqueue_sequence_asc": 2
+          }
+        },
+        {
+          "queue_rank": 2,
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "tile_count": 20,
+          "priority": 1,
+          "required_memory_mib": 200.0,
+          "enqueued_at_s": 1,
+          "observed_at_s": 3,
+          "waited_s": 2,
+          "enqueue_sequence": 1,
+          "order_key": {
+            "priority_desc": 1,
+            "waited_s_desc": 2,
+            "enqueue_sequence_asc": 1
+          }
+        }
+      ]
+    },
+    {
+      "time_s": 4,
+      "model_reserved_mib": {
+        "m-block": 0.0,
+        "m-q": 400.0
+      },
+      "global_reserved_mib": 400.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 600.0,
+      "active_request_ids": [
+        "C5-OLD-LOW",
+        "C5-NEW-HIGH"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        },
+        {
+          "request_id": "C5-NEW-HIGH",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        }
+      ],
+      "queue_snapshot": []
+    },
+    {
+      "time_s": 5,
+      "model_reserved_mib": {
+        "m-block": 0.0,
+        "m-q": 400.0
+      },
+      "global_reserved_mib": 400.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 600.0,
+      "active_request_ids": [
+        "C5-OLD-LOW",
+        "C5-NEW-HIGH"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        },
+        {
+          "request_id": "C5-NEW-HIGH",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        }
+      ],
+      "queue_snapshot": []
+    },
+    {
+      "time_s": 6,
+      "model_reserved_mib": {
+        "m-block": 0.0,
+        "m-q": 400.0
+      },
+      "global_reserved_mib": 400.0,
+      "service_capacity_mib": 1000.0,
+      "global_free_mib": 600.0,
+      "active_request_ids": [
+        "C5-OLD-LOW",
+        "C5-NEW-HIGH"
+      ],
+      "active_reservations": [
+        {
+          "request_id": "C5-OLD-LOW",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        },
+        {
+          "request_id": "C5-NEW-HIGH",
+          "device_id": "DEV-C5",
+          "model_version": "m-q",
+          "required_memory_mib": 200.0,
+          "admitted_at_s": 4,
+          "finish_time_s": 7
+        }
+      ],
+      "queue_snapshot": []
+    }
+  ],
+  "queue_wait_events": [
+    {
+      "time_s": 1,
+      "request_id": "C5-OLD-LOW",
+      "event_type": "QUEUE_ENQUEUED",
+      "details": {
+        "required_memory_mib": 200.0,
+        "enqueue_sequence": 1
+      }
+    },
+    {
+      "time_s": 3,
+      "request_id": "C5-NEW-HIGH",
+      "event_type": "QUEUE_ENQUEUED",
+      "details": {
+        "required_memory_mib": 200.0,
+        "enqueue_sequence": 2
+      }
+    },
+    {
+      "time_s": 4,
+      "request_id": "C5-BLOCK",
+      "event_type": "COMPLETED",
+      "details": {
+        "released_memory_mib": 900.0
+      }
+    },
+    {
+      "time_s": 4,
+      "request_id": "C5-NEW-HIGH",
+      "event_type": "QUEUE_PROMOTED",
+      "details": {
+        "waited_s": 1,
+        "queue_rank": 1,
+        "reserved_memory_mib": 200.0
+      }
+    },
+    {
+      "time_s": 4,
+      "request_id": "C5-OLD-LOW",
+      "event_type": "QUEUE_PROMOTED",
+      "details": {
+        "waited_s": 3,
+        "queue_rank": 2,
+        "reserved_memory_mib": 200.0
+      }
+    }
+  ],
+  "config_impacts": [],
+  "peak_global_reserved_mib": 900.0,
+  "peak_global_time_s": 0,
+  "model_peak_reserved_mib": {
+    "m-block": 900.0,
+    "m-q": 400.0
+  },
+  "model_peak_time_s": {
+    "m-block": 0,
+    "m-q": 4
+  },
+  "final_model_balances_mib": {
+    "m-block": 0.0,
+    "m-q": 400.0
+  },
+  "final_total_reserved_mib": 400.0
+}

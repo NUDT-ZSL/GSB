@@ -1,0 +1,112 @@
+{
+  "seed": 101,
+  "counts": {
+    "raw_request_lines": 3,
+    "valid_requests": 3,
+    "intake_issues": 0,
+    "arrival_initial_decision": {
+      "ADMIT": 2,
+      "QUEUE": 1,
+      "REJECT": 0
+    },
+    "admitted_ever": 2,
+    "queued_ever": 1,
+    "queue_promoted": 0,
+    "completed": 2,
+    "rejected_final_valid_requests": 1,
+    "rejected_oversized": 0,
+    "config_active_reclaimed": 0,
+    "config_queue_reclaimed": 0,
+    "degradation_suggestions": 1,
+    "queue_unsuccessful_exits": 1,
+    "still_in_flight_at_end": 0,
+    "still_queued_at_end": 0
+  },
+  "decision_action_counts": {
+    "ADMIT_ARRIVAL": 2,
+    "COMPLETE": 2,
+    "QUEUE_ARRIVAL": 1,
+    "REJECT_TIMEOUT": 1
+  },
+  "queue_timeout_category_counts": {
+    "CAPACITY_INSUFFICIENT": {
+      "count": 0,
+      "label": "容量不足"
+    },
+    "CONFIG_RECLAIMED": {
+      "count": 0,
+      "label": "配置变更回收"
+    },
+    "THRESHOLD_TOO_STRICT": {
+      "count": 1,
+      "label": "等待阈值过严"
+    }
+  },
+  "queue_timeout_list": [
+    {
+      "request_id": "C4-THRESH",
+      "logical_time_s": 7,
+      "arrival_time_s": 1,
+      "device_id": "DEV-C4",
+      "model_version": "m-a",
+      "tile_count": 46,
+      "priority": 6,
+      "waited_s": 6,
+      "threshold_s": 6,
+      "trigger_condition": "waited_s(6) >= queue_timeout_s(6)",
+      "category": "THRESHOLD_TOO_STRICT",
+      "category_label": "等待阈值过严",
+      "reason_code": "QUEUE_TIMEOUT_THRESHOLD_POLICY",
+      "required_memory_mib": 560.0,
+      "current_free_memory_mib": 576.0,
+      "degradation_target": "m-lite",
+      "degraded_required_memory_mib": 62.0
+    }
+  ],
+  "config_change_summary": [],
+  "capacity_peak": {
+    "global_peak_reserved_mib": 960.0,
+    "global_peak_time_s": 1,
+    "service_capacity_mib": 1024.0,
+    "peak_utilization": 0.9375,
+    "model_peaks": {
+      "m-a": {
+        "peak_reserved_mib": 960.0,
+        "peak_time_s": 1
+      },
+      "m-lite": {
+        "peak_reserved_mib": 0.0,
+        "peak_time_s": 0
+      }
+    }
+  },
+  "ledger_conservation": {
+    "service_capacity_mib": 1024.0,
+    "global_peak_reserved_mib": 960.0,
+    "global_peak_time_s": 1,
+    "max_free_mib": 1024.0,
+    "utilization_at_peak": 0.9375,
+    "never_exceeded_capacity": true,
+    "max_model_sum_vs_global_diff_mib": 0.0,
+    "model_sum_matches_global": true,
+    "total_reserved_event_mib": 960.0,
+    "total_released_event_mib": 960.0,
+    "reserve_minus_release_mib": 0.0,
+    "final_ledger_total_mib": 0.0,
+    "event_ledger_conserved": true,
+    "all_config_reconciliations_passed": true,
+    "ledger_invariant_holds": true
+  },
+  "recommendations": [
+    {
+      "topic": "等待阈值调整",
+      "action": "发现 1 个等待阈值过严分支；这些请求在超时时刻已有足够显存。建议将 queue_timeout_s 适度延长，或在到达阈值时自动执行降级而不是直接拒绝。"
+    },
+    {
+      "topic": "降级路由",
+      "action": "生成 1 条降级建议；建议部署 haptic-tile-lite/standard 兜底版本，并在客户端展示降精度瓦片与预计等待时间。"
+    }
+  ],
+  "queue_order_rule": "priority DESC; waited_s DESC; enqueue_sequence ASC",
+  "timeout_rule": "waited_s >= queue_timeout_s(6)"
+}

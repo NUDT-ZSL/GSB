@@ -1,0 +1,337 @@
+{
+  "schema_version": "1.0",
+  "all_passed": true,
+  "core_branches": [
+    "admission",
+    "queue_timeout_degrade",
+    "config_reclaim"
+  ],
+  "core_branches_passed": true,
+  "case_count": 6,
+  "cases": [
+    {
+      "case": "admission",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/admission",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/admission",
+      "passed": true,
+      "checks": {
+        "initial_admit": true,
+        "completed_after_duration": true,
+        "memory_estimate_120": true,
+        "peak_120": true,
+        "final_ledger_zero": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 7,
+        "compared_decision_events": 2,
+        "compared_ledger_entries": 2,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 120.0,
+        "global_peak_time_s": 1,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "row": {
+          "decision": "ADMIT",
+          "final_state": "COMPLETED",
+          "completed_at_s": 4
+        }
+      }
+    },
+    {
+      "case": "oversized_reject",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/oversized_reject",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/oversized_reject",
+      "passed": true,
+      "checks": {
+        "initial_reject": true,
+        "final_oversized": true,
+        "estimate_1100_exceeds_capacity": true,
+        "no_reservation": true,
+        "ledger_remains_zero": true,
+        "decision_event": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 5,
+        "compared_decision_events": 1,
+        "compared_ledger_entries": 0,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 0.0,
+        "global_peak_time_s": 0,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "row": {
+          "decision": "REJECT",
+          "reason": "REJECT_REQUEST_EXCEEDS_SERVICE_CAPACITY"
+        }
+      }
+    },
+    {
+      "case": "queue_timeout_degrade",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/queue_timeout_degrade",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/queue_timeout_degrade",
+      "passed": true,
+      "checks": {
+        "holder_admitted": true,
+        "request_queued": true,
+        "timeout_capacity_category": true,
+        "degradation_to_lite_26": true,
+        "holder_completes_and_releases": true,
+        "peak_within_capacity": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 13,
+        "compared_decision_events": 4,
+        "compared_ledger_entries": 2,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 224.0,
+        "global_peak_time_s": 0,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "queued_timeout": {
+          "threshold_s": 3,
+          "trigger_condition": "waited_s(3) >= queue_timeout_s(3)",
+          "waited_s": 3,
+          "timed_out_at_s": 4,
+          "category": "CAPACITY_INSUFFICIENT",
+          "reason_code": "QUEUE_TIMEOUT_CAPACITY",
+          "current_free_memory_mib": 32.0,
+          "required_memory_mib": 104.0
+        },
+        "suggestion": {
+          "action": "DEGRADE_MODEL",
+          "from_model_version": "m-a",
+          "to_model_version": "m-lite",
+          "tile_count": 10,
+          "original_required_memory_mib": 104.0,
+          "degraded_required_memory_mib": 26.0,
+          "memory_saving_mib": 78.0,
+          "current_free_memory_mib": 32.0,
+          "fits_current_free": true,
+          "message": "建议将 m-a 降级到 m-lite；同瓦片数估算显存由 104 MiB 降至 26 MiB。"
+        }
+      }
+    },
+    {
+      "case": "config_reclaim",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/config_reclaim",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/config_reclaim",
+      "passed": true,
+      "checks": {
+        "active_config_rejected": true,
+        "queue_config_rejected": true,
+        "active_release_700": true,
+        "affected_request_ids": true,
+        "queue_reclaimed_ids": true,
+        "ledger_after_config_zero": true,
+        "config_reconciled": true,
+        "final_ledger_zero": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 9,
+        "compared_decision_events": 4,
+        "compared_ledger_entries": 3,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 700.0,
+        "global_peak_time_s": 0,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "impact": {
+          "event_id": "CFG-C3",
+          "time_s": 5,
+          "event_type": "device_config_change",
+          "device_id": "DEV-C3",
+          "affected_model_versions": [
+            "m-a"
+          ],
+          "reason": "构造验收事件 CFG-C3",
+          "ledger_before_total_mib": 700.0,
+          "free_before_mib": 324.0,
+          "affected_active_requests": [
+            {
+              "request_id": "C3-ACTIVE",
+              "device_id": "DEV-C3",
+              "model_version": "m-a",
+              "tile_count": 20,
+              "reserved_memory_mib": 700.0,
+              "admitted_at_s": 0,
+              "finish_time_s": 20,
+              "release_ledger_seq": 2
+            }
+          ],
+          "reclaimed_queue_requests": [
+            {
+              "request_id": "C3-QUEUE",
+              "device_id": "DEV-C3",
+              "model_version": "m-a",
+              "tile_count": 10,
+              "required_memory_mib": 500.0,
+              "enqueued_at_s": 1,
+              "waited_s_at_reclaim": 4
+            }
+          ],
+          "released_memory_mib": 700.0,
+          "queue_slots_reclaimed": 1,
+          "ledger_after_total_mib": 0.0,
+          "free_after_mib": 1024.0,
+          "reconciliation": {
+            "before_total_minus_released_matches_after": true,
+            "model_sum_matches_global": true,
+            "all_model_balances_nonnegative": true,
+            "global_within_capacity": true
+          },
+          "reconciled": true
+        }
+      }
+    },
+    {
+      "case": "threshold_too_strict",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/threshold_too_strict",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/threshold_too_strict",
+      "passed": true,
+      "checks": {
+        "threshold_category": true,
+        "degradation_suggested": true,
+        "h1_completes_at_deadline": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 11,
+        "compared_decision_events": 6,
+        "compared_ledger_entries": 4,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 960.0,
+        "global_peak_time_s": 1,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "timeout": {
+          "threshold_s": 6,
+          "trigger_condition": "waited_s(6) >= queue_timeout_s(6)",
+          "waited_s": 6,
+          "timed_out_at_s": 7,
+          "category": "THRESHOLD_TOO_STRICT",
+          "reason_code": "QUEUE_TIMEOUT_THRESHOLD_POLICY",
+          "current_free_memory_mib": 576.0,
+          "required_memory_mib": 560.0
+        },
+        "suggestion": {
+          "action": "DEGRADE_MODEL",
+          "from_model_version": "m-a",
+          "to_model_version": "m-lite",
+          "tile_count": 46,
+          "original_required_memory_mib": 560.0,
+          "degraded_required_memory_mib": 62.0,
+          "memory_saving_mib": 498.0,
+          "current_free_memory_mib": 576.0,
+          "fits_current_free": true,
+          "message": "建议将 m-a 降级到 m-lite；同瓦片数估算显存由 560 MiB 降至 62 MiB。"
+        }
+      }
+    },
+    {
+      "case": "queue_order_priority",
+      "scenario_dir": "/home/liang/feedback/uid42a8691e-default-1060/scenarios/constructed/queue_order_priority",
+      "output_dir": "/home/liang/feedback/uid42a8691e-default-1060/outputs/constructed/queue_order_priority",
+      "passed": true,
+      "checks": {
+        "priority_before_age_promotion_order": true,
+        "priority_queue_snapshot_order": true,
+        "independent_replay_matches": true,
+        "ledger_invariant_holds": true
+      },
+      "comparison": {
+        "match": true,
+        "comparator": "haptic_map.replay.compare_traces",
+        "compared_ticks": 7,
+        "compared_decision_events": 6,
+        "compared_ledger_entries": 4,
+        "first_difference": null,
+        "status": "PASS",
+        "message": "逐逻辑时刻准入序列、队列顺序、逐版本账本与全量 ledger 全部一致"
+      },
+      "conservation": {
+        "global_peak_reserved_mib": 900.0,
+        "global_peak_time_s": 0,
+        "never_exceeded_capacity": true,
+        "model_sum_matches_global": true,
+        "event_ledger_conserved": true,
+        "all_config_reconciliations_passed": true,
+        "ledger_invariant_holds": true
+      },
+      "details": {
+        "promoted_actions": [
+          "C5-NEW-HIGH",
+          "C5-OLD-LOW"
+        ],
+        "queue_order_t3": [
+          "C5-NEW-HIGH",
+          "C5-OLD-LOW"
+        ]
+      }
+    }
+  ],
+  "acceptance_statement": "独立重放逐时刻核对准入序列与逐版本账本一致；准入、排队超时/降级、配置变更回收三类核心分支正确且账本守恒。"
+}

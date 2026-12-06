@@ -1,0 +1,147 @@
+{
+  "seed": 101,
+  "counts": {
+    "raw_request_lines": 2,
+    "valid_requests": 2,
+    "intake_issues": 0,
+    "arrival_initial_decision": {
+      "ADMIT": 1,
+      "QUEUE": 1,
+      "REJECT": 0
+    },
+    "admitted_ever": 1,
+    "queued_ever": 1,
+    "queue_promoted": 0,
+    "completed": 0,
+    "rejected_final_valid_requests": 2,
+    "rejected_oversized": 0,
+    "config_active_reclaimed": 1,
+    "config_queue_reclaimed": 1,
+    "degradation_suggestions": 0,
+    "queue_unsuccessful_exits": 1,
+    "still_in_flight_at_end": 0,
+    "still_queued_at_end": 0
+  },
+  "decision_action_counts": {
+    "ADMIT_ARRIVAL": 1,
+    "QUEUE_ARRIVAL": 1,
+    "REJECT_CONFIG_ACTIVE": 1,
+    "REJECT_CONFIG_QUEUE": 1
+  },
+  "queue_timeout_category_counts": {
+    "CAPACITY_INSUFFICIENT": {
+      "count": 0,
+      "label": "容量不足"
+    },
+    "CONFIG_RECLAIMED": {
+      "count": 1,
+      "label": "配置变更回收"
+    },
+    "THRESHOLD_TOO_STRICT": {
+      "count": 0,
+      "label": "等待阈值过严"
+    }
+  },
+  "queue_timeout_list": [
+    {
+      "request_id": "C3-QUEUE",
+      "logical_time_s": 5,
+      "arrival_time_s": 1,
+      "device_id": "DEV-C3",
+      "model_version": "m-a",
+      "tile_count": 10,
+      "priority": 7,
+      "waited_s": 4,
+      "threshold_s": 10,
+      "trigger_condition": "配置变更事件在等待超时前回收该版本等待名额",
+      "category": "CONFIG_RECLAIMED",
+      "category_label": "配置变更回收",
+      "reason_code": "CONFIG_CHANGE_QUEUE_SLOT_RECLAIM",
+      "required_memory_mib": 500.0,
+      "current_free_memory_mib": 1024.0,
+      "degradation_target": null,
+      "degraded_required_memory_mib": null
+    }
+  ],
+  "config_change_summary": [
+    {
+      "event_id": "CFG-C3",
+      "time_s": 5,
+      "device_id": "DEV-C3",
+      "affected_model_versions": [
+        "m-a"
+      ],
+      "affected_active_request_count": 1,
+      "released_memory_mib": 700.0,
+      "reclaimed_queue_request_count": 1,
+      "ledger_before_total_mib": 700.0,
+      "ledger_after_total_mib": 0.0,
+      "free_after_mib": 1024.0,
+      "reconciled": true,
+      "affected_active_requests": [
+        {
+          "request_id": "C3-ACTIVE",
+          "device_id": "DEV-C3",
+          "model_version": "m-a",
+          "tile_count": 20,
+          "reserved_memory_mib": 700.0,
+          "admitted_at_s": 0,
+          "finish_time_s": 20,
+          "release_ledger_seq": 2
+        }
+      ],
+      "reclaimed_queue_requests": [
+        {
+          "request_id": "C3-QUEUE",
+          "device_id": "DEV-C3",
+          "model_version": "m-a",
+          "tile_count": 10,
+          "required_memory_mib": 500.0,
+          "enqueued_at_s": 1,
+          "waited_s_at_reclaim": 4
+        }
+      ]
+    }
+  ],
+  "capacity_peak": {
+    "global_peak_reserved_mib": 700.0,
+    "global_peak_time_s": 0,
+    "service_capacity_mib": 1024.0,
+    "peak_utilization": 0.68359375,
+    "model_peaks": {
+      "m-a": {
+        "peak_reserved_mib": 700.0,
+        "peak_time_s": 0
+      },
+      "m-lite": {
+        "peak_reserved_mib": 0.0,
+        "peak_time_s": 0
+      }
+    }
+  },
+  "ledger_conservation": {
+    "service_capacity_mib": 1024.0,
+    "global_peak_reserved_mib": 700.0,
+    "global_peak_time_s": 0,
+    "max_free_mib": 1024.0,
+    "utilization_at_peak": 0.68359375,
+    "never_exceeded_capacity": true,
+    "max_model_sum_vs_global_diff_mib": 0.0,
+    "model_sum_matches_global": true,
+    "total_reserved_event_mib": 700.0,
+    "total_released_event_mib": 700.0,
+    "reserve_minus_release_mib": 0.0,
+    "final_ledger_total_mib": 0.0,
+    "event_ledger_conserved": true,
+    "all_config_reconciliations_passed": true,
+    "ledger_invariant_holds": true
+  },
+  "recommendations": [
+    {
+      "topic": "配置变更灰度",
+      "action": "配置变更回收 1 个在途预留和 1 个队列名额。建议变更前先 drain 对应设备/版本，发布变更事件时附带影响窗口，并为受影响终端返回可重试或降级指令。"
+    }
+  ],
+  "queue_order_rule": "priority DESC; waited_s DESC; enqueue_sequence ASC",
+  "timeout_rule": "waited_s >= queue_timeout_s(10)"
+}
