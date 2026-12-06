@@ -17,3 +17,47 @@
 
 验收：
 以生成器内嵌层理与纹理真值核对连续性评分方向，正反构造样本区分突变来源，同种子重放逐像素一致，拼接边界逐段对齐。
+
+---
+
+## 使用说明（corelog 包）
+
+环境：Python 3 + NumPy + Pillow，全程离线，不访问网络。
+
+### 命令入口
+
+```bash
+# 1. 生成确定性岩芯样本（分段照片 + 掩码 + 层理方向/颗粒真值 + meta.json）
+python3 -m corelog generate --seed 42 --out demo/sample
+
+# 2. 补全 + 连续性核验 + 构造判定 + 拼接 + 导出编录条目
+python3 -m corelog run --sample demo/sample --out demo/run --borehole BH-001
+
+# 3. 验收自检（真值核对 / 正反构造判定 / 同种子重放逐像素一致 / 边界对齐 / 错误码）
+python3 -m corelog verify --seed 42 --workdir verify_out
+
+# 4. 校验编录条目（字段缺失或区间/评分数量不一致返回 E_RECORD）
+python3 -m corelog validate-entry --entry demo/run/catalog_entry.json
+
+# 5. 跨钻孔比较（区分实测段与生成补全段）
+python3 -m corelog compare --a demo/run/catalog_entry.json --b demo/run_b/catalog_entry.json
+```
+
+### 模块与业务要求对应
+
+- `corelog/generator.py`：固定种子样本生成与加载校验，掩码越界/取值非法返回 `E_MASK`（含分段与坐标）（要求 1）
+- `corelog/conditions.py`：上下窗口层理方向直方图 + 纹理统计、文本归一化与固定词向量表句向量，结构/文本按 0.6/0.4 拼接并分别保留分量（要求 2）
+- `corelog/inpaint.py`：12 步调度权重逐格更新掩码内潜变量并确定性解码，仅融合掩码内像素（要求 3）
+- `corelog/continuity.py`：方向直方图 + GLCM 相似度评分、方向偏差角、不一致像素簇清单（要求 4）
+- `corelog/structures.py`：正/逆断层实际构造 vs 生成漂移判定，输出保留/人工复核建议与依据（要求 5）
+- `corelog/alternatives.py`：低分段的颗粒大小/层理倾角候选替代条件与人工复核区间（要求 6）
+- `corelog/stitch.py`：逐段拼接边界对齐记录与连续剖面图（要求 7）
+- `corelog/record.py`：编录条目持久化与校验，不一致返回 `E_RECORD`（指出条目与字段），跨钻孔比较（要求 8）
+
+### 输出物（run 目录）
+
+- `completed/seg*.png` 补全后分段、`latents/*_traj.npy` 潜变量序列
+- `conditions.json` 条件潜变量（含结构/文本分量）、`scores.json` 连续性评分与不一致区域
+- `structures.json` 突变判定、`alternatives.json` 替代条件与复核区间
+- `profile.png` 连续剖面图、`stitch_record.json` 边界对齐记录
+- `snapshot.json` 种子/条件文本版本/掩码版本快照、`catalog_entry.json` 编录条目
