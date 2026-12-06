@@ -17,3 +17,73 @@
 
 验收：
 以生成器内嵌的已知分裂与进出视野事件核对轨迹与事件清单的覆盖和误报，并按批次版本回看掩码序列确认同轨迹对应同一细胞。
+
+## 实现与运行说明
+
+本仓库在上述任务之外提供了一个可直接运行的 Python 包 `cellflow`，使用 NumPy/Pillow 处理数组与图像，使用标准库 `sqlite3` 持久化，不依赖外部显微数据、数据库服务或 scipy/OpenCV。
+
+**环境准备**
+
+```bash
+python3 --version
+python3 -m pip install -r requirements.txt
+```
+
+已在 Python 3.14.4、NumPy 2.5.5、Pillow 13.0.0 环境验证；代码也使用标准库 `unittest` 覆盖关键路径。
+
+**一键复现**
+
+```bash
+bash scripts/run_tests.sh
+python3 -m cellflow.cli verify-determinism
+python3 -m cellflow.cli run-all --batch-version demo-v1
+```
+
+默认样本为固定种子 `20261207`、`400×260`、24 帧、8 位；生成器同时支持 `--width`、`--height`、`--frames`、`--seed` 和 `--bit-depth 16`。两次同参数生成的明场、荧光与真值掩码逐数组一致。
+
+**主要模块**
+
+- `cellflow/generator.py`：确定性双通道路径生成器、脚本化轨迹、已知事件、像素真值掩码、质心和培养条件记录。
+- `cellflow/segmentation.py`：背景高斯估计、明场暗对比/荧光亮对比融合、Otsu 阈值、形态学清理、Chamfer 距离变换、距离峰标记和洪水分水岭。
+- `cellflow/features.py`：面积、周长圆度、通道对比度和外观描述符，以及贴壁/悬浮规则分类和置信度。
+- `cellflow/tracking.py`：IoU、质心位移、面积变化代价，贪心匹配，跨帧丢失后的预测邻域与外观恢复。
+- `cellflow/reconciliation.py`：分裂分组校正，避免母细胞被贪心接到一个子体后延续，确保母轨迹在分裂前终止并生成两个子轨迹。
+- `cellflow/events.py`：进入、离开、分裂和遮挡恢复事件；分裂包含重叠面积、比例、RLE 像素证据和关键帧。
+- `cellflow/checks.py`：位移异常、实例多轨迹占用、掩码越界、端点未解释、计数对账和跨轨迹掩码重叠检查。
+- `cellflow/acceptance.py`：预测轨迹与生成器真值的一对一映射、事件覆盖/误报核对和逐帧掩码回放确认。
+- `cellflow/storage.py`：SQLite 版本化表结构、掩码 PNG BLOB、匹配数值、事件证据、核对清单和按版本/轨迹/帧查询。
+- `cellflow/visualization.py`：帧叠加图和按轨迹导出的掩码/叠加回放。
+
+**产物位置**
+
+- 数据库：`data/cell_tracking.sqlite3`
+- 原始合成通道与真值：`data/samples/demo-v1/`
+- 报告与表格：`outputs/runs/demo-v1/acceptance_report.json`、`events.json`、`events.csv`、`track_summaries.json`、`track_summaries.csv`、`consistency_checklist.json`、`consistency_checklist.csv`、`instances.json`
+- 帧叠加图：`outputs/runs/demo-v1/overlays/`
+- 关键轨迹回放：`outputs/runs/demo-v1/track_replay/T001`、`T005`、`T007`、`T008`、`T009`、`T010`、`T011`、`T012`
+
+**查询示例**
+
+```bash
+python3 -m cellflow.cli list-batches
+python3 -m cellflow.cli query-events --batch-version demo-v1
+python3 -m cellflow.cli query-events --batch-version demo-v1 --event-type division
+python3 -m cellflow.cli checklist --batch-version demo-v1
+python3 -m cellflow.cli query-track --batch-version demo-v1 --track-id T007 \
+  --export-dir outputs/runs/demo-v1/track_replay/T007
+```
+
+SQLite 中所有业务表都以 `batch_version` 隔离；`demo-v1` 已存在时再次写入同名版本会抛出 `BatchExistsError`，不会更新或覆盖旧批次。需要重新运行时使用新的 `--batch-version`，或使用新的 `--db` 路径。
+
+**本次验收结果**
+
+正式 `demo-v1` 批次得到 12 条轨迹、228 个逐帧实例掩码、6 个事件：
+
+- `EV-001`：第 4 帧 `T009` 从左边界进入，对应真值 `GT-SUSP-ENTER-1`。
+- `EV-002`：第 7 帧 `T010` 从下边界进入，对应真值 `GT-SUSP-ENTER-2`。
+- `EV-003`：第 8 帧母轨迹 `T005` 分裂为 `T011`、`T012`，子体与母掩码重叠比例合计 `0.6264`。
+- `EV-004`：`T007` 在第 10–11 帧被邻细胞遮挡，第 12 帧按预测位置和外观描述符恢复原编号；位置误差 `8.94 px`，描述符距离 `0.1054`。
+- `EV-005`：`T008` 第 14 帧从右下边界离开。
+- `EV-006`：`T001` 第 17 帧从左上边界离开。
+
+`outputs/runs/demo-v1/acceptance_report.json` 的结果为 `passed=true`：6/6 已知事件命中、0 漏报、0 误报、12/12 轨迹一对一映射、12/12 掩码序列通过同细胞回放确认。一致性清单仅含 1 条 `info` 级遮挡恢复复核提示，无 critical/warning；轨迹摘要的分裂次数、遮挡次数与事件清单逐项对账一致。
