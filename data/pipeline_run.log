@@ -1,0 +1,573 @@
+
+>>> [生成 r1 样本与分桶配置] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/shelf_gen.py --seed 20261207 --round r1 --bucket-config /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r1.json --quantiles 0.2,0.4,0.6,0.8
+========================================================================
+[gen] 轮次 r1 | seed=20261207 | 样本 26000 行 (train 20745 / holdout 5255)
+[gen] 点击样本 7318；转化观测样本(=点击) 7318；转化正例 951；未观测转化展示曝光 18682（不参与转化训练）
+[gen] 曝光量分桶边界(训练分位点 [0.2, 0.4, 0.6, 0.8]): [1201.0, 2487.0, 4156.0, 9900.0]
+[gen] 层高分桶边界(cm): [71.8, 123.6, 126.1, 128.2]
+[gen] 样本文件: /home/liang/feedback/uid42a8691e-default-1042/data/samples/exposures_seed20261207_roundr1.csv
+[gen] 分桶配置: /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r1.json
+[gen] 坑位计划: /home/liang/feedback/uid42a8691e-default-1042/data/samples/pit_plan_seed20261207_roundr1.json
+[gen] 植入坑位（编号已记录，供联合排序核对）:
+  - PIT-D1 [adjacency_dilution] L2-B02 | P-TEA-01 face=L2-B02|P-TEA-01 曝光=10200 同类邻接=2 对照底层=L0-B02|P-TEA-01
+  - PIT-D2 [adjacency_dilution] L2-B05 | P-COFFEE-01 face=L2-B05|P-COFFEE-01 曝光=9600 同类邻接=2 对照底层=L0-B05|P-COFFEE-01
+  - PIT-D3 [adjacency_dilution] L2-B08 | P-SODA-01 face=L2-B08|P-SODA-01 曝光=10800 同类邻接=2 对照底层=L0-B08|P-SODA-01
+  - PIT-L1 [layer_height] L2-B00 | P-WATER-01 face=L2-B00|P-WATER-01 曝光=9400 同类邻接=0 对照底层=L0-B00|P-WATER-01
+  - PIT-L2 [layer_height] L2-B10 | P-JUICE-01 face=L2-B10|P-JUICE-01 曝光=9900 同类邻接=0 对照底层=L0-B10|P-JUICE-01
+  - PIT-L3 [layer_height] L2-B12 | P-DAIRY-01 face=L2-B12|P-DAIRY-01 曝光=9100 同类邻接=0 对照底层=L0-B12|P-DAIRY-01
+========================================================================
+
+>>> [运行 r1 推荐内核] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/shelf_kernel.py --seed 20261207 --round r1 --bucket-config /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r1.json
+[kernel] 读取样本 /home/liang/feedback/uid42a8691e-default-1042/data/samples/exposures_seed20261207_roundr1.csv
+[kernel] 总样本 26000；train 20745 / holdout 5255；转化训练仅用点击样本 5876 行（train 未观测转化 14869，holdout 未观测 3813，均不作负样本）
+[kernel] 特征维度 d=58，训练矩阵 (20745, 58)，sha256=5002ee5f2b4a9458
+[kernel] 点击模型训练完成 final BCE=0.520623；转化模型 final BCE=0.330484
+[kernel] 点击校准可靠度加权偏差 0.00142->0.00000 pass=True；稀疏回退桶 4
+[kernel] 转化校准可靠度加权偏差 0.00146->0.00007 pass=True；稀疏回退桶 4
+==============================================================================
+货架联合排序内核报告 | 轮次 r1 | seed=20261207 | kernel 1.0.0
+==============================================================================
+样本：总 26000 / train 20745 / holdout 5255；转化训练样本(仅点击) 5876，未观测转化排除 18682
+
+【留出集指标】
+  点击路     AUC(raw)=0.7137  AUC(cal)=0.7135 | ECE固定10桶 raw=0.0168 cal=0.0176 | ECE分位10桶 cal=0.0212
+  转化路(点击子集) AUC(raw)=0.7349 AUC(cal)=0.7333 | ECE固定10桶 raw=0.0134 cal=0.0144 | ECE分位10桶 cal=0.0199
+  校准[点击] 校准集分桶加权偏差 0.00142→0.00000（不增大=True）；稀疏回退：桶6(n=0)→回退桶5, 桶7(n=0)→回退桶5, 桶8(n=0)→回退桶5, 桶9(n=0)→回退桶5
+  校准[点击] 留出集 ECE 固定10桶 0.01675→0.01757（校准后不增大=False）；分位10桶 0.02278→0.02118（不增大=True）
+  校准[转化] 校准集分桶加权偏差 0.00146→0.00007（不增大=True）；稀疏回退：桶6(n=0)→回退桶5, 桶7(n=0)→回退桶5, 桶8(n=0)→回退桶5, 桶9(n=0)→回退桶5
+  校准[转化] 留出集 ECE 固定10桶 0.01336→0.01441（校准后不增大=False）；分位10桶 0.01961→0.01994（不增大=False）
+
+【联合排序】权重 w_click=0.35 w_conv=0.65；候选排面 56 个；名次变动 56 个（下压 33 / 上移 23）
+  全局 NDCG@10：单点击 0.4138 → 联合 0.6772；NDCG(all) 0.7249 → 0.8511
+  分组 NDCG 对照（按陈列层高分组，相关度=留出集每曝光转化数）：
+    分组        排面数  点击NDCG@10  联合NDCG@10   Δ        联合变差
+    bottom        14    0.6804       0.8020   +0.1216   否
+    eye           14    0.7218       0.9402   +0.2185   否
+    lower         14    0.8207       0.9520   +0.1313   否
+    top           14    0.7513       0.9339   +0.1826   否
+  >> 转化约束下 NDCG@10 变差的分组：无；NDCG(all) 变差分组：无
+  分组视角[曝光量分桶] 变差组=['0']；0: Δ-0.020[变差]，1: Δ+0.149，2: Δ+0.025，3: Δ+0.228，4: Δ+0.229
+  分组视角[层高分桶(分位点)] 变差组=无；0: Δ+0.067，1: Δ+0.065，2: Δ+0.214，3: Δ+0.120，4: Δ+0.294
+  约束权重敏感性（w_conv 扫描，层分组宏观/全局 NDCG@10 与变差层）：
+    w_conv=0.3  全局 0.414→0.528；变差层=无
+    w_conv=0.5  全局 0.414→0.717；变差层=无
+    w_conv=0.65 全局 0.414→0.677；变差层=无
+    w_conv=0.8  全局 0.414→0.555；变差层=无
+    w_conv=0.9  全局 0.414→0.558；变差层=无
+    w_conv=1.0  全局 0.414→0.554；变差层=['lower']
+
+【植入坑位核对】
+  - PIT-D1 [adjacency_dilution] L2-B02|P-TEA-01: 点击名次 1 → 联合名次 27 (Δ=+26) 下压✓；click_cal=0.527 conv_cal=0.030
+  - PIT-D2 [adjacency_dilution] L2-B05|P-COFFEE-01: 点击名次 2 → 联合名次 34 (Δ=+32) 下压✓；click_cal=0.498 conv_cal=0.035
+  - PIT-D3 [adjacency_dilution] L2-B08|P-SODA-01: 点击名次 5 → 联合名次 36 (Δ=+31) 下压✓；click_cal=0.467 conv_cal=0.021
+  - PIT-L1 [layer_height] L2-B00|P-WATER-01: 点击名次 3 → 联合名次 18 (Δ=+15) 下压✓；click_cal=0.494 conv_cal=0.172
+  - PIT-L2 [layer_height] L2-B10|P-JUICE-01: 点击名次 4 → 联合名次 16 (Δ=+12) 下压✓；click_cal=0.470 conv_cal=0.205
+  - PIT-L3 [layer_height] L2-B12|P-DAIRY-01: 点击名次 6 → 联合名次 25 (Δ=+19) 下压✓；click_cal=0.432 conv_cal=0.112
+  >> 全部植入坑位被压低：True；平均名次 3.5 → 26.0
+
+【下滑归因 Top】
+  - L2-B05|P-COFFEE-01: 名次 2→34 (+32) 主导=邻接稀释 (稀释证据 2.7713, 层高证据 1.6217)
+  - L2-B08|P-SODA-01: 名次 5→36 (+31) 主导=邻接稀释 (稀释证据 3.255, 层高证据 1.7124)
+  - L2-B13|P-WATER-02: 名次 13→40 (+27) 主导=层高不利 (稀释证据 0.0109, 层高证据 1.7041)
+  - L2-B02|P-TEA-01: 名次 1→27 (+26) 主导=邻接稀释 (稀释证据 2.9055, 层高证据 1.8041)
+  - L2-B06|P-COFFEE-03: 名次 27→53 (+26) 主导=邻接稀释 (稀释证据 2.0901, 层高证据 1.6217)
+  - L2-B07|P-SODA-02: 名次 22→47 (+25) 主导=层高不利 (稀释证据 1.5838, 层高证据 1.7684)
+  - L3-B05|P-WATER-03: 名次 18→42 (+24) 主导=层高不利 (稀释证据 0.5565, 层高证据 1.2711)
+  - L2-B11|P-ENERGY-01: 名次 21→44 (+23) 主导=层高不利 (稀释证据 0.5533, 层高证据 1.77)
+
+【植入坑位归因与植入机制对照】
+  - PIT-D1: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=2.9055 层高=1.8041
+  - PIT-D2: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=2.7713 层高=1.6217
+  - PIT-D3: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=3.255 层高=1.7124
+  - PIT-L1: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.0247 层高=2.014
+  - PIT-L2: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.6459 层高=0.9
+  - PIT-L3: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.3981 层高=2.2568
+==============================================================================
+
+[kernel] 轮次快照已整体写入: /home/liang/feedback/uid42a8691e-default-1042/data/snapshots/round_r1
+
+>>> [独立复算校验 r1] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/verify_kernel.py --seed 20261207 --round r1
+==============================================================================
+独立复算校验 | round=r1 seed=20261207
+==============================================================================
+[PASS] click.auc_raw                              kernel=0.713665255 recompute=0.713665255 diff=0.00e+00
+[PASS] click.auc_cal                              kernel=0.7135459464 recompute=0.7135459464 diff=0.00e+00
+[PASS] click.ece_fixed10_raw                      kernel=0.01675273174 recompute=0.01675273174 diff=0.00e+00
+[PASS] click.ece_fixed10_cal                      kernel=0.01756667732 recompute=0.01756667732 diff=0.00e+00
+[PASS] click.ece_quantile10_raw                   kernel=0.02277814145 recompute=0.02277814145 diff=0.00e+00
+[PASS] click.ece_quantile10_cal                   kernel=0.02117739754 recompute=0.02117739754 diff=0.00e+00
+[PASS] conversion.auc_raw                         kernel=0.7349404521 recompute=0.7349404521 diff=0.00e+00
+[PASS] conversion.auc_cal                         kernel=0.7333042163 recompute=0.7333042163 diff=0.00e+00
+[PASS] conversion.ece_fixed10_raw                 kernel=0.01336383654 recompute=0.01336383654 diff=0.00e+00
+[PASS] conversion.ece_fixed10_cal                 kernel=0.01440922131 recompute=0.01440922131 diff=0.00e+00
+[PASS] conversion.ece_quantile10_raw              kernel=0.01961286186 recompute=0.01961286186 diff=0.00e+00
+[PASS] conversion.ece_quantile10_cal              kernel=0.01993538986 recompute=0.01993538986 diff=0.00e+00
+[PASS] ndcg.bottom.click_at10                     kernel=0.68041976 recompute=0.68041976 diff=0.00e+00
+[PASS] ndcg.bottom.joint_at10                     kernel=0.80203528 recompute=0.80203528 diff=0.00e+00
+[PASS] ndcg.bottom.click_all                      kernel=0.72531916 recompute=0.72531916 diff=0.00e+00
+[PASS] ndcg.bottom.joint_all                      kernel=0.84776967 recompute=0.84776967 diff=0.00e+00
+[PASS] ndcg.eye.click_at10                        kernel=0.72175647 recompute=0.72175647 diff=0.00e+00
+[PASS] ndcg.eye.joint_at10                        kernel=0.94021475 recompute=0.94021475 diff=0.00e+00
+[PASS] ndcg.eye.click_all                         kernel=0.7386267 recompute=0.7386267 diff=0.00e+00
+[PASS] ndcg.eye.joint_all                         kernel=0.96046571 recompute=0.96046571 diff=0.00e+00
+[PASS] ndcg.lower.click_at10                      kernel=0.82067319 recompute=0.82067319 diff=0.00e+00
+[PASS] ndcg.lower.joint_at10                      kernel=0.95198184 recompute=0.95198184 diff=0.00e+00
+[PASS] ndcg.lower.click_all                       kernel=0.86026703 recompute=0.86026703 diff=0.00e+00
+[PASS] ndcg.lower.joint_all                       kernel=0.96582585 recompute=0.96582585 diff=0.00e+00
+[PASS] ndcg.top.click_at10                        kernel=0.7513012 recompute=0.7513012 diff=0.00e+00
+[PASS] ndcg.top.joint_at10                        kernel=0.93392562 recompute=0.93392562 diff=0.00e+00
+[PASS] ndcg.top.click_all                         kernel=0.81464525 recompute=0.81464525 diff=0.00e+00
+[PASS] ndcg.top.joint_all                         kernel=0.95995385 recompute=0.95995385 diff=0.00e+00
+[PASS] ndcg.global.click_at10                     kernel=0.41380099 recompute=0.41380099 diff=0.00e+00
+[PASS] ndcg.global.joint_at10                     kernel=0.67715147 recompute=0.67715147 diff=0.00e+00
+[PASS] ndcg.expbucket.0.click_at10                kernel=0.71903293 recompute=0.71903293 diff=0.00e+00
+[PASS] ndcg.expbucket.0.joint_at10                kernel=0.69931122 recompute=0.69931122 diff=0.00e+00
+[PASS] ndcg.expbucket.1.click_at10                kernel=0.8103677 recompute=0.8103677 diff=0.00e+00
+[PASS] ndcg.expbucket.1.joint_at10                kernel=0.95975603 recompute=0.95975603 diff=0.00e+00
+[PASS] ndcg.expbucket.2.click_at10                kernel=0.77221196 recompute=0.77221196 diff=0.00e+00
+[PASS] ndcg.expbucket.2.joint_at10                kernel=0.79741747 recompute=0.79741747 diff=0.00e+00
+[PASS] ndcg.expbucket.3.click_at10                kernel=0.77164316 recompute=0.77164316 diff=0.00e+00
+[PASS] ndcg.expbucket.3.joint_at10                kernel=1 recompute=1 diff=0.00e+00
+[PASS] ndcg.expbucket.4.click_at10                kernel=0.75516339 recompute=0.75516339 diff=0.00e+00
+[PASS] ndcg.expbucket.4.joint_at10                kernel=0.98407975 recompute=0.98407975 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.click_at10             kernel=0.6634158 recompute=0.6634158 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.joint_at10             kernel=0.73005648 recompute=0.73005648 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.click_at10             kernel=0.88829926 recompute=0.88829926 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.joint_at10             kernel=0.95377272 recompute=0.95377272 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.click_at10             kernel=0.77116786 recompute=0.77116786 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.joint_at10             kernel=0.98479307 recompute=0.98479307 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.click_at10             kernel=0.84408141 recompute=0.84408141 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.joint_at10             kernel=0.96367078 recompute=0.96367078 diff=0.00e+00
+[PASS] ndcg.heightbucket.4.click_at10             kernel=0.63864219 recompute=0.63864219 diff=0.00e+00
+[PASS] ndcg.heightbucket.4.joint_at10             kernel=0.93251373 recompute=0.93251373 diff=0.00e+00
+[PASS] sens.w0.30.global_joint_at10               kernel=0.52764737 recompute=0.52764737 diff=0.00e+00
+[PASS] sens.w0.30.bottom.joint_at10               kernel=0.81378911 recompute=0.81378911 diff=0.00e+00
+[PASS] sens.w0.30.eye.joint_at10                  kernel=0.95502173 recompute=0.95502173 diff=0.00e+00
+[PASS] sens.w0.30.lower.joint_at10                kernel=0.92813151 recompute=0.92813151 diff=0.00e+00
+[PASS] sens.w0.30.top.joint_at10                  kernel=0.93613261 recompute=0.93613261 diff=0.00e+00
+[PASS] sens.w0.50.global_joint_at10               kernel=0.71667221 recompute=0.71667221 diff=0.00e+00
+[PASS] sens.w0.50.bottom.joint_at10               kernel=0.81866689 recompute=0.81866689 diff=0.00e+00
+[PASS] sens.w0.50.eye.joint_at10                  kernel=0.93274047 recompute=0.93274047 diff=0.00e+00
+[PASS] sens.w0.50.lower.joint_at10                kernel=0.96720035 recompute=0.96720035 diff=0.00e+00
+[PASS] sens.w0.50.top.joint_at10                  kernel=0.93626472 recompute=0.93626472 diff=0.00e+00
+[PASS] sens.w0.65.global_joint_at10               kernel=0.67715147 recompute=0.67715147 diff=0.00e+00
+[PASS] sens.w0.65.bottom.joint_at10               kernel=0.80203528 recompute=0.80203528 diff=0.00e+00
+[PASS] sens.w0.65.eye.joint_at10                  kernel=0.94021475 recompute=0.94021475 diff=0.00e+00
+[PASS] sens.w0.65.lower.joint_at10                kernel=0.95198184 recompute=0.95198184 diff=0.00e+00
+[PASS] sens.w0.65.top.joint_at10                  kernel=0.93392562 recompute=0.93392562 diff=0.00e+00
+[PASS] sens.w0.80.global_joint_at10               kernel=0.55505486 recompute=0.55505486 diff=0.00e+00
+[PASS] sens.w0.80.bottom.joint_at10               kernel=0.79193806 recompute=0.79193806 diff=0.00e+00
+[PASS] sens.w0.80.eye.joint_at10                  kernel=0.93646869 recompute=0.93646869 diff=0.00e+00
+[PASS] sens.w0.80.lower.joint_at10                kernel=0.94257966 recompute=0.94257966 diff=0.00e+00
+[PASS] sens.w0.80.top.joint_at10                  kernel=0.92423763 recompute=0.92423763 diff=0.00e+00
+[PASS] sens.w0.90.global_joint_at10               kernel=0.55823709 recompute=0.55823709 diff=0.00e+00
+[PASS] sens.w0.90.bottom.joint_at10               kernel=0.79647839 recompute=0.79647839 diff=0.00e+00
+[PASS] sens.w0.90.eye.joint_at10                  kernel=0.93328995 recompute=0.93328995 diff=0.00e+00
+[PASS] sens.w0.90.lower.joint_at10                kernel=0.82316029 recompute=0.82316029 diff=0.00e+00
+[PASS] sens.w0.90.top.joint_at10                  kernel=0.92686454 recompute=0.92686454 diff=0.00e+00
+[PASS] sens.w1.00.global_joint_at10               kernel=0.55444282 recompute=0.55444282 diff=0.00e+00
+[PASS] sens.w1.00.bottom.joint_at10               kernel=0.79106481 recompute=0.79106481 diff=0.00e+00
+[PASS] sens.w1.00.eye.joint_at10                  kernel=0.8776828 recompute=0.8776828 diff=0.00e+00
+[PASS] sens.w1.00.lower.joint_at10                kernel=0.81182878 recompute=0.81182878 diff=0.00e+00
+[PASS] sens.w1.00.top.joint_at10                  kernel=0.92609676 recompute=0.92609676 diff=0.00e+00
+[PASS] ranks_match_score_order
+[PASS] flips_ledger_consistent
+[PASS] implanted_pits_pushed_down
+[PASS] feature_matrix_rebuild_and_rerun_determinism
+------------------------------------------------------------------------------
+[PIT] PIT-D1 L2-B02|P-TEA-01: 点击第1 联合第27 depressed=True
+[PIT] PIT-D2 L2-B05|P-COFFEE-01: 点击第2 联合第34 depressed=True
+[PIT] PIT-D3 L2-B08|P-SODA-01: 点击第5 联合第36 depressed=True
+[PIT] PIT-L1 L2-B00|P-WATER-01: 点击第3 联合第18 depressed=True
+[PIT] PIT-L2 L2-B10|P-JUICE-01: 点击第4 联合第16 depressed=True
+[PIT] PIT-L3 L2-B12|P-DAIRY-01: 点击第6 联合第25 depressed=True
+------------------------------------------------------------------------------
+校验报告: /home/liang/feedback/uid42a8691e-default-1042/data/verify/verify_seed20261207_round_r1.json
+结论: 全部一致 ✅（0/84 项失败）
+==============================================================================
+
+>>> [重跑 r1 内核（确定性/快照替换核对）] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/shelf_kernel.py --seed 20261207 --round r1 --bucket-config /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r1.json
+[kernel] 读取样本 /home/liang/feedback/uid42a8691e-default-1042/data/samples/exposures_seed20261207_roundr1.csv
+[kernel] 总样本 26000；train 20745 / holdout 5255；转化训练仅用点击样本 5876 行（train 未观测转化 14869，holdout 未观测 3813，均不作负样本）
+[kernel] 特征维度 d=58，训练矩阵 (20745, 58)，sha256=5002ee5f2b4a9458
+[kernel] 点击模型训练完成 final BCE=0.520623；转化模型 final BCE=0.330484
+[kernel] 点击校准可靠度加权偏差 0.00142->0.00000 pass=True；稀疏回退桶 4
+[kernel] 转化校准可靠度加权偏差 0.00146->0.00007 pass=True；稀疏回退桶 4
+==============================================================================
+货架联合排序内核报告 | 轮次 r1 | seed=20261207 | kernel 1.0.0
+==============================================================================
+样本：总 26000 / train 20745 / holdout 5255；转化训练样本(仅点击) 5876，未观测转化排除 18682
+
+【留出集指标】
+  点击路     AUC(raw)=0.7137  AUC(cal)=0.7135 | ECE固定10桶 raw=0.0168 cal=0.0176 | ECE分位10桶 cal=0.0212
+  转化路(点击子集) AUC(raw)=0.7349 AUC(cal)=0.7333 | ECE固定10桶 raw=0.0134 cal=0.0144 | ECE分位10桶 cal=0.0199
+  校准[点击] 校准集分桶加权偏差 0.00142→0.00000（不增大=True）；稀疏回退：桶6(n=0)→回退桶5, 桶7(n=0)→回退桶5, 桶8(n=0)→回退桶5, 桶9(n=0)→回退桶5
+  校准[点击] 留出集 ECE 固定10桶 0.01675→0.01757（校准后不增大=False）；分位10桶 0.02278→0.02118（不增大=True）
+  校准[转化] 校准集分桶加权偏差 0.00146→0.00007（不增大=True）；稀疏回退：桶6(n=0)→回退桶5, 桶7(n=0)→回退桶5, 桶8(n=0)→回退桶5, 桶9(n=0)→回退桶5
+  校准[转化] 留出集 ECE 固定10桶 0.01336→0.01441（校准后不增大=False）；分位10桶 0.01961→0.01994（不增大=False）
+
+【联合排序】权重 w_click=0.35 w_conv=0.65；候选排面 56 个；名次变动 56 个（下压 33 / 上移 23）
+  全局 NDCG@10：单点击 0.4138 → 联合 0.6772；NDCG(all) 0.7249 → 0.8511
+  分组 NDCG 对照（按陈列层高分组，相关度=留出集每曝光转化数）：
+    分组        排面数  点击NDCG@10  联合NDCG@10   Δ        联合变差
+    bottom        14    0.6804       0.8020   +0.1216   否
+    eye           14    0.7218       0.9402   +0.2185   否
+    lower         14    0.8207       0.9520   +0.1313   否
+    top           14    0.7513       0.9339   +0.1826   否
+  >> 转化约束下 NDCG@10 变差的分组：无；NDCG(all) 变差分组：无
+  分组视角[曝光量分桶] 变差组=['0']；0: Δ-0.020[变差]，1: Δ+0.149，2: Δ+0.025，3: Δ+0.228，4: Δ+0.229
+  分组视角[层高分桶(分位点)] 变差组=无；0: Δ+0.067，1: Δ+0.065，2: Δ+0.214，3: Δ+0.120，4: Δ+0.294
+  约束权重敏感性（w_conv 扫描，层分组宏观/全局 NDCG@10 与变差层）：
+    w_conv=0.3  全局 0.414→0.528；变差层=无
+    w_conv=0.5  全局 0.414→0.717；变差层=无
+    w_conv=0.65 全局 0.414→0.677；变差层=无
+    w_conv=0.8  全局 0.414→0.555；变差层=无
+    w_conv=0.9  全局 0.414→0.558；变差层=无
+    w_conv=1.0  全局 0.414→0.554；变差层=['lower']
+
+【植入坑位核对】
+  - PIT-D1 [adjacency_dilution] L2-B02|P-TEA-01: 点击名次 1 → 联合名次 27 (Δ=+26) 下压✓；click_cal=0.527 conv_cal=0.030
+  - PIT-D2 [adjacency_dilution] L2-B05|P-COFFEE-01: 点击名次 2 → 联合名次 34 (Δ=+32) 下压✓；click_cal=0.498 conv_cal=0.035
+  - PIT-D3 [adjacency_dilution] L2-B08|P-SODA-01: 点击名次 5 → 联合名次 36 (Δ=+31) 下压✓；click_cal=0.467 conv_cal=0.021
+  - PIT-L1 [layer_height] L2-B00|P-WATER-01: 点击名次 3 → 联合名次 18 (Δ=+15) 下压✓；click_cal=0.494 conv_cal=0.172
+  - PIT-L2 [layer_height] L2-B10|P-JUICE-01: 点击名次 4 → 联合名次 16 (Δ=+12) 下压✓；click_cal=0.470 conv_cal=0.205
+  - PIT-L3 [layer_height] L2-B12|P-DAIRY-01: 点击名次 6 → 联合名次 25 (Δ=+19) 下压✓；click_cal=0.432 conv_cal=0.112
+  >> 全部植入坑位被压低：True；平均名次 3.5 → 26.0
+
+【下滑归因 Top】
+  - L2-B05|P-COFFEE-01: 名次 2→34 (+32) 主导=邻接稀释 (稀释证据 2.7713, 层高证据 1.6217)
+  - L2-B08|P-SODA-01: 名次 5→36 (+31) 主导=邻接稀释 (稀释证据 3.255, 层高证据 1.7124)
+  - L2-B13|P-WATER-02: 名次 13→40 (+27) 主导=层高不利 (稀释证据 0.0109, 层高证据 1.7041)
+  - L2-B02|P-TEA-01: 名次 1→27 (+26) 主导=邻接稀释 (稀释证据 2.9055, 层高证据 1.8041)
+  - L2-B06|P-COFFEE-03: 名次 27→53 (+26) 主导=邻接稀释 (稀释证据 2.0901, 层高证据 1.6217)
+  - L2-B07|P-SODA-02: 名次 22→47 (+25) 主导=层高不利 (稀释证据 1.5838, 层高证据 1.7684)
+  - L3-B05|P-WATER-03: 名次 18→42 (+24) 主导=层高不利 (稀释证据 0.5565, 层高证据 1.2711)
+  - L2-B11|P-ENERGY-01: 名次 21→44 (+23) 主导=层高不利 (稀释证据 0.5533, 层高证据 1.77)
+
+【植入坑位归因与植入机制对照】
+  - PIT-D1: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=2.9055 层高=1.8041
+  - PIT-D2: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=2.7713 层高=1.6217
+  - PIT-D3: 植入机制=邻接稀释（本轮预期=邻接稀释）；模型归因=邻接稀释 一致✓；证据分 稀释=3.255 层高=1.7124
+  - PIT-L1: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.0247 层高=2.014
+  - PIT-L2: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.6459 层高=0.9
+  - PIT-L3: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.3981 层高=2.2568
+==============================================================================
+
+[kernel] 轮次快照已整体写入: /home/liang/feedback/uid42a8691e-default-1042/data/snapshots/round_r1
+
+[pipe] r1 重跑哈希比对:
+  IDENTICAL  metrics.json
+  IDENTICAL  face_ranking.csv
+  IDENTICAL  holdout_scores.csv
+
+>>> [重跑后再次校验 r1] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/verify_kernel.py --seed 20261207 --round r1
+==============================================================================
+独立复算校验 | round=r1 seed=20261207
+==============================================================================
+[PASS] click.auc_raw                              kernel=0.713665255 recompute=0.713665255 diff=0.00e+00
+[PASS] click.auc_cal                              kernel=0.7135459464 recompute=0.7135459464 diff=0.00e+00
+[PASS] click.ece_fixed10_raw                      kernel=0.01675273174 recompute=0.01675273174 diff=0.00e+00
+[PASS] click.ece_fixed10_cal                      kernel=0.01756667732 recompute=0.01756667732 diff=0.00e+00
+[PASS] click.ece_quantile10_raw                   kernel=0.02277814145 recompute=0.02277814145 diff=0.00e+00
+[PASS] click.ece_quantile10_cal                   kernel=0.02117739754 recompute=0.02117739754 diff=0.00e+00
+[PASS] conversion.auc_raw                         kernel=0.7349404521 recompute=0.7349404521 diff=0.00e+00
+[PASS] conversion.auc_cal                         kernel=0.7333042163 recompute=0.7333042163 diff=0.00e+00
+[PASS] conversion.ece_fixed10_raw                 kernel=0.01336383654 recompute=0.01336383654 diff=0.00e+00
+[PASS] conversion.ece_fixed10_cal                 kernel=0.01440922131 recompute=0.01440922131 diff=0.00e+00
+[PASS] conversion.ece_quantile10_raw              kernel=0.01961286186 recompute=0.01961286186 diff=0.00e+00
+[PASS] conversion.ece_quantile10_cal              kernel=0.01993538986 recompute=0.01993538986 diff=0.00e+00
+[PASS] ndcg.bottom.click_at10                     kernel=0.68041976 recompute=0.68041976 diff=0.00e+00
+[PASS] ndcg.bottom.joint_at10                     kernel=0.80203528 recompute=0.80203528 diff=0.00e+00
+[PASS] ndcg.bottom.click_all                      kernel=0.72531916 recompute=0.72531916 diff=0.00e+00
+[PASS] ndcg.bottom.joint_all                      kernel=0.84776967 recompute=0.84776967 diff=0.00e+00
+[PASS] ndcg.eye.click_at10                        kernel=0.72175647 recompute=0.72175647 diff=0.00e+00
+[PASS] ndcg.eye.joint_at10                        kernel=0.94021475 recompute=0.94021475 diff=0.00e+00
+[PASS] ndcg.eye.click_all                         kernel=0.7386267 recompute=0.7386267 diff=0.00e+00
+[PASS] ndcg.eye.joint_all                         kernel=0.96046571 recompute=0.96046571 diff=0.00e+00
+[PASS] ndcg.lower.click_at10                      kernel=0.82067319 recompute=0.82067319 diff=0.00e+00
+[PASS] ndcg.lower.joint_at10                      kernel=0.95198184 recompute=0.95198184 diff=0.00e+00
+[PASS] ndcg.lower.click_all                       kernel=0.86026703 recompute=0.86026703 diff=0.00e+00
+[PASS] ndcg.lower.joint_all                       kernel=0.96582585 recompute=0.96582585 diff=0.00e+00
+[PASS] ndcg.top.click_at10                        kernel=0.7513012 recompute=0.7513012 diff=0.00e+00
+[PASS] ndcg.top.joint_at10                        kernel=0.93392562 recompute=0.93392562 diff=0.00e+00
+[PASS] ndcg.top.click_all                         kernel=0.81464525 recompute=0.81464525 diff=0.00e+00
+[PASS] ndcg.top.joint_all                         kernel=0.95995385 recompute=0.95995385 diff=0.00e+00
+[PASS] ndcg.global.click_at10                     kernel=0.41380099 recompute=0.41380099 diff=0.00e+00
+[PASS] ndcg.global.joint_at10                     kernel=0.67715147 recompute=0.67715147 diff=0.00e+00
+[PASS] ndcg.expbucket.0.click_at10                kernel=0.71903293 recompute=0.71903293 diff=0.00e+00
+[PASS] ndcg.expbucket.0.joint_at10                kernel=0.69931122 recompute=0.69931122 diff=0.00e+00
+[PASS] ndcg.expbucket.1.click_at10                kernel=0.8103677 recompute=0.8103677 diff=0.00e+00
+[PASS] ndcg.expbucket.1.joint_at10                kernel=0.95975603 recompute=0.95975603 diff=0.00e+00
+[PASS] ndcg.expbucket.2.click_at10                kernel=0.77221196 recompute=0.77221196 diff=0.00e+00
+[PASS] ndcg.expbucket.2.joint_at10                kernel=0.79741747 recompute=0.79741747 diff=0.00e+00
+[PASS] ndcg.expbucket.3.click_at10                kernel=0.77164316 recompute=0.77164316 diff=0.00e+00
+[PASS] ndcg.expbucket.3.joint_at10                kernel=1 recompute=1 diff=0.00e+00
+[PASS] ndcg.expbucket.4.click_at10                kernel=0.75516339 recompute=0.75516339 diff=0.00e+00
+[PASS] ndcg.expbucket.4.joint_at10                kernel=0.98407975 recompute=0.98407975 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.click_at10             kernel=0.6634158 recompute=0.6634158 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.joint_at10             kernel=0.73005648 recompute=0.73005648 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.click_at10             kernel=0.88829926 recompute=0.88829926 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.joint_at10             kernel=0.95377272 recompute=0.95377272 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.click_at10             kernel=0.77116786 recompute=0.77116786 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.joint_at10             kernel=0.98479307 recompute=0.98479307 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.click_at10             kernel=0.84408141 recompute=0.84408141 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.joint_at10             kernel=0.96367078 recompute=0.96367078 diff=0.00e+00
+[PASS] ndcg.heightbucket.4.click_at10             kernel=0.63864219 recompute=0.63864219 diff=0.00e+00
+[PASS] ndcg.heightbucket.4.joint_at10             kernel=0.93251373 recompute=0.93251373 diff=0.00e+00
+[PASS] sens.w0.30.global_joint_at10               kernel=0.52764737 recompute=0.52764737 diff=0.00e+00
+[PASS] sens.w0.30.bottom.joint_at10               kernel=0.81378911 recompute=0.81378911 diff=0.00e+00
+[PASS] sens.w0.30.eye.joint_at10                  kernel=0.95502173 recompute=0.95502173 diff=0.00e+00
+[PASS] sens.w0.30.lower.joint_at10                kernel=0.92813151 recompute=0.92813151 diff=0.00e+00
+[PASS] sens.w0.30.top.joint_at10                  kernel=0.93613261 recompute=0.93613261 diff=0.00e+00
+[PASS] sens.w0.50.global_joint_at10               kernel=0.71667221 recompute=0.71667221 diff=0.00e+00
+[PASS] sens.w0.50.bottom.joint_at10               kernel=0.81866689 recompute=0.81866689 diff=0.00e+00
+[PASS] sens.w0.50.eye.joint_at10                  kernel=0.93274047 recompute=0.93274047 diff=0.00e+00
+[PASS] sens.w0.50.lower.joint_at10                kernel=0.96720035 recompute=0.96720035 diff=0.00e+00
+[PASS] sens.w0.50.top.joint_at10                  kernel=0.93626472 recompute=0.93626472 diff=0.00e+00
+[PASS] sens.w0.65.global_joint_at10               kernel=0.67715147 recompute=0.67715147 diff=0.00e+00
+[PASS] sens.w0.65.bottom.joint_at10               kernel=0.80203528 recompute=0.80203528 diff=0.00e+00
+[PASS] sens.w0.65.eye.joint_at10                  kernel=0.94021475 recompute=0.94021475 diff=0.00e+00
+[PASS] sens.w0.65.lower.joint_at10                kernel=0.95198184 recompute=0.95198184 diff=0.00e+00
+[PASS] sens.w0.65.top.joint_at10                  kernel=0.93392562 recompute=0.93392562 diff=0.00e+00
+[PASS] sens.w0.80.global_joint_at10               kernel=0.55505486 recompute=0.55505486 diff=0.00e+00
+[PASS] sens.w0.80.bottom.joint_at10               kernel=0.79193806 recompute=0.79193806 diff=0.00e+00
+[PASS] sens.w0.80.eye.joint_at10                  kernel=0.93646869 recompute=0.93646869 diff=0.00e+00
+[PASS] sens.w0.80.lower.joint_at10                kernel=0.94257966 recompute=0.94257966 diff=0.00e+00
+[PASS] sens.w0.80.top.joint_at10                  kernel=0.92423763 recompute=0.92423763 diff=0.00e+00
+[PASS] sens.w0.90.global_joint_at10               kernel=0.55823709 recompute=0.55823709 diff=0.00e+00
+[PASS] sens.w0.90.bottom.joint_at10               kernel=0.79647839 recompute=0.79647839 diff=0.00e+00
+[PASS] sens.w0.90.eye.joint_at10                  kernel=0.93328995 recompute=0.93328995 diff=0.00e+00
+[PASS] sens.w0.90.lower.joint_at10                kernel=0.82316029 recompute=0.82316029 diff=0.00e+00
+[PASS] sens.w0.90.top.joint_at10                  kernel=0.92686454 recompute=0.92686454 diff=0.00e+00
+[PASS] sens.w1.00.global_joint_at10               kernel=0.55444282 recompute=0.55444282 diff=0.00e+00
+[PASS] sens.w1.00.bottom.joint_at10               kernel=0.79106481 recompute=0.79106481 diff=0.00e+00
+[PASS] sens.w1.00.eye.joint_at10                  kernel=0.8776828 recompute=0.8776828 diff=0.00e+00
+[PASS] sens.w1.00.lower.joint_at10                kernel=0.81182878 recompute=0.81182878 diff=0.00e+00
+[PASS] sens.w1.00.top.joint_at10                  kernel=0.92609676 recompute=0.92609676 diff=0.00e+00
+[PASS] ranks_match_score_order
+[PASS] flips_ledger_consistent
+[PASS] implanted_pits_pushed_down
+[PASS] feature_matrix_rebuild_and_rerun_determinism
+------------------------------------------------------------------------------
+[PIT] PIT-D1 L2-B02|P-TEA-01: 点击第1 联合第27 depressed=True
+[PIT] PIT-D2 L2-B05|P-COFFEE-01: 点击第2 联合第34 depressed=True
+[PIT] PIT-D3 L2-B08|P-SODA-01: 点击第5 联合第36 depressed=True
+[PIT] PIT-L1 L2-B00|P-WATER-01: 点击第3 联合第18 depressed=True
+[PIT] PIT-L2 L2-B10|P-JUICE-01: 点击第4 联合第16 depressed=True
+[PIT] PIT-L3 L2-B12|P-DAIRY-01: 点击第6 联合第25 depressed=True
+------------------------------------------------------------------------------
+校验报告: /home/liang/feedback/uid42a8691e-default-1042/data/verify/verify_seed20261207_round_r1.json
+结论: 全部一致 ✅（0/84 项失败）
+==============================================================================
+
+>>> [生成 r2 调整排面样本与新口径配置] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/shelf_gen.py --seed 20261207 --round r2 --bucket-config /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r2.json --quantiles 0.25,0.5,0.75 --adjustment /home/liang/feedback/uid42a8691e-default-1042/config/layout_adjust_r2.json
+[gen] 载入排面调整方案: /home/liang/feedback/uid42a8691e-default-1042/config/layout_adjust_r2.json sha256=24b3e6dace0f
+========================================================================
+[gen] 轮次 r2 | seed=20261207 | 样本 26000 行 (train 20782 / holdout 5218)
+[gen] 点击样本 7483；转化观测样本(=点击) 7483；转化正例 1223；未观测转化展示曝光 18517（不参与转化训练）
+[gen] 曝光量分桶边界(训练分位点 [0.25, 0.5, 0.75]): [1345.0, 3259.0, 9600.0]
+[gen] 层高分桶边界(cm): [73.8, 124.2, 128.0]
+[gen] 样本文件: /home/liang/feedback/uid42a8691e-default-1042/data/samples/exposures_seed20261207_roundr2.csv
+[gen] 分桶配置: /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r2.json
+[gen] 坑位计划: /home/liang/feedback/uid42a8691e-default-1042/data/samples/pit_plan_seed20261207_roundr2.json
+[gen] 植入坑位（编号已记录，供联合排序核对）:
+  - PIT-D1 [adjacency_dilution] L2-B02 | P-TEA-01 face=L2-B02|P-TEA-01 曝光=10200 同类邻接=0 对照底层=L0-B02|P-TEA-01
+  - PIT-D2 [adjacency_dilution] L2-B05 | P-COFFEE-01 face=L2-B05|P-COFFEE-01 曝光=9600 同类邻接=0 对照底层=L0-B05|P-COFFEE-01
+  - PIT-D3 [adjacency_dilution] L2-B08 | P-SODA-01 face=L2-B08|P-SODA-01 曝光=10800 同类邻接=0 对照底层=L0-B08|P-SODA-01
+  - PIT-L1 [layer_height] L2-B00 | P-WATER-01 face=L2-B00|P-WATER-01 曝光=9400 同类邻接=0 对照底层=L0-B00|P-WATER-01
+  - PIT-L2 [layer_height] L2-B10 | P-JUICE-01 face=L2-B10|P-JUICE-01 曝光=9900 同类邻接=0 对照底层=L0-B10|P-JUICE-01
+  - PIT-L3 [layer_height] L2-B12 | P-DAIRY-01 face=L2-B12|P-DAIRY-01 曝光=9100 同类邻接=0 对照底层=L0-B12|P-DAIRY-01
+========================================================================
+
+>>> [运行 r2 内核并对照 r1] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/shelf_kernel.py --seed 20261207 --round r2 --bucket-config /home/liang/feedback/uid42a8691e-default-1042/data/config/buckets_r2.json --prev-round r1
+[kernel] 读取样本 /home/liang/feedback/uid42a8691e-default-1042/data/samples/exposures_seed20261207_roundr2.csv
+[kernel] 总样本 26000；train 20782 / holdout 5218；转化训练仅用点击样本 5968 行（train 未观测转化 14814，holdout 未观测 3703，均不作负样本）
+[kernel] 特征维度 d=53，训练矩阵 (20782, 53)，sha256=e8d75c0d35d7c031
+[kernel] 点击模型训练完成 final BCE=0.531259；转化模型 final BCE=0.413792
+[kernel] 点击校准可靠度加权偏差 0.00103->0.00004 pass=True；稀疏回退桶 4
+[kernel] 转化校准可靠度加权偏差 0.00186->0.00016 pass=True；稀疏回退桶 6
+[kernel] 跨轮对照 r1 -> r2：上下文变化 11 槽，口径桶漂移 32 槽，来源计数 {'feature_caliber': 45, 'layout_and_feature_caliber': 10, 'layout': 1}
+==============================================================================
+货架联合排序内核报告 | 轮次 r2 | seed=20261207 | kernel 1.0.0
+==============================================================================
+样本：总 26000 / train 20782 / holdout 5218；转化训练样本(仅点击) 5968，未观测转化排除 18517
+
+【留出集指标】
+  点击路     AUC(raw)=0.7322  AUC(cal)=0.7319 | ECE固定10桶 raw=0.0163 cal=0.0137 | ECE分位10桶 cal=0.0186
+  转化路(点击子集) AUC(raw)=0.6461 AUC(cal)=0.6443 | ECE固定10桶 raw=0.0127 cal=0.0123 | ECE分位10桶 cal=0.0194
+  校准[点击] 校准集分桶加权偏差 0.00103→0.00004（不增大=True）；稀疏回退：桶6(n=0)→回退桶5, 桶7(n=0)→回退桶5, 桶8(n=0)→回退桶5, 桶9(n=0)→回退桶5
+  校准[点击] 留出集 ECE 固定10桶 0.01634→0.01366（校准后不增大=True）；分位10桶 0.01805→0.01862（不增大=False）
+  校准[转化] 校准集分桶加权偏差 0.00186→0.00016（不增大=True）；稀疏回退：桶3(n=35)→回退桶2, 桶5(n=41)→回退桶4, 桶6(n=0)→回退桶4, 桶7(n=0)→回退桶4, 桶8(n=0)→回退桶4, 桶9(n=0)→回退桶4
+  校准[转化] 留出集 ECE 固定10桶 0.01270→0.01235（校准后不增大=True）；分位10桶 0.02020→0.01943（不增大=True）
+
+【联合排序】权重 w_click=0.35 w_conv=0.65；候选排面 56 个；名次变动 56 个（下压 30 / 上移 26）
+  全局 NDCG@10：单点击 0.5295 → 联合 0.6134；NDCG(all) 0.7855 → 0.8177
+  分组 NDCG 对照（按陈列层高分组，相关度=留出集每曝光转化数）：
+    分组        排面数  点击NDCG@10  联合NDCG@10   Δ        联合变差
+    bottom        14    0.8261       0.7332   -0.0929   是
+    eye           14    0.8525       0.9053   +0.0528   否
+    lower         14    0.8146       0.8219   +0.0073   否
+    top           14    0.9392       0.6762   -0.2630   是
+  >> 转化约束下 NDCG@10 变差的分组：['bottom', 'top']；NDCG(all) 变差分组：['bottom', 'top']
+  分组视角[曝光量分桶] 变差组=['0', '2']；0: Δ-0.005[变差]，1: Δ+0.002，2: Δ-0.008[变差]，3: Δ+0.114
+  分组视角[层高分桶(分位点)] 变差组=['3']；0: Δ+0.051，1: Δ+0.034，2: Δ+0.004，3: Δ-0.122[变差]
+  约束权重敏感性（w_conv 扫描，层分组宏观/全局 NDCG@10 与变差层）：
+    w_conv=0.3  全局 0.529→0.585；变差层=['bottom', 'top']
+    w_conv=0.5  全局 0.529→0.573；变差层=['bottom', 'eye', 'top']
+    w_conv=0.65 全局 0.529→0.613；变差层=['bottom', 'top']
+    w_conv=0.8  全局 0.529→0.606；变差层=['bottom', 'top']
+    w_conv=0.9  全局 0.529→0.606；变差层=['bottom', 'top']
+    w_conv=1.0  全局 0.529→0.597；变差层=['bottom', 'eye', 'top']
+
+【植入坑位核对】
+  - PIT-D1 [adjacency_dilution] L2-B02|P-TEA-01: 点击名次 1 → 联合名次 14 (Δ=+13) 下压✓；click_cal=0.515 conv_cal=0.155
+  - PIT-D2 [adjacency_dilution] L2-B05|P-COFFEE-01: 点击名次 4 → 联合名次 22 (Δ=+18) 下压✓；click_cal=0.472 conv_cal=0.120
+  - PIT-D3 [adjacency_dilution] L2-B08|P-SODA-01: 点击名次 2 → 联合名次 18 (Δ=+16) 下压✓；click_cal=0.486 conv_cal=0.143
+  - PIT-L1 [layer_height] L2-B00|P-WATER-01: 点击名次 3 → 联合名次 15 (Δ=+12) 下压✓；click_cal=0.479 conv_cal=0.160
+  - PIT-L2 [layer_height] L2-B10|P-JUICE-01: 点击名次 5 → 联合名次 13 (Δ=+8) 下压✓；click_cal=0.455 conv_cal=0.193
+  - PIT-L3 [layer_height] L2-B12|P-DAIRY-01: 点击名次 6 → 联合名次 26 (Δ=+20) 下压✓；click_cal=0.436 conv_cal=0.093
+  >> 全部植入坑位被压低：True；平均名次 3.5 → 18.0
+
+【下滑归因 Top】
+  - L3-B05|P-WATER-03: 名次 17→44 (+27) 主导=层高不利 (稀释证据 0.857, 层高证据 1.0901)
+  - L2-B01|P-COFFEE-04: 名次 10→34 (+24) 主导=层高不利 (稀释证据 0.3589, 层高证据 2.6123)
+  - L2-B07|P-WATER-04: 名次 31→52 (+21) 主导=层高不利 (稀释证据 0.0, 层高证据 2.5302)
+  - L2-B12|P-DAIRY-01: 名次 6→26 (+20) 主导=层高不利 (稀释证据 0.814, 层高证据 3.3217)
+  - L2-B11|P-ENERGY-01: 名次 19→38 (+19) 主导=层高不利 (稀释证据 0.6812, 层高证据 2.7514)
+  - L2-B03|P-JUICE-04: 名次 30→49 (+19) 主导=层高不利 (稀释证据 0.0, 层高证据 2.7217)
+  - L2-B05|P-COFFEE-01: 名次 4→22 (+18) 主导=层高不利 (稀释证据 0.19, 层高证据 2.8874)
+  - L2-B09|P-ENERGY-04: 名次 15→33 (+18) 主导=层高不利 (稀释证据 0.0, 层高证据 2.4379)
+
+【植入坑位归因与植入机制对照】
+  - PIT-D1: 植入机制=邻接稀释（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.3853 层高=2.7853
+  - PIT-D2: 植入机制=邻接稀释（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.19 层高=2.8874
+  - PIT-D3: 植入机制=邻接稀释（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.0 层高=3.3217
+  - PIT-L1: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.0 层高=3.1692
+  - PIT-L2: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.0 层高=2.7335
+  - PIT-L3: 植入机制=层高不利（本轮预期=层高不利）；模型归因=层高不利 一致✓；证据分 稀释=0.814 层高=3.3217
+
+【跨轮对照 r1→r2】
+  配置版本变化=True；上下文变化槽位=11；口径桶漂移槽位=32
+  变动来源计数：{'feature_caliber': 45, 'layout_and_feature_caliber': 10, 'layout': 1}
+==============================================================================
+
+[kernel] 轮次快照已整体写入: /home/liang/feedback/uid42a8691e-default-1042/data/snapshots/round_r2
+
+>>> [独立复算校验 r2] /home/liang/.feedback/python-base/bin/python3 /home/liang/feedback/uid42a8691e-default-1042/verify_kernel.py --seed 20261207 --round r2
+==============================================================================
+独立复算校验 | round=r2 seed=20261207
+==============================================================================
+[PASS] click.auc_raw                              kernel=0.7322086543 recompute=0.7322086543 diff=0.00e+00
+[PASS] click.auc_cal                              kernel=0.7319370878 recompute=0.7319370878 diff=0.00e+00
+[PASS] click.ece_fixed10_raw                      kernel=0.01633896355 recompute=0.01633896355 diff=0.00e+00
+[PASS] click.ece_fixed10_cal                      kernel=0.01365584487 recompute=0.01365584487 diff=0.00e+00
+[PASS] click.ece_quantile10_raw                   kernel=0.01804764834 recompute=0.01804764834 diff=0.00e+00
+[PASS] click.ece_quantile10_cal                   kernel=0.01862434334 recompute=0.01862434334 diff=0.00e+00
+[PASS] conversion.auc_raw                         kernel=0.6461415875 recompute=0.6461415875 diff=0.00e+00
+[PASS] conversion.auc_cal                         kernel=0.6443027888 recompute=0.6443027888 diff=0.00e+00
+[PASS] conversion.ece_fixed10_raw                 kernel=0.01270488574 recompute=0.01270488574 diff=0.00e+00
+[PASS] conversion.ece_fixed10_cal                 kernel=0.01234980498 recompute=0.01234980498 diff=0.00e+00
+[PASS] conversion.ece_quantile10_raw              kernel=0.0202017316 recompute=0.0202017316 diff=0.00e+00
+[PASS] conversion.ece_quantile10_cal              kernel=0.0194308581 recompute=0.0194308581 diff=0.00e+00
+[PASS] ndcg.bottom.click_at10                     kernel=0.8260638 recompute=0.8260638 diff=0.00e+00
+[PASS] ndcg.bottom.joint_at10                     kernel=0.73317372 recompute=0.73317372 diff=0.00e+00
+[PASS] ndcg.bottom.click_all                      kernel=0.84660387 recompute=0.84660387 diff=0.00e+00
+[PASS] ndcg.bottom.joint_all                      kernel=0.76600113 recompute=0.76600113 diff=0.00e+00
+[PASS] ndcg.eye.click_at10                        kernel=0.85253246 recompute=0.85253246 diff=0.00e+00
+[PASS] ndcg.eye.joint_at10                        kernel=0.90532985 recompute=0.90532985 diff=0.00e+00
+[PASS] ndcg.eye.click_all                         kernel=0.8922695 recompute=0.8922695 diff=0.00e+00
+[PASS] ndcg.eye.joint_all                         kernel=0.97145196 recompute=0.97145196 diff=0.00e+00
+[PASS] ndcg.lower.click_at10                      kernel=0.8146252 recompute=0.8146252 diff=0.00e+00
+[PASS] ndcg.lower.joint_at10                      kernel=0.8218876 recompute=0.8218876 diff=0.00e+00
+[PASS] ndcg.lower.click_all                       kernel=0.8609724 recompute=0.8609724 diff=0.00e+00
+[PASS] ndcg.lower.joint_all                       kernel=0.8739937 recompute=0.8739937 diff=0.00e+00
+[PASS] ndcg.top.click_at10                        kernel=0.93924705 recompute=0.93924705 diff=0.00e+00
+[PASS] ndcg.top.joint_at10                        kernel=0.67619834 recompute=0.67619834 diff=0.00e+00
+[PASS] ndcg.top.click_all                         kernel=0.96134773 recompute=0.96134773 diff=0.00e+00
+[PASS] ndcg.top.joint_all                         kernel=0.72152535 recompute=0.72152535 diff=0.00e+00
+[PASS] ndcg.global.click_at10                     kernel=0.52948177 recompute=0.52948177 diff=0.00e+00
+[PASS] ndcg.global.joint_at10                     kernel=0.61343706 recompute=0.61343706 diff=0.00e+00
+[PASS] ndcg.expbucket.0.click_at10                kernel=0.6775514 recompute=0.6775514 diff=0.00e+00
+[PASS] ndcg.expbucket.0.joint_at10                kernel=0.67269372 recompute=0.67269372 diff=0.00e+00
+[PASS] ndcg.expbucket.1.click_at10                kernel=0.81099471 recompute=0.81099471 diff=0.00e+00
+[PASS] ndcg.expbucket.1.joint_at10                kernel=0.81328405 recompute=0.81328405 diff=0.00e+00
+[PASS] ndcg.expbucket.2.click_at10                kernel=0.96700801 recompute=0.96700801 diff=0.00e+00
+[PASS] ndcg.expbucket.2.joint_at10                kernel=0.95900034 recompute=0.95900034 diff=0.00e+00
+[PASS] ndcg.expbucket.3.click_at10                kernel=0.87854612 recompute=0.87854612 diff=0.00e+00
+[PASS] ndcg.expbucket.3.joint_at10                kernel=0.99219629 recompute=0.99219629 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.click_at10             kernel=0.6642041 recompute=0.6642041 diff=0.00e+00
+[PASS] ndcg.heightbucket.0.joint_at10             kernel=0.71483606 recompute=0.71483606 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.click_at10             kernel=0.94262248 recompute=0.94262248 diff=0.00e+00
+[PASS] ndcg.heightbucket.1.joint_at10             kernel=0.97708862 recompute=0.97708862 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.click_at10             kernel=0.87964155 recompute=0.87964155 diff=0.00e+00
+[PASS] ndcg.heightbucket.2.joint_at10             kernel=0.88368461 recompute=0.88368461 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.click_at10             kernel=0.82007998 recompute=0.82007998 diff=0.00e+00
+[PASS] ndcg.heightbucket.3.joint_at10             kernel=0.69839824 recompute=0.69839824 diff=0.00e+00
+[PASS] sens.w0.30.global_joint_at10               kernel=0.58507033 recompute=0.58507033 diff=0.00e+00
+[PASS] sens.w0.30.bottom.joint_at10               kernel=0.69868413 recompute=0.69868413 diff=0.00e+00
+[PASS] sens.w0.30.eye.joint_at10                  kernel=0.85736509 recompute=0.85736509 diff=0.00e+00
+[PASS] sens.w0.30.lower.joint_at10                kernel=0.86225388 recompute=0.86225388 diff=0.00e+00
+[PASS] sens.w0.30.top.joint_at10                  kernel=0.93129134 recompute=0.93129134 diff=0.00e+00
+[PASS] sens.w0.50.global_joint_at10               kernel=0.57299172 recompute=0.57299172 diff=0.00e+00
+[PASS] sens.w0.50.bottom.joint_at10               kernel=0.74115634 recompute=0.74115634 diff=0.00e+00
+[PASS] sens.w0.50.eye.joint_at10                  kernel=0.85225228 recompute=0.85225228 diff=0.00e+00
+[PASS] sens.w0.50.lower.joint_at10                kernel=0.86055712 recompute=0.86055712 diff=0.00e+00
+[PASS] sens.w0.50.top.joint_at10                  kernel=0.89004048 recompute=0.89004048 diff=0.00e+00
+[PASS] sens.w0.65.global_joint_at10               kernel=0.61343706 recompute=0.61343706 diff=0.00e+00
+[PASS] sens.w0.65.bottom.joint_at10               kernel=0.73317372 recompute=0.73317372 diff=0.00e+00
+[PASS] sens.w0.65.eye.joint_at10                  kernel=0.90532985 recompute=0.90532985 diff=0.00e+00
+[PASS] sens.w0.65.lower.joint_at10                kernel=0.8218876 recompute=0.8218876 diff=0.00e+00
+[PASS] sens.w0.65.top.joint_at10                  kernel=0.67619834 recompute=0.67619834 diff=0.00e+00
+[PASS] sens.w0.80.global_joint_at10               kernel=0.60566999 recompute=0.60566999 diff=0.00e+00
+[PASS] sens.w0.80.bottom.joint_at10               kernel=0.73053234 recompute=0.73053234 diff=0.00e+00
+[PASS] sens.w0.80.eye.joint_at10                  kernel=0.94615515 recompute=0.94615515 diff=0.00e+00
+[PASS] sens.w0.80.lower.joint_at10                kernel=0.82252299 recompute=0.82252299 diff=0.00e+00
+[PASS] sens.w0.80.top.joint_at10                  kernel=0.68146328 recompute=0.68146328 diff=0.00e+00
+[PASS] sens.w0.90.global_joint_at10               kernel=0.60566999 recompute=0.60566999 diff=0.00e+00
+[PASS] sens.w0.90.bottom.joint_at10               kernel=0.73053234 recompute=0.73053234 diff=0.00e+00
+[PASS] sens.w0.90.eye.joint_at10                  kernel=0.91386601 recompute=0.91386601 diff=0.00e+00
+[PASS] sens.w0.90.lower.joint_at10                kernel=0.82252299 recompute=0.82252299 diff=0.00e+00
+[PASS] sens.w0.90.top.joint_at10                  kernel=0.62793636 recompute=0.62793636 diff=0.00e+00
+[PASS] sens.w1.00.global_joint_at10               kernel=0.59737722 recompute=0.59737722 diff=0.00e+00
+[PASS] sens.w1.00.bottom.joint_at10               kernel=0.7257174 recompute=0.7257174 diff=0.00e+00
+[PASS] sens.w1.00.eye.joint_at10                  kernel=0.80831845 recompute=0.80831845 diff=0.00e+00
+[PASS] sens.w1.00.lower.joint_at10                kernel=0.84959573 recompute=0.84959573 diff=0.00e+00
+[PASS] sens.w1.00.top.joint_at10                  kernel=0.60535085 recompute=0.60535085 diff=0.00e+00
+[PASS] ranks_match_score_order
+[PASS] flips_ledger_consistent
+[PASS] adjusted_round_pit_snapshot_self_consistent
+[PASS] feature_matrix_rebuild_and_rerun_determinism
+------------------------------------------------------------------------------
+[PIT] PIT-D1 L2-B02|P-TEA-01: 点击第1 联合第14 depressed=True
+[PIT] PIT-D2 L2-B05|P-COFFEE-01: 点击第4 联合第22 depressed=True
+[PIT] PIT-D3 L2-B08|P-SODA-01: 点击第2 联合第18 depressed=True
+[PIT] PIT-L1 L2-B00|P-WATER-01: 点击第3 联合第15 depressed=True
+[PIT] PIT-L2 L2-B10|P-JUICE-01: 点击第5 联合第13 depressed=True
+[PIT] PIT-L3 L2-B12|P-DAIRY-01: 点击第6 联合第26 depressed=True
+------------------------------------------------------------------------------
+校验报告: /home/liang/feedback/uid42a8691e-default-1042/data/verify/verify_seed20261207_round_r2.json
+结论: 全部一致 ✅（0/80 项失败）
+==============================================================================
+
+##############################################################################
+# 验收汇总
+##############################################################################
+r1 独立复算全部一致: True（失败 0/84）
+r2 独立复算全部一致: True（失败 0/80）
+r1 植入坑位全部被联合排序压低: True；平均名次 3.5 → 26.0
+  - PIT-D1 (adjacency_dilution): 点击第1 → 联合第27 (Δ=+26)
+  - PIT-D2 (adjacency_dilution): 点击第2 → 联合第34 (Δ=+32)
+  - PIT-D3 (adjacency_dilution): 点击第5 → 联合第36 (Δ=+31)
+  - PIT-L1 (layer_height): 点击第3 → 联合第18 (Δ=+15)
+  - PIT-L2 (layer_height): 点击第4 → 联合第16 (Δ=+12)
+  - PIT-L3 (layer_height): 点击第6 → 联合第25 (Δ=+19)
+r1 点击 AUC=0.7137，转化 AUC=0.7349
+r1 分组 NDCG@10 宏观: 单点击 0.7435 → 联合 0.9070；变差分组 []
+r1 曝光量分桶 下转化约束变差组: ['0']
+r1 层高分桶 下转化约束变差组: []
+r1 权重敏感性(全局 NDCG@10 联合分): w_conv=0.3:0.528；w_conv=0.5:0.717；w_conv=0.65:0.677；w_conv=0.8:0.555；w_conv=0.9:0.558；w_conv=1.0:0.554
+r2→r1 轮次对照来源计数: {'feature_caliber': 45, 'layout_and_feature_caliber': 10, 'layout': 1}
+r1 坑位归因与植入机制一致数: 6/6
+##############################################################################
+最终验收: PASS ✅
+##############################################################################

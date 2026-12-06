@@ -17,3 +17,15 @@
 
 验收：
 植入的高曝光低转化坑位在联合排序中的名次须被压低，且留出集独立复算的AUC、分桶校准误差与分组NDCG与内核输出一致。
+
+---
+
+## 交付实现（本工作区）
+
+本任务已实现为纯 NumPy + Python 标准库的离线流水线，完整说明见 [`USAGE.md`](USAGE.md)。
+
+- 环境：`bash setup_env.sh`（仅需 NumPy；当前环境为 Python 3.14.4 + NumPy 2.5.5）。
+- 一键验收：`python3 run_pipeline.py`（生成 r1/r2 样本与配置 → 内核训练/校准/排序/归因/快照 → `verify_kernel.py` 独立复算；默认 seed=20261207，最终输出 `最终验收: PASS ✅`）。
+- 入口脚本：`shelf_gen.py`（固定种子样本生成器，参数 `--seed/--round/--bucket-config/--quantiles/--adjustment`）、`shelf_kernel.py`（推荐内核，参数 `--seed/--round/--bucket-config/--prev-round`）、`verify_kernel.py`（独立复算校验）。
+- 产物目录：`data/samples/`（样本与坑位计划）、`data/config/`（分桶配置）、`data/snapshots/round_r1|r2/`（轮次版本快照：分数、排名、校准、指标、翻转、归因、跨轮对照）、`data/verify/`（复算报告）。
+- 固定种子基线结果：6 个植入坑位联合名次平均 3.5 → 26.0 全部被压低；r1 独立复算 84/84 项一致、r2 80/80 项一致；坑位归因与植入机制 6/6 一致。
