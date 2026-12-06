@@ -1,0 +1,142 @@
+{
+  "verdict": "FULL_ROLLBACK",
+  "batch_id": "B1-cross-family-rollback",
+  "seed": 20261207,
+  "reasons": [
+    {
+      "code": "conflicts_span_multiple_families",
+      "message": "冲突记录跨越多个部件族 ['F-CROSS-A', 'F-CROSS-B']，无法隔离到单一族，按规则整体回滚。",
+      "evidence": {
+        "conflict_families": [
+          "F-CROSS-A",
+          "F-CROSS-B"
+        ]
+      }
+    },
+    {
+      "code": "whole_transaction_rollback",
+      "message": "裁决为整体回滚：事务内全部变更撤销，回滚事务不消耗版本号，表状态恢复到事务前快照。",
+      "evidence": {
+        "affected_record_count": 7
+      }
+    }
+  ],
+  "rollback_families": [],
+  "commit_families": [],
+  "affected_record_ids": [
+    {
+      "table": "fitments",
+      "record_id": "FT-CR-A",
+      "family_id": "F-CROSS-A",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-CR-B",
+      "family_id": "F-CROSS-B",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-XDUP-1",
+      "family_id": "F-CROSS-A",
+      "findings": [
+        "unique:UQ-001(fitments.(part_id+vehicle_model)=['P-CRA-01', '跨族重复车型'])"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-XDUP-2",
+      "family_id": "F-CROSS-A",
+      "findings": [
+        "unique:UQ-001(fitments.(part_id+vehicle_model)=['P-CRA-01', '跨族重复车型'])"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-XORPH",
+      "family_id": "F-CROSS-A",
+      "findings": [
+        "orphan:ORP-001(fitments.part_id -> parts.part_id->P-GHOST-X)"
+      ]
+    },
+    {
+      "table": "parts",
+      "record_id": "P-CRA-01",
+      "family_id": "F-CROSS-A",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "parts",
+      "record_id": "P-CRB-01",
+      "family_id": "F-CROSS-B",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    }
+  ],
+  "rolled_back_family_records": [],
+  "isolation_analysis": {
+    "conflict_families": [
+      "F-CROSS-A",
+      "F-CROSS-B"
+    ],
+    "all_part_families": [
+      "F-CROSS-A",
+      "F-CROSS-B"
+    ],
+    "cross_family_edges": [
+      {
+        "field_path": "fitments.part_id -> parts.part_id",
+        "constraint": "fk_fitments_part",
+        "source": "fitments:FT-CLEAN-CROSS",
+        "source_family": "F-CROSS-B",
+        "target": "parts:P-CRA-01",
+        "target_family": "F-CROSS-A"
+      },
+      {
+        "field_path": "fitments.related_fitment_id -> fitments.fitment_id",
+        "constraint": "fk_fitments_related",
+        "source": "fitments:FT-CR-A",
+        "source_family": "F-CROSS-A",
+        "target": "fitments:FT-CR-B",
+        "target_family": "F-CROSS-B"
+      },
+      {
+        "field_path": "fitments.related_fitment_id -> fitments.fitment_id",
+        "constraint": "fk_fitments_related",
+        "source": "fitments:FT-CR-B",
+        "source_family": "F-CROSS-B",
+        "target": "fitments:FT-CR-A",
+        "target_family": "F-CROSS-A"
+      }
+    ],
+    "boundary_cross_edges": [],
+    "orphan_key_references": [
+      {
+        "orphan_id": "ORP-001",
+        "missing_key": "P-GHOST-X",
+        "target_table": "parts",
+        "referrers": [
+          {
+            "source": "fitments:FT-XORPH",
+            "field_path": "fitments.part_id -> parts.part_id",
+            "in_conflict_set": true
+          }
+        ],
+        "clean_referrers": []
+      }
+    ]
+  },
+  "rule_basis": [
+    "业务要求 5-1：冲突仅出现在可隔离部件族内且不涉及跨族引用 → 回滚冲突记录所在族，提交其余族。",
+    "业务要求 5-2：循环引用或唯一冲突跨族，或孤儿部件被未冲突记录引用 → 整体回滚。",
+    "版本规则：仅成功 COMMIT 的事务递增版本号；ROLLBACK 不消耗版本号。"
+  ]
+}

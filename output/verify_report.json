@@ -1,0 +1,144 @@
+{
+  "all_passed": true,
+  "passed": 27,
+  "total": 27,
+  "seed": 20261207,
+  "determinism": "双跑一致且与受检产物一致",
+  "checks": [
+    {
+      "name": "main_artifacts_complete",
+      "passed": true,
+      "detail": "19 类产物齐全"
+    },
+    {
+      "name": "graph_topological_order",
+      "passed": true,
+      "detail": "扁平拓扑序=['catalog_versions', 'fitments', 'parts']；循环SCC=['SCC-02']"
+    },
+    {
+      "name": "graph_cyclic_scc_declared",
+      "passed": true,
+      "detail": "循环组表=['fitments', 'parts']；处理说明 1 段"
+    },
+    {
+      "name": "seed_event_scenarios_present",
+      "passed": true,
+      "detail": "事件 33 条；场景序号 {'catalog_register': [1, 2, 3], 'catalog_update': [4], 'normal_part_register': [5, 7, 10, 12, 16, 18, 20, 22], 'normal_fitment_add': [6, 8, 9, 11, 13, 17, 19, 21, 23], 'fitment_add_then_delete': [14], 'fitment_delete': [15], 'immediate_unique_duplicate': [24], 'immediate_fk_missing_catalog': [25], 'cycle_chain_part': [26, 27], 'cycle_chain': [28, 29, 30], 'unique_duplicate_first': [31], 'unique_duplicate_second': [32], 'orphan_dangling_part': [33]}"
+    },
+    {
+      "name": "orphan_ghost_detected",
+      "passed": true,
+      "detail": "孤儿清单=[('ORP-001', 'FT-ORPHAN', 'P-GHOST-404', 'fitments.part_id -> parts.part_id')]"
+    },
+    {
+      "name": "cycle_chain_detected",
+      "passed": true,
+      "detail": "CYC-001 members=['FT-CYC-A', 'FT-CYC-B', 'FT-CYC-C', 'P-BAD-01', 'P-BAD-02'] paths=['fitments.part_id -> parts.part_id', 'fitments.related_fitment_id -> fitments.fitment_id', 'parts.primary_fitment_id -> fitments.fitment_id']"
+    },
+    {
+      "name": "canonical_reverse_pair_not_conflict",
+      "passed": true,
+      "detail": "标准反查对组=['CYC-002']（标记为非冲突）"
+    },
+    {
+      "name": "unique_duplicate_with_occurrence_seqs",
+      "passed": true,
+      "detail": "唯一冲突=[('UQ-001', ['P-BAD-01', '重复适配车型-DUP'], [31, 32])]；期望序号=[31, 32]"
+    },
+    {
+      "name": "lists_stable_sorted_by_field_path",
+      "passed": true,
+      "detail": "三类清单均按 field_path 稳定排序"
+    },
+    {
+      "name": "immediate_constraints_abort_single_events",
+      "passed": true,
+      "detail": "立即拒绝事件=[(24, 'immediate_unique_duplicate'), (25, 'immediate_fk_missing_catalog')]"
+    },
+    {
+      "name": "aborted_events_absent_from_candidate",
+      "passed": true,
+      "detail": "被立即检查中止的两条部件事件未进入候选状态"
+    },
+    {
+      "name": "main_adjudication_partial_commit_fbad",
+      "passed": true,
+      "detail": "verdict=PARTIAL_COMMIT rollback=['F-BAD'] affected=['FT-CYC-A', 'FT-CYC-B', 'FT-CYC-C', 'FT-DUP-1', 'FT-DUP-2', 'FT-ORPHAN', 'P-BAD-01', 'P-BAD-02']"
+    },
+    {
+      "name": "main_no_cross_family_edges",
+      "passed": true,
+      "detail": "跨族边=[]"
+    },
+    {
+      "name": "disposition_marks_committed_and_rolled_back",
+      "passed": true,
+      "detail": "处置计数={'committed': 20, 'rolled_back': 8}；F-BAD 行数=8"
+    },
+    {
+      "name": "version1_excludes_rolled_back_fbad",
+      "passed": true,
+      "detail": "v1 部件族=['F-BRAKE', 'F-ELECTRIC', 'F-ENGINE', 'F-STEER']；适配数=9"
+    },
+    {
+      "name": "independent_recompute_version1_clean",
+      "passed": true,
+      "detail": "独立复算：悬空=[]；唯一重复=[]；硬循环=[]；全部环组=[{'cycle_id': 'CYC-001', 'type': 'canonical_reverse_pair', 'conflict': False}]"
+    },
+    {
+      "name": "sqlite_db_matches_latest_version2",
+      "passed": true,
+      "detail": "catalog.db 逻辑内容与 version_2 逐行一致"
+    },
+    {
+      "name": "version_index_increments_per_commit",
+      "passed": true,
+      "detail": "版本索引=[{'version': 1, 'batch_id': 'B1-conflict-sample'}, {'version': 2, 'batch_id': 'B2-history-followup'}]"
+    },
+    {
+      "name": "history_lookup_version_differs",
+      "passed": true,
+      "detail": "v1 适配 9 条；v2 适配 12 条，B2 增量可按版本回看"
+    },
+    {
+      "name": "diary_hash_chain_valid",
+      "passed": true,
+      "detail": "日记 48 条，哈希链校验通过"
+    },
+    {
+      "name": "diary_records_every_step",
+      "passed": true,
+      "detail": "语句条目 39 条均含序号与待校验集合；日记类型=['adjudication', 'batch_begin', 'commit', 'deferred_validation', 'family_rollback_executed', 'statement']"
+    },
+    {
+      "name": "row_versions_traceable",
+      "passed": true,
+      "detail": "行版本 37 条，结局分布={'committed': 29, 'rolled_back': 8}（2 条立即中止事件不产生行版本）"
+    },
+    {
+      "name": "family_report_metrics",
+      "passed": true,
+      "detail": "F-ENGINE 缺失反查=1；F-BAD 悬空=1、循环成员=5、唯一=1、处置=family_rolled_back"
+    },
+    {
+      "name": "cross_artifacts_complete",
+      "passed": true,
+      "detail": "缺失=[]"
+    },
+    {
+      "name": "cross_scenario_full_rollback",
+      "passed": true,
+      "detail": "verdict=FULL_ROLLBACK；跨族循环=True；前后快照哈希相等=True；库行数={'catalog_versions': 0, 'parts': 0, 'fitments': 0}；版本索引=[]"
+    },
+    {
+      "name": "determinism_two_runs_identical",
+      "passed": true,
+      "detail": "两次独立重跑全部 JSON/JSONL/MD/TXT 逐字段一致"
+    },
+    {
+      "name": "determinism_matches_inspected_artifacts",
+      "passed": true,
+      "detail": "种子与事件流一致时，受检产物与全新重跑逐字段一致"
+    }
+  ]
+}

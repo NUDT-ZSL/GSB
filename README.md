@@ -17,3 +17,28 @@
 
 验收：
 用构造样本核对延迟校验清单、循环与孤儿识别及提交裁决；以独立完整性复算确认提交行无悬空引用且回滚后表状态与事务前快照一致。
+
+---
+
+## 实现交付与运行方式
+
+本任务已在当前目录实现一套仅依赖 Python 标准库（`sqlite3`/`json`/`graphlib`/`hashlib` 等）的
+延迟约束导入与裁决工具，完整设计与产物说明见 `docs/项目说明.md`。
+
+```bash
+bash run_demo.sh                       # 一键复现：生成事件→主样本→跨族回滚→版本回看→验收→测试
+python3 run_import.py --scenario main  # 主样本：33 条事件，F-BAD 族冲突被隔离回滚，提交其余族，产生 v1/v2
+python3 run_import.py --scenario cross-rollback
+python3 verify_run.py                 # 27 项独立验收（含独立 RI 复算与同种子确定性双跑）
+python3 -m unittest discover -s tests  # 6 项单元/集成测试
+python3 view_version.py --version 1   # 回看历史版本适配关系
+```
+
+关键产物：`schema/table_definitions.json`（表定义与约束时机声明）、
+`output/run_main/validation_report.json`（孤儿/循环组/唯一冲突三清单）、
+`output/run_main/adjudication.json`（部分提交裁决与依据）、
+`output/run_main/family_integrity_report.md`（族完整性报告）、
+`output/run_main/check_diary.md`（哈希链检查日记）、
+`output/run_main/snapshots/version_1.json` 与 `version_2.json`（行版本快照）、
+`output/run_full_rollback/`（跨族冲突整体回滚且前后快照一致、不消耗版本号）、
+`output/verify_report.json`（验收结果，27/27 通过）。

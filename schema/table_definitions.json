@@ -1,0 +1,116 @@
+{
+  "schema_name": "repair_parts_catalog",
+  "schema_version": "1.0.0",
+  "description": "维修部件图册批量导入的表定义与约束声明。检查时机 IMMEDIATE 表示语句后立即检查并可中止该事件；DEFERRED 表示事务内暂缓，提交前统一校验。物理 SQLite 表仅落地主键，唯一约束与外键的执行时机由 parts_import 引擎按本声明实现，以便精确记录待校验集合与语句序号。",
+  "seed_default": 20261207,
+  "part_families": [
+    {"family_id": "F-ENGINE", "label": "发动机族"},
+    {"family_id": "F-BRAKE", "label": "制动族"},
+    {"family_id": "F-STEER", "label": "转向族"},
+    {"family_id": "F-ELECTRIC", "label": "电动族"},
+    {"family_id": "F-BAD", "label": "隔离复核族（构造冲突样本）"},
+    {"family_id": "F-CROSS-A", "label": "跨族循环样本-A"},
+    {"family_id": "F-CROSS-B", "label": "跨族循环样本-B"}
+  ],
+  "tables": [
+    {
+      "name": "catalog_versions",
+      "label": "图册版本表",
+      "primary_key": ["version_id"],
+      "columns": [
+        {"name": "version_id", "type": "TEXT", "not_null": true},
+        {"name": "edition", "type": "TEXT", "not_null": true},
+        {"name": "released_on", "type": "TEXT"},
+        {"name": "change_note", "type": "TEXT"}
+      ],
+      "unique_constraints": [],
+      "foreign_keys": []
+    },
+    {
+      "name": "parts",
+      "label": "维修部件表",
+      "primary_key": ["part_id"],
+      "columns": [
+        {"name": "part_id", "type": "TEXT", "not_null": true},
+        {"name": "family_id", "type": "TEXT", "not_null": true, "family_column": true},
+        {"name": "catalog_code", "type": "TEXT", "not_null": true},
+        {"name": "name", "type": "TEXT", "not_null": true},
+        {"name": "catalog_version_id", "type": "TEXT"},
+        {"name": "primary_fitment_id", "type": "TEXT"},
+        {"name": "status", "type": "TEXT"}
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_parts_family_catalog",
+          "columns": ["family_id", "catalog_code"],
+          "timing": "IMMEDIATE",
+          "description": "同一部件族内图册编码唯一；语句后立即检查。"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_parts_catalog_version",
+          "columns": ["catalog_version_id"],
+          "references": {"table": "catalog_versions", "columns": ["version_id"]},
+          "timing": "IMMEDIATE",
+          "description": "部件必须挂靠已登记的图册版本；立即检查。"
+        },
+        {
+          "name": "fk_parts_primary_fitment",
+          "columns": ["primary_fitment_id"],
+          "references": {"table": "fitments", "columns": ["fitment_id"]},
+          "timing": "DEFERRED",
+          "reverse_lookup": true,
+          "description": "部件的反查字段：指向其主适配关系；与 fitments.part_id 构成跨表双向引用，延迟到提交前统一校验。"
+        }
+      ]
+    },
+    {
+      "name": "fitments",
+      "label": "适配关系表",
+      "primary_key": ["fitment_id"],
+      "columns": [
+        {"name": "fitment_id", "type": "TEXT", "not_null": true},
+        {"name": "family_id", "type": "TEXT", "not_null": true, "family_column": true},
+        {"name": "part_id", "type": "TEXT", "not_null": true},
+        {"name": "vehicle_model", "type": "TEXT", "not_null": true},
+        {"name": "year_range", "type": "TEXT"},
+        {"name": "relation_type", "type": "TEXT"},
+        {"name": "related_fitment_id", "type": "TEXT"},
+        {"name": "catalog_version_id", "type": "TEXT"}
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_fitments_part_vehicle",
+          "columns": ["part_id", "vehicle_model"],
+          "timing": "DEFERRED",
+          "description": "同一部件对同一车型的适配关系唯一；事务内暂缓，提交前统一校验并记录发生序号。"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_fitments_part",
+          "columns": ["part_id"],
+          "references": {"table": "parts", "columns": ["part_id"]},
+          "timing": "DEFERRED",
+          "description": "适配关系指向部件；延迟检查，允许同批先登记适配后登记部件。"
+        },
+        {
+          "name": "fk_fitments_related",
+          "columns": ["related_fitment_id"],
+          "references": {"table": "fitments", "columns": ["fitment_id"]},
+          "timing": "DEFERRED",
+          "self_reference": true,
+          "description": "适配关系之间的替代/关联链自引用；延迟检查，链成环时在提交前循环组中报告。"
+        },
+        {
+          "name": "fk_fitments_catalog_version",
+          "columns": ["catalog_version_id"],
+          "references": {"table": "catalog_versions", "columns": ["version_id"]},
+          "timing": "IMMEDIATE",
+          "description": "适配关系必须挂靠已登记图册版本；立即检查。"
+        }
+      ]
+    }
+  ]
+}

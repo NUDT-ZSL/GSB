@@ -1,0 +1,168 @@
+{
+  "verdict": "PARTIAL_COMMIT",
+  "batch_id": "B1-conflict-sample",
+  "seed": 20261207,
+  "reasons": [
+    {
+      "code": "conflicts_isolated_to_single_family",
+      "message": "全部冲突仅出现在可隔离部件族 F-BAD 内，且该族与其他族无部件/适配跨族引用；回滚该族全部暂存行，提交其余族与图册版本数据。",
+      "evidence": {
+        "rollback_family": "F-BAD",
+        "affected_record_count": 8,
+        "rolled_back_family_record_count": 8
+      }
+    }
+  ],
+  "rollback_families": [
+    "F-BAD"
+  ],
+  "commit_families": [
+    "F-BRAKE",
+    "F-ELECTRIC",
+    "F-ENGINE",
+    "F-STEER",
+    "SHARED_CATALOG"
+  ],
+  "affected_record_ids": [
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-A",
+      "family_id": "F-BAD",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-B",
+      "family_id": "F-BAD",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-C",
+      "family_id": "F-BAD",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-DUP-1",
+      "family_id": "F-BAD",
+      "findings": [
+        "unique:UQ-001(fitments.(part_id+vehicle_model)=['P-BAD-01', '重复适配车型-DUP'])"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-DUP-2",
+      "family_id": "F-BAD",
+      "findings": [
+        "unique:UQ-001(fitments.(part_id+vehicle_model)=['P-BAD-01', '重复适配车型-DUP'])"
+      ]
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-ORPHAN",
+      "family_id": "F-BAD",
+      "findings": [
+        "orphan:ORP-001(fitments.part_id -> parts.part_id->P-GHOST-404)"
+      ]
+    },
+    {
+      "table": "parts",
+      "record_id": "P-BAD-01",
+      "family_id": "F-BAD",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    },
+    {
+      "table": "parts",
+      "record_id": "P-BAD-02",
+      "family_id": "F-BAD",
+      "findings": [
+        "cycle:CYC-001(adaptation_chain_loop)"
+      ]
+    }
+  ],
+  "rolled_back_family_records": [
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-A",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-B",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-CYC-C",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-DUP-1",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-DUP-2",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "fitments",
+      "record_id": "FT-ORPHAN",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "parts",
+      "record_id": "P-BAD-01",
+      "family_id": "F-BAD"
+    },
+    {
+      "table": "parts",
+      "record_id": "P-BAD-02",
+      "family_id": "F-BAD"
+    }
+  ],
+  "isolation_analysis": {
+    "conflict_families": [
+      "F-BAD"
+    ],
+    "all_part_families": [
+      "F-BAD",
+      "F-BRAKE",
+      "F-ELECTRIC",
+      "F-ENGINE",
+      "F-STEER"
+    ],
+    "cross_family_edges": [],
+    "boundary_cross_edges": [],
+    "orphan_key_references": [
+      {
+        "orphan_id": "ORP-001",
+        "missing_key": "P-GHOST-404",
+        "target_table": "parts",
+        "referrers": [
+          {
+            "source": "fitments:FT-ORPHAN",
+            "field_path": "fitments.part_id -> parts.part_id",
+            "in_conflict_set": true
+          }
+        ],
+        "clean_referrers": []
+      }
+    ]
+  },
+  "rule_basis": [
+    "业务要求 5-1：冲突仅出现在可隔离部件族内且不涉及跨族引用 → 回滚冲突记录所在族，提交其余族。",
+    "业务要求 5-2：循环引用或唯一冲突跨族，或孤儿部件被未冲突记录引用 → 整体回滚。",
+    "版本规则：仅成功 COMMIT 的事务递增版本号；ROLLBACK 不消耗版本号。"
+  ]
+}

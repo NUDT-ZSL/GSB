@@ -1,0 +1,319 @@
+{
+  "schema_name": "repair_parts_catalog",
+  "constraint_catalog": [
+    {
+      "table": "catalog_versions",
+      "label": "图册版本表",
+      "primary_key": [
+        "version_id"
+      ],
+      "unique_constraints": [],
+      "foreign_keys": []
+    },
+    {
+      "table": "parts",
+      "label": "维修部件表",
+      "primary_key": [
+        "part_id"
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_parts_family_catalog",
+          "columns": [
+            "family_id",
+            "catalog_code"
+          ],
+          "timing": "IMMEDIATE",
+          "field_path": "parts.(family_id+catalog_code)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_parts_catalog_version",
+          "columns": [
+            "catalog_version_id"
+          ],
+          "references_table": "catalog_versions",
+          "references_columns": [
+            "version_id"
+          ],
+          "timing": "IMMEDIATE",
+          "field_path": "parts.catalog_version_id -> catalog_versions.version_id"
+        },
+        {
+          "name": "fk_parts_primary_fitment",
+          "columns": [
+            "primary_fitment_id"
+          ],
+          "references_table": "fitments",
+          "references_columns": [
+            "fitment_id"
+          ],
+          "timing": "DEFERRED",
+          "field_path": "parts.primary_fitment_id -> fitments.fitment_id"
+        }
+      ]
+    },
+    {
+      "table": "fitments",
+      "label": "适配关系表",
+      "primary_key": [
+        "fitment_id"
+      ],
+      "unique_constraints": [
+        {
+          "name": "uq_fitments_part_vehicle",
+          "columns": [
+            "part_id",
+            "vehicle_model"
+          ],
+          "timing": "DEFERRED",
+          "field_path": "fitments.(part_id+vehicle_model)"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "name": "fk_fitments_part",
+          "columns": [
+            "part_id"
+          ],
+          "references_table": "parts",
+          "references_columns": [
+            "part_id"
+          ],
+          "timing": "DEFERRED",
+          "field_path": "fitments.part_id -> parts.part_id"
+        },
+        {
+          "name": "fk_fitments_related",
+          "columns": [
+            "related_fitment_id"
+          ],
+          "references_table": "fitments",
+          "references_columns": [
+            "fitment_id"
+          ],
+          "timing": "DEFERRED",
+          "field_path": "fitments.related_fitment_id -> fitments.fitment_id"
+        },
+        {
+          "name": "fk_fitments_catalog_version",
+          "columns": [
+            "catalog_version_id"
+          ],
+          "references_table": "catalog_versions",
+          "references_columns": [
+            "version_id"
+          ],
+          "timing": "IMMEDIATE",
+          "field_path": "fitments.catalog_version_id -> catalog_versions.version_id"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "catalog_versions",
+      "label": "图册版本表",
+      "primary_key": [
+        "version_id"
+      ]
+    },
+    {
+      "name": "parts",
+      "label": "维修部件表",
+      "primary_key": [
+        "part_id"
+      ]
+    },
+    {
+      "name": "fitments",
+      "label": "适配关系表",
+      "primary_key": [
+        "fitment_id"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "E-01",
+      "from_table": "parts",
+      "to_table": "catalog_versions",
+      "constraint": "fk_parts_catalog_version",
+      "source_columns": [
+        "catalog_version_id"
+      ],
+      "referenced_columns": [
+        "version_id"
+      ],
+      "timing": "IMMEDIATE",
+      "self_reference": false,
+      "reverse_lookup": false,
+      "field_path": "parts.catalog_version_id -> catalog_versions.version_id"
+    },
+    {
+      "edge_id": "E-02",
+      "from_table": "parts",
+      "to_table": "fitments",
+      "constraint": "fk_parts_primary_fitment",
+      "source_columns": [
+        "primary_fitment_id"
+      ],
+      "referenced_columns": [
+        "fitment_id"
+      ],
+      "timing": "DEFERRED",
+      "self_reference": false,
+      "reverse_lookup": true,
+      "field_path": "parts.primary_fitment_id -> fitments.fitment_id"
+    },
+    {
+      "edge_id": "E-03",
+      "from_table": "fitments",
+      "to_table": "parts",
+      "constraint": "fk_fitments_part",
+      "source_columns": [
+        "part_id"
+      ],
+      "referenced_columns": [
+        "part_id"
+      ],
+      "timing": "DEFERRED",
+      "self_reference": false,
+      "reverse_lookup": false,
+      "field_path": "fitments.part_id -> parts.part_id"
+    },
+    {
+      "edge_id": "E-04",
+      "from_table": "fitments",
+      "to_table": "fitments",
+      "constraint": "fk_fitments_related",
+      "source_columns": [
+        "related_fitment_id"
+      ],
+      "referenced_columns": [
+        "fitment_id"
+      ],
+      "timing": "DEFERRED",
+      "self_reference": true,
+      "reverse_lookup": false,
+      "field_path": "fitments.related_fitment_id -> fitments.fitment_id"
+    },
+    {
+      "edge_id": "E-05",
+      "from_table": "fitments",
+      "to_table": "catalog_versions",
+      "constraint": "fk_fitments_catalog_version",
+      "source_columns": [
+        "catalog_version_id"
+      ],
+      "referenced_columns": [
+        "version_id"
+      ],
+      "timing": "IMMEDIATE",
+      "self_reference": false,
+      "reverse_lookup": false,
+      "field_path": "fitments.catalog_version_id -> catalog_versions.version_id"
+    }
+  ],
+  "scc_groups": [
+    {
+      "group_id": "SCC-01",
+      "tables": [
+        "catalog_versions"
+      ],
+      "kind": "acyclic_singleton",
+      "internal_field_paths": [],
+      "internal_constraints": []
+    },
+    {
+      "group_id": "SCC-02",
+      "tables": [
+        "fitments",
+        "parts"
+      ],
+      "kind": "cyclic_dependency_group",
+      "internal_field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "fitments.related_fitment_id -> fitments.fitment_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "internal_constraints": [
+        "fk_fitments_part",
+        "fk_fitments_related",
+        "fk_parts_primary_fitment"
+      ]
+    }
+  ],
+  "topological_order": [
+    {
+      "group_id": "SCC-01",
+      "tables": [
+        "catalog_versions"
+      ],
+      "kind": "acyclic_singleton",
+      "depends_on_groups": []
+    },
+    {
+      "group_id": "SCC-02",
+      "tables": [
+        "fitments",
+        "parts"
+      ],
+      "kind": "cyclic_dependency_group",
+      "depends_on_groups": [
+        "SCC-01"
+      ]
+    }
+  ],
+  "flat_table_order": [
+    "catalog_versions",
+    "fitments",
+    "parts"
+  ],
+  "cyclic_groups": [
+    {
+      "group_id": "SCC-02",
+      "tables": [
+        "fitments",
+        "parts"
+      ],
+      "kind": "cyclic_dependency_group",
+      "internal_field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "fitments.related_fitment_id -> fitments.fitment_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "internal_constraints": [
+        "fk_fitments_part",
+        "fk_fitments_related",
+        "fk_parts_primary_fitment"
+      ]
+    }
+  ],
+  "commit_time_validation_order": [
+    {
+      "group_id": "SCC-02",
+      "tables": [
+        "fitments",
+        "parts"
+      ],
+      "field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "fitments.related_fitment_id -> fitments.fitment_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "order_explanation": "循环组 SCC-02 包含表 fitments, parts 与字段路径 fitments.part_id -> parts.part_id; fitments.related_fitment_id -> fitments.fitment_id; parts.primary_fitment_id -> fitments.fitment_id。由于 parts.primary_fitment_id 与 fitments.part_id 互相指向、fitments.related_fitment_id 存在自引用链，组内不存在合法的逐语句满足顺序；处理顺序为：先完成全部写入 → 提交前对组内所有边做集合级引用校验与 SCC 环枚举 → 按族隔离裁决 → （部分提交时）移除冲突族后重扫该组 → 提交。",
+      "steps": [
+        "所有事件在同一事务内按语句序号依次执行，每条事件使用独立 SAVEPOINT。",
+        "声明为 IMMEDIATE 的唯一约束与外键在语句后立即检查；失败则 ROLLBACK TO SAVEPOINT 中止该事件，其余事件继续。",
+        "声明为 DEFERRED 的外键/唯一约束在语句后不检查，仅登记该语句影响的待校验键集合与语句序号。",
+        "全部语句完成后，对最终候选表状态执行一次全量延迟校验（覆盖所有待校验键及其交互）。",
+        "对循环外键组按 SCC 整体处理：同时扫描组内全部边，而不是按插入顺序逐条满足；行级环以环上成员与字段路径输出。",
+        "依据冲突的部件族隔离范围裁决：可隔离单族且无跨族引用则删除该族暂存行后重校验并提交其余族；否则整体 ROLLBACK，不消耗版本号。",
+        "部分提交后对保留集合再次执行统一校验，确认提交行无悬空引用、无硬循环、无唯一冲突，再 COMMIT 并递增版本号。"
+      ]
+    }
+  ],
+  "topo_rule": "拓扑序按外键 owner -> referenced 方向建边，TopologicalSorter 先产出被引用表组；循环依赖被 Tarjan 缩为 SCC 组，组内不强行排序，提交前作为一个整体统一校验。"
+}

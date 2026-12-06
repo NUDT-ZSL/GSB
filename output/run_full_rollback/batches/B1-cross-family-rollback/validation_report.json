@@ -1,0 +1,168 @@
+{
+  "batch_id": "B1-cross-family-rollback",
+  "seed": 20261207,
+  "stage": "before_commit_unified_validation",
+  "sort_rule": "orphans / cycle_groups / unique_conflicts 均以 field_path 为主键稳定排序，同级使用记录标识与序号兜底。",
+  "summary": {
+    "orphan_count": 1,
+    "cycle_group_count": 1,
+    "conflict_cycle_group_count": 1,
+    "unique_conflict_count": 1,
+    "deferred_key_scan_count": 16,
+    "hard_conflict_count": 3,
+    "immediate_rejection_count": 0
+  },
+  "orphans": [
+    {
+      "finding_type": "dangling_fk_orphan",
+      "part_id": "P-GHOST-X",
+      "missing_key": "P-GHOST-X",
+      "field_path": "fitments.part_id -> parts.part_id",
+      "constraint": "fk_fitments_part",
+      "source_table": "fitments",
+      "source_record_id": "FT-XORPH",
+      "source_family_id": "F-CROSS-A",
+      "stmt_seq": 9,
+      "event_id": "EV-X-009",
+      "event_type": "add_fitment",
+      "orphan_id": "ORP-001"
+    }
+  ],
+  "cycle_groups": [
+    {
+      "cycle_type": "adaptation_chain_loop",
+      "is_conflict": true,
+      "reason": "环中包含 fitments.related_fitment_id 自引用适配链，属于循环适配链冲突。",
+      "families": [
+        "F-CROSS-A",
+        "F-CROSS-B"
+      ],
+      "members": [
+        {
+          "table": "fitments",
+          "record_id": "FT-CR-A",
+          "family_id": "F-CROSS-A"
+        },
+        {
+          "table": "fitments",
+          "record_id": "FT-CR-B",
+          "family_id": "F-CROSS-B"
+        },
+        {
+          "table": "parts",
+          "record_id": "P-CRA-01",
+          "family_id": "F-CROSS-A"
+        },
+        {
+          "table": "parts",
+          "record_id": "P-CRB-01",
+          "family_id": "F-CROSS-B"
+        }
+      ],
+      "field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "fitments.related_fitment_id -> fitments.fitment_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "constraints": [
+        "fk_fitments_part",
+        "fk_fitments_related",
+        "fk_parts_primary_fitment"
+      ],
+      "representative_cycles": [
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CR-A"
+            },
+            {
+              "table": "fitments",
+              "record_id": "FT-CR-B"
+            }
+          ],
+          "field_paths": [
+            "fitments.related_fitment_id -> fitments.fitment_id",
+            "fitments.related_fitment_id -> fitments.fitment_id"
+          ]
+        },
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CR-A"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-CRA-01"
+            }
+          ],
+          "field_paths": [
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        },
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CR-B"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-CRB-01"
+            }
+          ],
+          "field_paths": [
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        }
+      ],
+      "cycle_id": "CYC-001"
+    }
+  ],
+  "unique_conflicts": [
+    {
+      "finding_type": "unique_violation",
+      "constraint": "uq_fitments_part_vehicle",
+      "field_path": "fitments.(part_id+vehicle_model)",
+      "key_columns": [
+        "part_id",
+        "vehicle_model"
+      ],
+      "key_values": [
+        "P-CRA-01",
+        "跨族重复车型"
+      ],
+      "record_count": 2,
+      "records": [
+        {
+          "table": "fitments",
+          "record_id": "FT-XDUP-1",
+          "stmt_seq": 7,
+          "event_id": "EV-X-007",
+          "event_type": "add_fitment"
+        },
+        {
+          "table": "fitments",
+          "record_id": "FT-XDUP-2",
+          "stmt_seq": 8,
+          "event_id": "EV-X-008",
+          "event_type": "add_fitment"
+        }
+      ],
+      "occurrence_seqs": [
+        7,
+        8
+      ],
+      "occurrence_event_ids": [
+        "EV-X-007",
+        "EV-X-008"
+      ],
+      "conflict_id": "UQ-001"
+    }
+  ],
+  "report_hash": "2df444c3c6fbb327de4b8bea27b911685f218541b7081c71a9abeefa073b7005",
+  "immediate_rejections": []
+}

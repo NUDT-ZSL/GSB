@@ -1,0 +1,88 @@
+{
+  "batch_id": "B1-cross-family-rollback",
+  "verdict": "FULL_ROLLBACK",
+  "rollback_families": [],
+  "totals": {
+    "family_count": 2,
+    "part_count": 3,
+    "fitment_count": 6,
+    "missing_reverse_total": 1,
+    "dangling_fk_total": 1,
+    "cycle_member_total": 4,
+    "unique_conflict_total": 1
+  },
+  "families": [
+    {
+      "family_id": "F-CROSS-A",
+      "family_label": "跨族循环样本-A",
+      "disposition": "transaction_rolled_back",
+      "part_count": 2,
+      "fitment_count": 4,
+      "missing_reverse_relation_parts": [
+        {
+          "part_id": "P-CRA-02",
+          "part_name": "跨族孤儿族部件",
+          "primary_fitment_id": null,
+          "reason": "no_reverse_pointer：部件未填写反查主适配关系"
+        }
+      ],
+      "missing_reverse_count": 1,
+      "dangling_fitments": [
+        {
+          "fitment_id": "FT-XORPH",
+          "source_table": "fitments",
+          "source_record_id": "FT-XORPH",
+          "field_path": "fitments.part_id -> parts.part_id",
+          "missing_part_id": "P-GHOST-X",
+          "stmt_seq": 9
+        }
+      ],
+      "dangling_fk_count": 1,
+      "cycle_member_count": 2,
+      "cycle_member_ids": [
+        "fitments:FT-CR-A",
+        "parts:P-CRA-01"
+      ],
+      "cycle_ids": [
+        "CYC-001"
+      ],
+      "unique_conflicts": [
+        {
+          "conflict_id": "UQ-001",
+          "field_path": "fitments.(part_id+vehicle_model)",
+          "key_values": [
+            "P-CRA-01",
+            "跨族重复车型"
+          ],
+          "occurrence_seqs": [
+            7,
+            8
+          ]
+        }
+      ],
+      "unique_conflict_count": 1
+    },
+    {
+      "family_id": "F-CROSS-B",
+      "family_label": "跨族循环样本-B",
+      "disposition": "transaction_rolled_back",
+      "part_count": 1,
+      "fitment_count": 2,
+      "missing_reverse_relation_parts": [],
+      "missing_reverse_count": 0,
+      "dangling_fitments": [],
+      "dangling_fk_count": 0,
+      "cycle_member_count": 2,
+      "cycle_member_ids": [
+        "fitments:FT-CR-B",
+        "parts:P-CRB-01"
+      ],
+      "cycle_ids": [
+        "CYC-001"
+      ],
+      "unique_conflicts": [],
+      "unique_conflict_count": 0
+    }
+  ],
+  "review_note": "本报告基于提交前候选状态按部件族汇总；被裁决整族回滚或整事务回滚的族其冲突行不会进入提交后快照，仍在此列出以供技术员复核与修正后重导。"
+}

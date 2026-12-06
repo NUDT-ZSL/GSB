@@ -1,0 +1,288 @@
+{
+  "batch_id": "B1-conflict-sample",
+  "seed": 20261207,
+  "stage": "before_commit_unified_validation",
+  "sort_rule": "orphans / cycle_groups / unique_conflicts 均以 field_path 为主键稳定排序，同级使用记录标识与序号兜底。",
+  "summary": {
+    "orphan_count": 1,
+    "cycle_group_count": 2,
+    "conflict_cycle_group_count": 1,
+    "unique_conflict_count": 1,
+    "deferred_key_scan_count": 37,
+    "hard_conflict_count": 3,
+    "immediate_rejection_count": 2
+  },
+  "orphans": [
+    {
+      "finding_type": "dangling_fk_orphan",
+      "part_id": "P-GHOST-404",
+      "missing_key": "P-GHOST-404",
+      "field_path": "fitments.part_id -> parts.part_id",
+      "constraint": "fk_fitments_part",
+      "source_table": "fitments",
+      "source_record_id": "FT-ORPHAN",
+      "source_family_id": "F-BAD",
+      "stmt_seq": 33,
+      "event_id": "EV-MAIN-033",
+      "event_type": "add_fitment",
+      "orphan_id": "ORP-001"
+    }
+  ],
+  "cycle_groups": [
+    {
+      "cycle_type": "adaptation_chain_loop",
+      "is_conflict": true,
+      "reason": "环中包含 fitments.related_fitment_id 自引用适配链，属于循环适配链冲突。",
+      "families": [
+        "F-BAD"
+      ],
+      "members": [
+        {
+          "table": "fitments",
+          "record_id": "FT-CYC-A",
+          "family_id": "F-BAD"
+        },
+        {
+          "table": "fitments",
+          "record_id": "FT-CYC-B",
+          "family_id": "F-BAD"
+        },
+        {
+          "table": "fitments",
+          "record_id": "FT-CYC-C",
+          "family_id": "F-BAD"
+        },
+        {
+          "table": "parts",
+          "record_id": "P-BAD-01",
+          "family_id": "F-BAD"
+        },
+        {
+          "table": "parts",
+          "record_id": "P-BAD-02",
+          "family_id": "F-BAD"
+        }
+      ],
+      "field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "fitments.related_fitment_id -> fitments.fitment_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "constraints": [
+        "fk_fitments_part",
+        "fk_fitments_related",
+        "fk_parts_primary_fitment"
+      ],
+      "representative_cycles": [
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-A"
+            },
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-B"
+            },
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-C"
+            }
+          ],
+          "field_paths": [
+            "fitments.related_fitment_id -> fitments.fitment_id",
+            "fitments.related_fitment_id -> fitments.fitment_id",
+            "fitments.related_fitment_id -> fitments.fitment_id"
+          ]
+        },
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-A"
+            },
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-B"
+            },
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-C"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-BAD-01"
+            }
+          ],
+          "field_paths": [
+            "fitments.related_fitment_id -> fitments.fitment_id",
+            "fitments.related_fitment_id -> fitments.fitment_id",
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        },
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-A"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-BAD-01"
+            }
+          ],
+          "field_paths": [
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        },
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-CYC-B"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-BAD-02"
+            }
+          ],
+          "field_paths": [
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        }
+      ],
+      "cycle_id": "CYC-001"
+    },
+    {
+      "cycle_type": "canonical_reverse_pair",
+      "is_conflict": false,
+      "reason": "部件反查字段与适配关系 part_id 构成的标准双向回指对，引用双方均存在且一致，按健康反查链接处理。",
+      "families": [
+        "F-ENGINE"
+      ],
+      "members": [
+        {
+          "table": "fitments",
+          "record_id": "FT-ENG-01",
+          "family_id": "F-ENGINE"
+        },
+        {
+          "table": "parts",
+          "record_id": "P-ENG-01",
+          "family_id": "F-ENGINE"
+        }
+      ],
+      "field_paths": [
+        "fitments.part_id -> parts.part_id",
+        "parts.primary_fitment_id -> fitments.fitment_id"
+      ],
+      "constraints": [
+        "fk_fitments_part",
+        "fk_parts_primary_fitment"
+      ],
+      "representative_cycles": [
+        {
+          "nodes": [
+            {
+              "table": "fitments",
+              "record_id": "FT-ENG-01"
+            },
+            {
+              "table": "parts",
+              "record_id": "P-ENG-01"
+            }
+          ],
+          "field_paths": [
+            "fitments.part_id -> parts.part_id",
+            "parts.primary_fitment_id -> fitments.fitment_id"
+          ]
+        }
+      ],
+      "cycle_id": "CYC-002"
+    }
+  ],
+  "unique_conflicts": [
+    {
+      "finding_type": "unique_violation",
+      "constraint": "uq_fitments_part_vehicle",
+      "field_path": "fitments.(part_id+vehicle_model)",
+      "key_columns": [
+        "part_id",
+        "vehicle_model"
+      ],
+      "key_values": [
+        "P-BAD-01",
+        "重复适配车型-DUP"
+      ],
+      "record_count": 2,
+      "records": [
+        {
+          "table": "fitments",
+          "record_id": "FT-DUP-1",
+          "stmt_seq": 31,
+          "event_id": "EV-MAIN-031",
+          "event_type": "add_fitment"
+        },
+        {
+          "table": "fitments",
+          "record_id": "FT-DUP-2",
+          "stmt_seq": 32,
+          "event_id": "EV-MAIN-032",
+          "event_type": "add_fitment"
+        }
+      ],
+      "occurrence_seqs": [
+        31,
+        32
+      ],
+      "occurrence_event_ids": [
+        "EV-MAIN-031",
+        "EV-MAIN-032"
+      ],
+      "conflict_id": "UQ-001"
+    }
+  ],
+  "report_hash": "936a8ee7f49a0713ab04d8773ce28434a2119ca32c06021cef37da05448f3a26",
+  "immediate_rejections": [
+    {
+      "stmt_seq": 24,
+      "event_id": "EV-MAIN-024",
+      "event_type": "register_part",
+      "scenario": "immediate_unique_duplicate",
+      "violations": [
+        {
+          "type": "immediate_unique",
+          "constraint": "uq_parts_family_catalog",
+          "field_path": "parts.(family_id+catalog_code)",
+          "key": {
+            "family_id": "F-ENGINE",
+            "catalog_code": "ENG-C01"
+          },
+          "existing_records": [
+            "P-ENG-01"
+          ]
+        }
+      ]
+    },
+    {
+      "stmt_seq": 25,
+      "event_id": "EV-MAIN-025",
+      "event_type": "register_part",
+      "scenario": "immediate_fk_missing_catalog",
+      "violations": [
+        {
+          "type": "immediate_fk",
+          "constraint": "fk_parts_catalog_version",
+          "field_path": "parts.catalog_version_id -> catalog_versions.version_id",
+          "key": {
+            "catalog_version_id": "CV-GHOST-999"
+          },
+          "missing_target": "catalog_versions.version_id"
+        }
+      ]
+    }
+  ]
+}
