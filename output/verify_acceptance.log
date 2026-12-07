@@ -1,0 +1,90 @@
+临时验收目录: /tmp/motion_verify_03kcd3tz
+
+=== 1. 固定种子样本生成器与逐字节确定性（要求 7） ===
+  [PASS] 同种子重复生成所有文件逐字节一致
+  [PASS] 真值内嵌四阶段边界
+  [PASS] 阶段边界帧数 120 连续覆盖
+  [PASS] 内嵌遮挡区间 3 段
+  [PASS] 内嵌注入超限事件 4 组
+  [PASS] 内嵌注入滑步帧 78..85（右足）
+  [PASS] 内嵌噪声注入覆盖 3 个标记
+
+=== 2. 主流水线：文本对齐/标记清单/生成/约束/偏差（要求 1-5） ===
+  [PASS] 输出 120 帧 / 23 关节 / 120 潜变量步
+  [PASS] 每步潜变量摘要字段完整
+  [PASS] 主文本对齐零告警 — []
+  [PASS] 解析阶段边界与内嵌真值逐段一致 — {'prepare': (0, 29), 'takeoff': (30, 43), 'flight': (44, 73), 'landing': (74, 119)}
+  [PASS] 条件向量形状 (120,18) 且全部有限
+  [PASS] 条件向量随阶段变化（one-hot 列）
+  [PASS] 遮挡清单覆盖全部内嵌区间且缺口长度正确 — rows=[('wrist_l', 81, 88), ('knee_l', 20, 27), ('ankle_r', 60, 67)]
+  [PASS] 噪声清单命中全部人为注入噪声标记帧（加速度+肢段偏差双判据） — noise rows=[('ankle_r', 85), ('chest', 96), ('chest', 97), ('elbow_r', 14), ('elbow_r', 15), ('elbow_r', 16), ('heel_l', 25), ('knee_r', 51), ('knee_r', 52)]
+  [PASS] 每条噪声记录同时满足加速度与肢段长度偏差阈值
+  [PASS] 越限清单覆盖全部注入超限帧（角度超 ROM） — [('knee_l', [23, 24], 2), ('knee_l', [40, 41], 2), ('elbow_r', [56, 57], 2), ('knee_r', [86, 87], 2)]
+  [PASS] 越限记录超量角度与角度/限位一致
+  [PASS] 遮挡重叠注入帧被归因 gap_interpolation 并交叉引用遮挡记录 — [(23, 'knee_l', ['OCC-knee_l-20-27']), (24, 'knee_l', ['OCC-knee_l-20-27'])]
+  [PASS] 越限行所有 occlusion_refs 均存在于遮挡清单
+  [PASS] 滑步清单覆盖注入的右足滑步帧段且位移量级一致 — [('left', 34, 39, 0.233671, 'marker_trajectory'), ('right', 34, 46, 0.25817, 'marker_trajectory'), ('left', 42, 46, 0.268791, 'marker_trajectory'), ('right', 81, 85, 0.212919, 'marker_trajectory'), ('right', 88, 91, 0.300859, 'marker_trajectory')]
+  [PASS] 主运行存在生成路径滑步归因 generation_direct（分支可用）
+  [PASS] 滑步行 occlusion_refs 交叉引用完整
+  [PASS] 偏差统计覆盖 6 个关节类别
+  [PASS] 每个超阈区间恰好一个合法归因
+  [PASS] 归因计数之和等于区间总数（互斥不重复计入）
+  [PASS] 类别逐帧 RMS 可由两套关键点独立重算一致
+  [PASS] 阈值可配置：高阈值区间数不大于低阈值 — high=0 low=41
+
+=== 3. 固定种子确定性重跑（要求 3/6） ===
+  [PASS] 同输入同种子两次生成的逐帧旋转/根位移/潜变量摘要完全一致
+  [PASS] 姿态/越限/滑步三章节规范化哈希逐字段一致 — diffs=0
+  [PASS] 完整结果束哈希一致（无时间戳混入）
+  [PASS] CLI rerun 退出码 0
+  [PASS] 快照重跑 match=true 且 diff_count=0 — []
+  [PASS] 重跑核对记录已写入 reruns 表
+  [PASS] 参数快照文件落盘且含种子/步数/阈值/条件摘要
+
+=== 4. 快照哈希守卫与业务错误码（要求 6） ===
+  [PASS] 文本哈希不符时 CLI 拒绝重跑且退出码为 3 — rc=3 stderr=atches": {
+      "text_hash": {
+        "snapshot": "1cfdda352ff8c06584f06777721ac45570e1d75ddd8ae7f4233472f2a4138cd2",
+        "current": "70640945195e09e569c3a0ee6377ff4f2bd49736eaecd288bf0e878195d7c0a0",
+        "path": "/tmp/motion_verify_03kcd3tz/bad_sample/action_text.txt"
+      }
+    }
+  }
+}
+
+  [PASS] 错误体含业务错误码 E_SNAPSHOT_INPUT_HASH_MISMATCH
+  [PASS] 骨架拓扑哈希不符同样拒绝重跑（SnapshotHashMismatch）
+
+=== 5. SQLite 版本化追加与按记录号回读（要求 8） ===
+  [PASS] 同一记录号两次提交生成版本 v1/v2 且旧版本保留 — [1, 2]
+  [PASS] 不指定版本回读命中最新 v2
+  [PASS] 指定版本回读命中 v1
+  [PASS] 姿态长表 120 帧×23 关节、根表 120 行
+  [PASS] 按帧回读的第 37 帧旋转与首次结果逐字段一致
+  [PASS] 库内越限/滑步清单可回读且数量与结果束一致
+  [PASS] query CLI 退出码 0 且输出命中版本指示
+  [PASS] query --version 1 --frame 5 命中 v1 并返回帧姿态
+  [PASS] list CLI 列出记录与快照
+  [PASS] 未知记录返回业务错误码 E_RECORD_NOT_FOUND 与退出码 5
+
+=== 6. 对照场景：缺失/矛盾文本与高抖动生成（要求 2/4/5 分支） ===
+  [PASS] 缺失阶段文本告警 STAGE_MISSING + STAGE_COVERAGE_GAP — ['STAGE_MISSING', 'STAGE_COVERAGE_GAP']
+  [PASS] 缺失文本只解析出实际出现的 3 个阶段（不静默补全起跳）
+  [PASS] 缺失场景产生 condition_semantic_mismatch 偏差区间
+  [PASS] 矛盾文本产生可定位 STAGE_ORDER_CONTRADICTION 告警
+  [PASS] 矛盾场景产生 condition_semantic_mismatch 区间
+  [PASS] 高抖动配置产生 generation_direct 越限行 — count=9
+  [PASS] generation_direct 越限行可由保存的逐帧旋转 + ROM 表独立复算
+  [PASS] 所有对照场景区间归因仍满足互斥单一归属
+  [PASS] align CLI 输出矛盾告警 JSON
+  [PASS] python3 -m motion_replay --help 正常
+
+=== 7. 工作区交付物与随库记录（要求 8 / 验收闭环） ===
+  [PASS] 工作区存在 motion_replay.db
+  [PASS] 工作区存在 output/result.json
+  [PASS] 随库记录 JUMP-SAMPLE-001 至少 1 个版本与快照 — versions=[1, 2, 3] snaps=3
+  [PASS] 随库包含至少一次快照重跑核对记录 — reruns=2
+  [PASS] output/result.json 含完整诊断章节
+
+验收结果: 63 通过, 0 失败
+VERIFY PASS: 真值核对 / 确定性重跑 / 快照守卫 / 版本化回读 / 对照分支全部通过

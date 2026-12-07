@@ -18,3 +18,34 @@
 
 验收：
 以样本内嵌的阶段边界、遮挡区间与注入的超限滑步帧核对生成姿态与清单；固定种子重跑后姿态序列与清单逐字段一致，快照版本与库内记录可回读对照。
+
+---
+
+## 本仓库实现与运行指引
+
+上述任务已完整实现为可离线运行的 Python 流水线 `motion_replay/`（仅依赖 NumPy，
+SQLite/argparse 均为标准库），详细设计与逐条要求对照见 [`USAGE.md`](USAGE.md)。
+
+```bash
+bash setup_env.sh                 # 检查/安装 Python 与 NumPy
+./run.sh                          # 固定种子生成样本 -> 全流程 -> output/ 与 motion_replay.db
+python3 verify_acceptance.py      # 独立验收：63 项检查（真值核对/确定性/快照守卫/版本回读/对照分支）
+```
+
+常用命令：
+
+```bash
+python3 -m motion_replay generate --data data/sample_jump          # 要求 7：确定性样本+真值
+python3 -m motion_replay run --data data/sample_jump \
+  --record-id JUMP-SAMPLE-001 --db motion_replay.db --out output  # 要求 1-6、8
+python3 -m motion_replay rerun --snapshot <snapshot_id> \
+  --db motion_replay.db --out output                               # 要求 6：哈希守卫+逐字段核对
+python3 -m motion_replay query --record-id JUMP-SAMPLE-001 --db motion_replay.db \
+  [--version N] [--frame F] [--show all]                          # 要求 8：版本化回读
+python3 -m motion_replay align --text data/text_fixtures/action_text_reversed.txt --frames 120
+```
+
+当前随库交付的 `motion_replay.db` 含记录 `JUMP-SAMPLE-001` 的 v1/v2/v3 三个追加版本、
+3 个参数快照与 2 次 `match=true, diff_count=0` 的重跑核对；`output/` 含逐帧旋转/根位移
+CSV 与 JSON、规范化关键点表、遮挡噪声清单、阶段对齐、越限/滑步/偏差清单、快照与诊断报告。
+验收脚本实测 `63 通过, 0 失败`（日志见 `output/verify_acceptance.log`）。
