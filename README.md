@@ -17,3 +17,27 @@
 
 验收：
 以人工核对样本逐词条核验切分与归并，重跑对应表与复核清单逐字段一致。
+
+---
+
+## 组件实现说明
+
+本仓库提供纯 Python 3 标准库实现的离线组件 `manuscript_lemma`，以及配套样例输入（`data/`）与单元测试（`tests/`）。
+
+### 目录
+
+- `manuscript_lemma/`：解析、对齐、形态切分、候选打分、版本约束、评估、持久化与回读、CLI 入口。
+- `data/`：手稿转写文本、版本描述、异体字表、形态规则表、人工核对样本。
+- `docs/INPUT_OUTPUT.md`：输入输出字段、打分与裁决规则、错误标识说明。
+- `run.sh`：本机一键重跑入口。
+
+### 运行
+
+```bash
+./run.sh out                      # 生成对应表、复核清单与评估报告到 out/
+python3 -m unittest discover -s tests   # 19 项单元测试
+python3 -m manuscript_lemma readback --out out --versions data/versions.tsv
+python3 -m manuscript_lemma query --out out --stage S2 --page p03 --lemma 纪念碑
+```
+
+错误输入以退出码 2 结束，stderr 输出 `ERR_INPUT_MISSING` 或 `ERR_FORMAT` 及涉及文件名，不产生半成品输出。
