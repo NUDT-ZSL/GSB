@@ -1,0 +1,197 @@
+{
+  "schema": "luthier-acceptance/v1",
+  "seed": 20261208,
+  "elapsed_seconds": 79.1,
+  "total": 31,
+  "passed": 31,
+  "failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "运行环境可导入 NumPy",
+      "ok": true,
+      "detail": "{\"numpy\": \"2.5.5\", \"python\": \"3.14.4\"}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "固定种子样本集随仓库提供且数量/类别齐全",
+      "ok": true,
+      "detail": "{\"samples\": 30, \"seed\": 20261208, \"deg\": [\"SMP-000-PROMPT\", \"SMP-DEG-THICK\", \"SMP-DEG-CONFLICT\", \"SMP-DEG-SELFINT\", \"SMP-DEG-BROKEN\", \"SMP-DEG-RATIO\"], \"rnd\": 24, \"files\": true}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "样本生成器固定种子逐字节确定且与随附 descriptions.json 一致",
+      "ok": true,
+      "detail": "{\"bytes\": 36457, \"sha256\": \"0f063df320f3\"}",
+      "elapsed_ms": 3
+    },
+    {
+      "name": "关键词映射核对 SMP-000-PROMPT",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [], \"unknown_got\": [], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "关键词映射核对 SMP-DEG-THICK",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [\"咖啡渍\", \"墨点\"], \"unknown_got\": [\"咖啡渍\", \"墨点\"], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "关键词映射核对 SMP-DEG-CONFLICT",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [\"钢笔字迹\"], \"unknown_got\": [\"钢笔字迹\"], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "关键词映射核对 SMP-DEG-SELFINT",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [\"绘图尺划痕\"], \"unknown_got\": [\"绘图尺划痕\"], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "关键词映射核对 SMP-DEG-BROKEN",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [\"残页缺角\"], \"unknown_got\": [\"残页缺角\"], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "关键词映射核对 SMP-DEG-RATIO",
+      "ok": true,
+      "detail": "{\"missing\": [], \"extra\": [], \"unknown_exp\": [\"录音笔编号留存\"], \"unknown_got\": [\"录音笔编号留存\"], \"offset_bad\": []}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "24 份种子批量样本关键词映射与未识别词逐项一致",
+      "ok": true,
+      "detail": "{\"bad\": []}",
+      "elapsed_ms": 1
+    },
+    {
+      "name": "约束条目保留原文位置（字符偏移/行/列）",
+      "ok": true,
+      "detail": "{\"matched\": \"云杉\", \"start_char\": 0, \"end_char\": 2, \"line\": 1, \"column\": 1}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "冲突消解：P000 暖/紧容积矛盾标记、顺序与取舍理由正确",
+      "ok": true,
+      "detail": "{\"adopted_policy\": \"safe=按来源级/词权/出现顺序取优势区间；faithful=取最先出现区间\", \"adopted_constraint_ids\": [\"C004\", \"C005\"], \"adopted_rule_ids\": [\"KW-TIMBRE-RICH\", \"KW-TIMBRE-WARM\"], \"adopted_range\": [12.0, 13.0], \"winner_claim\": \"C004\", \"retained_alternative_ids\": [\"C009\"], \"rationale\": \"容积评语出现互不相交区间 [[9.8, 10.8], [12.0, 13.0]] L；按消解顺序 process_hard_limit > source_tier > rule_weight > occurrence_order：来源优先级中 KW-TIMBRE-RICH（权重5、原文偏移10）所在暖/大档簇胜出，safe 采用优势区间 [12.0, 13.0] L（winner_claim=C004）；落选约束 ['C009'] 原样\"}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "冲突消解：THICK 厚度低于工艺下限冲突与 safe 裁剪值 2.2mm",
+      "ok": true,
+      "detail": "{\"adopted_policy\": \"safe=按该区域工艺限裁剪；faithful=保留显式数值\", \"adopted_value\": 2.2, \"region\": \"lower_bout\", \"rationale\": \"显式数值来自制琴师笔记（C005，偏移32，原文“1.4 毫米”），但工艺参数表对 lower_bout 面板的可加工范围为 [2.2,3.4]mm；按消解顺序工艺硬限优先，safe 方案裁剪采用 2.2mm，faithful 方案保留 1.40mm 并由厚度核验在该区域定位越界坐标。\"}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "THICK 经冲突消解(safe)后无厚度越界且仍保留冲突条目",
+      "ok": true,
+      "detail": "{\"findings\": 0, \"conflicts\": 1}",
+      "elapsed_ms": 297
+    },
+    {
+      "name": "描述矛盾样本：暖侧胜出且落选约束保留不丢弃",
+      "ok": true,
+      "detail": "{\"winner\": [\"KW-TIMBRE-RICH\", \"KW-TIMBRE-WARM\"], \"retained\": [\"C009\", \"C010\"]}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "退化定位 SMP-DEG-THICK: thickness_oob@lower_bout 坐标核对",
+      "ok": true,
+      "detail": "{\"anchor\": {\"x\": 80.64, \"y\": -81.97}, \"tol\": 15.0, \"actual\": {\"x\": 80.64, \"y\": -81.97, \"z\": 51.93}, \"dist\": 0.0, \"rules\": [\"KW-GRAIN-STRAIGHT\", \"KW-MAT-SPRUCE\", \"KW-PART-TOP\", \"KW-TIMBRE-RICH\", \"NUM-TOP-THICK\"], \"rules_traceable\": true, \"finding_id\": \"V001\"}",
+      "elapsed_ms": 336
+    },
+    {
+      "name": "退化定位 SMP-DEG-SELFINT: self_intersection@waist 坐标核对",
+      "ok": true,
+      "detail": "{\"anchor\": {\"x\": 253.0, \"y\": 131.0}, \"tol\": 30.0, \"actual\": {\"x\": 253.0, \"y\": 131.0, \"z\": 0.0}, \"dist\": 0.0, \"rules\": [\"KW-DEFECT-FOLD\"], \"rules_traceable\": true, \"finding_id\": \"V001\"}",
+      "elapsed_ms": 276
+    },
+    {
+      "name": "退化定位 SMP-DEG-BROKEN: contour_broken@waist 坐标核对",
+      "ok": true,
+      "detail": "{\"anchor\": {\"x\": 241.0, \"y\": 120.0}, \"tol\": 35.0, \"actual\": {\"x\": 241.2, \"y\": 120.136, \"z\": 0.0}, \"dist\": 0.242, \"rules\": [\"KW-DEFECT-GAP\"], \"rules_traceable\": true, \"finding_id\": \"V001\"}",
+      "elapsed_ms": 288
+    },
+    {
+      "name": "退化定位 SMP-DEG-RATIO: ratio_infeasible@None 坐标核对",
+      "ok": true,
+      "detail": "{\"anchor\": {\"x\": 280.0, \"y\": 0.0, \"z\": 46.0}, \"tol\": 200.0, \"actual\": {\"x\": 280.0, \"y\": 0.0, \"z\": 46.0}, \"dist\": 0.0, \"rules\": [\"NUM-BODY-LENGTH\", \"NUM-BODY-WIDTH\", \"NUM-SCALE-LENGTH\"], \"rules_traceable\": true, \"finding_id\": \"V002\"}",
+      "elapsed_ms": 291
+    },
+    {
+      "name": "正常样本 P000 safe 方案完全合法且厚度 10/10 合规",
+      "ok": true,
+      "detail": "{\"findings\": 0, \"volume\": \"12.4682L\", \"thickness\": \"10/10\", \"scheme\": \"SMP-000-PROMPT__safe__s20261208__08a2392c\"}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "相同描述/参数/种子重复运行：逐轮占据记录与条件向量逐项一致",
+      "ok": true,
+      "detail": "{\"counts\": [176708, 242385, 242385, 242385], \"vector_len\": 41, \"checksums_match\": true}",
+      "elapsed_ms": 579
+    },
+    {
+      "name": "24 份种子批量样本 safe 几何全部合法（厚度/自交/断链/容积/比例零违规）",
+      "ok": true,
+      "detail": "{\"bad\": [], \"elapsed\": 6.7, \"total\": 24}",
+      "elapsed_ms": 6742
+    },
+    {
+      "name": "方案目录持久化完整（向量/种子/逐轮快照/网格/表格/报告/输入表）",
+      "ok": true,
+      "detail": "{\"missing\": [], \"vector_len\": \"41/41\", \"dir\": \"/home/liang/feedback/uid42a8691e-default-1110/plans/SMP-000-PROMPT__safe__s20261208__08a2392c\"}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "几何表示文件可加载且坐标有限（OBJ+NPZ+STL）",
+      "ok": true,
+      "detail": "{\"obj_verts\": 3425736, \"obj_tris\": 1712868, \"npz_tris\": 1712868, \"stl_tris\": 1712868, \"finite\": true}",
+      "elapsed_ms": 465
+    },
+    {
+      "name": "逐区域厚度分布表覆盖 5 区域、测站表 250 行",
+      "ok": true,
+      "detail": "{\"region_rows\": 10, \"station_rows\": 250}",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "局部区域修改：仅重算 lower_bout/back 块且与全量重生成逐区域逐体素一致",
+      "ok": true,
+      "detail": "{\"blocks\": 1, \"changed\": 78034, \"mismatch\": 0, \"affected\": [\"back::lower_bout\"]}",
+      "elapsed_ms": 8008
+    },
+    {
+      "name": "增量差异摘要落盘且含全量比对结论",
+      "ok": true,
+      "detail": "SMP-000-PROMPT__safe__s20261208__abb47340__mod_3dc86f1c",
+      "elapsed_ms": 0
+    },
+    {
+      "name": "全局背板加厚：5 个背板块重算且增量与全量逐体素一致",
+      "ok": true,
+      "detail": "{\"blocks\": 5, \"changed\": 123422, \"mismatch\": 0}",
+      "elapsed_ms": 8915
+    },
+    {
+      "name": "从第 2 轮快照继续生成，最终场校验和与原方案一致",
+      "ok": true,
+      "detail": "{\"resumed\": \"d5b4de27bc4c\", \"original\": \"d5b4de27bc4c\"}",
+      "elapsed_ms": 38
+    },
+    {
+      "name": "多方案比选：合法 P000 居首且重复排序稳定，排序含厚度合规/冲突指标",
+      "ok": true,
+      "detail": "{\"top\": \"SMP-000-PROMPT__safe__s20261208__08a2392c\", \"viol\": 0, \"conflicts\": 1, \"stable\": true, \"count\": 9}",
+      "elapsed_ms": 9
+    },
+    {
+      "name": "本地 CLI 入口可用（--help 与 parse 路径参数）",
+      "ok": true,
+      "detail": "{\"help_rc\": 0, \"parse_rc\": 0, \"unk\": [\"残页缺角\"], \"parse_stderr_tail\": \"\"}",
+      "elapsed_ms": 326
+    }
+  ]
+}
