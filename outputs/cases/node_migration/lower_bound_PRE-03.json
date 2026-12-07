@@ -1,0 +1,644 @@
+{
+  "schema": "ropeway.safe_lower_bound.v1",
+  "interrupt": {
+    "preempt_id": "PRE-03",
+    "step_index": 2,
+    "completed_slots": 2,
+    "target_node_id": "node-w05"
+  },
+  "rule": "Resume at open step g; committed step g-1 is immutable. Replay slots [0,c) to rebuild lost gradient accumulators, then continue at slot c. The bound offset is the first sample of the open step and never advances past consumed samples.",
+  "last_committed_step_index": 1,
+  "committed_step_count": 2,
+  "global_step_lower_bound": 2,
+  "open_step_index": 2,
+  "microbatch_lower_bound": {
+    "rule": "first microbatch index of the open step window",
+    "window_microbatches": 12,
+    "per_dp": {
+      "0": {
+        "dp_rank": 0,
+        "completed_slots_in_open": 2,
+        "accumulation_steps": 4,
+        "open_step_first_mb_index": 24,
+        "recompute_closure_mb_indices": [
+          24,
+          25
+        ],
+        "recompute_closure_sample_count": 8,
+        "safe_microbatch_lb_mb_index": 24,
+        "resume_slot_after_recompute": 2,
+        "resume_next_mb_index": 26,
+        "shard_sample_offset_lb": 32,
+        "consumed_sample_count_at_interrupt": 40,
+        "next_unconsumed_sample_offset": 40
+      },
+      "1": {
+        "dp_rank": 1,
+        "completed_slots_in_open": 2,
+        "accumulation_steps": 4,
+        "open_step_first_mb_index": 28,
+        "recompute_closure_mb_indices": [
+          28,
+          29
+        ],
+        "recompute_closure_sample_count": 8,
+        "safe_microbatch_lb_mb_index": 28,
+        "resume_slot_after_recompute": 2,
+        "resume_next_mb_index": 30,
+        "shard_sample_offset_lb": 32,
+        "consumed_sample_count_at_interrupt": 40,
+        "next_unconsumed_sample_offset": 40
+      },
+      "2": {
+        "dp_rank": 2,
+        "completed_slots_in_open": 2,
+        "accumulation_steps": 4,
+        "open_step_first_mb_index": 32,
+        "recompute_closure_mb_indices": [
+          32,
+          33
+        ],
+        "recompute_closure_sample_count": 8,
+        "safe_microbatch_lb_mb_index": 32,
+        "resume_slot_after_recompute": 2,
+        "resume_next_mb_index": 34,
+        "shard_sample_offset_lb": 32,
+        "consumed_sample_count_at_interrupt": 40,
+        "next_unconsumed_sample_offset": 40
+      }
+    }
+  },
+  "shard_bounds": [
+    {
+      "shard_id": "head.cls.weight.tp0.dp0",
+      "owner_node": "node-w01",
+      "dp_rank": 0,
+      "param_name": "head.cls.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "head.cls.weight.tp0.dp1",
+      "owner_node": "node-spare-01",
+      "dp_rank": 1,
+      "param_name": "head.cls.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "head.cls.weight.tp0.dp2",
+      "owner_node": "node-w05",
+      "dp_rank": 2,
+      "param_name": "head.cls.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "head.cls.weight.tp1.dp0",
+      "owner_node": "node-w02",
+      "dp_rank": 0,
+      "param_name": "head.cls.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "head.cls.weight.tp1.dp1",
+      "owner_node": "node-w04",
+      "dp_rank": 1,
+      "param_name": "head.cls.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "head.cls.weight.tp1.dp2",
+      "owner_node": "node-w06",
+      "dp_rank": 2,
+      "param_name": "head.cls.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp0.dp0",
+      "owner_node": "node-w01",
+      "dp_rank": 0,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp0.dp1",
+      "owner_node": "node-spare-01",
+      "dp_rank": 1,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp0.dp2",
+      "owner_node": "node-w05",
+      "dp_rank": 2,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp1.dp0",
+      "owner_node": "node-w02",
+      "dp_rank": 0,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp1.dp1",
+      "owner_node": "node-w04",
+      "dp_rank": 1,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "temporal.gru.weight_ih.tp1.dp2",
+      "owner_node": "node-w06",
+      "dp_rank": 2,
+      "param_name": "temporal.gru.weight_ih",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp0.dp0",
+      "owner_node": "node-w01",
+      "dp_rank": 0,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp0.dp1",
+      "owner_node": "node-spare-01",
+      "dp_rank": 1,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp0.dp2",
+      "owner_node": "node-w05",
+      "dp_rank": 2,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp1.dp0",
+      "owner_node": "node-w02",
+      "dp_rank": 0,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp1.dp1",
+      "owner_node": "node-w04",
+      "dp_rank": 1,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.block1.attn.qkv.weight.tp1.dp2",
+      "owner_node": "node-w06",
+      "dp_rank": 2,
+      "param_name": "vision.block1.attn.qkv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp0.dp0",
+      "owner_node": "node-w01",
+      "dp_rank": 0,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp0.dp1",
+      "owner_node": "node-spare-01",
+      "dp_rank": 1,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp0.dp2",
+      "owner_node": "node-w05",
+      "dp_rank": 2,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp1.dp0",
+      "owner_node": "node-w02",
+      "dp_rank": 0,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp1.dp1",
+      "owner_node": "node-w04",
+      "dp_rank": 1,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.block2.proj.weight.tp1.dp2",
+      "owner_node": "node-w06",
+      "dp_rank": 2,
+      "param_name": "vision.block2.proj.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp0.dp0",
+      "owner_node": "node-w01",
+      "dp_rank": 0,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp0.dp1",
+      "owner_node": "node-spare-01",
+      "dp_rank": 1,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp0.dp2",
+      "owner_node": "node-w05",
+      "dp_rank": 2,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 0,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp1.dp0",
+      "owner_node": "node-w02",
+      "dp_rank": 0,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 24,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        24,
+        25
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp1.dp1",
+      "owner_node": "node-w04",
+      "dp_rank": 1,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 28,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        28,
+        29
+      ]
+    },
+    {
+      "shard_id": "vision.stem.conv.weight.tp1.dp2",
+      "owner_node": "node-w06",
+      "dp_rank": 2,
+      "param_name": "vision.stem.conv.weight",
+      "tp_rank": 1,
+      "committed_step_index": 1,
+      "committed_optimizer_step_count": 2,
+      "open_step_index": 2,
+      "completed_microbatches_in_open": 2,
+      "completed_microbatches_total_for_dp": 10,
+      "global_step_lower_bound": 2,
+      "microbatch_lb_mb_index": 32,
+      "shard_sample_offset_lb": 32,
+      "recompute_closure_mb_indices": [
+        32,
+        33
+      ]
+    }
+  ],
+  "invariants": []
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "ropeway.granularity_evaluation.v1",
+  "decision_axis": "tensor_parallel_cut_width",
+  "fixed_dimensions": {
+    "dp_size": 3,
+    "microbatch_size": 4,
+    "accumulation_steps": 4
+  },
+  "budget_metric": "round_slots_per_step = param_count*tp_size*3*(dp_size-1)",
+  "budget_slots": 80,
+  "cost_model": "cost_score = 0.5*(round_slots/max) + 0.5*(recompute_compute_units/max); recompute_compute_units = completed_slots*sum(slice_elems of shards on the preempted node)",
+  "candidates": [
+    {
+      "tp_size": 1,
+      "mapping_config_id": "ropeway-shard-tp1-dp3-candidate",
+      "metrics": {
+        "param_count": 5,
+        "reduce_group_count": 5,
+        "broadcast_group_count": 5,
+        "critical_path_rounds_per_step": 6,
+        "reduce_round_slots": 20,
+        "broadcast_round_slots": 10,
+        "round_slots_per_step": 30,
+        "edge_count_per_step": 70,
+        "shard_count": 15,
+        "max_shard_slice_elems": 1024,
+        "min_shard_slice_elems": 32
+      },
+      "within_round_budget": true,
+      "budget_slots": 80,
+      "preempt_target_node": "node-w03",
+      "target_node_affected_shard_count": 5,
+      "target_node_affected_shards": [
+        "head.cls.weight.tp0.dp2",
+        "temporal.gru.weight_ih.tp0.dp2",
+        "vision.block1.attn.qkv.weight.tp0.dp2",
+        "vision.block2.proj.weight.tp0.dp2",
+        "vision.stem.conv.weight.tp0.dp2"
+      ],
+      "recompute_closure_microbatches_per_shard": 2,
+      "recompute_compute_units": 4384,
+      "reload_state_elements_theta_m_v": 6576,
+      "cost_score": 0.625
+    },
+    {
+      "tp_size": 2,
+      "mapping_config_id": "ropeway-shard-tp2-dp3-candidate",
+      "metrics": {
+        "param_count": 5,
+        "reduce_group_count": 10,
+        "broadcast_group_count": 10,
+        "critical_path_rounds_per_step": 6,
+        "reduce_round_slots": 40,
+        "broadcast_round_slots": 20,
+        "round_slots_per_step": 60,
+        "edge_count_per_step": 140,
+        "shard_count": 30,
+        "max_shard_slice_elems": 512,
+        "min_shard_slice_elems": 16
+      },
+      "within_round_budget": true,
+      "budget_slots": 80,
+      "preempt_target_node": "node-w03",
+      "target_node_affected_shard_count": 5,
+      "target_node_affected_shards": [
+        "head.cls.weight.tp0.dp1",
+        "temporal.gru.weight_ih.tp0.dp1",
+        "vision.block1.attn.qkv.weight.tp0.dp1",
+        "vision.block2.proj.weight.tp0.dp1",
+        "vision.stem.conv.weight.tp0.dp1"
+      ],
+      "recompute_closure_microbatches_per_shard": 2,
+      "recompute_compute_units": 2192,
+      "reload_state_elements_theta_m_v": 3288,
+      "cost_score": 0.5
+    },
+    {
+      "tp_size": 4,
+      "mapping_config_id": "ropeway-shard-tp4-dp3-candidate",
+      "metrics": {
+        "param_count": 5,
+        "reduce_group_count": 20,
+        "broadcast_group_count": 20,
+        "critical_path_rounds_per_step": 6,
+        "reduce_round_slots": 80,
+        "broadcast_round_slots": 40,
+        "round_slots_per_step": 120,
+        "edge_count_per_step": 280,
+        "shard_count": 60,
+        "max_shard_slice_elems": 256,
+        "min_shard_slice_elems": 8
+      },
+      "within_round_budget": false,
+      "budget_slots": 80,
+      "preempt_target_node": "node-w03",
+      "target_node_affected_shard_count": 10,
+      "target_node_affected_shards": [
+        "head.cls.weight.tp0.dp2",
+        "head.cls.weight.tp2.dp0",
+        "temporal.gru.weight_ih.tp0.dp2",
+        "temporal.gru.weight_ih.tp2.dp0",
+        "vision.block1.attn.qkv.weight.tp0.dp2",
+        "vision.block1.attn.qkv.weight.tp2.dp0",
+        "vision.block2.proj.weight.tp0.dp2",
+        "vision.block2.proj.weight.tp2.dp0",
+        "vision.stem.conv.weight.tp0.dp2",
+        "vision.stem.conv.weight.tp2.dp0"
+      ],
+      "recompute_closure_microbatches_per_shard": 2,
+      "recompute_compute_units": 2192,
+      "reload_state_elements_theta_m_v": 3288,
+      "cost_score": 0.75
+    }
+  ],
+  "budget_sensitivity": {
+    "30": {
+      "chosen_tp_size": 1,
+      "feasible_tp_sizes": [
+        1
+      ]
+    },
+    "40": {
+      "chosen_tp_size": 1,
+      "feasible_tp_sizes": [
+        1
+      ]
+    },
+    "60": {
+      "chosen_tp_size": 2,
+      "feasible_tp_sizes": [
+        1,
+        2
+      ]
+    },
+    "80": {
+      "chosen_tp_size": 2,
+      "feasible_tp_sizes": [
+        1,
+        2
+      ]
+    },
+    "120": {
+      "chosen_tp_size": 2,
+      "feasible_tp_sizes": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  "selected_tp_size": 2,
+  "selection_reason": "Select tp_size=2: it uses 60/80 round slots per step (critical path 6 rounds) and keeps the node-w03 blast radius at 5 shards / 2192 recompute-compute units. Compared with tp=1 it halves rollback recompute and state reload volume; compared with tp=4 it stays inside the budget (120 slots for tp=4) without reducing the node-level closure further."
+}

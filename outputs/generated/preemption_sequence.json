@@ -1,0 +1,46 @@
+{
+  "schema": "ropeway.preemption_sequence.v1",
+  "seed": 20261208,
+  "preemption_count": 3,
+  "preemptions": [
+    {
+      "preempt_id": "PRE-01",
+      "sequence": 1,
+      "kind": "cluster_pause",
+      "trigger": "periodic_recycle_window",
+      "fire_at": {
+        "step_index": 1,
+        "completed_slots": 2
+      },
+      "target_node_id": null,
+      "replacement_node_id": null,
+      "description": "Cluster-wide recycle pause lands mid accumulation (open step 1, 2 of 4 slots done per DP replica)."
+    },
+    {
+      "preempt_id": "PRE-02",
+      "sequence": 2,
+      "kind": "node_reclaim",
+      "trigger": "node_lease_expired",
+      "fire_at": {
+        "step_index": 1,
+        "completed_slots": 2
+      },
+      "target_node_id": "node-w03",
+      "replacement_node_id": "node-spare-01",
+      "description": "node-w03 (TP=0, DP=1 rank slot) reclaimed mid accumulation; its five parameter shards must migrate."
+    },
+    {
+      "preempt_id": "PRE-03",
+      "sequence": 3,
+      "kind": "node_reclaim",
+      "trigger": "periodic_node_recycle",
+      "fire_at": {
+        "step_index": 2,
+        "completed_slots": 2
+      },
+      "target_node_id": "node-w05",
+      "replacement_node_id": "node-spare-02",
+      "description": "node-w05 (TP=0, DP=2 rank slot) reclaimed during the second open step after PRE-02 recovery completed."
+    }
+  ]
+}

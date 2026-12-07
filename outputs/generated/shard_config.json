@@ -1,0 +1,124 @@
+{
+  "schema": "ropeway.shard_config.v1",
+  "config_id": "ropeway-shard-tp2-dp3",
+  "seed": 20261208,
+  "dp_size": 3,
+  "tp_size": 2,
+  "microbatch_size": 4,
+  "accumulation_steps": 4,
+  "comm_round_budget_slots": 80,
+  "optimizer": {
+    "name": "adam",
+    "lr": 0.01,
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "eps": 1e-08
+  },
+  "tp_axis_by_param": {
+    "vision.stem.conv.weight": 0,
+    "vision.block1.attn.qkv.weight": 0,
+    "vision.block2.proj.weight": 0,
+    "temporal.gru.weight_ih": 1,
+    "head.cls.weight": 1
+  },
+  "slices": {
+    "vision.stem.conv.weight": [
+      {
+        "tp_rank": 0,
+        "axis_start": 0,
+        "axis_end": 8
+      },
+      {
+        "tp_rank": 1,
+        "axis_start": 8,
+        "axis_end": 16
+      }
+    ],
+    "vision.block1.attn.qkv.weight": [
+      {
+        "tp_rank": 0,
+        "axis_start": 0,
+        "axis_end": 16
+      },
+      {
+        "tp_rank": 1,
+        "axis_start": 16,
+        "axis_end": 32
+      }
+    ],
+    "vision.block2.proj.weight": [
+      {
+        "tp_rank": 0,
+        "axis_start": 0,
+        "axis_end": 16
+      },
+      {
+        "tp_rank": 1,
+        "axis_start": 16,
+        "axis_end": 32
+      }
+    ],
+    "temporal.gru.weight_ih": [
+      {
+        "tp_rank": 0,
+        "axis_start": 0,
+        "axis_end": 4
+      },
+      {
+        "tp_rank": 1,
+        "axis_start": 4,
+        "axis_end": 8
+      }
+    ],
+    "head.cls.weight": [
+      {
+        "tp_rank": 0,
+        "axis_start": 0,
+        "axis_end": 8
+      },
+      {
+        "tp_rank": 1,
+        "axis_start": 8,
+        "axis_end": 16
+      }
+    ]
+  },
+  "placement": [
+    {
+      "slot": 0,
+      "tp_rank": 0,
+      "dp_rank": 0,
+      "node_id": "node-w01"
+    },
+    {
+      "slot": 1,
+      "tp_rank": 1,
+      "dp_rank": 0,
+      "node_id": "node-w02"
+    },
+    {
+      "slot": 2,
+      "tp_rank": 0,
+      "dp_rank": 1,
+      "node_id": "node-w03"
+    },
+    {
+      "slot": 3,
+      "tp_rank": 1,
+      "dp_rank": 1,
+      "node_id": "node-w04"
+    },
+    {
+      "slot": 4,
+      "tp_rank": 0,
+      "dp_rank": 2,
+      "node_id": "node-w05"
+    },
+    {
+      "slot": 5,
+      "tp_rank": 1,
+      "dp_rank": 2,
+      "node_id": "node-w06"
+    }
+  ]
+}
