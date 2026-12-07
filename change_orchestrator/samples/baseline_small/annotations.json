@@ -1,0 +1,201 @@
+{
+  "sample_id": "baseline_small",
+  "annotation_version": "manual-v2-closure-complete",
+  "description": "人工标注基准：左侧 K4（依赖闭包三角形与 CHG-06 同服务）、右侧 K3；闭包派生间接边已全量标注，最小批次数=4",
+  "conflict_pairs": [
+    {
+      "a": "CHG-01",
+      "b": "CHG-02",
+      "types": [
+        "upstream_downstream",
+        "shared_resource"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency": "srv_b -> srv_c",
+        "resource": "res_ns_core"
+      }
+    },
+    {
+      "a": "CHG-01",
+      "b": "CHG-03",
+      "types": [
+        "upstream_downstream",
+        "shared_resource"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency_closure_path": [
+          "srv_a",
+          "srv_b",
+          "srv_c"
+        ],
+        "resource": "res_ns_core",
+        "indirect": true
+      }
+    },
+    {
+      "a": "CHG-02",
+      "b": "CHG-03",
+      "types": [
+        "upstream_downstream",
+        "shared_resource"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency": "srv_a -> srv_b",
+        "resource": "res_ns_core"
+      }
+    },
+    {
+      "a": "CHG-04",
+      "b": "CHG-05",
+      "types": [
+        "upstream_downstream",
+        "shared_resource"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency": "srv_d -> srv_e",
+        "resource": "res_db_de"
+      }
+    },
+    {
+      "a": "CHG-01",
+      "b": "CHG-06",
+      "types": [
+        "same_service"
+      ],
+      "primary_type": "same_service",
+      "basis": {
+        "service_id": "srv_c",
+        "rule": "same_service_mutex"
+      }
+    },
+    {
+      "a": "CHG-05",
+      "b": "CHG-07",
+      "types": [
+        "same_service"
+      ],
+      "primary_type": "same_service",
+      "basis": {
+        "service_id": "srv_d",
+        "rule": "same_service_mutex"
+      }
+    },
+    {
+      "a": "CHG-02",
+      "b": "CHG-06",
+      "types": [
+        "upstream_downstream"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency": "srv_b -> srv_c",
+        "note": "CHG-06 与 CHG-01 同服务，但与 CHG-02 仍构成直接上下游"
+      }
+    },
+    {
+      "a": "CHG-03",
+      "b": "CHG-06",
+      "types": [
+        "upstream_downstream"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency_closure_path": [
+          "srv_a",
+          "srv_b",
+          "srv_c"
+        ],
+        "indirect": true,
+        "note": "传递闭包识别的间接上下游并发冲突"
+      }
+    },
+    {
+      "a": "CHG-04",
+      "b": "CHG-07",
+      "types": [
+        "upstream_downstream"
+      ],
+      "primary_type": "upstream_downstream",
+      "basis": {
+        "dependency": "srv_d -> srv_e",
+        "note": "CHG-07 与 CHG-05 同服务，但与 CHG-04 构成直接上下游"
+      }
+    }
+  ],
+  "min_batches": 4,
+  "reference_batches": [
+    [
+      "CHG-01",
+      "CHG-04"
+    ],
+    [
+      "CHG-05",
+      "CHG-06"
+    ],
+    [
+      "CHG-02",
+      "CHG-07"
+    ],
+    [
+      "CHG-03"
+    ]
+  ],
+  "order_expectations": [
+    {
+      "before": "CHG-01",
+      "after": "CHG-02",
+      "reason": "srv_c 是 srv_b 的上游"
+    },
+    {
+      "before": "CHG-02",
+      "after": "CHG-03",
+      "reason": "srv_b 是 srv_a 的上游"
+    },
+    {
+      "before": "CHG-01",
+      "after": "CHG-03",
+      "reason": "依赖传递闭包 srv_a->srv_b->srv_c"
+    },
+    {
+      "before": "CHG-04",
+      "after": "CHG-05",
+      "reason": "srv_e 是 srv_d 的上游"
+    },
+    {
+      "before": "CHG-06",
+      "after": "CHG-02",
+      "reason": "CHG-06 影响上游 srv_c"
+    },
+    {
+      "before": "CHG-06",
+      "after": "CHG-03",
+      "reason": "闭包：srv_c 经 srv_b 到 srv_a"
+    },
+    {
+      "before": "CHG-04",
+      "after": "CHG-07",
+      "reason": "CHG-04 影响上游 srv_e"
+    }
+  ],
+  "intra_batch_expectations": {
+    "batch_1": [
+      "CHG-01",
+      "CHG-04"
+    ],
+    "batch_2": [
+      "CHG-05",
+      "CHG-06"
+    ],
+    "batch_3": [
+      "CHG-02",
+      "CHG-07"
+    ],
+    "batch_4": [
+      "CHG-03"
+    ]
+  }
+}

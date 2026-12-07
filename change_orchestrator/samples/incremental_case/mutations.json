@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "case": "add_isolated",
+      "kind": "add",
+      "description": "新增一个无冲突无偏序的孤立变更，应被确定性内核放入最早可行批次",
+      "change": {
+        "change_id": "INC-NEW-ISO",
+        "team": "team-iso-a",
+        "title": "增量新增孤立变更",
+        "change_type": "config_change",
+        "service_id": "s_inc_iso_add",
+        "offset_minutes": 95,
+        "duration_minutes": 10,
+        "shared_resources": []
+      }
+    },
+    {
+      "case": "revoke_isolated",
+      "kind": "remove",
+      "description": "撤销基线中的孤立变更（其位于所在批次末尾，不移动其他变更位置）",
+      "change_id": "INC-ISO-1"
+    },
+    {
+      "case": "add_connected_chain",
+      "kind": "add",
+      "description": "新增变更落在依赖链最下游服务，与 C1/C2 闭包上下游、与 C3 同服务，形成 K4 子图；局部重算+骨架修复必须与全量一致",
+      "change": {
+        "change_id": "INC-NEW-C3",
+        "team": "team-x",
+        "title": "连接链新增（强受影响子图）",
+        "change_type": "config_change",
+        "service_id": "s_inc_c3",
+        "offset_minutes": 120,
+        "duration_minutes": 10,
+        "shared_resources": []
+      }
+    },
+    {
+      "case": "revoke_core_c3",
+      "kind": "remove",
+      "description": "撤销三角形链底核心 C3（其批次变为空并移除，链收缩为单边）",
+      "change_id": "INC-C3"
+    }
+  ]
+}

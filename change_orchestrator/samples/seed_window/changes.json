@@ -1,0 +1,318 @@
+{
+  "generator_seed": 20261208,
+  "description": "各团队变更请求清单（含无效申请）",
+  "changes": [
+    {
+      "change_id": "CHG-TRD-CFG-01",
+      "team": "team-trade",
+      "title": "交易核心 trade-core 命名空间配置发布（复盘对端：交易团队）",
+      "change_type": "config_change",
+      "service_id": "svc_trade",
+      "offset_minutes": 10,
+      "duration_minutes": 20,
+      "shared_resources": [
+        "res_cfg_trade_core"
+      ]
+    },
+    {
+      "change_id": "CHG-ACC-CFG-01",
+      "team": "team-account",
+      "title": "账户侧写入同一 trade-core 命名空间配置（复盘对端：账户团队）",
+      "change_type": "config_change",
+      "service_id": "svc_account",
+      "offset_minutes": 70,
+      "duration_minutes": 25,
+      "shared_resources": [
+        "res_cfg_trade_core"
+      ]
+    },
+    {
+      "change_id": "CHG-ORD-DEPLOY-01",
+      "team": "team-order",
+      "title": "订单服务主版本部署（直连上下游簇）",
+      "change_type": "service_deploy",
+      "service_id": "svc_order",
+      "offset_minutes": 30,
+      "duration_minutes": 40,
+      "shared_resources": [
+        "res_db_order",
+        "res_mq_order_event"
+      ]
+    },
+    {
+      "change_id": "CHG-ORD-DDL-01",
+      "team": "team-order",
+      "title": "订单库 DDL 变更（与同服务部署互斥且共库，时段不重叠）",
+      "change_type": "schema_change",
+      "service_id": "svc_order",
+      "offset_minutes": 120,
+      "duration_minutes": 50,
+      "shared_resources": [
+        "res_db_order"
+      ]
+    },
+    {
+      "change_id": "CHG-PAY-DEPLOY-01",
+      "team": "team-pay",
+      "title": "支付服务部署",
+      "change_type": "service_deploy",
+      "service_id": "svc_payment",
+      "offset_minutes": 60,
+      "duration_minutes": 35,
+      "shared_resources": [
+        "res_cfg_pay"
+      ]
+    },
+    {
+      "change_id": "CHG-INV-DEPLOY-01",
+      "team": "team-inv",
+      "title": "库存服务部署并消费订单事件（上下游+消息主题共享）",
+      "change_type": "service_deploy",
+      "service_id": "svc_inventory",
+      "offset_minutes": 90,
+      "duration_minutes": 30,
+      "shared_resources": [
+        "res_mq_order_event"
+      ]
+    },
+    {
+      "change_id": "CHG-RISK-CFG-01",
+      "team": "team-risk",
+      "title": "风控规则配置发布",
+      "change_type": "config_change",
+      "service_id": "svc_risk",
+      "offset_minutes": 150,
+      "duration_minutes": 20,
+      "shared_resources": [
+        "res_redis_risk"
+      ]
+    },
+    {
+      "change_id": "CHG-GW-DEPLOY-01",
+      "team": "team-gateway",
+      "title": "网关路由部署（依赖链最下游入口）",
+      "change_type": "service_deploy",
+      "service_id": "svc_gateway",
+      "offset_minutes": 0,
+      "duration_minutes": 25,
+      "shared_resources": [
+        "res_lb_gateway"
+      ]
+    },
+    {
+      "change_id": "CHG-NTF-CFG-01",
+      "team": "team-notify",
+      "title": "通知模板配置变更",
+      "change_type": "config_change",
+      "service_id": "svc_notify",
+      "offset_minutes": 180,
+      "duration_minutes": 15,
+      "shared_resources": [
+        "res_cfg_notify"
+      ]
+    },
+    {
+      "change_id": "CHG-SCH-DEPLOY-01",
+      "team": "team-search",
+      "title": "搜索服务部署",
+      "change_type": "service_deploy",
+      "service_id": "svc_search",
+      "offset_minutes": 200,
+      "duration_minutes": 30,
+      "shared_resources": []
+    },
+    {
+      "change_id": "CHG-SCH-CFG-01",
+      "team": "team-search",
+      "title": "搜索索引配置变更（同服务互斥）",
+      "change_type": "config_change",
+      "service_id": "svc_search",
+      "offset_minutes": 40,
+      "duration_minutes": 20,
+      "shared_resources": [
+        "res_cfg_search"
+      ]
+    },
+    {
+      "change_id": "CHG-SCH-HEAVY-01",
+      "team": "team-search",
+      "title": "搜索全量索引重建（210 分钟长时长，与同批成员串行累计超窗触发容量切分）",
+      "change_type": "service_deploy",
+      "service_id": "svc_search",
+      "offset_minutes": 0,
+      "duration_minutes": 210,
+      "shared_resources": [
+        "res_cfg_search"
+      ]
+    },
+    {
+      "change_id": "CHG-MET-DEPLOY-01",
+      "team": "team-metrics",
+      "title": "指标采集服务部署",
+      "change_type": "service_deploy",
+      "service_id": "svc_metrics",
+      "offset_minutes": 50,
+      "duration_minutes": 20,
+      "shared_resources": [
+        "res_db_metrics",
+        "res_mq_metrics"
+      ]
+    },
+    {
+      "change_id": "CHG-DASH-CFG-01",
+      "team": "team-dashboard",
+      "title": "看板配置变更",
+      "change_type": "config_change",
+      "service_id": "svc_dashboard",
+      "offset_minutes": 80,
+      "duration_minutes": 15,
+      "shared_resources": [
+        "res_mq_metrics"
+      ]
+    },
+    {
+      "change_id": "CHG-BILL-SCHEMA-01",
+      "team": "team-billing",
+      "title": "计费大表重构（申报时段 0-240 分钟，但预估执行 300 分钟 > 窗口）",
+      "change_type": "schema_change",
+      "service_id": "svc_billing",
+      "offset_minutes": 0,
+      "duration_minutes": 300,
+      "shared_resources": [
+        "res_db_billing"
+      ],
+      "planned_end_minute": 240
+    },
+    {
+      "change_id": "CHG-BILL-CFG-01",
+      "team": "team-billing",
+      "title": "计费参数配置变更",
+      "change_type": "config_change",
+      "service_id": "svc_billing",
+      "offset_minutes": 100,
+      "duration_minutes": 30,
+      "shared_resources": [
+        "res_db_billing"
+      ]
+    },
+    {
+      "change_id": "CHG-CYC-A-01",
+      "team": "team-cycle-a",
+      "title": "循环申报 A",
+      "change_type": "config_change",
+      "service_id": "svc_alpha",
+      "offset_minutes": 130,
+      "duration_minutes": 10,
+      "shared_resources": [
+        "res_cyc_shared"
+      ],
+      "order_after": [
+        "CHG-CYC-B-01"
+      ]
+    },
+    {
+      "change_id": "CHG-CYC-B-01",
+      "team": "team-cycle-b",
+      "title": "循环申报 B",
+      "change_type": "config_change",
+      "service_id": "svc_beta",
+      "offset_minutes": 140,
+      "duration_minutes": 10,
+      "shared_resources": [
+        "res_cyc_shared"
+      ],
+      "order_after": [
+        "CHG-CYC-A-01"
+      ]
+    },
+    {
+      "change_id": "CHG-ARC-DEPLOY-01",
+      "team": "team-archive",
+      "title": "归档服务部署（种子 RNG 派生 offset=32,duration=20）",
+      "change_type": "service_deploy",
+      "service_id": "svc_archive",
+      "offset_minutes": 32,
+      "duration_minutes": 20,
+      "shared_resources": [
+        "res_db_archive"
+      ]
+    },
+    {
+      "change_id": "CHG-REP-CFG-01",
+      "team": "team-replay",
+      "title": "回放服务配置（种子 RNG 派生 offset=74,duration=21）",
+      "change_type": "config_change",
+      "service_id": "svc_replay",
+      "offset_minutes": 74,
+      "duration_minutes": 21,
+      "shared_resources": [
+        "res_db_archive"
+      ]
+    },
+    {
+      "team": "team-orphan",
+      "title": "缺少 change_id 的申请",
+      "change_type": "config_change",
+      "service_id": "svc_trade",
+      "offset_minutes": 10,
+      "duration_minutes": 10,
+      "shared_resources": [],
+      "_intended_invalid": "missing_change_id"
+    },
+    {
+      "change_id": "CHG-BAD-GHOST-01",
+      "team": "team-trade",
+      "title": "引用未登记服务 svc_ghost_service",
+      "change_type": "service_deploy",
+      "service_id": "svc_ghost_service",
+      "offset_minutes": 20,
+      "duration_minutes": 15,
+      "shared_resources": [],
+      "_intended_invalid": "unknown_service"
+    },
+    {
+      "change_id": "CHG-BAD-OUT-01",
+      "team": "team-order",
+      "title": "计划区间 [200,320) 越出 240 分钟窗口",
+      "change_type": "schema_change",
+      "service_id": "svc_order",
+      "offset_minutes": 200,
+      "duration_minutes": 120,
+      "shared_resources": [],
+      "_intended_invalid": "outside_window"
+    },
+    {
+      "change_id": "CHG-BAD-NODUR-01",
+      "team": "team-pay",
+      "title": "缺少 duration_minutes",
+      "change_type": "service_deploy",
+      "service_id": "svc_payment",
+      "offset_minutes": 10,
+      "duration_minutes": null,
+      "shared_resources": [],
+      "_intended_invalid": "invalid_duration"
+    },
+    {
+      "change_id": "CHG-BAD-NOSVC-01",
+      "team": "team-notify",
+      "title": "缺少 service_id",
+      "change_type": "config_change",
+      "service_id": null,
+      "offset_minutes": 30,
+      "duration_minutes": 10,
+      "shared_resources": [],
+      "_intended_invalid": "missing_service"
+    },
+    {
+      "change_id": "CHG-BAD-NEG-01",
+      "team": "team-gateway",
+      "title": "offset 为负，窗口越界",
+      "change_type": "service_deploy",
+      "service_id": "svc_gateway",
+      "offset_minutes": -10,
+      "duration_minutes": 20,
+      "shared_resources": [],
+      "_intended_invalid": "outside_window_negative"
+    }
+  ]
+}
