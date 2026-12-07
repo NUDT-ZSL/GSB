@@ -17,3 +17,79 @@ SQLite 通过 Python 标准库 sqlite3 访问本地文件数据库，无需另�
 
 验收：
 以固定种子生成器产物核对逐作业分配节点、启动时刻与负载账目，并检查插队、大内存作业与节点故障样本的重调度分支。
+
+---
+
+## 实现与运行指南
+
+本仓库已实现一套可重复运行的分子计算调度编排内核，代码位于 `molecular_scheduler/`：
+
+- `molecular_scheduler/units.py`：CPU 核数、时间、内存/暂存/GPU 显存的多单位归一与优先级解析。
+- `molecular_scheduler/normalize.py`：读取 `input/jobs.json`、`input/nodes.json`、`input/events.json`，输出统一作业画像、节点能力表和定位到 `job_id/node_id/field` 的错误码。
+- `molecular_scheduler/capacity.py`：时间区间容量检查、最早可行窗口、GPU 型号/显存/设备选择和确定性节点择优。
+- `molecular_scheduler/engine.py`：初始方案、事件队列、完成/失败/重试、优先级抢占、节点故障与恢复、重调度快照。
+- `molecular_scheduler/accounting.py`：使用 NumPy 边界差分累计 CPU、内存、存储和 GPU 显存/数量区间账目，并审计超卖。
+- `molecular_scheduler/hunger.py`：等待时长构成、饥饿作业识别、可行空隙位置、释放时刻和回填/提权建议。
+- `molecular_scheduler/storage.py`：标准库 `sqlite3` 持久化运行、作业账目、分配历史、事件、区间账目、饥饿报告和错误。
+- `molecular_scheduler/api.py`：`http.server` 回环业务接口。
+- `molecular_scheduler/generator.py`：固定种子 `20261208` 的确定性样本生成器。
+- `molecular_scheduler/acceptance.py`：固定种子双跑、Golden 快照和关键分支验收。
+
+### 环境与生成输入
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m molecular_scheduler.cli generate --seed 20261208 --input-dir input
+```
+
+`input/` 中包含：
+
+- `jobs.json`：50 条作业声明；49 条通过归一化进入内核，其中 1 条超过节点总量被拒绝调度，另有 1 条单位无法解析并进入异常清单；覆盖大内存、36 个种子密集小作业、GPU、重试成功、重试耗尽、插队目标、事件失败和饥饿样本。
+- `nodes.json`：8 个有效异构节点和 1 个故意非法节点；声明混用核数、`cores/核`、`GB/MB/GiB/TB`、`gpu`、`gpus`、`gpu_models` 等形式。
+- `events.json`：逻辑时刻 `120` 的高优先级插队、`150` 的注入执行失败、`240` 的 RTX-A 节点故障及 `600s` 后恢复。
+- `manifest.json`：种子和覆盖场景说明。
+
+### 调度、账目与回查
+
+```bash
+python3 -m molecular_scheduler.cli run \
+  --input-dir input \
+  --db scheduler_accounts.db \
+  --output snapshots/latest_schedule.json
+
+python3 -m molecular_scheduler.cli query-batch --batch BATCH-MOL-20261208
+python3 -m molecular_scheduler.cli query-job \
+  --batch BATCH-MOL-20261208 \
+  --job J-GPU-RTX-A-FAIL-001
+```
+
+SQLite 文件 `scheduler_accounts.db` 与输入目录 `input/` 同级。同一输入的 `run_id` 由规范化输入哈希决定，重复运行按 `run_id` 幂等更新。
+
+### HTTP 业务接口
+
+```bash
+python3 -m molecular_scheduler.cli serve --host 127.0.0.1 --port 8765 \
+  --input-dir input --db scheduler_accounts.db
+```
+
+- `GET /health`
+- `POST /api/v1/schedule`：请求体直接包含 `jobs`、`nodes`、可选 `events/batch_id/seed`；返回 `initial_plan`、`assignments`、`assignment_history`、`events`、`reschedule_snapshots`、`node_ledger`、`wait_statistics`、`hunger_reports`、`validation_issues`、`abnormal_jobs` 和 `capacity_violations`。
+- `POST /api/v1/run-input`：直接运行仓库 `input/` 目录。
+- `GET /api/v1/runs?batch_id=...`
+- `GET /api/v1/runs/{run_id}`
+- `GET /api/v1/batches/{batch_id}/jobs/{job_id}/account`
+- `GET /api/v1/batches/{batch_id}/nodes/{node_id}/ledger`
+
+同一请求重复提交时，响应中的调度快照逐字段一致；接口不返回墙钟时间，数据库的 `created_at` 仅作为台账审计元数据。
+
+### 验收与测试
+
+```bash
+python3 scripts/acceptance_check.py
+python3 -m molecular_scheduler.cli verify
+python3 -m unittest discover -s tests -v
+```
+
+Golden 基线位于 `tests/fixtures/golden_seed_20261208.json`，锁定默认种子下逐作业初始/最终节点与时刻、逐事件流转、节点区间负载、等待统计和饥饿证据。确认内核有意变更后，可运行 `python3 -m molecular_scheduler.cli verify --update-golden` 更新基线。
+
+默认种子的关键验收结论：大内存作业 `J-BIGMEM-CANDIDATE-001` 固定落在 `NODE-MEM-GAMMA@0`；事件指定的受害者 `J-PREEMPT-VICTIM-001` 在 `NODE-CPU-BETA` 于逻辑时刻 `120` 被 `J-CAND-JUMP-001` 抢占，插队作业接管 `[120, 720)`；`J-GPU-RTX-A-FAIL-001` 在 `240` 节点故障（窗口至 `840`）后重调度到 `NODE-GPU-RTX-B@1800` 并完成；重试成功、外部事件失败与耗尽终止分支均有完整记录；全部节点区间账目无容量违规。
