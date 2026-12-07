@@ -18,3 +18,30 @@
 
 验收：
 以合成测绘图内嵌缺陷区域与构件标签核对检测框、匹配对与成因排序，并用独立参考定位器逐对复算匹配得分作为交叉依据。
+
+---
+
+## 组件实现（acoustic_inspector）
+
+本仓库已实现上述离线分析组件，纯本机运行，仅依赖 NumPy / SciPy / 标准库 sqlite3。
+
+**模块与业务要求对应**
+
+- `acoustic_inspector/generator.py` — 固定种子合成声学测绘图（测点声压、三分之一倍频程频谱、构件布局、缺陷真值与构件标签），同参数逐字节可复现；支持 `coexist`（混响+共振并存）、`boundary`（缺陷压构件边界）、`mixed` 场景（要求 8）
+- `acoustic_inspector/registration.py` — 控制点鲁棒仿射配准（IRLS）、逐点残差记录与离群点定位、线性插值规则二维声学图（要求 1）
+- `acoustic_inspector/detection.py` — 背景分离 + 全局 MAD 局部对比度归一化、多尺度 DoG 响应，宽带混响抬高与窄带共振峰两类独立候选框（要求 2）
+- `acoustic_inspector/matching.py` — 几何邻接候选构件 + 材质频谱参考余弦相似度打分，边界归属不确定时保留多候选（要求 3）
+- `acoustic_inspector/cause_ranking.py` — 混响/共振双成因打分排序、决定频谱特征摘要、低置信区域复测建议（要求 4）
+- `acoustic_inspector/evaluation.py` — 真值核对：漏检/误检/错配统计、首个不一致区域位置证据、稀疏区无法核对标注（要求 5）
+- `acoustic_inspector/reference_locator.py` — 独立参考定位器（不调用主流程检测/打分函数），逐对复算得分差异与一致数量（要求 6）
+- `acoustic_inspector/storage.py` — SQLite 持久化检测框、匹配对、成因排序与复测建议，按房间+批次回读，平面图版本变更标注重核（要求 7）
+- `acoustic_inspector/pipeline.py` / `cli.py` — 主流程编排与命令行入口
+
+**运行**
+
+```bash
+pip install -r requirements.txt
+python -m acoustic_inspector.cli --scenario mixed --seed 42 --db out/acoustic.db
+python -m acoustic_inspector.cli --scenario mixed --inject-offset p_0043:0.9:-0.6
+python -m pytest tests/ -q
+```
