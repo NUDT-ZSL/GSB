@@ -17,3 +17,24 @@
 
 验收：
 按独立逐行过滤重算的列车阶段异常计数核对选择传播结果，用空值密集、全选全不选与指定分片失败样本检查重试范围与批次状态。
+
+---
+
+## 交付实现与运行入口
+
+本仓库已实现上述全部能力（源码包 `src/ckpt_cascade/`，可执行入口 `run.py`）：
+
+- 三版本表结构描述：`schemas/table_v1.json`、`schemas/table_v2.json`、`schemas/table_v3.json`
+  （字段命名、来源标记编码、空值位图表达差异）。
+- 确定性生成器：`python3 run.py generate`（固定种子 `20261208`，840 行 / 10 个列车阶段块，
+  内嵌每行异常预期与分片失败重试预期）。
+- 端到端流水线：`python3 run.py run`（选择率排序 → 三值逻辑逐级选择向量 → 32/64/128
+  批切分与行号物化 → 列车阶段计数证据 → 独立逐行比对 → 分区失败重试调度 → SQLite 持久化
+  → `reports/latest_report.json`）。
+- 验收自检：`python3 run.py verify`（15/15 通过；含故障注入定位首个不一致批号与过滤级）；
+  测试：`python3 -m pytest -q`（12 passed）。结果见 `ACCEPTANCE.md`，使用说明见 `USAGE.md`，
+  一键演示见 `bash scripts/run_demo.sh`。
+- 分析员回看：`python3 run.py query --kind counts|levels|batches|retries|attempts|diffs|rows`。
+
+运行环境：Python 3.10+（本机 3.14.4）、NumPy（本机 2.5.5）、SQLite 3.46（标准库）；
+`bash scripts/setup_env.sh` 可在 WSL Ubuntu 上准备环境。

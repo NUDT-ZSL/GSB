@@ -1,0 +1,44 @@
+{
+  "schema_version": "v3",
+  "schema_name": "GSB 卡口检测表结构 V3（长标记 / 空值字段名清单）",
+  "released": "2025-09",
+  "description": "字段再次更名以对接调度数据中台；来源标记改为完整英文词；空值位图不再使用位掩码，直接给出空值字段原始名清单。",
+  "fields": [
+    {"canonical": "train_id", "raw_name": "train_num", "dtype": "str", "nullable": false, "label": "列车号"},
+    {"canonical": "stage", "raw_name": "job_stage", "dtype": "str", "nullable": false, "label": "作业阶段"},
+    {"canonical": "checkpoint_id", "raw_name": "ckpt_id", "dtype": "str", "nullable": false, "label": "卡口编号"},
+    {"canonical": "item", "raw_name": "detect_type", "dtype": "str", "nullable": false, "label": "检测项"},
+    {"canonical": "value", "raw_name": "metric", "dtype": "float64", "nullable": true, "label": "测量值"},
+    {
+      "canonical": "source",
+      "raw_name": "origin_tag",
+      "dtype": "str",
+      "nullable": false,
+      "label": "来源标记",
+      "encoding_kind": "long_word",
+      "encoding": {"UNKNOWN": "UNKNOWN", "REALTIME": "RT", "BACKFILL": "BF", "MANUAL": "MN"},
+      "encoding_note": "完整词：REALTIME=实时，BACKFILL=断链补传，MANUAL=人工录入，UNKNOWN=未知"
+    },
+    {
+      "canonical": "null_bitmap",
+      "raw_name": "null_mask",
+      "dtype": "name_list",
+      "nullable": false,
+      "label": "空值位图",
+      "null_expr": {
+        "kind": "field_name_list",
+        "bit_order": "none",
+        "bits": {},
+        "list_item_names": true,
+        "note": "JSON 数组，元素为该版本下取值为空的字段原始名（如 [\"metric\"]），需经字段名映射回统一规范位"
+      }
+    }
+  ],
+  "extra_columns": [
+    {"canonical": "arrival_seq", "raw_name": "recv_sequence", "dtype": "int64", "label": "到达顺序号"},
+    {"canonical": "event_seq", "raw_name": "detect_seq", "dtype": "int64", "label": "检测事件顺序号"},
+    {"canonical": "link_state", "raw_name": "link_flag", "dtype": "str", "label": "设备链路状态",
+     "encoding": {"OK": "OK", "BROKEN": "BROKEN", "RECOVERED": "RECOVERED"},
+     "encoding_note": "RECOVERED 表示断链恢复后补传"}
+  ]
+}

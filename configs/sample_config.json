@@ -1,0 +1,73 @@
+{
+  "job_id": "GSB-PEAK-20261208",
+  "title": "流动作业高峰卡口异常级联筛选与分片重试账目",
+  "seed": 20261208,
+  "schema_dir": "schemas",
+  "db_path": "data/gsb_ledger.db",
+  "report_path": "reports/latest_report.json",
+  "generated_dir": "data/gsb-peak-20261208",
+  "batch_sizes": [32, 64, 128],
+  "item_ranges": {
+    "AXLE_TEMP": [20.0, 80.0],
+    "WHEEL_DIAM": [780.0, 860.0],
+    "PANTO_FORCE": [60.0, 120.0],
+    "BRAKE_PRESS": [0.45, 0.75]
+  },
+  "predicates": [
+    {
+      "id": "L_SIGNAL",
+      "label": "异常信号成立（超量程/空测量/来源冲突）",
+      "reference_rows": 1000,
+      "matched_rows": 360,
+      "note": "历史高峰台账参考行数 1000、匹配行数 360，估算选择率 0.360"
+    },
+    {
+      "id": "L_SOURCE",
+      "label": "来源标记可归一解析",
+      "reference_rows": 1000,
+      "matched_rows": 968,
+      "note": "三版本编码归一后可解析 968/1000，估算选择率 0.968"
+    },
+    {
+      "id": "L_IDENTITY",
+      "label": "列车/阶段/卡口/检测项身份完整",
+      "reference_rows": 1000,
+      "matched_rows": 992,
+      "note": "身份四要素完整 992/1000，估算选择率 0.992"
+    }
+  ],
+  "scheduling": {
+    "partition_counts": [4, 8],
+    "max_retries": 3,
+    "failure_events": [
+      {
+        "plan_partition_count": 8,
+        "stage": "cascade",
+        "partition": 2,
+        "fail_attempt": 1,
+        "reason": "执行槽位不足(slot exhausted)，cascade#p02 首轮失败，重试后成功"
+      },
+      {
+        "plan_partition_count": 8,
+        "stage": "cascade",
+        "partition": 5,
+        "fail_attempt": 1,
+        "reason": "补传密集段数据读取问题，cascade#p05 首轮失败"
+      },
+      {
+        "plan_partition_count": 8,
+        "stage": "cascade",
+        "partition": 5,
+        "fail_attempt": 2,
+        "reason": "执行槽位不足，cascade#p05 第 2 次尝试仍失败，第 3 次重试成功"
+      },
+      {
+        "plan_partition_count": 4,
+        "stage": "cascade",
+        "partition_range": [1, 2],
+        "fail_attempt": 1,
+        "reason": "分区数由 8 变为 4 重新切分后，p01..p02 首轮因中途数据问题失败"
+      }
+    ]
+  }
+}

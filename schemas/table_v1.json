@@ -1,0 +1,43 @@
+{
+  "schema_version": "v1",
+  "schema_name": "GSB 卡口检测表结构 V1（早期整型编码）",
+  "released": "2024-03",
+  "description": "高峰卡口系统最早的列式块版本：字段使用蛇形旧名，来源标记为整型码，空值位图为低比特在前的整数位掩码。",
+  "fields": [
+    {"canonical": "train_id", "raw_name": "train_no", "dtype": "str", "nullable": false, "label": "列车号"},
+    {"canonical": "stage", "raw_name": "work_phase", "dtype": "str", "nullable": false, "label": "作业阶段"},
+    {"canonical": "checkpoint_id", "raw_name": "gate_no", "dtype": "str", "nullable": false, "label": "卡口编号"},
+    {"canonical": "item", "raw_name": "detect_item", "dtype": "str", "nullable": false, "label": "检测项"},
+    {"canonical": "value", "raw_name": "measure_val", "dtype": "float64", "nullable": true, "label": "测量值"},
+    {
+      "canonical": "source",
+      "raw_name": "src_flag",
+      "dtype": "int",
+      "nullable": false,
+      "label": "来源标记",
+      "encoding_kind": "integer_code",
+      "encoding": {"0": "UNKNOWN", "1": "RT", "2": "BF", "3": "MN"},
+      "encoding_note": "0=未知/异常来源，1=实时上传，2=断链补传，3=人工录入"
+    },
+    {
+      "canonical": "null_bitmap",
+      "raw_name": "null_map",
+      "dtype": "uint8",
+      "nullable": false,
+      "label": "空值位图",
+      "null_expr": {
+        "kind": "bitmask_int",
+        "bit_order": "lsb_first",
+        "bits": {"train_id": 0, "stage": 1, "checkpoint_id": 2, "item": 3, "value": 4, "source": 5},
+        "note": "整数位图，第 k 位（1<<k）为 1 表示统一模型第 k 个字段为空；与统一规范位序一致"
+      }
+    }
+  ],
+  "extra_columns": [
+    {"canonical": "arrival_seq", "raw_name": "recv_order", "dtype": "int64", "label": "到达顺序号"},
+    {"canonical": "event_seq", "raw_name": "event_ts_seq", "dtype": "int64", "label": "检测事件顺序号"},
+    {"canonical": "link_state", "raw_name": "link_stat", "dtype": "str", "label": "设备链路状态",
+     "encoding": {"OK": "OK", "BROKEN": "BROKEN", "RECOVERED": "RECOVERED"},
+     "encoding_note": "RECOVERED 表示断链恢复后补传"}
+  ]
+}

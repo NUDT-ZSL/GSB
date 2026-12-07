@@ -1,0 +1,43 @@
+{
+  "schema_version": "v2",
+  "schema_name": "GSB 卡口检测表结构 V2（短字符编码 / 反转十六进制位图）",
+  "released": "2025-01",
+  "description": "字段改用统一业务名，来源标记改为单字符码；空值位图改为十六进制字节串且位序反转（高位对应靠前字段）。",
+  "fields": [
+    {"canonical": "train_id", "raw_name": "train_id", "dtype": "str", "nullable": false, "label": "列车号"},
+    {"canonical": "stage", "raw_name": "stage_code", "dtype": "str", "nullable": false, "label": "作业阶段"},
+    {"canonical": "checkpoint_id", "raw_name": "checkpoint_code", "dtype": "str", "nullable": false, "label": "卡口编号"},
+    {"canonical": "item", "raw_name": "item_code", "dtype": "str", "nullable": false, "label": "检测项"},
+    {"canonical": "value", "raw_name": "meas_value", "dtype": "float64", "nullable": true, "label": "测量值"},
+    {
+      "canonical": "source",
+      "raw_name": "source_code",
+      "dtype": "str",
+      "nullable": false,
+      "label": "来源标记",
+      "encoding_kind": "short_char",
+      "encoding": {"X": "UNKNOWN", "R": "RT", "B": "BF", "M": "MN"},
+      "encoding_note": "X=未知，R=实时，B=补传（backfill），M=人工"
+    },
+    {
+      "canonical": "null_bitmap",
+      "raw_name": "null_bits",
+      "dtype": "hex_string",
+      "nullable": false,
+      "label": "空值位图",
+      "null_expr": {
+        "kind": "hex_bitmask_reversed",
+        "bit_order": "msb_reversed",
+        "bits": {"train_id": 5, "stage": 4, "checkpoint_id": 3, "item": 2, "value": 1, "source": 0},
+        "note": "两位十六进制字节串；统一规范第 k 字段映射到字节内 (5-k) 位，解码时需反转回统一位序"
+      }
+    }
+  ],
+  "extra_columns": [
+    {"canonical": "arrival_seq", "raw_name": "arrive_seq", "dtype": "int64", "label": "到达顺序号"},
+    {"canonical": "event_seq", "raw_name": "event_seq", "dtype": "int64", "label": "检测事件顺序号"},
+    {"canonical": "link_state", "raw_name": "link_state", "dtype": "str", "label": "设备链路状态",
+     "encoding": {"OK": "OK", "BROKEN": "BROKEN", "RECOVERED": "RECOVERED"},
+     "encoding_note": "RECOVERED 表示断链恢复后补传"}
+  ]
+}
