@@ -1,0 +1,887 @@
+{
+  "diagnostic_samples": [
+    {
+      "block_count": 2,
+      "boundary_note": "Diagnostic only: a large finite weight forces the final float16 cast above 65504 so the frame/keypoint/dimension saturation ledger can be inspected. This is not one of the three merge-distribution samples.",
+      "checks": [
+        {
+          "events": [
+            {
+              "clamped_to": 65504.0,
+              "dimension": 0,
+              "exact_numeric": 71640.625,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": -65504.0,
+              "dimension": 4,
+              "exact_numeric": -73623.046875,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": 65504.0,
+              "dimension": 8,
+              "exact_numeric": 74033.203125,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": -65504.0,
+              "dimension": 10,
+              "exact_numeric": -84765.625,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            }
+          ],
+          "name": "saturation_recorded_with_frame_and_keypoint",
+          "passed": true
+        },
+        {
+          "clipped_values": [
+            65504.0,
+            -65504.0,
+            65504.0,
+            -65504.0
+          ],
+          "name": "output_is_clamped_to_float16_limit",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 1,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "0": 2
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 2,
+            "vector": [
+              65504.0,
+              -22640.0,
+              50912.0,
+              -50336.0,
+              -65504.0,
+              -38432.0,
+              9112.0,
+              36832.0,
+              65504.0,
+              -20864.0,
+              -65504.0,
+              27120.0
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 1,
+      "manifest": "artifacts/archery_demo/verification/samples/saturation_probe/input_manifest.json",
+      "name": "saturation_probe",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:0": 2
+      }
+    }
+  ],
+  "merge_samples": [
+    {
+      "block_count": 4,
+      "boundary_note": "Extreme case: every block has one keypoint only. It validates block-local folding and cross-block count preservation, but gives the binary tree no opportunity to interleave distinct keys.",
+      "checks": [
+        {
+          "actual": 5,
+          "expected": 5,
+          "name": "frame_0_final_count",
+          "passed": true
+        },
+        {
+          "actual": 7,
+          "expected": 7,
+          "name": "frame_1_final_count",
+          "passed": true
+        },
+        {
+          "actual": 3,
+          "expected": 3,
+          "name": "frame_2_final_count",
+          "passed": true
+        },
+        {
+          "name": "all_repeats_folded_only_within_their_blocks",
+          "passed": true
+        },
+        {
+          "expected_at_least": 2,
+          "leaf_blocks": 2,
+          "name": "same_key_uses_cross_block_binary_tree",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 4,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "4": 5
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 5,
+            "vector": [
+              -2.990234375,
+              0.322021484375,
+              -0.39501953125,
+              2.291015625,
+              1.2275390625,
+              -2.5859375,
+              -2.67578125,
+              0.97705078125,
+              1.5390625,
+              -1.501953125,
+              0.09820556640625,
+              0.194580078125
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "4": 7
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 7,
+            "vector": [
+              -5.27734375,
+              0.56787109375,
+              -0.697265625,
+              4.04296875,
+              2.166015625,
+              -4.5625,
+              -4.71875,
+              1.7236328125,
+              2.71484375,
+              -2.65234375,
+              0.1732177734375,
+              0.34326171875
+            ]
+          },
+          {
+            "frame_id": 2,
+            "index_counts": {
+              "4": 3
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 3,
+            "vector": [
+              -2.111328125,
+              0.227294921875,
+              -0.27880859375,
+              1.6171875,
+              0.8662109375,
+              -1.8251953125,
+              -1.888671875,
+              0.689453125,
+              1.0859375,
+              -1.060546875,
+              0.0693359375,
+              0.1373291015625
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 3,
+      "manifest": "artifacts/archery_demo/verification/samples/all_same_keypoint/input_manifest.json",
+      "name": "all_same_keypoint",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:4": 2,
+        "1:4": 2,
+        "2:4": 1
+      }
+    },
+    {
+      "block_count": 4,
+      "boundary_note": "No duplicate keypoint exists, so Scatter-Add degenerates to identity and the cross-block merge should remain single-leaf.",
+      "checks": [
+        {
+          "name": "every_scatter_add_count_is_one",
+          "passed": true
+        },
+        {
+          "name": "every_final_keypoint_count_is_one",
+          "passed": true
+        },
+        {
+          "name": "no_binary_tree_merge_needed",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 4,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "0": 1,
+              "1": 1,
+              "2": 1,
+              "3": 1,
+              "4": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.46435546875,
+              -1.2705078125,
+              0.6708984375,
+              -0.058013916015625,
+              1.3251953125,
+              -0.42041015625,
+              1.6748046875,
+              0.48974609375,
+              2.0546875,
+              0.63916015625,
+              -0.31494140625,
+              0.46142578125
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "5": 1,
+              "6": 1,
+              "7": 1,
+              "8": 1,
+              "9": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.9140625,
+              -0.8359375,
+              1.4560546875,
+              1.1865234375,
+              0.3525390625,
+              -0.183837890625,
+              0.162109375,
+              1.7578125,
+              -1.8818359375,
+              -2.365234375,
+              -1.0615234375,
+              -0.08880615234375
+            ]
+          },
+          {
+            "frame_id": 2,
+            "index_counts": {
+              "10": 1,
+              "11": 1,
+              "12": 1,
+              "13": 1,
+              "14": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.26806640625,
+              0.34912109375,
+              0.363037109375,
+              -0.6845703125,
+              -1.1943359375,
+              -1.3505859375,
+              0.04766845703125,
+              -0.4609375,
+              -0.06591796875,
+              -1.08984375,
+              -0.47314453125,
+              -1.134765625
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 3,
+      "manifest": "artifacts/archery_demo/verification/samples/all_unique_keypoints/input_manifest.json",
+      "name": "all_unique_keypoints",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:0": 1,
+        "0:1": 1,
+        "0:2": 1,
+        "0:3": 1,
+        "0:4": 1,
+        "1:5": 1,
+        "1:6": 1,
+        "1:7": 1,
+        "1:8": 1,
+        "1:9": 1,
+        "2:10": 1,
+        "2:11": 1,
+        "2:12": 1,
+        "2:13": 1,
+        "2:14": 1
+      }
+    },
+    {
+      "block_count": 6,
+      "boundary_note": "The same keypoint is deliberately cut across multiple blocks. This validates deferred cross-block merging and the fixed binary reduction tree under the most unbalanced repetition layout.",
+      "checks": [
+        {
+          "actual": 10,
+          "expected": 10,
+          "name": "frame_0_total_count_preserved",
+          "passed": true
+        },
+        {
+          "block_local_counts": [
+            3,
+            3,
+            3,
+            1
+          ],
+          "name": "same_key_not_merged_early_across_blocks",
+          "passed": true
+        },
+        {
+          "leaf_blocks": 4,
+          "name": "cross_block_tree_combines_all_leaves",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 3,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "9": 10
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 10,
+            "vector": [
+              3.05859375,
+              -5.875,
+              3.1328125,
+              2.365234375,
+              -2.66796875,
+              -3.166015625,
+              1.2978515625,
+              1.9609375,
+              -3.06640625,
+              -2.041015625,
+              2.607421875,
+              1.0546875
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "6": 1,
+              "7": 1,
+              "8": 1,
+              "9": 4
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 4,
+            "valid_index_count": 7,
+            "vector": [
+              0.424560546875,
+              -1.1064453125,
+              2.671875,
+              1.8037109375,
+              0.138671875,
+              -0.37646484375,
+              0.2144775390625,
+              1.8515625,
+              -2.1875,
+              -2.734375,
+              -0.2359619140625,
+              0.82373046875
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 2,
+      "manifest": "artifacts/archery_demo/verification/samples/same_key_across_blocks/input_manifest.json",
+      "name": "same_key_across_blocks",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:9": 4,
+        "1:6": 1,
+        "1:7": 1,
+        "1:8": 1,
+        "1:9": 3
+      }
+    }
+  ],
+  "samples": [
+    {
+      "block_count": 4,
+      "boundary_note": "Extreme case: every block has one keypoint only. It validates block-local folding and cross-block count preservation, but gives the binary tree no opportunity to interleave distinct keys.",
+      "checks": [
+        {
+          "actual": 5,
+          "expected": 5,
+          "name": "frame_0_final_count",
+          "passed": true
+        },
+        {
+          "actual": 7,
+          "expected": 7,
+          "name": "frame_1_final_count",
+          "passed": true
+        },
+        {
+          "actual": 3,
+          "expected": 3,
+          "name": "frame_2_final_count",
+          "passed": true
+        },
+        {
+          "name": "all_repeats_folded_only_within_their_blocks",
+          "passed": true
+        },
+        {
+          "expected_at_least": 2,
+          "leaf_blocks": 2,
+          "name": "same_key_uses_cross_block_binary_tree",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 4,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "4": 5
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 5,
+            "vector": [
+              -2.990234375,
+              0.322021484375,
+              -0.39501953125,
+              2.291015625,
+              1.2275390625,
+              -2.5859375,
+              -2.67578125,
+              0.97705078125,
+              1.5390625,
+              -1.501953125,
+              0.09820556640625,
+              0.194580078125
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "4": 7
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 7,
+            "vector": [
+              -5.27734375,
+              0.56787109375,
+              -0.697265625,
+              4.04296875,
+              2.166015625,
+              -4.5625,
+              -4.71875,
+              1.7236328125,
+              2.71484375,
+              -2.65234375,
+              0.1732177734375,
+              0.34326171875
+            ]
+          },
+          {
+            "frame_id": 2,
+            "index_counts": {
+              "4": 3
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 3,
+            "vector": [
+              -2.111328125,
+              0.227294921875,
+              -0.27880859375,
+              1.6171875,
+              0.8662109375,
+              -1.8251953125,
+              -1.888671875,
+              0.689453125,
+              1.0859375,
+              -1.060546875,
+              0.0693359375,
+              0.1373291015625
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 3,
+      "manifest": "artifacts/archery_demo/verification/samples/all_same_keypoint/input_manifest.json",
+      "name": "all_same_keypoint",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:4": 2,
+        "1:4": 2,
+        "2:4": 1
+      }
+    },
+    {
+      "block_count": 4,
+      "boundary_note": "No duplicate keypoint exists, so Scatter-Add degenerates to identity and the cross-block merge should remain single-leaf.",
+      "checks": [
+        {
+          "name": "every_scatter_add_count_is_one",
+          "passed": true
+        },
+        {
+          "name": "every_final_keypoint_count_is_one",
+          "passed": true
+        },
+        {
+          "name": "no_binary_tree_merge_needed",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 4,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "0": 1,
+              "1": 1,
+              "2": 1,
+              "3": 1,
+              "4": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.46435546875,
+              -1.2705078125,
+              0.6708984375,
+              -0.058013916015625,
+              1.3251953125,
+              -0.42041015625,
+              1.6748046875,
+              0.48974609375,
+              2.0546875,
+              0.63916015625,
+              -0.31494140625,
+              0.46142578125
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "5": 1,
+              "6": 1,
+              "7": 1,
+              "8": 1,
+              "9": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.9140625,
+              -0.8359375,
+              1.4560546875,
+              1.1865234375,
+              0.3525390625,
+              -0.183837890625,
+              0.162109375,
+              1.7578125,
+              -1.8818359375,
+              -2.365234375,
+              -1.0615234375,
+              -0.08880615234375
+            ]
+          },
+          {
+            "frame_id": 2,
+            "index_counts": {
+              "10": 1,
+              "11": 1,
+              "12": 1,
+              "13": 1,
+              "14": 1
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 5,
+            "valid_index_count": 5,
+            "vector": [
+              -0.26806640625,
+              0.34912109375,
+              0.363037109375,
+              -0.6845703125,
+              -1.1943359375,
+              -1.3505859375,
+              0.04766845703125,
+              -0.4609375,
+              -0.06591796875,
+              -1.08984375,
+              -0.47314453125,
+              -1.134765625
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 3,
+      "manifest": "artifacts/archery_demo/verification/samples/all_unique_keypoints/input_manifest.json",
+      "name": "all_unique_keypoints",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:0": 1,
+        "0:1": 1,
+        "0:2": 1,
+        "0:3": 1,
+        "0:4": 1,
+        "1:5": 1,
+        "1:6": 1,
+        "1:7": 1,
+        "1:8": 1,
+        "1:9": 1,
+        "2:10": 1,
+        "2:11": 1,
+        "2:12": 1,
+        "2:13": 1,
+        "2:14": 1
+      }
+    },
+    {
+      "block_count": 6,
+      "boundary_note": "The same keypoint is deliberately cut across multiple blocks. This validates deferred cross-block merging and the fixed binary reduction tree under the most unbalanced repetition layout.",
+      "checks": [
+        {
+          "actual": 10,
+          "expected": 10,
+          "name": "frame_0_total_count_preserved",
+          "passed": true
+        },
+        {
+          "block_local_counts": [
+            3,
+            3,
+            3,
+            1
+          ],
+          "name": "same_key_not_merged_early_across_blocks",
+          "passed": true
+        },
+        {
+          "leaf_blocks": 4,
+          "name": "cross_block_tree_combines_all_leaves",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 3,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "9": 10
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 10,
+            "vector": [
+              3.05859375,
+              -5.875,
+              3.1328125,
+              2.365234375,
+              -2.66796875,
+              -3.166015625,
+              1.2978515625,
+              1.9609375,
+              -3.06640625,
+              -2.041015625,
+              2.607421875,
+              1.0546875
+            ]
+          },
+          {
+            "frame_id": 1,
+            "index_counts": {
+              "6": 1,
+              "7": 1,
+              "8": 1,
+              "9": 4
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 4,
+            "valid_index_count": 7,
+            "vector": [
+              0.424560546875,
+              -1.1064453125,
+              2.671875,
+              1.8037109375,
+              0.138671875,
+              -0.37646484375,
+              0.2144775390625,
+              1.8515625,
+              -2.1875,
+              -2.734375,
+              -0.2359619140625,
+              0.82373046875
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 2,
+      "manifest": "artifacts/archery_demo/verification/samples/same_key_across_blocks/input_manifest.json",
+      "name": "same_key_across_blocks",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:9": 4,
+        "1:6": 1,
+        "1:7": 1,
+        "1:8": 1,
+        "1:9": 3
+      }
+    },
+    {
+      "block_count": 2,
+      "boundary_note": "Diagnostic only: a large finite weight forces the final float16 cast above 65504 so the frame/keypoint/dimension saturation ledger can be inspected. This is not one of the three merge-distribution samples.",
+      "checks": [
+        {
+          "events": [
+            {
+              "clamped_to": 65504.0,
+              "dimension": 0,
+              "exact_numeric": 71640.625,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": -65504.0,
+              "dimension": 4,
+              "exact_numeric": -73623.046875,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": 65504.0,
+              "dimension": 8,
+              "exact_numeric": 74033.203125,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            },
+            {
+              "clamped_to": -65504.0,
+              "dimension": 10,
+              "exact_numeric": -84765.625,
+              "frame_id": 0,
+              "index": 0,
+              "stage": "final_key_sum"
+            }
+          ],
+          "name": "saturation_recorded_with_frame_and_keypoint",
+          "passed": true
+        },
+        {
+          "clipped_values": [
+            65504.0,
+            -65504.0,
+            65504.0,
+            -65504.0
+          ],
+          "name": "output_is_clamped_to_float16_limit",
+          "passed": true
+        }
+      ],
+      "chunk_capacity": 1,
+      "frame_aggregates": {
+        "frame_order": "frame_id ascending; empty frames listed in rejections",
+        "frames": [
+          {
+            "frame_id": 0,
+            "index_counts": {
+              "0": 2
+            },
+            "output_dtype": "float16",
+            "unique_keypoint_count": 1,
+            "valid_index_count": 2,
+            "vector": [
+              65504.0,
+              -22640.0,
+              50912.0,
+              -50336.0,
+              -65504.0,
+              -38432.0,
+              9112.0,
+              36832.0,
+              65504.0,
+              -20864.0,
+              -65504.0,
+              27120.0
+            ]
+          }
+        ],
+        "output_dtype": "float16",
+        "rounding": "round_to_nearest_even",
+        "schema_version": 1
+      },
+      "frame_count": 1,
+      "manifest": "artifacts/archery_demo/verification/samples/saturation_probe/input_manifest.json",
+      "name": "saturation_probe",
+      "status": "PASS",
+      "tree_leaves": {
+        "0:0": 2
+      }
+    }
+  ],
+  "status": "PASS"
+}
