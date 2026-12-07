@@ -17,3 +17,44 @@
 
 验收：
 以引用闭包与终止分片目录逐分片核对可回收判定与保护来源，三类交叠样本及容量缺口分支均可复现。
+
+---
+
+## 交付实现与运行入口（本仓库）
+
+本仓库已按上述 8 项业务要求实现完整可运行的本地裁决系统，**仅使用 Python 3
+标准库**（Python ≥ 3.10，本机 3.14.4 验证），无需第三方包或外部服务。
+
+- 源码包：`heat_reclaim/`（`catalog` 分片目录归一、`closure` 引用闭包与策略
+  保护、`expiry` 过期与受阻标注、`reclaim` 容量核算与裁决、`integrity` 完整性、
+  `reconcile` 推送对账、`ledger` 版本化台账、`incremental` 策略增量、
+  `generator` 确定性样本生成器、`reference` 独立基准、`verify` 验收、`cli`）。
+- 命令行入口：`run.py`，支持
+  `generate` / `run --input DIR --output DIR` / `verify` /
+  `policy-demo` / `resubmit-demo` / `ledger` / `demo`；也可 `python3 -m heat_reclaim`。
+- 题目样本已由确定性生成器（种子 `20261208`）落盘到 `data/`：
+  `data/sample/`（8 会话 28 分片主样本，含重复上报覆盖、组合对象传递引用、
+  多来源保护、禁用策略、推送对账记录）、
+  `data/scenarios/s1_object_overlap|s2_policy_session|s3_cap_gap/`
+  （三类必现样本，各带 `scenario_checks.json` 手写断言与 `expectations.json`
+  内嵌基准）、`data/policy_evolution/v1|v2/`（策略变更）、
+  `data/resubmit/round1|round2/`（同会话再次提交）。
+- 一键演示：`bash scripts/run_demo.sh`（生成 → 主样本裁决 → 验收自检 →
+  策略增量等价 → 版本台账 → 11 个 unittest）；或 `python3 run.py demo`。
+- 验收自检：`python3 run.py verify`（退出码 0 表示通过）。当前结果：
+  主样本 28 分片与独立基准逐分片 0 差异；三类样本断言 32/32；
+  策略增量重算 17 / 复用 11，增量↔整体重算↔基准三方逐分片一致；
+  重提交台账 `RS-SESSION-1#p000` 保留 `reclaim(v1)→retain(v2)` 两版本；
+  故障注入可定位首个不一致分片 `SC1-OLD#p002.decision` 与双保护冲突
+  `SC2-COVERED#p001`（对象 `OBJ-S2-DUAL` + 策略 `POL-S2-COVER@v7`）。
+  详见 `ACCEPTANCE.md` 与 `output/verify_report.json`。
+- 运维回看：`python3 run.py ledger --ledger output/sample/ledger --shard 'HS-20261012-ST01-A#p002'`。
+- 详细输入 schema、输出文件与语义见 `USAGE.md`；测试见 `tests/test_heat_reclaim.py`
+  （`python3 -m unittest discover -s tests -v`，11 passed）。
+
+关键结论速览（主样本，as_of=2026-12-08T00:00Z，容量 4,000,000 B，窗口 720h）：
+当前占用 4,890,192 B；6 个过期会话中 4 个因含保护分片受阻；安全可回收 7 片
+共 1,048,288 B（旧→新排序见 `output/sample/reclaim_plan.json`）；全量回收后
+3,841,904 B ≤ 上限；完整性 PASS、清单与保护闭包交集为空。策略 v2 变更后
+可回收降为 5 片 / 460,000 B，回收后缺口 430,192 B，缺口构成与增量一致性见
+`output/policy_evolution/`。
