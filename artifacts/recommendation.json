@@ -1,0 +1,162 @@
+{
+  "acceptance_checks": [
+    {
+      "detail": "装配队列样本与各步骤消费样本逐项一致且无重复。",
+      "name": "queue_binding_one_to_one",
+      "ok": true
+    },
+    {
+      "detail": "所有深度下预取完成时刻均不早于批次就绪时刻。",
+      "name": "readiness_guard",
+      "ok": true
+    },
+    {
+      "detail": "所有深度的运行峰值均未超过样本缓冲或每卡显存上限。",
+      "name": "capacity_limits",
+      "ok": true
+    },
+    {
+      "detail": "推荐深度 3 的缓冲峰值 12 <= 12，显存峰值 6 <= 6。",
+      "name": "recommended_peak_within_limits",
+      "ok": true
+    },
+    {
+      "detail": "审计序满足空闲降序、同空闲缓冲峰值升序。",
+      "name": "audit_order",
+      "ok": true
+    },
+    {
+      "detail": "重叠编排样本消费序列与串行参照完全一致。",
+      "name": "serial_order_consistency",
+      "ok": true
+    },
+    {
+      "detail": "步骤 3 的极短通信窗为 1。",
+      "name": "short_comm_boundary",
+      "ok": true
+    },
+    {
+      "detail": "推荐深度下同时触及样本缓冲与每卡显存上限。",
+      "name": "buffer_exactly_full_boundary",
+      "ok": true
+    },
+    {
+      "detail": "末批次 B011 仅有 3 个样本。",
+      "name": "undersized_last_batch_boundary",
+      "ok": true
+    }
+  ],
+  "audit_order_basis": "按需求给出的审查顺序：可行动通信空闲时长降序，同空闲按缓冲峰值升序；该顺序用于观察最差候选。",
+  "audit_ranking": [
+    {
+      "arrival_idle_duration": 5,
+      "audit_order": 1,
+      "audit_reason": "审计序第 1 位：按可行动通信空闲时长降序；空闲=41，缓冲峰值=4 （同空闲时缓冲升序）。",
+      "buffer_peak_samples": 4,
+      "capacity_envelope": {
+        "declared_buffer_need_samples": 4,
+        "declared_depth": 1,
+        "declared_gpu_need_per_card_samples": 2,
+        "window_batch_count": 1
+      },
+      "capacity_idle_duration": 36,
+      "comm_idle_duration": 41,
+      "comm_uncovered_duration": 65,
+      "declared_capacity_feasible": true,
+      "depth": 1,
+      "drain_idle_duration": 24,
+      "gpu_peak_per_card_samples": 2
+    },
+    {
+      "arrival_idle_duration": 17,
+      "audit_order": 2,
+      "audit_reason": "审计序第 2 位：按可行动通信空闲时长降序；空闲=33，缓冲峰值=8 （同空闲时缓冲升序）。",
+      "buffer_peak_samples": 8,
+      "capacity_envelope": {
+        "declared_buffer_need_samples": 8,
+        "declared_depth": 2,
+        "declared_gpu_need_per_card_samples": 4,
+        "window_batch_count": 2
+      },
+      "capacity_idle_duration": 16,
+      "comm_idle_duration": 33,
+      "comm_uncovered_duration": 70,
+      "declared_capacity_feasible": true,
+      "depth": 2,
+      "drain_idle_duration": 37,
+      "gpu_peak_per_card_samples": 4
+    },
+    {
+      "arrival_idle_duration": 22,
+      "audit_order": 3,
+      "audit_reason": "审计序第 3 位：按可行动通信空闲时长降序；空闲=22，缓冲峰值=12 （同空闲时缓冲升序）。 该深度为可行候选中的推荐值。",
+      "buffer_peak_samples": 12,
+      "capacity_envelope": {
+        "declared_buffer_need_samples": 12,
+        "declared_depth": 3,
+        "declared_gpu_need_per_card_samples": 6,
+        "window_batch_count": 3
+      },
+      "capacity_idle_duration": 0,
+      "comm_idle_duration": 22,
+      "comm_uncovered_duration": 75,
+      "declared_capacity_feasible": true,
+      "depth": 3,
+      "drain_idle_duration": 53,
+      "gpu_peak_per_card_samples": 6
+    },
+    {
+      "arrival_idle_duration": 22,
+      "audit_order": 4,
+      "audit_reason": "审计序第 4 位：按可行动通信空闲时长降序；空闲=22，缓冲峰值=12 （同空闲时缓冲升序）。 声明深度容量包络超限：buffer: 16 > 12; gpu: 8 > 6，不进入推荐候选。",
+      "buffer_peak_samples": 12,
+      "capacity_envelope": {
+        "declared_buffer_need_samples": 16,
+        "declared_depth": 4,
+        "declared_gpu_need_per_card_samples": 8,
+        "window_batch_count": 4
+      },
+      "capacity_idle_duration": 0,
+      "comm_idle_duration": 22,
+      "comm_uncovered_duration": 75,
+      "declared_capacity_feasible": false,
+      "depth": 4,
+      "drain_idle_duration": 53,
+      "gpu_peak_per_card_samples": 6
+    }
+  ],
+  "preference_ranking": [
+    {
+      "buffer_peak_samples": 12,
+      "capacity_idle_duration": 0,
+      "comm_idle_duration": 22,
+      "depth": 3,
+      "gpu_peak_per_card_samples": 6,
+      "preference_order": 1,
+      "preference_reason": "推荐序第 1 位：通信空闲升序，空闲=22，总空闲=22，缓冲峰值=12。",
+      "total_idle_duration": 22
+    },
+    {
+      "buffer_peak_samples": 8,
+      "capacity_idle_duration": 16,
+      "comm_idle_duration": 33,
+      "depth": 2,
+      "gpu_peak_per_card_samples": 4,
+      "preference_order": 2,
+      "preference_reason": "推荐序第 2 位：通信空闲升序，空闲=33，总空闲=33，缓冲峰值=8。",
+      "total_idle_duration": 33
+    },
+    {
+      "buffer_peak_samples": 4,
+      "capacity_idle_duration": 36,
+      "comm_idle_duration": 41,
+      "depth": 1,
+      "gpu_peak_per_card_samples": 2,
+      "preference_order": 3,
+      "preference_reason": "推荐序第 3 位：通信空闲升序，空闲=41，总空闲=58，缓冲峰值=4。",
+      "total_idle_duration": 58
+    }
+  ],
+  "recommendation_basis": "先在声明深度容量包络不超过缓冲上限与每卡显存上限的候选中筛选，再按可行动通信空闲时长升序、总空闲升序、缓冲峰值升序、显存峰值升序、深度数值升序取首选。",
+  "recommended_depth": 3
+}
