@@ -1,0 +1,154 @@
+{
+  "case_id": "ARCH-2020-001",
+  "boundary_indices": [0, 3, 5, 7],
+  "boundaries": [
+    {
+      "after_paragraph_index": 0,
+      "reason": "卷宗导言结束，正文转入机构沿革"
+    },
+    {
+      "after_paragraph_index": 3,
+      "reason": "机构编制主题转为干部选任与处分主题"
+    },
+    {
+      "after_paragraph_index": 5,
+      "reason": "人事处分叙述结束，转入档案开放审核"
+    },
+    {
+      "after_paragraph_index": 7,
+      "reason": "开放审核办法的承接结束后转入馆区设施建设"
+    }
+  ],
+  "sensitive_entries": [
+    {
+      "sentence_id": "p4-s1",
+      "category": "人事处分",
+      "evidence": "某同志因工作失误受到通报"
+    }
+  ],
+  "paragraph_annotations": [
+    {
+      "paragraph_id": "p0",
+      "paragraph_index": 0,
+      "topic_labels": ["档案开放", "机构沿革", "人事处分"],
+      "annotation": "卷宗导言，混合目录主题",
+      "boundary_after": true
+    },
+    {
+      "paragraph_id": "p1",
+      "paragraph_index": 1,
+      "topic_labels": ["机构沿革"],
+      "annotation": "旧制沿革与科室职责",
+      "boundary_after": false
+    },
+    {
+      "paragraph_id": "p2",
+      "paragraph_index": 2,
+      "topic_labels": ["机构沿革"],
+      "annotation": "机构改革与科室撤并，代称“该馆”承接 p1",
+      "boundary_after": false
+    },
+    {
+      "paragraph_id": "p3",
+      "paragraph_index": 3,
+      "topic_labels": ["机构沿革"],
+      "annotation": "编制批复与领导分工",
+      "boundary_after": true
+    },
+    {
+      "paragraph_id": "p4",
+      "paragraph_index": 4,
+      "topic_labels": ["人事处分", "机构沿革"],
+      "annotation": "单段多主题：前段选任处分，后段岗位职责梳理",
+      "contains_sensitive": true,
+      "boundary_after": false
+    },
+    {
+      "paragraph_id": "p5",
+      "paragraph_index": 5,
+      "topic_labels": ["人事处分"],
+      "annotation": "否定语境：未发现违规、不构成处分",
+      "contains_sensitive": false,
+      "boundary_after": true
+    },
+    {
+      "paragraph_id": "p6",
+      "paragraph_index": 6,
+      "topic_labels": ["档案开放"],
+      "annotation": "到期档案开放审核、目录与划控",
+      "boundary_after": false
+    },
+    {
+      "paragraph_id": "p7",
+      "paragraph_index": 7,
+      "topic_labels": ["档案开放"],
+      "annotation": "“上述办法”“该决定”跨段承接 p6，不得切分",
+      "boundary_after": true
+    },
+    {
+      "paragraph_id": "p8",
+      "paragraph_index": 8,
+      "topic_labels": ["设施建设"],
+      "annotation": "馆区改造、设备与阅览区",
+      "boundary_after": false
+    },
+    {
+      "paragraph_id": "p9",
+      "paragraph_index": 9,
+      "topic_labels": ["设施建设", "人事处分"],
+      "annotation": "多义词与引述干扰；“处分”处于误写说明，违规处于否定语境",
+      "contains_sensitive": false,
+      "boundary_after": false
+    }
+  ],
+  "negative_mentions": [
+    {
+      "sentence_id": "p5-s2",
+      "terms": ["违规", "通报", "处分"],
+      "expected_status": "negated",
+      "reason": "未发现违规情形；原通报不构成处分"
+    },
+    {
+      "sentence_id": "p9-s2",
+      "terms": ["违规"],
+      "expected_status": "negated",
+      "reason": "未发现违规情形"
+    }
+  ],
+  "ambiguous_mentions": [
+    {
+      "sentence_id": "p4-s2",
+      "terms": ["处分"],
+      "expected_status": "needs_review",
+      "reason": "处分决定承前省略了当事人和处分事由"
+    },
+    {
+      "sentence_id": "p7-s2",
+      "terms": ["个人信息"],
+      "expected_status": "needs_review",
+      "reason": "敏感词处于制度要求语境，缺少具体个人信息对象"
+    },
+    {
+      "sentence_id": "p9-s1",
+      "terms": ["警告"],
+      "expected_status": "needs_review",
+      "reason": "警告由设备发出，不是对人的纪律处分"
+    }
+  ],
+  "cross_paragraph_chains": [
+    {
+      "from_paragraph_id": "p6",
+      "to_paragraph_id": "p7",
+      "connectors": ["上述办法", "该决定"],
+      "expected_boundary": false,
+      "reason": "后段承接前段办法与决定的谓词论元，不得切分"
+    }
+  ],
+  "notes": {
+    "topic_gradient": "p0 至 p3 的主题迁移缓慢，用于检验边界阈值和局部窗口差异。",
+    "mixed_paragraph": "p4 前半为干部选任处分，后半转回机构编制，属于一段多主题。",
+    "cross_paragraph_chain": "p7 以“上述办法”“该决定”承接 p6，即使词汇重合度下降也不得切分。",
+    "negation": "p5 的“未发现违规情形”“不构成处分”属于否定语境。",
+    "polysemy": "p9 的“处分”处于误写说明和引述语境，不是现实处分事实。"
+  }
+}

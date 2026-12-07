@@ -1,19 +1,151 @@
-公共档案馆开放审核组要在一批到期档案向社会开放前完成审核：档案正文版式规整但主题在连续段落间缓慢迁移，有的段落前半讲机构沿革、后半转述人事处分，敏感表述又常嵌在正常叙述的从句里，例如“该同志因工作失误受到通报”与“未发现违规情形”。审核员过去逐页判断章节归属与敏感条目，同一卷宗两人结论经常不一致，开放意见反复返工，也难以向复核人解释某段为什么被判为独立章节、某个句子为什么必须脱敏。现需一套在本机离线运行的服务，读入档案目录条目、正文分句文本、主题词表、敏感词与敏感论元规则，以及人工标注的章节边界与敏感条目样本，产出章节主题边界清单、相邻章节主题差异依据、敏感条目清单与逐章开放审核意见，并保留可追溯的判定记录。
+# 公共档案馆开放审核服务
 
-任务环境与准备：
-准备 Python 运行环境，并安装 NumPy、FastAPI、Uvicorn 与 SQLite 访问所需的第三方包；SQLite 使用 Python 标准库 sqlite3 连接本地数据库文件。
-将按人工标注构造的档案正文分句文本、目录条目、主题词表、敏感词与敏感论元规则、标注样本放入工作目录，样本文件与处理代码分开存放。
-服务以本机端口启动，审核员通过 HTTP 接口提交卷宗审核、查询章节边界与敏感条目、提交裁定并触发受影响章节重算，运行环境为离线 Linux（WSL Ubuntu）。
+本服务在本机离线运行，面向到期档案开放前的章节划分、敏感条目识别、逐章开放意见和人工裁定复核。中文分词与词性使用 `jieba`，依存句法使用可解释、确定性的本机规则分析器；主题统计使用 NumPy；所有版本、逐句结构、边界依据、敏感证据和裁定保存在 SQLite。
 
-业务要求：
-1. 对档案正文逐句完成分词、词性标注与依存句法分析，输出每句的段落归属、词序列与以头词位置和依存关系标签表示的句法结构，对主题词表与敏感规则中未登录的词保留原形标记，供后续一切边界统计与敏感识别共用同一份结构结果。
-2. 以固定长度滑动窗口在段落内统计主题词密度与指代链延续度：同一代称或省略主语指向的先行词链若在窗口内延续则加分，代称断链或主题词密度骤降则减分，输出逐段主题得分曲线与相邻段落主题差异值，并据此确定候选章节边界。
-3. 候选边界须结合段落间词汇重合度与跨段依存连接强度复核，重合度低但存在强依存连接（如后段以“该决定”“上述办法”承接前段谓词论元）时不得轻易切分，最终输出确认后的章节边界位置清单与各章主题标签，并逐条留存确认或否并的具体依据。
-4. 在每个确认章节内部，按敏感词命中叠加依存论元角色识别敏感条目：判定主语或宾语位置的人名、机构、处分与事由是否构成敏感组合，区分否定语境与被动转述，输出含位置、敏感类别与依存证据的敏感条目清单并给出分级与脱敏建议。
-5. 对主题差异值处于阈值附近的段落，以及敏感词命中但依存论元证据不足的句子，输出低置信复核清单，逐项说明是主题渐变、混段、否定语境还是论元歧义导致，并给出候选边界位置或候选敏感类别供审核员裁定。
-6. 构造覆盖主题渐变性、单段多主题、代称链跨段延续、否定敏感表述与多义词干扰的档案样本与逐段人工标注，标注须包含章节边界与敏感条目类别，样本文件与处理代码分开存放，并作为边界命中与敏感召回的独立校验基准。
-7. 将逐句结构、边界差异值、敏感证据与复核裁定持久化到 SQLite，按卷宗与章节组织查询，使复核人能回看某段为何被判为新章节、某句为何被判敏感；每轮审核结果写入独立版本号，回看时须区分裁定前后版本，不得返回已被覆盖的旧结论。
-8. 形成逐章开放审核意见接口，按章给出主题标签、边界候选理由、敏感条目与该章脱敏建议，附需要审核员裁定的条目数与所在位置，审核员提交裁定后能重算受影响章节的敏感分级与开放意见，并保持与人工标注基准的边界命中率和敏感召回统计。
+## 运行
 
-验收：
-以人工标注边界与敏感条目核对切分命中与敏感召回，用主题渐变、否定与论元歧义样本检查复核分支，重跑结果与版本回看逐项一致。
+```bash
+python3 -m pip install -r requirements.txt
+python3 run_server.py
+```
+
+默认监听 `127.0.0.1:8000`，接口文档位于 `http://127.0.0.1:8000/docs`。可通过环境变量覆盖：
+
+```bash
+ARCHIVE_HOST=127.0.0.1 ARCHIVE_PORT=8000 \
+ARCHIVE_DB_PATH=/absolute/path/archive_review.db python3 run_server.py
+```
+
+SQLite 文件默认是 `data/archive_review.db`，使用 Python 标准库 `sqlite3` 创建，不依赖数据库服务器。服务不下载模型，也不调用外部接口。
+
+## 样本与代码分离
+
+- 处理代码：`app/`
+- 输入样本：`sample_data/cases/case_a_input.json`
+- 独立人工标注：`sample_data/annotations/case_a_annotation.json`
+
+样本覆盖：
+
+- 主题缓慢渐变与局部窗口差异；
+- 单段多主题（`p4`、`p9`）；
+- 跨段代称链（`p7` 的“上述办法”“该决定”承接 `p6`）；
+- 否定语境（`p5`、`p9`）；
+- 多义词及引述干扰（`p9` 的“处分”误写说明）。
+
+人工标注只用于校验，不进入边界或敏感识别逻辑。分析器只通过请求中的 `annotation` 字段计算独立指标。
+
+## 快速验收
+
+```bash
+python3 scripts/run_acceptance.py
+python3 -m pytest -q
+```
+
+也可通过 HTTP 运行样本：
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/samples/case_a/review | python3 -m json.tool
+```
+
+## 主要接口
+
+| 接口 | 用途 |
+| --- | --- |
+| `POST /api/reviews` | 提交卷宗、目录条目、正文、主题词表、敏感词/规则及可选标注 |
+| `POST /api/cases/{case_id}/review` | 同上，路径卷宗号须与请求一致 |
+| `POST /api/samples/{sample_id}/review` | 读取分离存放的样本与标注并审核 |
+| `GET /api/cases/{case_id}/versions` | 版本列表及当前版本 |
+| `GET /api/cases/{case_id}/versions/{version_no}` | 指定版本完整结果；传 `current` 取当前版本 |
+| `GET /api/cases/{case_id}/versions/{version_no}/chapters` | 确认章节与逐章意见 |
+| `GET /api/cases/{case_id}/versions/{version_no}/chapters/{chapter_id}` | 单章主题、边界、敏感项与复核项 |
+| `GET /api/cases/{case_id}/versions/{version_no}/boundaries` | 全部相邻段差异、确认/否决及依据 |
+| `GET /api/cases/{case_id}/versions/{version_no}/sensitive-items` | 敏感条目；支持 `confirmed_only`、`status`、`chapter_id` |
+| `GET /api/cases/{case_id}/versions/{version_no}/review-queue` | 低置信复核清单 |
+| `GET /api/cases/{case_id}/versions/{version_no}/opinions` | 逐章开放审核意见 |
+| `GET /api/cases/{case_id}/versions/{version_no}/sentences` | 按段或句查询分词、词性、头词和依存关系 |
+| `POST /api/cases/{case_id}/versions/{version_no}/rulings` | 提交裁定，生成并返回新版本 |
+| `POST /api/cases/{case_id}/versions/{version_no}/recompute` | 以裁定触发受影响章节重算的别名接口 |
+| `POST /api/cases/{case_id}/versions/{version_no}/rerun` | 用该版本的输入快照重跑，产生新机器版本 |
+| `GET /api/cases/{case_id}/versions/{version_no}/trace` | 回看某段/某句的边界依据、敏感证据与裁定 |
+| `GET /api/cases/{case_id}/versions/{version_no}/evaluation` | 与独立人工标注计算边界命中率、敏感召回率 |
+
+## 提交格式
+
+最小请求示例：
+
+```json
+{
+  "case_id": "ARCH-001",
+  "title": "示例卷宗",
+  "paragraphs": [
+    {"paragraph_id": "p1", "text": "第一段正文。第二句正文。"},
+    {"paragraph_id": "p2", "sentences": ["已分句文本一。", "已分句文本二。"]}
+  ],
+  "catalog_entries": [
+    {"entry_id": "cat-1", "title": "目录题名", "subject_terms": ["机构沿革"]}
+  ],
+  "topic_lexicon": [
+    {"term": "机构", "topic": "机构沿革", "aliases": ["内设机构"], "weight": 1.0}
+  ],
+  "sensitive_words": [
+    {"term": "通报", "category": "人事处分", "severity": "medium"}
+  ],
+  "sensitive_rules": [
+    {
+      "rule_id": "R-1",
+      "name": "处分通报组合",
+      "trigger_terms": ["通报", "处分"],
+      "categories": ["人事处分"],
+      "required_roles": {"subject": ["person"], "reason": ["event"]},
+      "severity": "high",
+      "desensitization": "遮盖姓名、事由和文号。"
+    }
+  ],
+  "annotation": {
+    "boundary_indices": [0],
+    "sensitive_entries": [
+      {"sentence_id": "p1-s1", "category": "人事处分"}
+    ]
+  }
+}
+```
+
+`paragraphs[].sentences` 和 `paragraphs[].text` 二选一。文本会自动按中文句末标点分句；已分句输入保持原有顺序。主题词表、敏感词和规则均支持字符串的简写形式。
+
+## 判定链
+
+1. 每个句子输出 `tokens` 和 `dependencies`。每个词含原形、词性、语义类型、主题/敏感词命中、`head_position`、`relation`。位置均为句内 0 起始下标，根节点 `head_position=-1`。未登录主题词/敏感词规则的内容词标记为 `is_oov: true`，并保留 `original_form` 与 `oov_marker`。
+2. 每个段落输出固定长度句窗的 `score_curve`。分数综合主题词密度、指代链延续和密度骤降惩罚；段落还输出首尾主题向量、内部主题偏移和混段候选位置。
+3. 每个相邻段输出 `topic_diff`、`edge_topic_diff`、`aggregate_topic_diff`、词汇重合度、跨段依存连接强度和共享词。确认、否决、待复核三类均有具体理由。低重合但强依存承接时不切分。
+4. 敏感识别按敏感词命中叠加依存论元。规则可要求 `subject`、`object`、`person`、`organization`、`reason`、`event`、`penalty`、`document` 等角色。否定、被动转述、引述/误写和多义使用分别记录。
+5. 阈值附近的主题差异、混段、否定语境和论元不足进入 `review_queue`，并给出候选边界或候选敏感类别。
+6. 每次审核、重跑或裁定都写入新版本。`cases.current_version_no` 只指向最新版本；显式查询旧版本号仍可回看，但任何默认查询只返回当前版本，避免覆盖旧结论后误用。
+
+## 裁定格式
+
+```json
+{
+  "reviewer": "审核员甲",
+  "note": "结合原卷复核",
+  "rulings": [
+    {
+      "target_type": "boundary",
+      "target_id": "boundary-p4",
+      "decision": "confirm",
+      "reason": "人事处分主题已稳定形成"
+    },
+    {
+      "target_type": "sensitive",
+      "target_id": "sens-...",
+      "decision": "not_sensitive",
+      "reason": "否定语境"
+    }
+  ]
+}
+```
+
+提交裁定会创建一个 `kind=adjudicated` 的新版本，旧版本保持原样。新版本返回 `affected_chapter_ids`，并重算章节、敏感分级、逐章意见和标注指标。
+
+## 离线与确定性
+
+分析器不使用随机数、远程模型或时钟参与判定。相同输入与相同阈值得到相同的 `result_fingerprint`；版本号、创建时间和裁定历史属于版本元数据，不进入该指纹。规则式依存分析适合本机无网络环境并可逐条解释，但不宣称等同于统计句法模型；在专业档案的复杂长句上，低置信队列会要求人工裁定。
