@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "project_name": "样本交接高峰诊断内核",
+  "seed": 20261208,
+  "batch_id": "BATCH-QC-20261208",
+  "clock_kind": "logical_event_sequence",
+  "default_isolation": "read_committed",
+  "isolation_policy": {
+    "read_committed": "读请求使用自身逻辑时刻的当前提交水位；本场景中以该读请求声明的当前快照版本绑定。",
+    "repeatable_read": "读请求绑定声明的快照版本，后续提交不会改变该读视图。"
+  },
+  "priority_rank": {
+    "P1": 1,
+    "P2": 2,
+    "P3": 3
+  },
+  "summary_metric": "submitted_count",
+  "lock_policy": {
+    "wait_timeout_ticks": 6,
+    "holder_long_hold_ticks": 10,
+    "victim_score_weights": {
+      "priority": 100,
+      "hold_duration": 1
+    }
+  },
+  "reason_codes": [
+    "uncommitted_write",
+    "rolled_back_write",
+    "snapshot_too_old"
+  ],
+  "output": {
+    "stream": "data/sample_handover_stream.json",
+    "db": "data/handover_diagnosis.db",
+    "json": "output/diagnosis_result.json",
+    "report": "output/diagnosis_report.md"
+  }
+}
