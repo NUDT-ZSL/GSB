@@ -1,0 +1,61 @@
+冷链船岸事件整形运行摘要
+========================================================================
+输入事件 91 条；接收有效 86 条；拒绝 5 条。
+舱位接收分布: C01=24, C02=19, C03=16, C04=16, C05=15, C99=1
+有效舱位分布: C01=22, C02=18, C03=15, C04=16, C05=15
+终态守恒: 发送 63 / 丢弃 19 / 超时补录 4 / 未决 0；守恒=True。
+令牌消耗合计 63.000；最终桶状态 4.000 tokens @ 50.000（LINK-CONTRACT-B-20261208）。
+配置版本切换:
+  - t=20.000 LINK-CONTRACT-A-20261208 -> LINK-CONTRACT-B-20261208，保留令牌 2.000000
+
+拒绝清单
+  - EVT-9001 seq=9001 cabin=C99 [unknown_cabin] unknown_cabin:C99
+  - EVT-9002 seq=9002 cabin=C01 [logical_time_reversed] logical_time_reversed:0.100 < previous_40.000
+  - EVT-DUP-107 seq=107 cabin=C01 [duplicate_sequence_no] duplicate_sequence_no:107
+  - EVT-9003 seq=9003 cabin=C02 [missing_cargo_key] missing_cargo_key
+  - EVT-9004 seq=None cabin=C03 [invalid_sequence_no] invalid_sequence_no
+
+滑动窗口核验
+  - W01 [0,10.000) 事件=21 令牌=21.000 均值=2.1/s 合同=2.000/s 判定=越界
+      成因序号: 1,2,3,101,102,103,104,105,106,107,108,109,110,120,201,202,203,204,205,207,208
+  - W02 [10.000,20.000) 事件=22 令牌=22.000 均值=2.2/s 合同=2.000/s 判定=越界
+      成因序号: 301,302,303,304,401,402,403,404,405,406,412,413,501,502,503,415,601,602,603,604,701,702
+  - W03 [20.000,30.000) 事件=11 令牌=11.000 均值=1.1/s 合同=1.000/s 判定=越界
+      成因序号: 801,802,803,804,805,806,807,808,1001,1002,1003
+  - W04 [30.000,40.000) 事件=9 令牌=9.000 均值=0.9/s 合同=1.000/s 判定=未越界
+  - W05 [40.000,50.000) 事件=0 令牌=0 均值=0/s 合同=1.000/s 判定=未越界
+
+丢弃清单
+  - DROP-0001 EVT-0111 seq=111 C02/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0002 EVT-0112 seq=112 C03/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0003 EVT-0113 seq=113 C04/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0004 EVT-0114 seq=114 C05/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0005 EVT-0115 seq=115 C01/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0006 EVT-0116 seq=116 C02/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0007 EVT-0117 seq=117 C03/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0008 EVT-0118 seq=118 C04/LOW @ 2.000 queue_full 窗口=W01
+  - DROP-0009 EVT-0119 seq=119 C05/LOW @ 2.000 token_insufficient 窗口=W01
+  - DROP-0010 EVT-0206 seq=206 C01/LOW @ 5.000 token_insufficient 窗口=W01
+  - DROP-0011 EVT-0407 seq=407 C02/LOW @ 12.000 queue_full 窗口=W02
+  - DROP-0012 EVT-0408 seq=408 C03/LOW @ 12.000 queue_full 窗口=W02
+  - DROP-0013 EVT-0409 seq=409 C04/LOW @ 12.000 queue_full 窗口=W02
+  - DROP-0014 EVT-0410 seq=410 C05/LOW @ 12.000 queue_full 窗口=W02
+  - DROP-0015 EVT-0411 seq=411 C01/LOW @ 12.000 token_insufficient 窗口=W02
+  - DROP-0016 EVT-0414 seq=414 C04/LOW @ 14.000 token_insufficient 窗口=W02
+  - DROP-0017 EVT-0416 seq=416 C01/LOW @ 16.000 token_insufficient 窗口=W02
+  - DROP-0018 EVT-0809 seq=809 C04/LOW @ 22.000 queue_full 窗口=W03
+  - DROP-0019 EVT-0810 seq=810 C05/LOW @ 22.000 queue_full 窗口=W03
+
+超时人工补录清单
+  - TO-0001 EVT-0811 seq=811 C01/LOW 到期=26.600 实际移出=26.600 超出=0.000s
+  - TO-0002 EVT-0812 seq=812 C02/LOW 到期=26.700 实际移出=26.700 超出=0.000s
+  - TO-0003 EVT-0813 seq=813 C03/LOW 到期=26.800 实际移出=26.800 超出=0.000s
+  - TO-0004 EVT-0814 seq=814 C04/LOW 到期=26.900 实际移出=26.900 超出=0.000s
+
+下一次到港建议
+  - REC-QUEUE-CAPACITY-01 queue_capacity: 12 -> 22；依据舱位 C01,C02,C03,C04,C05；窗口 W01,W02,W03
+  - REC-BURST-CAPACITY-01 burst_capacity: 6.000 -> 21.0；依据舱位 C01,C02,C03,C04,C05；窗口 W01,W02,W03
+  - REC-AGING-PRIORITY-01 priority_aging_and_timeout: static_priority_order -> low_priority_age_boost_and_shorter_freshness；依据舱位 C01,C02,C03,C04；窗口 W01,W02,W03,W04
+
+输入目录: /home/liang/feedback/uid42a8691e-default-1093/samples
+产物目录: /home/liang/feedback/uid42a8691e-default-1093/artifacts/acceptance
