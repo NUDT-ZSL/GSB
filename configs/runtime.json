@@ -1,0 +1,147 @@
+{
+  "app": {
+    "name": "cavlab",
+    "version": "1.0.0",
+    "description": "水轮机空蚀振动频带能量分析与形态模板匹配本机工具"
+  },
+  "paths": {
+    "templates": "data/templates/cavitation_templates.json",
+    "labels": "data/labels/conditions.csv",
+    "waveforms": "data/waveforms",
+    "verify_waveforms": "data/verify/waveforms",
+    "verify_manifest": "data/verify/verify_manifest.json",
+    "dft_probe": "data/verify/dft_probe.npz",
+    "manifest": "data/manifest.json",
+    "results": "results"
+  },
+  "seed": 20261208,
+  "signal": {
+    "fs_hz": 16000.0,
+    "duration_s": 1.024,
+    "n_samples": 16384
+  },
+  "framing": {
+    "frame_length": 4096,
+    "hop_length": 2048
+  },
+  "fft": {
+    "algorithm": "radix2",
+    "window": "hann",
+    "pad_to_next_pow2": true
+  },
+  "validation": {
+    "expected_fs_hz": 16000.0,
+    "fs_tolerance_hz": 0.5,
+    "min_samples": 2048,
+    "min_duration_s": 0.125,
+    "require_channel_continuity": true,
+    "require_monotonic_timestamps": true
+  },
+  "silence": {
+    "energy_gate": 1.0e-6,
+    "marker": "SILENT",
+    "reason_code": "LOW_ENERGY"
+  },
+  "refine": {
+    "zero_pad_factor": 8,
+    "search_half_bins": 2,
+    "boundary_guard_base_bins": 2.0,
+    "phase_shift_frames": 1
+  },
+  "match": {
+    "lower_threshold": 0.6,
+    "feature_mass_floor": 0.15,
+    "reason_ratio": 0.05,
+    "top_reason_bands": 3,
+    "undetermined_label": "UNDETERMINED",
+    "undetermined_name": "无法判定（相似度均低于判定下限）"
+  },
+  "verify_tolerances": {
+    "dft_complex_rel_tol": 1.0e-8,
+    "dft_amp_rel_tol": 1.0e-8,
+    "main_freq_coarse_tol_hz": 2.0,
+    "main_freq_refined_tol_hz": 0.5,
+    "rot_main_tol_hz": 0.2,
+    "band_ratio_abs_tol": 0.025,
+    "shift_max_band_ratio": 0.02,
+    "shift_max_band_mass": 0.05,
+    "rot_low_band_mass_min": 0.3
+  },
+  "template_spec": {
+    "unit": "Hz",
+    "bands": [
+      {"band_id": "B01", "name": "转频重叠低频带", "lo_hz": 80.0, "hi_hz": 220.0, "role": "rotation_overlap"},
+      {"band_id": "B02", "name": "中低频带", "lo_hz": 220.0, "hi_hz": 600.0, "role": "rotation_harmonics"},
+      {"band_id": "B03", "name": "中频带", "lo_hz": 600.0, "hi_hz": 1200.0, "role": "cavitation_mid"},
+      {"band_id": "B04", "name": "中高频带", "lo_hz": 1200.0, "hi_hz": 2400.0, "role": "incipient_cavitation"},
+      {"band_id": "B05", "name": "空蚀高频带", "lo_hz": 2400.0, "hi_hz": 5000.0, "role": "developed_cavitation"},
+      {"band_id": "B06", "name": "空蚀超高频带", "lo_hz": 5000.0, "hi_hz": 8000.0, "role": "severe_cavitation"}
+    ],
+    "morphologies": [
+      {"template_id": "M0_NORMAL_ROT", "name": "正常旋转形态", "grade": "G0_NORMAL", "grade_name": "正常机组（转频主导）", "grade_rank": 0, "main_freq_hz": 25.0, "expected_ratio": [0.42, 0.18, 0.06, 0.03, 0.015, 0.005], "description": "转频及其倍频主导，能量集中在 B01/B02，无显著空蚀宽带高频"},
+      {"template_id": "M1_INCIPIENT", "name": "初期空蚀形态", "grade": "G1_INCIPIENT", "grade_name": "初期空蚀（关注）", "grade_rank": 1, "main_freq_hz": 1483.2, "expected_ratio": [0.1, 0.08, 0.1, 0.22, 0.16, 0.07], "description": "弱冲击能量抬升 B03-B05，B04 为主峰带，与转频倍频重叠"},
+      {"template_id": "M2_DEVELOPED", "name": "发展期空蚀形态", "grade": "G2_DEVELOPED", "grade_name": "发展期空蚀（计划检修）", "grade_rank": 2, "main_freq_hz": 3217.5, "expected_ratio": [0.06, 0.07, 0.1, 0.14, 0.34, 0.16], "description": "B05 显著占优，高频宽带能量增强"},
+      {"template_id": "M3_SEVERE", "name": "剧烈空蚀形态", "grade": "G3_SEVERE", "grade_name": "剧烈空蚀（立即检修）", "grade_rank": 3, "main_freq_hz": 6120.0, "expected_ratio": [0.03, 0.04, 0.06, 0.1, 0.2, 0.42], "description": "B06 超高频带占主导，强冲击空蚀特征"}
+    ]
+  },
+  "generation": {
+    "points": [
+      {"point_id": "P01", "point_name": "1号机上导轴承座", "rotation_scale": 1.0, "channel_gain": [1.0, 0.92, 0.85], "channel_phase": [0.0, 0.7, 1.3]},
+      {"point_id": "P02", "point_name": "1号机下导轴承座", "rotation_scale": 0.9, "channel_gain": [0.95, 1.0, 0.88], "channel_phase": [0.2, 0.9, 1.6]},
+      {"point_id": "P03", "point_name": "1号机水导轴承座", "rotation_scale": 1.1, "channel_gain": [1.05, 0.98, 0.9], "channel_phase": [0.4, 1.1, 2.0]},
+      {"point_id": "P04", "point_name": "1号机顶盖", "rotation_scale": 2.6, "channel_gain": [0.9, 1.0, 0.95], "channel_phase": [0.1, 0.8, 1.5]}
+    ],
+    "channels": [
+      {"channel_id": 0, "channel_name": "径向X"},
+      {"channel_id": 1, "channel_name": "径向Y"},
+      {"channel_id": 2, "channel_name": "轴向Z"}
+    ],
+    "conditions": [
+      {"condition_code": "C0_NORMAL", "condition_name": "正常运行", "stage": "检修前基线", "template_id": "M0_NORMAL_ROT", "cav_power": 0.0, "rot_level": 1.0, "noise_rms": 0.02},
+      {"condition_code": "C1_INCIPIENT", "condition_name": "初期空蚀", "stage": "早期疑似", "template_id": "M1_INCIPIENT", "cav_power": 0.28, "rot_level": 0.75, "noise_rms": 0.02},
+      {"condition_code": "C2_DEVELOPED", "condition_name": "发展期空蚀", "stage": "计划检修", "template_id": "M2_DEVELOPED", "cav_power": 0.62, "rot_level": 0.6, "noise_rms": 0.025},
+      {"condition_code": "C3_SEVERE", "condition_name": "剧烈空蚀", "stage": "立即检修", "template_id": "M3_SEVERE", "cav_power": 0.95, "rot_level": 0.5, "noise_rms": 0.03}
+    ],
+    "rot_fundamental_hz": 25.0,
+    "rot_harmonic_count": 24,
+    "rot_amplitude_base": 0.6,
+    "rot_amplitude_decay": 0.9,
+    "band_tone_count": 6,
+    "main_tone_fraction": 0.62,
+    "tone_margin_hz": 40.0,
+    "t0_base": 1765000000.0,
+    "quiet_segments": [
+      {"start_s": 0.31, "duration_s": 0.06, "gain": 0.02},
+      {"start_s": 0.77, "duration_s": 0.05, "gain": 0.015}
+    ],
+    "anomalies": [
+      {"anomaly_id": "ANOM-FS", "point_id": "P01", "condition_code": "C1_INCIPIENT", "record_id": "REC-P01-C1-ANOMFS", "channel_id": 0, "kind": "fs_conflict", "fs_hz": 8000.0, "seed_offset": 101},
+      {"anomaly_id": "ANOM-SHORT", "point_id": "P02", "condition_code": "C0_NORMAL", "record_id": "REC-P02-C0-ANOMSHORT", "channel_id": 0, "kind": "length_short", "n_samples": 300, "seed_offset": 102},
+      {"anomaly_id": "ANOM-TS", "point_id": "P03", "condition_code": "C2_DEVELOPED", "record_id": "REC-P03-C2-ANOMTS", "channel_id": 0, "kind": "timestamp_regression", "seed_offset": 103},
+      {"anomaly_id": "ANOM-LEN", "point_id": "P02", "condition_code": "C2_DEVELOPED", "record_id": "REC-P02-C2-ANOMLEN", "channels": [0, 1], "channel_lengths": [16384, 8192], "kind": "length_mismatch", "seed_offset": 104},
+      {"anomaly_id": "ANOM-CH", "point_id": "P04", "condition_code": "C1_INCIPIENT", "record_id": "REC-P04-C1-ANOMCH", "channels": [0, 1, 3], "kind": "channel_gap", "seed_offset": 105}
+    ],
+    "verify": {
+      "seed": 20261209,
+      "fs_hz": 16000.0,
+      "n_samples": 8192,
+      "dft_probe": {
+        "n": 512,
+        "noise_rms": 0.001,
+        "components": [
+          {"freq_hz": 123.0, "amplitude": 0.7, "phase": 0.3},
+          {"freq_hz": 1483.2, "amplitude": 0.529, "phase": 1.1},
+          {"freq_hz": 3217.5, "amplitude": 0.31, "phase": 2.0}
+        ]
+      },
+      "cases": [
+        {"case_id": "V0_BASELINE", "point_id": "VP01", "condition_code": "C_VERIFY", "kind": "baseline", "template_id": "M1_INCIPIENT", "main_freq_hz": 1483.2, "main_amplitude": 0.6, "known_band_energy": [0.12, 0.09, 0.11, 0.24, 0.17, 0.08], "rotation": [{"harmonic": 1, "amplitude": 0.18}, {"harmonic": 2, "amplitude": 0.14}, {"harmonic": 3, "amplitude": 0.11}, {"harmonic": 4, "amplitude": 0.09}, {"harmonic": 5, "amplitude": 0.07}, {"harmonic": 6, "amplitude": 0.06}, {"harmonic": 7, "amplitude": 0.05}, {"harmonic": 8, "amplitude": 0.04}], "noise_rms": 0.02, "seed_offset": 1},
+        {"case_id": "V1_SHIFT", "point_id": "VP02", "condition_code": "C_VERIFY", "kind": "freq_shift", "tone_freq_hz": 47.3, "tone_amplitude": 1.0, "noise_rms": 0.01, "seed_offset": 2},
+        {"case_id": "V2_SILENT", "point_id": "VP03", "condition_code": "C_VERIFY", "kind": "silent", "noise_rms": 0.00002, "weak_tone_freq_hz": 1000.0, "weak_tone_amplitude": 0.00001, "seed_offset": 3},
+        {"case_id": "V3_ROT", "point_id": "VP04", "condition_code": "C_VERIFY", "kind": "rot_interference", "rot_fundamental_hz": 25.0, "rot_base_amplitude": 1.4, "rot_decay": 0.85, "harmonic_count": 24, "noise_rms": 0.005, "seed_offset": 4, "rotation": [{"harmonic": 1, "amplitude": 1.4}, {"harmonic": 2, "amplitude": 0.5}, {"harmonic": 3, "amplitude": 0.4}, {"harmonic": 4, "amplitude": 0.45}, {"harmonic": 5, "amplitude": 0.42}, {"harmonic": 6, "amplitude": 0.4}, {"harmonic": 7, "amplitude": 0.38}, {"harmonic": 8, "amplitude": 0.36}, {"harmonic": 9, "amplitude": 0.34}, {"harmonic": 10, "amplitude": 0.32}, {"harmonic": 12, "amplitude": 0.3}, {"harmonic": 14, "amplitude": 0.28}, {"harmonic": 16, "amplitude": 0.26}, {"harmonic": 20, "amplitude": 0.22}, {"harmonic": 24, "amplitude": 0.18}]},
+        {"case_id": "V4_BOUNDARY", "point_id": "VP05", "condition_code": "C_VERIFY", "kind": "boundary", "tone_freq_hz": 2400.7, "tone_amplitude": 0.8, "noise_rms": 0.01, "seed_offset": 5},
+        {"case_id": "V5_PAD", "point_id": "VP06", "condition_code": "C_VERIFY", "kind": "pad_check", "n_samples": 3333, "tone_freq_hz": 1200.3, "tone_amplitude": 0.5, "noise_rms": 0.01, "seed_offset": 6}
+      ]
+    }
+  }
+}
