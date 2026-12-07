@@ -16,3 +16,110 @@
 
 验收：
 用生成器内嵌真值核对多环检测与逐轮回滚裁决，以独立图论实现复算环路径一致，并验证重跑后审计库证据逐字段吻合。
+
+## 本机实现
+
+内核入口为 `serial_kernel.py`，固定种子参数为 `seed_params.json`，主流程位于
+`mvv_kernel/`，验收测试位于 `tests/test_kernel.py`。运行环境只需 Python 3、
+NumPy 与标准库 `sqlite3`，不访问网络。
+
+核心语义如下：
+
+- 全局操作序列中的调度位置是读版本绑定的权威依据；事务时间戳作为版本标签、
+  审计字段和回滚优先级保留。这样可表达“后提交事务先写、先提交事务后读”的
+  真实交错，从而检测 WR/RW/WW 冲突环。
+- 每个数据项只保留每个写事务的一个版本；同一事务对同一对象的多次写会合并，
+  但 `write_tx_op_indices` 保留全部实际写操作序号。事务对同一对象的多次读绑定
+  到首次读时的唯一可见版本。
+- 每个版本同时输出调度可见区间与时间戳标签区间。`visible_version_at_timestamp`
+  另提供按时间戳顺序的历史版本查询；冲突检测和审计证据使用实际调度绑定，
+  两者均在输出中可核验。
+- `WR` 为写事务到读者，`RW` 为读者到后续覆盖写事务，`WW` 为版本链上的写事务
+  依赖。`RW`/`WW` 会保留所有后续版本对，紧邻下一版本标为 `direct=true`，
+  跨中间版本标为 `direct=false` 并列出中间版本号。
+- 主环检测使用 Johnson 初等环算法，再展开并行依赖边；环以环上最小事务编号
+  为规范起点并按环上最小时间戳排序。独立参考实现使用并查集弱连通分量与
+  多图 DFS，不复用主环检测代码。
+- 每轮对当前每个环回滚环内优先级最低事务：时间戳越晚越先回滚，同时间戳下
+  `role_level` 越低越先回滚。回滚后重新构造版本链、读绑定和依赖边，再检测
+  下一轮，因此能处理回滚后可见版本改变而新暴露的环。
+
+## 输入格式
+
+推荐 JSON 文档格式：
+
+```json
+{
+  "transactions": [
+    {
+      "tx_id": "T1",
+      "timestamp": 100,
+      "role": "PROJECT_APPROVER",
+      "application_id": "APP-2026Q4-0001",
+      "operations": [
+        {"type": "WRITE", "object_key": "BUDGET-EQUIP-1"},
+        {"type": "READ", "object_key": "OUTPUT-PAPER-1"}
+      ]
+    }
+  ],
+  "schedule": ["T1:1", "T1:2"]
+}
+```
+
+`schedule` 可省略；省略时按事务 `(timestamp, tx_id)` 排序并以事务内操作顺序
+执行。也可使用 JSONL，或每行一条操作的交错文本：
+
+```text
+T1|100|PROJECT_APPROVER|APP-2026Q4-0001|WRITE|BUDGET-EQUIP-1
+T2|120|FINANCE_APPROVER|APP-2026Q4-0001|WRITE|OUTPUT-PAPER-1
+T1|100|PROJECT_APPROVER|APP-2026Q4-0001|READ|OUTPUT-PAPER-1
+```
+
+角色等级从低到高为 `RECORDER`、`PROJECT_MANAGER`、`FINANCE_APPROVER`、
+`PROJECT_APPROVER`、`DATA_ADMIN`、`CHIEF_APPROVER`。对象键以 `APP`、
+`BUD`、`OUT` 前缀分别识别为项目申请、经费科目、成果记录。
+
+## 运行与验收
+
+```bash
+# 运行自动化验收
+python3 -m unittest discover -s tests -v
+
+# 对全部固定种子样本做真值、参考图、重跑审计校验
+python3 serial_kernel.py demo --db audit.db
+
+# 单样本校验，并打印环路径、回滚轮次和逐字段重跑结果
+python3 serial_kernel.py verify --seed 55 --db audit.db
+
+# 查看某项目申请的冲突环证据与回滚原因
+python3 serial_kernel.py query --application APP-2026Q4-0055 --db audit.db
+
+# 导入任意调度文件
+python3 serial_kernel.py parse --input schedule.json --db audit.db
+```
+
+固定种子样本：`11` 无冲突、`22` 跨三类对象单环、`33` 同科目多版本及
+直接/间接 WW 边、`44` 二元单环、`55` 双环、`66` 同时间戳角色优先级。
+每个样本的 `truth` 包含期望环、期望回滚集合和期望轮次，在
+`mvv_kernel/generator.py` 中构造，不依赖主检测器。
+
+## SQLite 审计库
+
+首次保存写入 `approval_schedules`、`schedule_applications`、
+`audit_operations`、`audit_dependencies`、`audit_cycles`、`audit_rounds`、
+`audit_rollbacks`。同一 `schedule_id` 重跑时不会覆盖历史记录，而是将新报告
+与已存完整 JSON 递归逐字段比较；只有完全一致才返回 `unchanged`，否则返回
+`mismatch` 和字段差异路径。`query` 命令通过项目申请编号关联调度，输出初始
+冲突环、每轮触发环、回滚事务、优先级证据和最终可串行化结论。
+
+## 返回字段速览
+
+- `transactions`: 规范化读写集、首次访问顺序、合并访问和完整操作轨迹。
+- `version_chains`: 每对象版本号、写入事务、时间戳、可见区间及重复写入序号。
+- `visibility_table`: 每个事务首次读某对象时唯一绑定的版本。
+- `dependencies`: 带 `edge_id`、对象键、两端操作序号、`direct`/`indirect`、
+  中间版本和操作证据的完整依赖边。
+- `detected_cycles`: 闭合事务序列、逐边依赖类型、对象和实际读写操作。
+- `adjudication.rounds`: 每轮触发环、回滚清单、理由和剩余活跃事务。
+- `reference_comparison`: 弱连通分量、主/参考环集合及差异清单。
+- `matrix_statistics`: NumPy 读写关联矩阵、WR/RW/WW 矩阵、可达矩阵和统计量。
