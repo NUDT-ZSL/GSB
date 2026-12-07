@@ -1,0 +1,267 @@
+{
+  "passed": true,
+  "check_total": 16,
+  "check_passed": 16,
+  "checks": [
+    {
+      "id": "inputs_present",
+      "name": "五类输入与真值文件齐备",
+      "passed": true,
+      "detail": "data/ 下输入文件齐全",
+      "metrics": {}
+    },
+    {
+      "id": "reproducibility",
+      "name": "固定种子同配置字节级可复现",
+      "passed": true,
+      "detail": "文件哈希全部一致",
+      "metrics": {
+        "checked_files": 7,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "load_errors",
+      "name": "植入装载错误全部被捕获且带终端/层级/字段",
+      "passed": true,
+      "detail": "装载错误 9 条，植入 9 条，漏检 []",
+      "metrics": {
+        "error_count": 9,
+        "missing": []
+      }
+    },
+    {
+      "id": "exact_full_sampling",
+      "name": "整层全采估计退化为精确计数",
+      "passed": true,
+      "detail": "T01:L1、T02:L2 精确等于真值",
+      "metrics": {
+        "failures": []
+      }
+    },
+    {
+      "id": "count_ci",
+      "name": "逐层级重建置信区间覆盖内嵌精确总量（无不可恢复缺口任务）",
+      "passed": true,
+      "detail": "27 个无缺口任务核对全部覆盖",
+      "metrics": {
+        "misses": []
+      }
+    },
+    {
+      "id": "total_count_vs_truth",
+      "name": "含缺口修正的逐层级总量区间覆盖全部真值",
+      "passed": true,
+      "detail": "37 个任务全部覆盖；最大点估计相对误差 10.067%",
+      "metrics": {
+        "misses": [],
+        "max_relative_point_error": 0.1007
+      }
+    },
+    {
+      "id": "gap_intervals_truth",
+      "name": "链路中断区间起止与内嵌真值一致",
+      "passed": true,
+      "detail": "9 个失联区间全部对齐",
+      "metrics": {
+        "mismatches": []
+      }
+    },
+    {
+      "id": "state_switches_truth",
+      "name": "可观测状态切换时刻与真值逐次一致",
+      "passed": true,
+      "detail": "28 次切换完全一致",
+      "metrics": {
+        "expected": 28,
+        "got": 28
+      }
+    },
+    {
+      "id": "conflicts_truth",
+      "name": "同时刻链路/到达冲突登记与真值一致（链路为主）",
+      "passed": true,
+      "detail": "8 条冲突全部一致（含 9 类植入场景）",
+      "metrics": {
+        "expected_count": 8,
+        "got_count": 8
+      }
+    },
+    {
+      "id": "gap_bounds_truth",
+      "name": "缺口计数上下界覆盖真值且不可恢复分类一致",
+      "passed": true,
+      "detail": "26 个缺口-层级记录核对，区间与分类全部一致",
+      "metrics": {
+        "bound_misses": [],
+        "flag_mismatches": []
+      }
+    },
+    {
+      "id": "incremental_replay",
+      "name": "链路事件流增量重算与全量重算逐层级逐任务一致",
+      "passed": true,
+      "detail": "比对 37 层级、37 任务，无不一致",
+      "metrics": {
+        "consistent": true,
+        "compared_levels": 37,
+        "compared_tasks": 37,
+        "mismatch_count": 0,
+        "first_mismatch": null,
+        "mismatches": []
+      }
+    },
+    {
+      "id": "recovery_scope",
+      "name": "T07 断续->可用恢复仅重算 T07 及拓扑邻居并与全量一致",
+      "passed": true,
+      "detail": "作用域 ['T01', 'T07', 'T08', 'T12']；作用域层级差异 0；裁决板一致；SQLite 读回一致；增量运行 #1",
+      "metrics": {
+        "recovery_event": {
+          "kind": "recovery_intermittent_to_available",
+          "terminal_id": "T07",
+          "t_min": 300,
+          "ts": "2026-06-15 05:00:00",
+          "from_state": "intermittent",
+          "from_state_cn": "断续",
+          "to_state": "available",
+          "to_state_cn": "可用"
+        },
+        "scope_terminals": [
+          "T01",
+          "T07",
+          "T08",
+          "T12"
+        ],
+        "scope_task_keys": [
+          "T01:L1",
+          "T01:L2",
+          "T01:L3",
+          "T01:L4",
+          "T07:L1",
+          "T07:L2",
+          "T08:L1",
+          "T08:L2",
+          "T12:L1",
+          "T12:L2",
+          "T12:L3"
+        ],
+        "scope_level_mismatches": [],
+        "board_compare": {
+          "consistent": true,
+          "compared_tasks": 37,
+          "first_mismatch": null
+        },
+        "db_board_compare": {
+          "consistent": true,
+          "compared_tasks": 37,
+          "first_mismatch": null
+        },
+        "unchanged_decision_rows_carried": 26,
+        "incremental_run_id": 1,
+        "conclusion": "CONSISTENT"
+      }
+    },
+    {
+      "id": "decision_constraints",
+      "name": "迁移满足能力/邻接/承载约束，暂缓确无可行候选",
+      "passed": true,
+      "detail": "裁决分布 {'retain': 26, 'migrate': 9, 'defer': 2}；容量恒等式全部可累加复现",
+      "metrics": {
+        "decision_issues": [],
+        "capacity_issues": [],
+        "decision_counts": {
+          "retain": 26,
+          "migrate": 9,
+          "defer": 2
+        }
+      }
+    },
+    {
+      "id": "designed_routing",
+      "name": "植入剧情的迁移/暂缓路由与设计真值一致",
+      "passed": true,
+      "detail": "9 条迁移目标、2 条暂缓、26 条保留全部符合设计",
+      "metrics": {
+        "issues": [],
+        "counts": {
+          "retain": 26,
+          "migrate": 9,
+          "defer": 2
+        }
+      }
+    },
+    {
+      "id": "sqlite_persistence",
+      "name": "SQLite 账目/视图/增量版本持久化",
+      "passed": true,
+      "detail": "表计数 {\"estimate_accounts\": 74, \"task_decisions\": 74, \"state_switches\": 56, \"conflict_events\": 16, \"gap_accounts\": 52, \"capacity_ledger\": 24, \"normalized_events\": 20273, \"incremental_runs\": 1, \"config_versions\": 2}；视图 v_terminal_observability=12; v_gap_diagnosis=26; v_task_board=37; v_unrecoverable_intervals=5; v_stale_accounts=74；作用域版本递增任务 11 条；过期估计行 37、过期裁决行 37",
+      "metrics": {
+        "counts": {
+          "estimate_accounts": 74,
+          "task_decisions": 74,
+          "state_switches": 56,
+          "conflict_events": 16,
+          "gap_accounts": 52,
+          "capacity_ledger": 24,
+          "normalized_events": 20273,
+          "incremental_runs": 1,
+          "config_versions": 2
+        },
+        "view_detail": [
+          "v_terminal_observability=12",
+          "v_gap_diagnosis=26",
+          "v_task_board=37",
+          "v_unrecoverable_intervals=5",
+          "v_stale_accounts=74"
+        ],
+        "version_bumped_tasks": [
+          "T01:L1",
+          "T01:L2",
+          "T01:L3",
+          "T01:L4",
+          "T07:L1",
+          "T07:L2",
+          "T08:L1",
+          "T08:L2",
+          "T12:L1",
+          "T12:L2",
+          "T12:L3"
+        ],
+        "stale_estimate_rows": 37,
+        "stale_decision_rows": 37
+      }
+    },
+    {
+      "id": "config_staleness",
+      "name": "配置变更后旧账目标记过期且采样率摘要校验通过",
+      "passed": true,
+      "detail": "{\"old_digest\": \"sha256:2ee00712090e404b89d8080ad5dd160f20fd40e268e574e0bd01df7faa4bc35d\", \"new_digest\": \"sha256:ebc93c6703da9679fd4f609f313164d5675323a8911f0322df126692d045467d\", \"stale_rows_marked\": 74, \"audit_mismatches_d1\": [], \"audit_mismatches_d2\": []}",
+      "metrics": {
+        "old_digest": "sha256:2ee00712090e404b89d8080ad5dd160f20fd40e268e574e0bd01df7faa4bc35d",
+        "new_digest": "sha256:ebc93c6703da9679fd4f609f313164d5675323a8911f0322df126692d045467d",
+        "changed_config": "results/config_evolution/sampling_config_v2.csv",
+        "change_detail": "T07:L1 window_seq=1 sample_rate 0.85 -> 0.95",
+        "stale_rows_marked": 74,
+        "stale_estimate_rows": 37,
+        "stale_decision_rows": 37,
+        "new_active_estimate_rows": 37,
+        "audit_mismatches_d1": [],
+        "audit_mismatches_d2": [],
+        "policy": "旧摘要账目保留并标记 stale，不被静默覆盖；读取当前摘要时校验存储采样率"
+      }
+    }
+  ],
+  "summary": {
+    "decision_counts": {
+      "retain": 26,
+      "migrate": 9,
+      "defer": 2
+    },
+    "load_errors": 9,
+    "switches": 28,
+    "conflicts": 8,
+    "gap_records": 26,
+    "unrecoverable_intervals": 5
+  }
+}

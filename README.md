@@ -17,3 +17,26 @@ SQLite 数据库文件与诊断视图输出写入工作目录下的结果目录�
 
 验收：
 以生成器内嵌真值核对逐层级计数、缺口区间与状态切换，并验证增量重算与全量重算逐任务一致。
+
+---
+
+## 交付实现（本工作区）
+
+本任务已实现为纯 NumPy + Python 标准库（`sqlite3`）的离线重建内核，完整说明见 [`USAGE.md`](USAGE.md)。
+
+- 一键运行：`bash setup_env.sh` 后 `python3 run.py`（或 `bash run.sh`）；主程序依次完成
+  固定种子生成、装载校验、全量重建、链路切分与冲突登记、缺口外推、任务裁决、
+  事件流增量重算比对、SQLite 账目写入与配置变更过期演示、16 项真值验收。
+- 代码包：`gsb_recon/`（`generator/inputs/normalize/reconstruct/linkstate/gaps/tasks/
+  storage/incremental/verify/report/cli`），回归测试 `tests/test_kernel.py`（7/7 通过）。
+- 输入与真值：`data/` 下 `terminals.csv`、`sampling_config.csv`、`events.csv`、
+  `link_samples.csv`、`topology.csv`、`seed_config.json` 与 `ground_truth.json`，
+  固定种子 `20261208` 下同配置字节级可复现（验收内含重生成哈希比对）。
+- 产物目录 `results/`：估计与窗口合成、状态切换、冲突、缺口诊断、任务裁决与承载余量
+  CSV/JSON；`gsb_accounts.sqlite3` 含 15 张表与 `v_terminal_observability`、
+  `v_gap_diagnosis`、`v_task_board` 等诊断视图；`验收报告.md` 为逐项核对结果。
+- 基线核对结果：**验收 16/16 PASS、测试 7/7 PASS**；37 个终端-层级任务计数区间全部
+  覆盖内嵌真值，2 个全采任务（`T01:L1=1481`、`T02:L2=1040`）精确退化；9 个失联区间、
+  28 次切换、8 条冲突、26 条缺口-层级分类全部与真值一致；增量重放与全量 37 层级/37 任务
+  零差异；裁决为保留 26、迁移 9、暂缓 2，迁移目标与容量余量全部满足约束并与植入剧情一致；
+  配置 v2 变更后旧摘要 74 行账目正确标记 `stale` 且采样率摘要校验零差异。
