@@ -1,0 +1,231 @@
+{
+  "buoys": [
+    {
+      "buoy_id": "B01",
+      "n_minutes": 180,
+      "sensor_ids": [
+        "TEMP",
+        "COND",
+        "COND_DUP",
+        "SAL",
+        "PRES",
+        "CHLA"
+      ]
+    },
+    {
+      "buoy_id": "B02",
+      "n_minutes": 180,
+      "sensor_ids": [
+        "TEMP",
+        "COND",
+        "SAL",
+        "CHLA"
+      ]
+    },
+    {
+      "buoy_id": "B03",
+      "n_minutes": 175,
+      "sensor_ids": [
+        "TEMP",
+        "COND",
+        "PRES",
+        "CHLA"
+      ]
+    }
+  ],
+  "csv_path": "buoy_readings.csv",
+  "dataset": "buoy_multi_sensor_minute_readings",
+  "generator": "buoy_corr.data_generator.generate_dataset",
+  "row_count": 2500,
+  "scenarios": [
+    {
+      "buoy_id": "B01",
+      "expect_degraded_path": true,
+      "expect_ill_flag": true,
+      "expected_window_id_default_step10": "B01-W006",
+      "expected_window_start_minute": 60,
+      "field_meaning": "备用电导通道在该时段与主通道完全线性，属传感器冗余/标定串扰，应复检 COND 与 COND_DUP",
+      "id": "LIN_REDUNDANT_COND_B01_W006",
+      "minute_range": [
+        60,
+        90
+      ],
+      "relation": "COND_DUP = 1.05 * COND + 0.40 (exact, no noise)",
+      "sensor_pair": [
+        "COND",
+        "COND_DUP"
+      ],
+      "type": "exact_linear_pair"
+    },
+    {
+      "buoy_id": "B01",
+      "expect_disposition": "MISSING_IMPUTED",
+      "expected_window_id_default_step10": "B01-W009",
+      "id": "MISSING_WITHIN_LIMIT_B01_W009",
+      "minute_indices": [
+        100,
+        101
+      ],
+      "sensor_id": "CHLA",
+      "type": "missing_within_limit"
+    },
+    {
+      "buoy_id": "B01",
+      "id": "TAIL_TRUNCATED_B01",
+      "n_minutes": 180,
+      "step_minutes": 10,
+      "tail_windows": [
+        {
+          "actual_samples": 20,
+          "disposition": "TAIL_TRUNCATED_KEEP",
+          "start_minute": 160,
+          "window_id": "B01-W016"
+        },
+        {
+          "actual_samples": 10,
+          "disposition": "TAIL_TOO_SHORT_REJECT",
+          "start_minute": 170,
+          "window_id": "B01-W017"
+        }
+      ],
+      "type": "truncated_tail",
+      "window_minutes": 30
+    },
+    {
+      "buoy_id": "B02",
+      "expect_ill_flag": false,
+      "expect_path": "BLOCKED_CHOLESKY",
+      "id": "WEAK_STRUCTURE_TEMP_CHLA_B02",
+      "sensor_pair": [
+        "TEMP",
+        "CHLA"
+      ],
+      "structure": "叶绿素受水温弱耦合（系数约 0.10 + 噪声），窗口内相关弱",
+      "type": "known_weak_correlation"
+    },
+    {
+      "buoy_id": "B02",
+      "expect_disposition": "MISSING_EXCEEDED_REJECT",
+      "expected_window_id_default_step10": "B02-W003",
+      "id": "MISSING_EXCEEDED_B02_W003",
+      "minute_indices": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ],
+      "missing_cells": 8,
+      "missing_ratio": 0.06666666666666667,
+      "sensor_id": "SAL",
+      "type": "missing_exceeded_limit",
+      "window_cells": 120
+    },
+    {
+      "buoy_id": "B02",
+      "expect_disposition": "MISSING_IMPUTED",
+      "expected_window_id_default_step10": "B02-W012",
+      "id": "MISSING_WITHIN_LIMIT_B02_W012",
+      "minute_indices": [
+        130
+      ],
+      "sensor_id": "TEMP",
+      "type": "missing_within_limit"
+    },
+    {
+      "buoy_id": "B03",
+      "expect_ill_flag": false,
+      "id": "TAIL_TRUNCATED_B03",
+      "n_minutes": 175,
+      "step_minutes": 10,
+      "tail_windows": [
+        {
+          "actual_samples": 25,
+          "disposition": "TAIL_TRUNCATED_KEEP",
+          "start_minute": 150,
+          "window_id": "B03-W015"
+        },
+        {
+          "actual_samples": 15,
+          "disposition": "TAIL_TRUNCATED_KEEP",
+          "start_minute": 160,
+          "window_id": "B03-W016"
+        },
+        {
+          "actual_samples": 5,
+          "disposition": "TAIL_TOO_SHORT_REJECT",
+          "start_minute": 170,
+          "window_id": "B03-W017"
+        }
+      ],
+      "type": "truncated_tail",
+      "window_minutes": 30
+    }
+  ],
+  "schema_columns": [
+    "buoy_id",
+    "sensor_id",
+    "timestamp",
+    "minute_index",
+    "value"
+  ],
+  "seed": 20261208,
+  "sensor_catalog": {
+    "A": {
+      "name_zh": "情景传感器A",
+      "profile": "plain",
+      "unit": "arb"
+    },
+    "B": {
+      "name_zh": "情景传感器B",
+      "profile": "plain",
+      "unit": "arb"
+    },
+    "C": {
+      "name_zh": "情景传感器C",
+      "profile": "plain",
+      "unit": "arb"
+    },
+    "CHLA": {
+      "name_zh": "叶绿素a",
+      "profile": "chlorophyll",
+      "unit": "ug/L"
+    },
+    "COND": {
+      "name_zh": "电导率主通道",
+      "profile": "conductivity",
+      "unit": "mS/cm"
+    },
+    "COND_DUP": {
+      "name_zh": "电导率冗余备通道",
+      "profile": "redundant",
+      "unit": "mS/cm"
+    },
+    "D": {
+      "name_zh": "情景传感器D",
+      "profile": "plain",
+      "unit": "arb"
+    },
+    "PRES": {
+      "name_zh": "压力/深度",
+      "profile": "pressure",
+      "unit": "dbar"
+    },
+    "SAL": {
+      "name_zh": "盐度",
+      "profile": "salinity",
+      "unit": "PSU"
+    },
+    "TEMP": {
+      "name_zh": "水温",
+      "profile": "diurnal",
+      "unit": "degC"
+    }
+  },
+  "source": "仓库内置的本地固定种子合成样本，用于离线批量算子的开发与验收；信号形态模拟锚系海洋浮标常见传感器（水温/电导率/冗余电导/盐度/压力/叶绿素），不对应真实观测站点。样本由 `python -m buoy_corr generate-data` 可逐项再生。",
+  "timestamp_basis": "2026-12-01T00:00:00+08:00",
+  "timezone_note": "时间戳为 Asia/Shanghai 墙上时间标签，minute_index 从 0 开始逐分钟递增"
+}
