@@ -1,0 +1,52 @@
+[
+  {
+    "case": "window_zero",
+    "expected_code": "WINDOW_ZERO_DEGENERATE",
+    "codes": [
+      "WINDOW_ZERO_DEGENERATE"
+    ],
+    "finalized_txns": "4/4",
+    "conclusion": "window=0: each batch closes immediately at the first enqueued txn; stream still fully processed",
+    "ok": true
+  },
+  {
+    "case": "cap_one",
+    "expected_code": "CAP_ONE_DEGENERATE",
+    "codes": [
+      "CAP_ONE_DEGENERATE"
+    ],
+    "finalized_txns": "4/4",
+    "conclusion": "cap=1: degenerates to per-transaction fsync, one txn per batch",
+    "ok": true
+  },
+  {
+    "case": "mixed_durability",
+    "expected_code": "MIXED_DURABILITY_SPLIT",
+    "codes": [
+      "MIXED_DURABILITY_SPLIT"
+    ],
+    "finalized_txns": "10/10",
+    "conclusion": "non-durable txns bypass fsync (acked at commit time); durable txns still batched",
+    "ok": true
+  },
+  {
+    "case": "retry_exhausted",
+    "expected_code": "RETRY_EXHAUSTED_ABANDONED",
+    "codes": [
+      "RETRY_EXHAUSTED_ABANDONED"
+    ],
+    "finalized_txns": "5/5",
+    "conclusion": "txn exhausting retries is ABANDONED and listed separately; already-acked txns are never revoked",
+    "ok": true
+  },
+  {
+    "case": "invalid_config",
+    "expected_code": "INVALID_CONFIG_REJECTED",
+    "codes": [
+      "INVALID_CONFIG_REJECTED"
+    ],
+    "finalized_txns": "0/3",
+    "conclusion": "negative window rejected up front; nothing processed, nothing silently dropped",
+    "ok": true
+  }
+]

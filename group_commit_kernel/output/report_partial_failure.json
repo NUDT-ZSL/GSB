@@ -1,0 +1,274 @@
+{
+  "sample": "partial_failure",
+  "note": "batch 1 loses its last 2 txns; they are requeued and confirmed later",
+  "config": {
+    "window": 6,
+    "max_batch": 8,
+    "max_retries": 2,
+    "seed": 103
+  },
+  "codes": [
+    "OK"
+  ],
+  "queue": [
+    {
+      "txn_id": 7000,
+      "position": 1,
+      "commit_time": 0,
+      "wal_bytes": 256,
+      "cumulative_bytes": 256,
+      "durable": true
+    },
+    {
+      "txn_id": 7001,
+      "position": 2,
+      "commit_time": 1,
+      "wal_bytes": 256,
+      "cumulative_bytes": 512,
+      "durable": true
+    },
+    {
+      "txn_id": 7002,
+      "position": 3,
+      "commit_time": 2,
+      "wal_bytes": 256,
+      "cumulative_bytes": 768,
+      "durable": true
+    },
+    {
+      "txn_id": 7003,
+      "position": 4,
+      "commit_time": 3,
+      "wal_bytes": 256,
+      "cumulative_bytes": 1024,
+      "durable": true
+    },
+    {
+      "txn_id": 7004,
+      "position": 5,
+      "commit_time": 4,
+      "wal_bytes": 256,
+      "cumulative_bytes": 1280,
+      "durable": true
+    },
+    {
+      "txn_id": 7005,
+      "position": 6,
+      "commit_time": 30,
+      "wal_bytes": 256,
+      "cumulative_bytes": 1536,
+      "durable": true
+    },
+    {
+      "txn_id": 7006,
+      "position": 7,
+      "commit_time": 31,
+      "wal_bytes": 256,
+      "cumulative_bytes": 1792,
+      "durable": true
+    }
+  ],
+  "batches": [
+    {
+      "batch_no": 1,
+      "txn_ids": [
+        7000,
+        7001,
+        7002,
+        7003,
+        7004
+      ],
+      "reason": "WINDOW_EXPIRY",
+      "merge_basis": "window=[0,6] size=5/8 closed_by=WINDOW_EXPIRY",
+      "window_start": 0,
+      "window_end": 6,
+      "close_time": 6,
+      "fsync_start": 6,
+      "fsync_end": 12,
+      "status": "PARTIAL",
+      "failed_txn_ids": [
+        7003,
+        7004
+      ]
+    },
+    {
+      "batch_no": 2,
+      "txn_ids": [
+        7003,
+        7004
+      ],
+      "reason": "WINDOW_EXPIRY",
+      "merge_basis": "window=[12,18] size=2/8 closed_by=WINDOW_EXPIRY",
+      "window_start": 12,
+      "window_end": 18,
+      "close_time": 18,
+      "fsync_start": 18,
+      "fsync_end": 22,
+      "status": "SUCCESS",
+      "failed_txn_ids": []
+    },
+    {
+      "batch_no": 3,
+      "txn_ids": [
+        7005,
+        7006
+      ],
+      "reason": "WINDOW_EXPIRY",
+      "merge_basis": "window=[30,36] size=2/8 closed_by=WINDOW_EXPIRY",
+      "window_start": 30,
+      "window_end": 36,
+      "close_time": 36,
+      "fsync_start": 36,
+      "fsync_end": 41,
+      "status": "SUCCESS",
+      "failed_txn_ids": []
+    }
+  ],
+  "txn_finals": [
+    {
+      "txn_id": 7000,
+      "status": "ACKED",
+      "ack_time": 12,
+      "commit_time": 0,
+      "latency": 12,
+      "retry_count": 0,
+      "batch_no": 1
+    },
+    {
+      "txn_id": 7001,
+      "status": "ACKED",
+      "ack_time": 12,
+      "commit_time": 1,
+      "latency": 11,
+      "retry_count": 0,
+      "batch_no": 1
+    },
+    {
+      "txn_id": 7002,
+      "status": "ACKED",
+      "ack_time": 12,
+      "commit_time": 2,
+      "latency": 10,
+      "retry_count": 0,
+      "batch_no": 1
+    },
+    {
+      "txn_id": 7003,
+      "status": "ACKED",
+      "ack_time": 22,
+      "commit_time": 3,
+      "latency": 19,
+      "retry_count": 1,
+      "batch_no": 2
+    },
+    {
+      "txn_id": 7004,
+      "status": "ACKED",
+      "ack_time": 22,
+      "commit_time": 4,
+      "latency": 18,
+      "retry_count": 1,
+      "batch_no": 2
+    },
+    {
+      "txn_id": 7005,
+      "status": "ACKED",
+      "ack_time": 41,
+      "commit_time": 30,
+      "latency": 11,
+      "retry_count": 0,
+      "batch_no": 3
+    },
+    {
+      "txn_id": 7006,
+      "status": "ACKED",
+      "ack_time": 41,
+      "commit_time": 31,
+      "latency": 10,
+      "retry_count": 0,
+      "batch_no": 3
+    }
+  ],
+  "failure_events": [
+    {
+      "event_id": 1,
+      "attempt": 1,
+      "batch_no": 1,
+      "txn_id": 7003,
+      "retry_count_after": 1,
+      "outcome": "REQUEUED",
+      "requeued_at": 12
+    },
+    {
+      "event_id": 2,
+      "attempt": 1,
+      "batch_no": 1,
+      "txn_id": 7004,
+      "retry_count_after": 1,
+      "outcome": "REQUEUED",
+      "requeued_at": 12
+    }
+  ],
+  "abandoned": [],
+  "latency": {
+    "group_commit": {
+      "count": 7,
+      "min": 10,
+      "p50": 11,
+      "p90": 19,
+      "p99": 19,
+      "max": 19,
+      "mean": 13.0
+    },
+    "baseline_per_txn": {
+      "count": 7,
+      "min": 3,
+      "p50": 6,
+      "p90": 14,
+      "p99": 14,
+      "max": 14,
+      "mean": 7.4286
+    }
+  },
+  "fsync": {
+    "group_commit_attempts": 3,
+    "baseline_count": 7,
+    "group_per_txn": 0.4286,
+    "baseline_per_txn": 1.0
+  },
+  "verification": {
+    "checks": [
+      {
+        "name": "no_duplicate_acks",
+        "ok": true,
+        "detail": "acked=7 distinct=7"
+      },
+      {
+        "name": "coverage_no_omit_no_overlap",
+        "ok": true,
+        "detail": "durable=7 acked=7 abandoned=0 missing=[] extra=[]"
+      },
+      {
+        "name": "batch_membership_consistent",
+        "ok": true,
+        "detail": "dup_in_batch=False multi_batch_txns=[7003, 7004] requeued=[7003, 7004]"
+      },
+      {
+        "name": "ack_not_before_fsync_end",
+        "ok": true,
+        "detail": "violations=[]"
+      },
+      {
+        "name": "persistent_set_matches_baseline",
+        "ok": true,
+        "detail": "group_only=[] baseline_only=[] baseline_only_equals_abandoned=True"
+      },
+      {
+        "name": "acked_never_revoked",
+        "ok": true,
+        "detail": "revoked_after_ack=[]"
+      }
+    ],
+    "passed": true
+  }
+}
