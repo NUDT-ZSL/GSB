@@ -17,3 +17,43 @@
 
 验收：
 用内嵌真值核对受影响分片集合与负载基线，以循环依赖及容量边界样本判断拓扑排序和降级裁决分支，重跑比对时间线与续作结果。
+
+---
+
+## 项目结构与使用
+
+```
+recovery/
+  parser.py      # 分片清单/节点状态解析校验，输出规范化视图与不一致清单
+  failures.py    # 逐故障事件推导不可用分片、受影响节点与负载基线（numpy）
+  dag.py         # 手册前置依赖建图、成环/自依赖/未知前置检测、拓扑排序
+  simulate.py    # 逐步骤容量模拟与安全水位缺口估算（numpy）
+  adjudicate.py  # 缺口超阈值时的降级只读/限流裁决
+  timeline.py    # 带时间标记的步骤时间线，容量争用时按关键度调整顺序
+  store.py       # SQLite 进度持久化与中断续作
+  pipeline.py    # 上述各阶段的编排
+  generator.py   # 固定种子样本生成（内置独立推算的真值）
+run_recovery.py  # 命令行入口
+acceptance.py    # 验收脚本（36 项检查）
+samples/         # 固定种子生成的样本（含 truth.json 真值）
+```
+
+```bash
+pip install -r requirements.txt          # 依赖仅 numpy（sqlite3 为标准库）
+
+# 生成样本（scenario: normal / cycle / boundary / corrupt）
+python3 run_recovery.py generate --seed 7 --scenario normal --out samples/seed_7
+
+# 执行恢复复算，报告落盘
+python3 run_recovery.py run --sample samples/seed_7 --db state.db --report report.json
+
+# 模拟执行 2 步后中断，再续作（自动跳过已完成步骤并核对节点版本）
+python3 run_recovery.py run --sample samples/seed_7 --db state.db --stop-after 2
+python3 run_recovery.py run --sample samples/seed_7 --db state.db --resume
+
+# 一键验收
+python3 acceptance.py
+```
+
+说明：`estimate_table` 按拓扑序列做容量估算（可能超过节点容量上限，用于裁决）；
+`timeline` 在容量约束下做最终调度，超容量步骤会被按关键度调整或拒绝并记录理由。
