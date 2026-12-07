@@ -16,3 +16,58 @@
 
 验收：
 以固定种子缺陷序列核对块计划覆盖无重叠，与独立 FP32 整段参考逐元素比对旋转与重排最大误差及位置，并检查边界块与极端相位样本稳定性。
+
+## 交付内容
+
+| 文件 | 作用 |
+| --- | --- |
+| `sample_generator.py` | 固定种子 PCG64 缺陷序列查询/键生成与 `.npy` 落盘 |
+| `fused_rope_reorder.py` | 块计划、cos/sin 查表、旋转与 C 连续重排在单遍内融合写入 |
+| `fp32_reference.py` | 不读取融合块计划/查表的整段 FP32 独立参考与逐元素误差定位 |
+| `reporting.py` | 三类稳定性样本、正交/幅值不变量、访存账目、确定性报告与耗时基准 |
+| `generate_report.py` | 一键生成本机报告、样本文件和耗时侧车 |
+| `validate_acceptance.py` | 独立重跑验收条件并输出 `acceptance_report.json` |
+| `tests/test_pipeline.py` | 块覆盖、边界、参考比对、不变量、复现性与报告确定性测试 |
+
+## 运行方式
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 generate_report.py
+python3 validate_acceptance.py
+python3 -m unittest discover -s tests -v
+```
+
+全部计算仅使用本机 CPU 与 NumPy，无外部服务。
+
+## 固定主样本
+
+- 形状：`B=2, H=5, S=1009, D=64`，输入为 Fortran 序，输出统一为 C 连续序。
+- 块容量：128 个位置；`1009 = 7 * 128 + 113`，因此每个头都有一个长 113 的边界块，共 10 个。
+- 位置偏移：`0.375`，每个维度对使用 `(position + 0.375) * theta^(-2i/D)` 的校正相位。
+- 固定种子：`20261208`；查询/键及数组指纹见 `artifacts/main_report.json`。
+- 独立 FP32 参考逐元素最大绝对误差：查询 `0.0`、键 `0.0`，仍保留最大误差所在批/头/位置/维度及并列计数。
+- 确定性逻辑访存量：融合路径 `15,498,240` 字节，两段式 `25,830,400` 字节，节省 `10,332,160` 字节（`40%`）。
+
+三类稳定性样本分别覆盖序列长不整除块容量、位置相位正好落在四分之一周期、奇数头数；结论与检查项在 `stability_cases` 中逐项列出。
+
+## 输出与确定性契约
+
+- `artifacts/main_report.json`：块计划、行级源到目标映射、重排形状/步长/连续性、逐块访存账目、误差位置、稳定性检查和固定种子指纹。同一输入重复运行时该文件字节级一致。
+- `artifacts/main_query.npy`、`artifacts/main_key.npy`：固定种子输入副本，可直接核对。
+- `artifacts/timings.json`：逐块实测墙钟耗时及两段式对照。该文件明确标记 `"volatile": true`，因为纳秒测量无法满足逐字段复现要求。
+- `artifacts/acceptance_report.json`：独立验收结果；不直接信任主报告，而是重新生成输入、执行融合算子并复算误差。
+
+主报告刻意不写入墙钟时间。业务要求“重复运行同一输入时各字段逐项一致”与真实计时天然冲突，因此确定性报告只包含字节数、操作数和误差等稳定字段；实测耗时放在结构稳定的易变侧车中，二者通过块编号、批、头、位置和字节字段直接对照。
+
+## 融合语义
+
+每个位置切片的相邻维度对 `(x, y)` 使用正交旋转：
+
+```text
+x' =  x * cos(theta_p) - y * sin(theta_p)
+y' =  x * sin(theta_p) + y * cos(theta_p)
+theta_p = (p + position_offset) * theta_base^(-2i/D)
+```
+
+块按 `(batch, head, position-block)` 切分，维度宽度固定为完整 `D`。同一块中的位置从输入只读取一次，并直接写入新分配的 C 连续输出；每个输出行由唯一的 `(block_id, local_position)` 映射而来。两段式对照路径先整段旋转到 scratch，再从 scratch 重排写出，因此多一次完整中间张量往返。
