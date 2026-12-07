@@ -17,3 +17,25 @@
 
 验收：
 以生成器标注的真实主导主题序列与独立停留加权核算逐会话核对兴趣转移与推荐排序，并验证同会话重跑快照一致。
+
+---
+
+## 本机实现与运行入口
+
+本任务已在工作区实现为离线 Python 包 `store_interest/`（仅依赖 NumPy + 标准库 sqlite3），
+完整设计与公式见 `SOLVER.md`。常用命令（在仓库根目录执行）：
+
+```bash
+bash scripts/setup_env.sh                      # 检查 Python/NumPy
+python3 -m store_interest.cli generate --config configs/sample_config.json
+python3 -m store_interest.cli run --config configs/sample_config.json --store STORE-GZ-001
+python3 -m store_interest.cli positions --config configs/sample_config.json
+python3 -m store_interest.cli evidence --config configs/sample_config.json \
+    --session-id S001 --product-id P-FRESH-012
+python3 -m store_interest.cli snapshots --config configs/sample_config.json
+bash scripts/acceptance.sh                     # 284 项独立验收断言
+```
+
+固定种子 `20261208` 的样例数据已生成在 `data/sample/`，SQLite 快照与 JSON 报告在
+`output/`；验收脚本 `tests/acceptance_check.py` 会在临时目录独立复算并核对真值、
+排序、约束、快照版本演进与业务退出码（空会话=2 / 容量为零=3）。

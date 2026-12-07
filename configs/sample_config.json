@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "seed": 20261208,
+  "store_id": "STORE-GZ-001",
+  "batch_id": "BATCH-20261208-AM",
+  "paths": {
+    "data_dir": "data/sample",
+    "db_path": "output/store_interest.db",
+    "report_dir": "output/reports"
+  },
+  "solver": {
+    "feature_dim": 24,
+    "click_multiplier": 2.0,
+    "top_topics_k": 2,
+    "recall_top_n": 20,
+    "evidence_limit": 8,
+    "eye_level_cm": 150.0,
+    "eye_band_cm": 60.0,
+    "eye_weight": 0.6,
+    "slack_weight": 0.4,
+    "interest_weight": 0.65,
+    "feasibility_weight": 0.35,
+    "score_eps": 1e-9,
+    "conflict_pairs": [
+      ["T_DAILY", "T_DRINK"],
+      ["T_DAILY", "T_FRESH"],
+      ["T_DAILY", "T_BAKERY"],
+      ["T_DAILY", "T_SNACK"]
+    ]
+  },
+  "generator": {
+    "topic_layout": [
+      {
+        "topic_id": "T_DAILY",
+        "name": "日用清洁",
+        "code": "DAILY",
+        "categories": ["清洁用品", "纸品湿巾", "家居日用"]
+      },
+      {
+        "topic_id": "T_DRINK",
+        "name": "饮料区",
+        "code": "DRINK",
+        "categories": ["碳酸饮料", "包装饮用水", "茶饮", "果汁饮料"],
+        "secondary_rules": {"果汁饮料": ["T_FRESH"]}
+      },
+      {
+        "topic_id": "T_FRESH",
+        "name": "生鲜区",
+        "code": "FRESH",
+        "categories": ["水果", "蔬菜", "乳品", "鲜肉"]
+      },
+      {
+        "topic_id": "T_BAKERY",
+        "name": "烘焙区",
+        "code": "BAKERY",
+        "categories": ["面包", "蛋糕", "现烤点心"],
+        "secondary_rules": {"现烤点心": ["T_SNACK"]}
+      },
+      {
+        "topic_id": "T_SNACK",
+        "name": "零食区",
+        "code": "SNACK",
+        "categories": ["膨化食品", "饼干糕点", "糖果巧克力", "坚果炒货"]
+      }
+    ],
+    "products_per_topic": 14,
+    "positions_per_topic": 4,
+    "layer_heights_cm": [45, 95, 150, 195],
+    "capacity_extra_pattern": [1, 0, 2, 1],
+    "feature_noise": 0.55,
+    "shared_strength": 0.35,
+    "feature_round": 6,
+    "inject_dirty_records": true,
+    "sessions": [
+      {
+        "session_id": "S001",
+        "designer": "设计师-林巡",
+        "start_time": "2026-12-08T09:05:00",
+        "segments": [
+          {"topic_id": "T_DRINK", "event_count": 6, "dwell_min": 7, "dwell_max": 20, "click_prob": 0.3},
+          {"topic_id": "T_FRESH", "event_count": 10, "dwell_min": 28, "dwell_max": 92, "click_prob": 0.5}
+        ]
+      },
+      {
+        "session_id": "S002",
+        "designer": "设计师-王览",
+        "start_time": "2026-12-08T09:42:00",
+        "segments": [
+          {"topic_id": "T_DRINK", "event_count": 5, "dwell_min": 6, "dwell_max": 18, "click_prob": 0.25},
+          {"topic_id": "T_SNACK", "event_count": 7, "dwell_min": 16, "dwell_max": 46, "click_prob": 0.4},
+          {"topic_id": "T_FRESH", "event_count": 8, "dwell_min": 30, "dwell_max": 88, "click_prob": 0.5}
+        ]
+      },
+      {
+        "session_id": "S003",
+        "designer": "设计师-赵巡",
+        "start_time": "2026-12-08T10:18:00",
+        "segments": [
+          {"topic_id": "T_DRINK", "event_count": 4, "dwell_min": 5, "dwell_max": 15, "click_prob": 0.25},
+          {"topic_id": "T_BAKERY", "event_count": 6, "dwell_min": 14, "dwell_max": 40, "click_prob": 0.35},
+          {"topic_id": "T_FRESH", "event_count": 7, "dwell_min": 25, "dwell_max": 80, "click_prob": 0.45}
+        ]
+      }
+    ]
+  }
+}
