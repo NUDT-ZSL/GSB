@@ -1,0 +1,493 @@
+{
+  "blindspots": {
+    "endpoints": [
+      {
+        "blocked_task_count": 1,
+        "blocked_task_ids": [
+          "TASK-DUP-COVERED"
+        ],
+        "crossing_admission_task_ids": [],
+        "downstream_task_count": 1,
+        "downstream_task_ids": [
+          "TASK-DUP-COVERED"
+        ],
+        "endpoint_id": "INS-DUP:COVERED",
+        "gaps": [
+          {
+            "affected_direct_task_ids": [
+              "TASK-DUP-COVERED"
+            ],
+            "affected_downstream_task_ids": [
+              "TASK-DUP-COVERED"
+            ],
+            "crosses_admission_task_ids": [],
+            "duration_ms": 1000,
+            "end_logical_ms_exclusive": 11000,
+            "endpoint_id": "INS-DUP:COVERED",
+            "instrument_id": "INS-DUP",
+            "kind": "PROBE_GAP",
+            "requires_priority_inspection": false,
+            "slot_statuses": [
+              "COVERED_ONLY"
+            ],
+            "start_logical_ms": 10000
+          }
+        ],
+        "instrument_id": "INS-DUP",
+        "priority_flags": [
+          "BLOCKED_DOWNSTREAM_PRESENT"
+        ],
+        "priority_reason": "按被拦截任务数、支撑任务数、累计缺失时长排序",
+        "rank": 1,
+        "rank_score": 1011000,
+        "ranking_basis": "blocked_task_count desc, supporting_task_count desc, total_missing_duration_ms desc, endpoint_id asc",
+        "supporting_task_count": 1,
+        "supporting_task_ids": [
+          "TASK-DUP-COVERED"
+        ],
+        "total_missing_duration_ms": 1000
+      }
+    ],
+    "generated_for_latest_decisions": [
+      "TASK-DUP-COVERED",
+      "TASK-DUP-WIN"
+    ],
+    "ranking_basis": {
+      "primary": "blocked_task_count (descending)",
+      "secondary": "supporting_task_count (descending)",
+      "tertiary": "total_missing_duration_ms (descending)",
+      "tie_breaker": "endpoint_id (ascending)"
+    }
+  },
+  "datasets": [
+    {
+      "data_dir": "instrument_gate/acceptance/duplicates/data",
+      "fingerprint": "8f5713bece26a6000dd60fdd6c028fcf25ca45f7525a78a1a189de675b88fbaf:f75ad8f41ea194142afa9009555b32773acc312a9cd422f383c75b5452e4d9d3",
+      "last_seen_logical_ms": 12000
+    }
+  ],
+  "decisions": [
+    {
+      "admission_ms": 12000,
+      "comparison": {
+        "changed": true,
+        "changes": [],
+        "conclusion_changed": true,
+        "previous_decision_id": null,
+        "source_changed": true,
+        "status": "FIRST_DECISION"
+      },
+      "deadline_ms": 12000,
+      "decided_at_ms": 12000,
+      "decision_id": "TASK-DUP-WIN@admission=12000#rev=1",
+      "decision_sequence": 1,
+      "dependencies": [
+        {
+          "confidence": "HIGH",
+          "dep_id": "DEP-DUP-WIN",
+          "dep_kind": "ENDPOINT_UPLOAD_COMPLETE",
+          "effective_status": "READY",
+          "endpoint_id": "INS-DUP:WIN",
+          "inference": null,
+          "instrument_id": "INS-DUP",
+          "missing_intervals": [],
+          "observation_source": {
+            "covered_record_count": 1,
+            "covered_records": [
+              {
+                "client_ms": 11000,
+                "file_id": null,
+                "logical_ms": 10000,
+                "record_id": "PROBE-00001",
+                "status": "missing",
+                "winner_record_id": "PROBE-00002"
+              }
+            ],
+            "endpoint_id": "INS-DUP:WIN",
+            "evaluation_ms": 12000,
+            "expected_tick_count": 1,
+            "horizon_ms": 10000,
+            "instrument_id": "INS-DUP",
+            "kind": "UPLOAD_PROBE_RECORDS",
+            "slot_status_counts": {
+              "UPLOADED": 1
+            },
+            "visible_upload_count": 1,
+            "visible_upload_ids": [
+              "UPLOAD-00001"
+            ],
+            "visible_winner_record_count": 1,
+            "visible_winner_record_ids": [
+              "PROBE-00002"
+            ]
+          },
+          "observed_status": "READY",
+          "required": true,
+          "slots": [
+            {
+              "covered_record_ids": [
+                "PROBE-00001"
+              ],
+              "covered_records": [
+                {
+                  "client_ms": 11000,
+                  "file_id": null,
+                  "record_id": "PROBE-00001",
+                  "status": "missing"
+                }
+              ],
+              "logical_ms": 10000,
+              "overlooked_upload_ids": [],
+              "status": "UPLOADED",
+              "upload_id": "UPLOAD-00001",
+              "winner_client_ms": 11500,
+              "winner_record_id": "PROBE-00002",
+              "winner_status": "uploaded"
+            }
+          ]
+        }
+      ],
+      "first_blocking_dependency": null,
+      "gate_evaluations": [
+        {
+          "at_ms": 12000,
+          "blocking_dep_ids": [],
+          "horizon_ms": 10000,
+          "ready": true,
+          "unknown_dep_ids": []
+        }
+      ],
+      "graph": {
+        "cyclic_tasks": [],
+        "edges": [],
+        "is_acyclic": true,
+        "nodes": [
+          {
+            "endpoint_dependencies": [
+              "DEP-DUP-WIN"
+            ],
+            "instrument_id": "INS-DUP",
+            "task_dependencies": [],
+            "task_id": "TASK-DUP-WIN"
+          },
+          {
+            "endpoint_dependencies": [
+              "DEP-DUP-COVERED"
+            ],
+            "instrument_id": "INS-DUP",
+            "task_dependencies": [],
+            "task_id": "TASK-DUP-COVERED"
+          }
+        ],
+        "topological_order": [
+          "TASK-DUP-WIN",
+          "TASK-DUP-COVERED"
+        ]
+      },
+      "previous_decision_id": null,
+      "reason_code": "READY",
+      "reason_text": "所有必需依赖在等待时限内就绪",
+      "reservation": {
+        "admission_ms": 12000,
+        "deadline_ms": 12000,
+        "gate_wait_ms": 0,
+        "instrument_id": "INS-DUP",
+        "task_id": "TASK-DUP-WIN",
+        "window_end_ms": 10000,
+        "window_start_ms": 10000
+      },
+      "result": "ALLOWED",
+      "revision": 1,
+      "task_id": "TASK-DUP-WIN",
+      "wait_time_ms": 0
+    },
+    {
+      "admission_ms": 12000,
+      "comparison": {
+        "changed": true,
+        "changes": [],
+        "conclusion_changed": true,
+        "previous_decision_id": null,
+        "source_changed": true,
+        "status": "FIRST_DECISION"
+      },
+      "deadline_ms": 12000,
+      "decided_at_ms": 12000,
+      "decision_id": "TASK-DUP-COVERED@admission=12000#rev=1",
+      "decision_sequence": 2,
+      "dependencies": [
+        {
+          "confidence": "HIGH",
+          "dep_id": "DEP-DUP-COVERED",
+          "dep_kind": "ENDPOINT_UPLOAD_COMPLETE",
+          "effective_status": "NOT_READY",
+          "endpoint_id": "INS-DUP:COVERED",
+          "inference": {
+            "basis": [],
+            "confidence": "LOW",
+            "gap_tick_count": 1,
+            "inference_applied": false,
+            "inferred_status": "UNKNOWN",
+            "mode": "NO_SUPPORT_DEFAULT",
+            "reason": "NO_DECLARED_CAPABILITY_RELATION",
+            "relation_id": null,
+            "source_endpoint_id": null,
+            "support_type": "UNSUPPORTED_DEFAULT",
+            "supported_tick_count": 0,
+            "total_offset_ms": 0
+          },
+          "instrument_id": "INS-DUP",
+          "missing_intervals": [
+            {
+              "duration_ms": 1000,
+              "end_logical_ms_exclusive": 11000,
+              "endpoint_id": "INS-DUP:COVERED",
+              "instrument_id": "INS-DUP",
+              "kind": "PROBE_GAP",
+              "slot_statuses": [
+                "COVERED_ONLY"
+              ],
+              "start_logical_ms": 10000
+            }
+          ],
+          "observation_source": {
+            "covered_record_count": 1,
+            "covered_records": [
+              {
+                "client_ms": 11000,
+                "file_id": "UPLOAD-00002",
+                "logical_ms": 10000,
+                "record_id": "PROBE-00003",
+                "status": "uploaded",
+                "winner_record_id": "PROBE-00004"
+              }
+            ],
+            "endpoint_id": "INS-DUP:COVERED",
+            "evaluation_ms": 12000,
+            "expected_tick_count": 1,
+            "horizon_ms": 10000,
+            "instrument_id": "INS-DUP",
+            "kind": "UPLOAD_PROBE_RECORDS",
+            "slot_status_counts": {
+              "COVERED_ONLY": 1
+            },
+            "visible_upload_count": 1,
+            "visible_upload_ids": [
+              "UPLOAD-00002"
+            ],
+            "visible_winner_record_count": 1,
+            "visible_winner_record_ids": [
+              "PROBE-00004"
+            ]
+          },
+          "observed_status": "NOT_READY",
+          "required": true,
+          "slots": [
+            {
+              "covered_record_ids": [
+                "PROBE-00003"
+              ],
+              "covered_records": [
+                {
+                  "client_ms": 11000,
+                  "file_id": "UPLOAD-00002",
+                  "record_id": "PROBE-00003",
+                  "status": "uploaded"
+                }
+              ],
+              "logical_ms": 10000,
+              "overlooked_upload_ids": [],
+              "status": "COVERED_ONLY",
+              "upload_id": "UPLOAD-00002",
+              "winner_client_ms": 11500,
+              "winner_record_id": "PROBE-00004",
+              "winner_status": "missing"
+            }
+          ]
+        }
+      ],
+      "first_blocking_dependency": {
+        "confidence": "HIGH",
+        "dep_id": "DEP-DUP-COVERED",
+        "dep_kind": "ENDPOINT_UPLOAD_COMPLETE",
+        "depends_on_task_id": null,
+        "effective_status": "NOT_READY",
+        "endpoint_id": "INS-DUP:COVERED",
+        "inference": {
+          "basis": [],
+          "confidence": "LOW",
+          "gap_tick_count": 1,
+          "inference_applied": false,
+          "inferred_status": "UNKNOWN",
+          "mode": "NO_SUPPORT_DEFAULT",
+          "reason": "NO_DECLARED_CAPABILITY_RELATION",
+          "relation_id": null,
+          "source_endpoint_id": null,
+          "support_type": "UNSUPPORTED_DEFAULT",
+          "supported_tick_count": 0,
+          "total_offset_ms": 0
+        },
+        "missing_intervals": [
+          {
+            "duration_ms": 1000,
+            "end_logical_ms_exclusive": 11000,
+            "endpoint_id": "INS-DUP:COVERED",
+            "instrument_id": "INS-DUP",
+            "kind": "PROBE_GAP",
+            "slot_statuses": [
+              "COVERED_ONLY"
+            ],
+            "start_logical_ms": 10000
+          }
+        ],
+        "observation_source": {
+          "covered_record_count": 1,
+          "covered_records": [
+            {
+              "client_ms": 11000,
+              "file_id": "UPLOAD-00002",
+              "logical_ms": 10000,
+              "record_id": "PROBE-00003",
+              "status": "uploaded",
+              "winner_record_id": "PROBE-00004"
+            }
+          ],
+          "endpoint_id": "INS-DUP:COVERED",
+          "evaluation_ms": 12000,
+          "expected_tick_count": 1,
+          "horizon_ms": 10000,
+          "instrument_id": "INS-DUP",
+          "kind": "UPLOAD_PROBE_RECORDS",
+          "slot_status_counts": {
+            "COVERED_ONLY": 1
+          },
+          "visible_upload_count": 1,
+          "visible_upload_ids": [
+            "UPLOAD-00002"
+          ],
+          "visible_winner_record_count": 1,
+          "visible_winner_record_ids": [
+            "PROBE-00004"
+          ]
+        },
+        "observed_status": "NOT_READY",
+        "required": true
+      },
+      "gate_evaluations": [
+        {
+          "at_ms": 12000,
+          "blocking_dep_ids": [
+            "DEP-DUP-COVERED"
+          ],
+          "horizon_ms": 10000,
+          "ready": false,
+          "unknown_dep_ids": []
+        }
+      ],
+      "graph": {
+        "cyclic_tasks": [],
+        "edges": [],
+        "is_acyclic": true,
+        "nodes": [
+          {
+            "endpoint_dependencies": [
+              "DEP-DUP-WIN"
+            ],
+            "instrument_id": "INS-DUP",
+            "task_dependencies": [],
+            "task_id": "TASK-DUP-WIN"
+          },
+          {
+            "endpoint_dependencies": [
+              "DEP-DUP-COVERED"
+            ],
+            "instrument_id": "INS-DUP",
+            "task_dependencies": [],
+            "task_id": "TASK-DUP-COVERED"
+          }
+        ],
+        "topological_order": [
+          "TASK-DUP-WIN",
+          "TASK-DUP-COVERED"
+        ]
+      },
+      "previous_decision_id": null,
+      "reason_code": "DEPENDENCY_NOT_READY",
+      "reason_text": "等待时限耗尽且存在未就绪依赖",
+      "reservation": {
+        "admission_ms": 12000,
+        "deadline_ms": 12000,
+        "gate_wait_ms": 0,
+        "instrument_id": "INS-DUP",
+        "task_id": "TASK-DUP-COVERED",
+        "window_end_ms": 10000,
+        "window_start_ms": 10000
+      },
+      "result": "BLOCKED",
+      "revision": 1,
+      "task_id": "TASK-DUP-COVERED",
+      "wait_time_ms": 0
+    }
+  ],
+  "gate_summary": {
+    "allowed_task_count": 1,
+    "allowed_tasks": [
+      {
+        "admission_ms": 12000,
+        "decided_at_ms": 12000,
+        "decision_id": "TASK-DUP-WIN@admission=12000#rev=1",
+        "instrument_id": "INS-DUP",
+        "reason_code": "READY",
+        "task_id": "TASK-DUP-WIN"
+      }
+    ],
+    "blocked_task_count": 1,
+    "blocked_tasks": [
+      {
+        "admission_ms": 12000,
+        "decided_at_ms": 12000,
+        "decision_id": "TASK-DUP-COVERED@admission=12000#rev=1",
+        "first_blocking_dependency_id": "DEP-DUP-COVERED",
+        "first_blocking_effective_status": "NOT_READY",
+        "first_blocking_endpoint_id": "INS-DUP:COVERED",
+        "instrument_id": "INS-DUP",
+        "reason_code": "DEPENDENCY_NOT_READY",
+        "task_id": "TASK-DUP-COVERED"
+      }
+    ]
+  },
+  "graph": {
+    "cyclic_tasks": [],
+    "edges": [],
+    "is_acyclic": true,
+    "nodes": [
+      {
+        "endpoint_dependencies": [
+          "DEP-DUP-WIN"
+        ],
+        "instrument_id": "INS-DUP",
+        "task_dependencies": [],
+        "task_id": "TASK-DUP-WIN"
+      },
+      {
+        "endpoint_dependencies": [
+          "DEP-DUP-COVERED"
+        ],
+        "instrument_id": "INS-DUP",
+        "task_dependencies": [],
+        "task_id": "TASK-DUP-COVERED"
+      }
+    ],
+    "topological_order": [
+      "TASK-DUP-WIN",
+      "TASK-DUP-COVERED"
+    ]
+  },
+  "latest_decision_ids": {
+    "TASK-DUP-COVERED": "TASK-DUP-COVERED@admission=12000#rev=1",
+    "TASK-DUP-WIN": "TASK-DUP-WIN@admission=12000#rev=1"
+  },
+  "schema_version": 1,
+  "snapshot_version": 1,
+  "updated_logical_ms": 12000
+}

@@ -1,0 +1,86 @@
+{
+  "controls": {
+    "clock_skew": [],
+    "duplicates": [
+      {
+        "covered_client_ms": 11000,
+        "covered_record_ids": [
+          "PROBE-00001"
+        ],
+        "covered_status": "missing",
+        "endpoint_id": "INS-DUP:WIN",
+        "logical_ms": 10000,
+        "winner_client_ms": 11500,
+        "winner_record_id": "PROBE-00002",
+        "winner_status": "uploaded"
+      },
+      {
+        "covered_client_ms": 11000,
+        "covered_record_ids": [
+          "PROBE-00003"
+        ],
+        "covered_status": "uploaded",
+        "endpoint_id": "INS-DUP:COVERED",
+        "logical_ms": 10000,
+        "winner_client_ms": 11500,
+        "winner_record_id": "PROBE-00004",
+        "winner_status": "missing"
+      }
+    ],
+    "missing_segments": []
+  },
+  "expected_dependency_observation": {
+    "TASK-DUP-COVERED": {
+      "DEP-DUP-COVERED": {
+        "endpoint_id": "INS-DUP:COVERED",
+        "expected_observed_status_without_inference_at_deadline": "NOT_READY"
+      }
+    },
+    "TASK-DUP-WIN": {
+      "DEP-DUP-WIN": {
+        "endpoint_id": "INS-DUP:WIN",
+        "expected_observed_status_without_inference_at_deadline": "READY"
+      }
+    }
+  },
+  "expected_gate": {
+    "TASK-DUP-COVERED": {
+      "decided_at_ms": 12000,
+      "reason_code": "DEPENDENCY_NOT_READY",
+      "result": "BLOCKED"
+    },
+    "TASK-DUP-WIN": {
+      "decided_at_ms": 12000,
+      "reason_code": "READY",
+      "result": "ALLOWED"
+    }
+  },
+  "logic_step_ms": 1000,
+  "preset": "duplicates",
+  "schema_version": 1,
+  "seed": 7,
+  "upload_completion": [
+    {
+      "complete": true,
+      "endpoint_id": "INS-DUP:WIN",
+      "logical_ms": 10000,
+      "observability": "VISIBLE",
+      "probe_record_ids": [
+        "PROBE-00001",
+        "PROBE-00002"
+      ],
+      "upload_id": "UPLOAD-00001"
+    },
+    {
+      "complete": true,
+      "endpoint_id": "INS-DUP:COVERED",
+      "logical_ms": 10000,
+      "observability": "VISIBLE",
+      "probe_record_ids": [
+        "PROBE-00003",
+        "PROBE-00004"
+      ],
+      "upload_id": "UPLOAD-00002"
+    }
+  ]
+}
