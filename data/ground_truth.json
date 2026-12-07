@@ -1,0 +1,350 @@
+{
+  "schema_version": "fishway-ground-truth/1",
+  "seed": 20261208,
+  "evaluation_logical_time": 180,
+  "coverage": {
+    "out_of_order_submission": [
+      "V101-V104 arrival list is shuffled by seeded RNG"
+    ],
+    "duplicate_version": [
+      "V403 duplicates V402",
+      "V407 duplicates V406"
+    ],
+    "withdraw_then_recover": [
+      "S01.trigger_threshold W101@70 -> V104@110",
+      "S02.sampling_rate W201@45 -> V203@85"
+    ],
+    "mid_subscription": [
+      "T-S02-B subscribes@95",
+      "T-S05-B subscribes@30",
+      "T-S07-A subscribes@100"
+    ],
+    "protected_reference": [
+      "T-S01-A",
+      "T-S01-C",
+      "T-S04-A",
+      "T-S04-B"
+    ],
+    "cleanup_with_residual_alternative": [
+      "T-S02-C"
+    ],
+    "cleanup_without_reference": [
+      "S07.enable_flag"
+    ],
+    "delayed_missing_alternative": [
+      "T-S03-A",
+      "T-S03-B"
+    ],
+    "reconciliation_causes": {
+      "VERSION_SUBMISSION_MISSING": [
+        "T-S06-A"
+      ],
+      "NOTIFICATION_MISSED": [
+        "T-S01-A",
+        "T-S05-B"
+      ],
+      "READ_VERSION_ADAPTATION_FAILED": [
+        "T-S01-C"
+      ]
+    }
+  },
+  "expected_lineage": {
+    "S01.trigger_threshold": {
+      "current_state": "active",
+      "current_version": 4,
+      "source_version": 2,
+      "inheritance_chain": [
+        1,
+        2,
+        4
+      ],
+      "accepted_versions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "rejections": []
+    },
+    "S02.sampling_rate": {
+      "current_state": "active",
+      "current_version": 3,
+      "source_version": 1,
+      "inheritance_chain": [
+        1,
+        3
+      ],
+      "accepted_versions": [
+        1,
+        2,
+        3
+      ],
+      "rejections": []
+    },
+    "S03.enable_flag": {
+      "current_state": "withdrawn",
+      "current_version": null,
+      "source_version": null,
+      "inheritance_chain": [],
+      "accepted_versions": [
+        1
+      ],
+      "withdrawal_event_id": "W301",
+      "withdrawn_at": 60,
+      "rejections": []
+    },
+    "S04.trigger_threshold": {
+      "current_state": "withdrawn",
+      "current_version": null,
+      "source_version": null,
+      "inheritance_chain": [],
+      "accepted_versions": [
+        1,
+        2,
+        3
+      ],
+      "withdrawal_event_id": "W401",
+      "withdrawn_at": 75,
+      "rejections": [
+        {
+          "event_id": "V403",
+          "code": "DUPLICATE_VERSION"
+        },
+        {
+          "event_id": "V404",
+          "code": "PARENT_UNRESOLVABLE"
+        },
+        {
+          "event_id": "V405",
+          "code": "LOGICAL_TIME_REGRESSION"
+        },
+        {
+          "event_id": "V407",
+          "code": "DUPLICATE_VERSION"
+        }
+      ]
+    },
+    "S05.enable_flag": {
+      "current_state": "active",
+      "current_version": 2,
+      "source_version": 1,
+      "inheritance_chain": [
+        1,
+        2
+      ],
+      "accepted_versions": [
+        1,
+        2
+      ],
+      "rejections": []
+    },
+    "S06.trigger_threshold": {
+      "current_state": "active",
+      "current_version": 2,
+      "source_version": 1,
+      "inheritance_chain": [
+        1,
+        2
+      ],
+      "accepted_versions": [
+        1,
+        2
+      ],
+      "rejections": [
+        {
+          "event_id": "V603",
+          "code": "PARENT_UNRESOLVABLE"
+        }
+      ]
+    },
+    "S07.enable_flag": {
+      "current_state": "withdrawn",
+      "current_version": null,
+      "source_version": null,
+      "inheritance_chain": [],
+      "accepted_versions": [
+        1
+      ],
+      "withdrawal_event_id": "W701",
+      "withdrawn_at": 70,
+      "rejections": []
+    }
+  },
+  "expected_notifications": [
+    {
+      "terminal_id": "T-S01-A",
+      "config_id": "S01.trigger_threshold",
+      "kind": "modify",
+      "from_version": 3,
+      "to_version": 4,
+      "decision_event_id": "V104",
+      "decision_logical_time": 110,
+      "decision_basis_code": "WITHDRAW_THEN_RESUBMIT_WINS"
+    },
+    {
+      "terminal_id": "T-S01-C",
+      "config_id": "S01.trigger_threshold",
+      "kind": "modify",
+      "from_version": 3,
+      "to_version": 4,
+      "decision_event_id": "V104",
+      "decision_logical_time": 110,
+      "decision_basis_code": "WITHDRAW_THEN_RESUBMIT_WINS"
+    },
+    {
+      "terminal_id": "T-S04-A",
+      "config_id": "S04.trigger_threshold",
+      "kind": "withdraw",
+      "from_version": 3,
+      "to_version": null,
+      "decision_event_id": "W401",
+      "decision_logical_time": 75,
+      "decision_basis_code": "WITHDRAW_ONLY"
+    },
+    {
+      "terminal_id": "T-S04-B",
+      "config_id": "S04.trigger_threshold",
+      "kind": "withdraw",
+      "from_version": 3,
+      "to_version": null,
+      "decision_event_id": "W401",
+      "decision_logical_time": 75,
+      "decision_basis_code": "WITHDRAW_ONLY"
+    },
+    {
+      "terminal_id": "T-S05-B",
+      "config_id": "S05.enable_flag",
+      "kind": "add",
+      "from_version": null,
+      "to_version": 2,
+      "decision_event_id": "V502",
+      "decision_logical_time": 25,
+      "decision_basis_code": "FIRST_SUBSCRIPTION_ADD"
+    },
+    {
+      "terminal_id": "T-S07-A",
+      "config_id": "S07.enable_flag",
+      "kind": "withdraw",
+      "from_version": null,
+      "to_version": null,
+      "decision_event_id": "W701",
+      "decision_logical_time": 70,
+      "decision_basis_code": "SUBSCRIPTION_AFTER_WITHDRAWAL"
+    }
+  ],
+  "expected_tombstones": {
+    "TMB:S01.trigger_threshold:W101": {
+      "config_id": "S01.trigger_threshold",
+      "withdrawal_event_id": "W101",
+      "withdrawn_at": 70,
+      "target_version": 3,
+      "live_ref_count": 2,
+      "status": "protected",
+      "decision_code": "LIVE_READ_REFERENCE",
+      "protected_terminal_ids": [
+        "T-S01-A",
+        "T-S01-C"
+      ],
+      "residual_terminal_ids": [
+        "T-S01-A",
+        "T-S01-C"
+      ],
+      "alternative_ok": true,
+      "cleaned_at_logical_time": null
+    },
+    "TMB:S02.sampling_rate:W201": {
+      "config_id": "S02.sampling_rate",
+      "withdrawal_event_id": "W201",
+      "withdrawn_at": 45,
+      "target_version": 2,
+      "live_ref_count": 0,
+      "status": "cleaned",
+      "decision_code": "CLEANED",
+      "protected_terminal_ids": [],
+      "residual_terminal_ids": [
+        "T-S02-C"
+      ],
+      "alternative_ok": true,
+      "cleaned_at_logical_time": 180,
+      "residual_alternative": {
+        "terminal_id": "T-S02-C",
+        "version": 3,
+        "event_id": "V203"
+      }
+    },
+    "TMB:S03.enable_flag:W301": {
+      "config_id": "S03.enable_flag",
+      "withdrawal_event_id": "W301",
+      "withdrawn_at": 60,
+      "target_version": 1,
+      "live_ref_count": 0,
+      "status": "delayed",
+      "decision_code": "ALTERNATIVE_CONFIG_MISSING",
+      "protected_terminal_ids": [],
+      "residual_terminal_ids": [
+        "T-S03-A",
+        "T-S03-B"
+      ],
+      "alternative_ok": false,
+      "cleaned_at_logical_time": null
+    },
+    "TMB:S04.trigger_threshold:W401": {
+      "config_id": "S04.trigger_threshold",
+      "withdrawal_event_id": "W401",
+      "withdrawn_at": 75,
+      "target_version": 3,
+      "live_ref_count": 2,
+      "status": "protected",
+      "decision_code": "LIVE_READ_REFERENCE",
+      "protected_terminal_ids": [
+        "T-S04-A",
+        "T-S04-B"
+      ],
+      "residual_terminal_ids": [
+        "T-S04-A",
+        "T-S04-B"
+      ],
+      "alternative_ok": false,
+      "cleaned_at_logical_time": null,
+      "note": "存活引用优先保护；撤回后无活跃替代，若未来引用归零将进入延迟分支"
+    },
+    "TMB:S07.enable_flag:W701": {
+      "config_id": "S07.enable_flag",
+      "withdrawal_event_id": "W701",
+      "withdrawn_at": 70,
+      "target_version": 1,
+      "live_ref_count": 0,
+      "status": "cleaned",
+      "decision_code": "CLEANED",
+      "protected_terminal_ids": [],
+      "residual_terminal_ids": [],
+      "alternative_ok": true,
+      "cleaned_at_logical_time": 180
+    }
+  },
+  "expected_reconciliation": {
+    "consistent_active_count": 7,
+    "inconsistent": [
+      {
+        "terminal_id": "T-S01-A",
+        "config_id": "S01.trigger_threshold",
+        "attribution": "NOTIFICATION_MISSED"
+      },
+      {
+        "terminal_id": "T-S01-C",
+        "config_id": "S01.trigger_threshold",
+        "attribution": "READ_VERSION_ADAPTATION_FAILED"
+      },
+      {
+        "terminal_id": "T-S05-B",
+        "config_id": "S05.enable_flag",
+        "attribution": "NOTIFICATION_MISSED"
+      },
+      {
+        "terminal_id": "T-S06-A",
+        "config_id": "S06.trigger_threshold",
+        "attribution": "VERSION_SUBMISSION_MISSING"
+      }
+    ]
+  }
+}

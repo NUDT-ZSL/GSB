@@ -1,0 +1,1086 @@
+{
+  "schema_version": "fishway-sample/1",
+  "generator": {
+    "name": "deterministic_fishway_sample_generator",
+    "seed": 20261208,
+    "rng": "random.Random",
+    "arrival_order": "version_events_shuffled_by_seed",
+    "coverage": [
+      "乱序提交",
+      "重复版本号",
+      "撤回后恢复",
+      "终端中途订阅",
+      "有存活读引用",
+      "无读引用",
+      "清理时残留旧读且有替代",
+      "无替代延迟清理"
+    ]
+  },
+  "evaluation_logical_time": 180,
+  "policy": {
+    "seed": 20261208,
+    "tombstone_window_ticks": 40,
+    "default_subscription_ttl_ticks": 120,
+    "logical_clock": "monotonic_commit_tick"
+  },
+  "sections": [
+    {
+      "section_id": "S01",
+      "name": "鱼道入口断面",
+      "river": "清溪河",
+      "latitude": 30.12
+    },
+    {
+      "section_id": "S02",
+      "name": "洄游通道断面",
+      "river": "清溪河",
+      "latitude": 30.18
+    },
+    {
+      "section_id": "S03",
+      "name": "下游监测断面",
+      "river": "清溪河",
+      "latitude": 30.25
+    },
+    {
+      "section_id": "S04",
+      "name": "枢纽出口断面",
+      "river": "支流-北港",
+      "latitude": 30.31
+    },
+    {
+      "section_id": "S05",
+      "name": "产卵场断面",
+      "river": "支流-南溪",
+      "latitude": 30.36
+    },
+    {
+      "section_id": "S06",
+      "name": "补偿放流断面",
+      "river": "主流",
+      "latitude": 30.42
+    },
+    {
+      "section_id": "S07",
+      "name": "闸下监测断面",
+      "river": "主流",
+      "latitude": 30.48
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "S01.trigger_threshold",
+      "section_id": "S01",
+      "key": "trigger_threshold",
+      "display_name": "声学触发阈值",
+      "value_type": "float",
+      "unit": "dB"
+    },
+    {
+      "config_id": "S02.sampling_rate",
+      "section_id": "S02",
+      "key": "sampling_rate",
+      "display_name": "声学采样率",
+      "value_type": "int",
+      "unit": "Hz"
+    },
+    {
+      "config_id": "S03.enable_flag",
+      "section_id": "S03",
+      "key": "enable_flag",
+      "display_name": "采集启用标志",
+      "value_type": "bool",
+      "unit": ""
+    },
+    {
+      "config_id": "S04.trigger_threshold",
+      "section_id": "S04",
+      "key": "trigger_threshold",
+      "display_name": "声学触发阈值",
+      "value_type": "float",
+      "unit": "dB"
+    },
+    {
+      "config_id": "S05.enable_flag",
+      "section_id": "S05",
+      "key": "enable_flag",
+      "display_name": "采集启用标志",
+      "value_type": "bool",
+      "unit": ""
+    },
+    {
+      "config_id": "S06.trigger_threshold",
+      "section_id": "S06",
+      "key": "trigger_threshold",
+      "display_name": "声学触发阈值",
+      "value_type": "float",
+      "unit": "dB"
+    },
+    {
+      "config_id": "S07.enable_flag",
+      "section_id": "S07",
+      "key": "enable_flag",
+      "display_name": "采集启用标志",
+      "value_type": "bool",
+      "unit": ""
+    }
+  ],
+  "terminals": [
+    {
+      "terminal_id": "T-S01-A",
+      "section_id": "S01",
+      "name": "入口-A声学终端",
+      "model": "ACQ-200",
+      "read_versions": {
+        "S01.trigger_threshold": 3
+      }
+    },
+    {
+      "terminal_id": "T-S01-B",
+      "section_id": "S01",
+      "name": "入口-B声学终端",
+      "model": "ACQ-200",
+      "read_versions": {
+        "S01.trigger_threshold": 4
+      }
+    },
+    {
+      "terminal_id": "T-S01-C",
+      "section_id": "S01",
+      "name": "入口-C声学终端",
+      "model": "ACQ-310",
+      "read_versions": {
+        "S01.trigger_threshold": 3
+      }
+    },
+    {
+      "terminal_id": "T-S02-A",
+      "section_id": "S02",
+      "name": "通道-A声学终端",
+      "model": "ACQ-200",
+      "read_versions": {
+        "S02.sampling_rate": 3
+      }
+    },
+    {
+      "terminal_id": "T-S02-B",
+      "section_id": "S02",
+      "name": "通道-B中途终端",
+      "model": "ACQ-310",
+      "read_versions": {
+        "S02.sampling_rate": 3
+      }
+    },
+    {
+      "terminal_id": "T-S02-C",
+      "section_id": "S02",
+      "name": "通道-C过期订阅终端",
+      "model": "ACQ-100",
+      "read_versions": {
+        "S02.sampling_rate": 2
+      }
+    },
+    {
+      "terminal_id": "T-S03-A",
+      "section_id": "S03",
+      "name": "下游-A旧读终端",
+      "model": "ACQ-100",
+      "read_versions": {
+        "S03.enable_flag": 1
+      }
+    },
+    {
+      "terminal_id": "T-S03-B",
+      "section_id": "S03",
+      "name": "下游-B退订终端",
+      "model": "ACQ-100",
+      "read_versions": {
+        "S03.enable_flag": 1
+      }
+    },
+    {
+      "terminal_id": "T-S04-A",
+      "section_id": "S04",
+      "name": "枢纽-A声学终端",
+      "model": "ACQ-200",
+      "read_versions": {
+        "S04.trigger_threshold": 3
+      }
+    },
+    {
+      "terminal_id": "T-S04-B",
+      "section_id": "S04",
+      "name": "枢纽-B声学终端",
+      "model": "ACQ-200",
+      "read_versions": {
+        "S04.trigger_threshold": 3
+      }
+    },
+    {
+      "terminal_id": "T-S05-A",
+      "section_id": "S05",
+      "name": "产卵场-A终端",
+      "model": "ACQ-310",
+      "read_versions": {
+        "S05.enable_flag": 2
+      }
+    },
+    {
+      "terminal_id": "T-S05-B",
+      "section_id": "S05",
+      "name": "产卵场-B中途终端",
+      "model": "ACQ-310",
+      "read_versions": {}
+    },
+    {
+      "terminal_id": "T-S06-A",
+      "section_id": "S06",
+      "name": "放流-A终端",
+      "model": "ACQ-400",
+      "read_versions": {
+        "S06.trigger_threshold": 2
+      }
+    },
+    {
+      "terminal_id": "T-S07-A",
+      "section_id": "S07",
+      "name": "闸下-A新订阅终端",
+      "model": "ACQ-200",
+      "read_versions": {}
+    }
+  ],
+  "version_events": [
+    {
+      "event_id": "V103",
+      "kind": "version_submit",
+      "config_id": "S01.trigger_threshold",
+      "version": 3,
+      "logical_time": 30,
+      "parent_version": 2,
+      "value": {
+        "threshold_db": 18.0,
+        "sensitivity": "high"
+      },
+      "operator": "ops-platform",
+      "note": "误报较多的高敏感阈值"
+    },
+    {
+      "event_id": "V101",
+      "kind": "version_submit",
+      "config_id": "S01.trigger_threshold",
+      "version": 1,
+      "logical_time": 10,
+      "parent_version": null,
+      "value": {
+        "threshold_db": 12.0,
+        "sensitivity": "medium"
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V407",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 3,
+      "logical_time": 40,
+      "parent_version": 2,
+      "value": {
+        "threshold_db": 19.1
+      },
+      "operator": "ops-platform",
+      "note": "v3 的第二条重复记录"
+    },
+    {
+      "event_id": "V603",
+      "kind": "version_submit",
+      "config_id": "S06.trigger_threshold",
+      "version": 3,
+      "logical_time": 130,
+      "parent_version": 99,
+      "value": {
+        "threshold_db": 14.5
+      },
+      "operator": "ops-platform",
+      "note": "提交校验失败但下游曾尝试分发"
+    },
+    {
+      "event_id": "V203",
+      "kind": "version_submit",
+      "config_id": "S02.sampling_rate",
+      "version": 3,
+      "logical_time": 85,
+      "parent_version": 1,
+      "value": {
+        "sample_rate_hz": 12
+      },
+      "operator": "ops-platform",
+      "note": "撤回旧采样率后恢复为 12Hz"
+    },
+    {
+      "event_id": "V701",
+      "kind": "version_submit",
+      "config_id": "S07.enable_flag",
+      "version": 1,
+      "logical_time": 12,
+      "parent_version": null,
+      "value": {
+        "enabled": true
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V405",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 4,
+      "logical_time": 18,
+      "parent_version": 2,
+      "value": {
+        "threshold_db": 13.0
+      },
+      "operator": "ops-platform",
+      "note": "子版本逻辑时刻早于父版本"
+    },
+    {
+      "event_id": "V201",
+      "kind": "version_submit",
+      "config_id": "S02.sampling_rate",
+      "version": 1,
+      "logical_time": 12,
+      "parent_version": null,
+      "value": {
+        "sample_rate_hz": 4
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V501",
+      "kind": "version_submit",
+      "config_id": "S05.enable_flag",
+      "version": 1,
+      "logical_time": 15,
+      "parent_version": null,
+      "value": {
+        "enabled": true
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V401",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 1,
+      "logical_time": 10,
+      "parent_version": null,
+      "value": {
+        "threshold_db": 10.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V406",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 3,
+      "logical_time": 35,
+      "parent_version": 2,
+      "value": {
+        "threshold_db": 19.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V104",
+      "kind": "version_submit",
+      "config_id": "S01.trigger_threshold",
+      "version": 4,
+      "logical_time": 110,
+      "parent_version": 2,
+      "value": {
+        "threshold_db": 16.5,
+        "sensitivity": "calibrated"
+      },
+      "operator": "ops-li",
+      "note": "撤回后沿稳定 v2 恢复校准阈值"
+    },
+    {
+      "event_id": "V301",
+      "kind": "version_submit",
+      "config_id": "S03.enable_flag",
+      "version": 1,
+      "logical_time": 15,
+      "parent_version": null,
+      "value": {
+        "enabled": true,
+        "debounce_ms": 500
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V402",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 2,
+      "logical_time": 20,
+      "parent_version": 1,
+      "value": {
+        "threshold_db": 14.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V602",
+      "kind": "version_submit",
+      "config_id": "S06.trigger_threshold",
+      "version": 2,
+      "logical_time": 20,
+      "parent_version": 1,
+      "value": {
+        "threshold_db": 13.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V403",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 2,
+      "logical_time": 25,
+      "parent_version": 1,
+      "value": {
+        "threshold_db": 14.2
+      },
+      "operator": "ops-platform",
+      "note": "重复版本号乱序到达记录"
+    },
+    {
+      "event_id": "V404",
+      "kind": "version_submit",
+      "config_id": "S04.trigger_threshold",
+      "version": 9,
+      "logical_time": 30,
+      "parent_version": 99,
+      "value": {
+        "threshold_db": 17.0
+      },
+      "operator": "ops-platform",
+      "note": "父版本不存在"
+    },
+    {
+      "event_id": "V601",
+      "kind": "version_submit",
+      "config_id": "S06.trigger_threshold",
+      "version": 1,
+      "logical_time": 10,
+      "parent_version": null,
+      "value": {
+        "threshold_db": 11.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V102",
+      "kind": "version_submit",
+      "config_id": "S01.trigger_threshold",
+      "version": 2,
+      "logical_time": 20,
+      "parent_version": 1,
+      "value": {
+        "threshold_db": 15.0
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V202",
+      "kind": "version_submit",
+      "config_id": "S02.sampling_rate",
+      "version": 2,
+      "logical_time": 22,
+      "parent_version": 1,
+      "value": {
+        "sample_rate_hz": 8
+      },
+      "operator": "ops-platform",
+      "note": ""
+    },
+    {
+      "event_id": "V502",
+      "kind": "version_submit",
+      "config_id": "S05.enable_flag",
+      "version": 2,
+      "logical_time": 25,
+      "parent_version": 1,
+      "value": {
+        "enabled": true,
+        "mode": "active"
+      },
+      "operator": "ops-platform",
+      "note": ""
+    }
+  ],
+  "withdrawal_events": [
+    {
+      "event_id": "W101",
+      "kind": "withdraw",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 70,
+      "target_version": 3,
+      "operator": "ops-change",
+      "reason": "撤回误报率过高的 v3 触发阈值"
+    },
+    {
+      "event_id": "W201",
+      "kind": "withdraw",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 45,
+      "target_version": 2,
+      "operator": "ops-change",
+      "reason": "撤回已废弃的 8Hz 采样率版本"
+    },
+    {
+      "event_id": "W301",
+      "kind": "withdraw",
+      "config_id": "S03.enable_flag",
+      "logical_time": 60,
+      "target_version": 1,
+      "operator": "ops-change",
+      "reason": "启用标志语义变更，旧标志撤回且暂无替代"
+    },
+    {
+      "event_id": "W401",
+      "kind": "withdraw",
+      "config_id": "S04.trigger_threshold",
+      "logical_time": 75,
+      "target_version": 3,
+      "operator": "ops-change",
+      "reason": "撤回 S04 v3 高阈值版本"
+    },
+    {
+      "event_id": "W701",
+      "kind": "withdraw",
+      "config_id": "S07.enable_flag",
+      "logical_time": 70,
+      "target_version": 1,
+      "operator": "ops-change",
+      "reason": "闸下断面启用标志下线"
+    }
+  ],
+  "subscription_events": [
+    {
+      "event_id": "SUB-S01-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S01-A",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 5,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S01-B",
+      "kind": "subscribe",
+      "terminal_id": "T-S01-B",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 5,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S01-C",
+      "kind": "subscribe",
+      "terminal_id": "T-S01-C",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 6,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S02-A-1",
+      "kind": "subscribe",
+      "terminal_id": "T-S02-A",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 8,
+      "expires_at": 210,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S02-A-2",
+      "kind": "renew",
+      "terminal_id": "T-S02-A",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 100,
+      "expires_at": 240,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S02-B",
+      "kind": "subscribe",
+      "terminal_id": "T-S02-B",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 95,
+      "expires_at": 230,
+      "operator": "subscription-service",
+      "note": "终端在撤回与恢复之后中途订阅"
+    },
+    {
+      "event_id": "SUB-S02-C",
+      "kind": "subscribe",
+      "terminal_id": "T-S02-C",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 5,
+      "expires_at": 70,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S03-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S03-A",
+      "config_id": "S03.enable_flag",
+      "logical_time": 10,
+      "expires_at": 80,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S03-B-1",
+      "kind": "subscribe",
+      "terminal_id": "T-S03-B",
+      "config_id": "S03.enable_flag",
+      "logical_time": 10,
+      "expires_at": 200,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S03-B-2",
+      "kind": "unsubscribe",
+      "terminal_id": "T-S03-B",
+      "config_id": "S03.enable_flag",
+      "logical_time": 65,
+      "expires_at": 200,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S04-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S04-A",
+      "config_id": "S04.trigger_threshold",
+      "logical_time": 10,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S04-B",
+      "kind": "subscribe",
+      "terminal_id": "T-S04-B",
+      "config_id": "S04.trigger_threshold",
+      "logical_time": 12,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S05-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S05-A",
+      "config_id": "S05.enable_flag",
+      "logical_time": 10,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S05-B",
+      "kind": "subscribe",
+      "terminal_id": "T-S05-B",
+      "config_id": "S05.enable_flag",
+      "logical_time": 30,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": "产卵场终端中途订阅，尚无读版本"
+    },
+    {
+      "event_id": "SUB-S06-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S06-A",
+      "config_id": "S06.trigger_threshold",
+      "logical_time": 5,
+      "expires_at": 230,
+      "operator": "subscription-service",
+      "note": ""
+    },
+    {
+      "event_id": "SUB-S07-A",
+      "kind": "subscribe",
+      "terminal_id": "T-S07-A",
+      "config_id": "S07.enable_flag",
+      "logical_time": 100,
+      "expires_at": 220,
+      "operator": "subscription-service",
+      "note": "撤回发生后才订阅的新终端"
+    }
+  ],
+  "delivery_records": [
+    {
+      "delivery_id": "D-S01-A-V3",
+      "terminal_id": "T-S01-A",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 31,
+      "kind": "modify",
+      "decision_event_id": "V103",
+      "target_version": 3,
+      "delivery_status": "delivered",
+      "ack_version": 3,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S01-B-V4",
+      "terminal_id": "T-S01-B",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 112,
+      "kind": "modify",
+      "decision_event_id": "V104",
+      "target_version": 4,
+      "delivery_status": "delivered",
+      "ack_version": 4,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S01-C-V4",
+      "terminal_id": "T-S01-C",
+      "config_id": "S01.trigger_threshold",
+      "logical_time": 112,
+      "kind": "modify",
+      "decision_event_id": "V104",
+      "target_version": 4,
+      "delivery_status": "delivered",
+      "ack_version": 4,
+      "adaptation_status": "failed",
+      "adaptation_error": "READ_ADAPTATION_FAILED: threshold schema calibration rejected; reader remains v3"
+    },
+    {
+      "delivery_id": "D-S02-A-V3",
+      "terminal_id": "T-S02-A",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 86,
+      "kind": "modify",
+      "decision_event_id": "V203",
+      "target_version": 3,
+      "delivery_status": "delivered",
+      "ack_version": 3,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S02-B-V3",
+      "terminal_id": "T-S02-B",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 96,
+      "kind": "add",
+      "decision_event_id": "V203",
+      "target_version": 3,
+      "delivery_status": "delivered",
+      "ack_version": 3,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S02-C-V2",
+      "terminal_id": "T-S02-C",
+      "config_id": "S02.sampling_rate",
+      "logical_time": 23,
+      "kind": "modify",
+      "decision_event_id": "V202",
+      "target_version": 2,
+      "delivery_status": "delivered",
+      "ack_version": 2,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S03-A-V1",
+      "terminal_id": "T-S03-A",
+      "config_id": "S03.enable_flag",
+      "logical_time": 16,
+      "kind": "add",
+      "decision_event_id": "V301",
+      "target_version": 1,
+      "delivery_status": "delivered",
+      "ack_version": 1,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S03-B-V1",
+      "terminal_id": "T-S03-B",
+      "config_id": "S03.enable_flag",
+      "logical_time": 16,
+      "kind": "add",
+      "decision_event_id": "V301",
+      "target_version": 1,
+      "delivery_status": "delivered",
+      "ack_version": 1,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S04-A-W401",
+      "terminal_id": "T-S04-A",
+      "config_id": "S04.trigger_threshold",
+      "logical_time": 76,
+      "kind": "withdraw",
+      "decision_event_id": "W401",
+      "target_version": null,
+      "delivery_status": "delivered",
+      "ack_version": null,
+      "adaptation_status": "applied",
+      "adaptation_error": null,
+      "ack_event_id": "W401"
+    },
+    {
+      "delivery_id": "D-S04-B-W401",
+      "terminal_id": "T-S04-B",
+      "config_id": "S04.trigger_threshold",
+      "logical_time": 76,
+      "kind": "withdraw",
+      "decision_event_id": "W401",
+      "target_version": null,
+      "delivery_status": "delivered",
+      "ack_version": null,
+      "adaptation_status": "applied",
+      "adaptation_error": null,
+      "ack_event_id": "W401"
+    },
+    {
+      "delivery_id": "D-S05-A-V2",
+      "terminal_id": "T-S05-A",
+      "config_id": "S05.enable_flag",
+      "logical_time": 26,
+      "kind": "modify",
+      "decision_event_id": "V502",
+      "target_version": 2,
+      "delivery_status": "delivered",
+      "ack_version": 2,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S06-A-V2",
+      "terminal_id": "T-S06-A",
+      "config_id": "S06.trigger_threshold",
+      "logical_time": 21,
+      "kind": "modify",
+      "decision_event_id": "V602",
+      "target_version": 2,
+      "delivery_status": "delivered",
+      "ack_version": 2,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S06-A-V3-REJECTED",
+      "terminal_id": "T-S06-A",
+      "config_id": "S06.trigger_threshold",
+      "logical_time": 131,
+      "kind": "modify",
+      "decision_event_id": "V603",
+      "target_version": 3,
+      "delivery_status": "delivered",
+      "ack_version": 3,
+      "adaptation_status": "applied",
+      "adaptation_error": null
+    },
+    {
+      "delivery_id": "D-S07-A-W701",
+      "terminal_id": "T-S07-A",
+      "config_id": "S07.enable_flag",
+      "logical_time": 101,
+      "kind": "withdraw",
+      "decision_event_id": "W701",
+      "target_version": null,
+      "delivery_status": "delivered",
+      "ack_version": null,
+      "adaptation_status": "applied",
+      "adaptation_error": null,
+      "ack_event_id": "W701"
+    }
+  ],
+  "terminal_snapshots": [
+    {
+      "terminal_id": "T-S01-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S01.trigger_threshold": 3
+      },
+      "effective_states": {
+        "S01.trigger_threshold": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S01-B",
+      "reported_at": 180,
+      "effective_versions": {
+        "S01.trigger_threshold": 4
+      },
+      "effective_states": {
+        "S01.trigger_threshold": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S01-C",
+      "reported_at": 180,
+      "effective_versions": {
+        "S01.trigger_threshold": 3
+      },
+      "effective_states": {
+        "S01.trigger_threshold": "active"
+      },
+      "adaptation_errors": {
+        "S01.trigger_threshold": "READ_ADAPTATION_FAILED: 新阈值校准字段适配失败，读版本回退 v3"
+      }
+    },
+    {
+      "terminal_id": "T-S02-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S02.sampling_rate": 3
+      },
+      "effective_states": {
+        "S02.sampling_rate": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S02-B",
+      "reported_at": 180,
+      "effective_versions": {
+        "S02.sampling_rate": 3
+      },
+      "effective_states": {
+        "S02.sampling_rate": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S02-C",
+      "reported_at": 180,
+      "effective_versions": {
+        "S02.sampling_rate": 2
+      },
+      "effective_states": {
+        "S02.sampling_rate": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S03-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S03.enable_flag": 1
+      },
+      "effective_states": {
+        "S03.enable_flag": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S03-B",
+      "reported_at": 180,
+      "effective_versions": {
+        "S03.enable_flag": 1
+      },
+      "effective_states": {
+        "S03.enable_flag": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S04-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S04.trigger_threshold": null
+      },
+      "effective_states": {
+        "S04.trigger_threshold": "withdrawn"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S04-B",
+      "reported_at": 180,
+      "effective_versions": {
+        "S04.trigger_threshold": null
+      },
+      "effective_states": {
+        "S04.trigger_threshold": "withdrawn"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S05-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S05.enable_flag": 2
+      },
+      "effective_states": {
+        "S05.enable_flag": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S05-B",
+      "reported_at": 180,
+      "effective_versions": {
+        "S05.enable_flag": null
+      },
+      "effective_states": {
+        "S05.enable_flag": "absent"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S06-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S06.trigger_threshold": 3
+      },
+      "effective_states": {
+        "S06.trigger_threshold": "active"
+      },
+      "adaptation_errors": {}
+    },
+    {
+      "terminal_id": "T-S07-A",
+      "reported_at": 180,
+      "effective_versions": {
+        "S07.enable_flag": null
+      },
+      "effective_states": {
+        "S07.enable_flag": "withdrawn"
+      },
+      "adaptation_errors": {}
+    }
+  ]
+}
