@@ -1,0 +1,71 @@
+{
+  "seed": 20261208,
+  "output_dir": "artifacts/run",
+  "data": {
+    "n_batches": 24,
+    "samples_per_batch": 18,
+    "n_invalid_samples": 8,
+    "boundary_fraction": 0.16,
+    "calibration_batch_count": 4,
+    "evaluation_batch_count": 4,
+    "feature_columns": [
+      "size_percentile",
+      "corrosion_area_ratio",
+      "roughness_mean",
+      "roughness_quantile_diff",
+      "color_red",
+      "color_green",
+      "color_blue"
+    ],
+    "class_order": [
+      "brick",
+      "concrete",
+      "steel",
+      "timber"
+    ],
+    "valid_ranges": {
+      "size_percentile": [-10000.0, 10000.0],
+      "corrosion_area_ratio": [-1000.0, 1000.0],
+      "roughness_mean": [-10000.0, 10000.0],
+      "roughness_quantile_diff": [-10000.0, 10000.0],
+      "color_red": [-1000.0, 1000.0],
+      "color_green": [-1000.0, 1000.0],
+      "color_blue": [-1000.0, 1000.0]
+    }
+  },
+  "models": {
+    "cv_folds": 4,
+    "logistic_regression": {
+      "max_iter": 2000,
+      "C": 1.0
+    },
+    "gradient_boosting": {
+      "n_estimators": 120,
+      "learning_rate": 0.06,
+      "max_depth": 3,
+      "min_samples_leaf": 5
+    },
+    "random_forest": {
+      "n_estimators": 220,
+      "max_depth": 8,
+      "min_samples_leaf": 4,
+      "max_features": "sqrt"
+    }
+  },
+  "calibration": {
+    "target_coverage": 0.88,
+    "isotonic_out_of_bounds": "clip",
+    "mondrian_divergence_bins": [0.22, 0.50],
+    "minimum_mondrian_group_samples": 8
+  },
+  "rejection": {
+    "interval_width_max": 0.95,
+    "divergence_max": 0.50,
+    "batch_trust_alert": 0.35,
+    "condition_codes": {
+      "width": "C1_WIDTH_EXCEEDED",
+      "divergence": "C2_DISAGREEMENT_EXCEEDED",
+      "top_probability": "C3_TOP_PROB_INSIDE_INTERVAL"
+    }
+  }
+}
