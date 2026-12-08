@@ -17,3 +17,13 @@
 
 验收：
 在本地 Linux 与 C++ 环境中，用固定种子批次核对逐矩阵误差、标记与边界行一致性，并在多档近奇异比例、批大小下测量吞吐、尾耗时与峰值内存共同达标。
+
+---
+
+## 交付说明（本工作区实现）
+
+- 一键构建与验收：`make && make acceptance`（验收脚本 `scripts/acceptance.sh`）
+- 设计与复现文档：`docs/DESIGN.md`
+- 交付内核：`src/kernel_avx.h` / `src/kernel.cpp`，共享库 `build/libspdsolve.so`（C ABI `spd_inverse`）
+- 批次/调用帧/真值生成：`build/genbatch`；基准测量：`build/runner`；达标校验：`build/verify`
+- 外部进程调用示例：`build/c_client`（源码 `examples/c_client.c`）
