@@ -1,0 +1,106 @@
+{
+  "evaluated_at_utc": "2026-12-08T17:22:34.900373+00:00",
+  "base_repeats": 3,
+  "anchor_median": {
+    "fast": {
+      "throughput": 7021300.63,
+      "p95_ns": 324521,
+      "max_ns": 2370491,
+      "rss_kb": 21976,
+      "max_worst_ns": 4855981
+    },
+    "baseline": {
+      "throughput": 151743.81,
+      "p95_ns": 10516509,
+      "max_ns": 16089133,
+      "rss_kb": 43236,
+      "max_worst_ns": 21743686
+    }
+  },
+  "scale10_fast": {
+    "throughput": 5258100.99,
+    "p95_ns": 4387421,
+    "max_ns": 9430688,
+    "max_worst_ns": 13282092,
+    "rss_kb": 178728
+  },
+  "mem_double_fast": {
+    "rss_kb": 22020
+  },
+  "ratios": {
+    "throughput_speedup": 46.271,
+    "p95_reduction": 0.9691,
+    "max_ratio_fast_vs_baseline": 0.1473,
+    "rss_ratio_fast_vs_baseline": 0.5083,
+    "mem_double_growth": 0.002,
+    "scale_throughput_vs_base": 0.7489,
+    "scale_max_vs_baseline_max": 0.586
+  },
+  "gates": [
+    {
+      "id": "G1_throughput_2_4x",
+      "requirement": "批量查询与归属汇总吞吐 >= 初始实现 2.4 倍",
+      "measured": 46.271,
+      "threshold": 2.4,
+      "op": ">=",
+      "pass": true
+    },
+    {
+      "id": "G2_p95_drop_60pct",
+      "requirement": "95 分位单次调用延迟较初始实现下降 >= 60%",
+      "measured": 0.9691,
+      "threshold": 0.6,
+      "op": ">=",
+      "pass": true
+    },
+    {
+      "id": "G2_max_3x",
+      "requirement": "最快内核最长单次调用延迟 <= 初始实现最长延迟 3 倍",
+      "measured": 0.1473,
+      "threshold": 3.0,
+      "op": "<=",
+      "pass": true
+    },
+    {
+      "id": "G3_rss_15pct",
+      "requirement": "峰值常驻内存较初始实现增幅 <= 15%",
+      "measured": -0.4917,
+      "threshold": 0.15,
+      "op": "<=",
+      "pass": true
+    },
+    {
+      "id": "G3_mem_double_10pct",
+      "requirement": "帧率与批次并发各翻倍时内存增幅 <= 10%",
+      "measured": 0.002,
+      "threshold": 0.1,
+      "op": "<=",
+      "pass": true
+    },
+    {
+      "id": "G4_5_6_correctness",
+      "requirement": "全部查询/汇总与独立逐帧参考逐字段一致，边界错归属为 0",
+      "measured": true,
+      "threshold": true,
+      "op": "==",
+      "pass": true
+    },
+    {
+      "id": "G7_scale_tp_drop_30pct",
+      "requirement": "10 倍规模吞吐相对初始档位下降 <= 30%",
+      "measured": 0.2511,
+      "threshold": 0.3,
+      "op": "<=",
+      "pass": true
+    },
+    {
+      "id": "G7_scale_max_5x",
+      "requirement": "10 倍规模最长单次延迟 <= 初始实现最长延迟 5 倍",
+      "measured": 0.586,
+      "threshold": 5.0,
+      "op": "<=",
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}
