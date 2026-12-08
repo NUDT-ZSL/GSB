@@ -1,0 +1,71 @@
+{
+  "scenario": "error_contract",
+  "all_passed": true,
+  "check_count": 6,
+  "checks": [
+    {
+      "name": "missing_clip_set",
+      "expected_code": "BIZ_DATA_MISSING",
+      "expected_exit": 2,
+      "observed_exit": 2,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"path\": \"/tmp/adj_err_u7geyhj3/no_data/clips.jsonl\"}"
+    },
+    {
+      "name": "malformed_clip_format",
+      "expected_code": "BIZ_FORMAT_INVALID",
+      "expected_exit": 3,
+      "observed_exit": 3,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"clip_id\": \"BAD-1\", \"step\": 0}"
+    },
+    {
+      "name": "duplicate_clip_id",
+      "expected_code": "BIZ_FORMAT_INVALID",
+      "expected_exit": 3,
+      "observed_exit": 3,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"clip_id\": \"DUP-1\", \"line\": 2}"
+    },
+    {
+      "name": "seed_out_of_range_too_large",
+      "seed_arg": "99999999999",
+      "expected_code": "BIZ_SEED_OUT_OF_RANGE",
+      "expected_exit": 4,
+      "observed_exit": 4,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"received\": 99999999999, \"allowed_range\": [0, 2147483647]}"
+    },
+    {
+      "name": "seed_out_of_range_negative",
+      "seed_arg": "-1",
+      "expected_code": "BIZ_SEED_OUT_OF_RANGE",
+      "expected_exit": 4,
+      "observed_exit": 4,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"received\": -1, \"allowed_range\": [0, 2147483647]}"
+    },
+    {
+      "name": "seed_out_of_range_non_integer",
+      "seed_arg": "not-a-seed",
+      "expected_code": "BIZ_SEED_OUT_OF_RANGE",
+      "expected_exit": 4,
+      "observed_exit": 4,
+      "diagnostic_contains_code": true,
+      "passed": true,
+      "diagnostic_tail": "诊断细节: {\"received\": \"not-a-seed\"}"
+    }
+  ],
+  "contract": {
+    "BIZ_DATA_MISSING": "片段集/快照缺失 -> exit 2",
+    "BIZ_FORMAT_INVALID": "片段格式不合规/重复/快照不一致 -> exit 3",
+    "BIZ_SEED_OUT_OF_RANGE": "种子越界或非整数 -> exit 4",
+    "BIZ_CHECK_FAILED": "验收不变量未达标 -> exit 5"
+  },
+  "fail_fast": "所有校验在引擎/缩放器构造之前完成；每次运行均为全新进程与全新 LossScaler，不存在沿用上一窗口缩放因子与计数的路径。"
+}

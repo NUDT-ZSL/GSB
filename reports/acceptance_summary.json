@@ -1,0 +1,554 @@
+{
+  "component": "speech-clip-adjudicator",
+  "version": "1.0.0",
+  "seed": 20261209,
+  "overall_pass": true,
+  "thresholds": {
+    "score_mismatch_tol": 1e-06,
+    "batched_score_tol": 1e-05,
+    "grad_rel_tol": 0.0001,
+    "skip_ratio_limit": 0.05,
+    "recovery_window_limit": 3,
+    "time_limit_seconds": 240.0,
+    "memory_limit_mb": 1200.0,
+    "pad_time_ratio_limit": 1.35,
+    "arrival_time_ratio_limit": 1.5
+  },
+  "checks": {
+    "R7_data_and_truth": {
+      "pass": true,
+      "summary": "工作区从零生成 3000 片段 + 快照 + 全精度真值（评分 3000，窗口梯度矩阵 [188, 433]，更新 188 次）；覆盖网格标签 14/14。",
+      "metrics": {
+        "main_clips": 3000,
+        "truth_scores": 3000,
+        "truth_windows": 188,
+        "truth_update_count": 188,
+        "grad_matrix_shape": [
+          188,
+          433
+        ],
+        "snapshot_order_len": 3000,
+        "coverage_combo_tags_present": 14,
+        "coverage_combo_tags_required": 14,
+        "manifest_rules_version": "speech-adj-rules-1.0",
+        "missing_files": []
+      }
+    },
+    "R1_config_matrix": {
+      "pass": true,
+      "summary": "微批次 1/2/4 × 累积窗口 2/4 共 6 种交叉配置：逐样本评分不一致总数=0，梯度最大相对偏差=8.710e-06（限 1e-4），班级排序翻转总数=0。",
+      "metrics": {
+        "configs": [
+          {
+            "config": "B1_W2",
+            "microbatch": 1,
+            "accum_window": 2,
+            "clips": 3000,
+            "windows": 1500,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 5.107604780993156e-07,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 1500,
+            "skip_windows": [],
+            "pass": true
+          },
+          {
+            "config": "B1_W4",
+            "microbatch": 1,
+            "accum_window": 4,
+            "clips": 3000,
+            "windows": 750,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 4.2106854003181207e-07,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 750,
+            "skip_windows": [],
+            "pass": true
+          },
+          {
+            "config": "B2_W2",
+            "microbatch": 2,
+            "accum_window": 2,
+            "clips": 3000,
+            "windows": 750,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 8.709833026928622e-06,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 750,
+            "skip_windows": [],
+            "pass": true
+          },
+          {
+            "config": "B2_W4",
+            "microbatch": 2,
+            "accum_window": 4,
+            "clips": 3000,
+            "windows": 375,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 3.745830623458839e-06,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 375,
+            "skip_windows": [],
+            "pass": true
+          },
+          {
+            "config": "B4_W2",
+            "microbatch": 4,
+            "accum_window": 2,
+            "clips": 3000,
+            "windows": 375,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 6.337869097584759e-06,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 375,
+            "skip_windows": [],
+            "pass": true
+          },
+          {
+            "config": "B4_W4",
+            "microbatch": 4,
+            "accum_window": 4,
+            "clips": 3000,
+            "windows": 188,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "batched_mismatch_count": 0,
+            "grad_max_rel_dev": 2.638118160600912e-06,
+            "grad_violation_count": 0,
+            "grad_tol": 0.0001,
+            "ledger_account_issue_count": 0,
+            "class_rank_flip_count": 0,
+            "update_count": 188,
+            "skip_windows": [],
+            "pass": true
+          }
+        ],
+        "config_count": 6
+      }
+    },
+    "R2_scaler_overflow_accounting": {
+      "pass": true,
+      "summary": "注入近 fp16 上限梯度后溢出窗口 [7, 24]、跳过 [7, 24]（占比 0.04167≤5%），账目归属不一致 0 条，最大恢复间隔 1 窗，注入场景梯度最大偏差 1.55e-06，注入集评分与全精度真值不一致 0 片（不以一致性换跳步变少）。",
+      "metrics": {
+        "injection_windows": 48,
+        "overflow_windows": [
+          7,
+          24
+        ],
+        "skip_windows": [
+          7,
+          24
+        ],
+        "update_count": 46,
+        "account_mismatch_count": 0,
+        "result_vs_ledger_overflow_match": true,
+        "result_vs_ledger_skip_match": true,
+        "skip_ratio": 0.04167,
+        "skip_ratio_limit": 0.05,
+        "max_recovery_gap_windows": 1,
+        "recovery_limit_windows": 3,
+        "scale_backoff_and_regrowth_ok": true,
+        "spike_event_count": 2,
+        "spike_windows": [
+          7,
+          24
+        ],
+        "spike_windows_are_overflow": true,
+        "spike_near_fp16_max_ratios": [
+          0.916,
+          0.916
+        ],
+        "injection_grad_max_rel_dev": 1.548670348918512e-06,
+        "injection_grad_tol": 0.0001,
+        "injection_score_mismatch_vs_truth": 0,
+        "injection_score_max_abs_diff": 0.0,
+        "main_perf_overflow_windows": [],
+        "main_perf_account_issue_count": 0,
+        "scale_sequence_injection": [
+          16.0,
+          16.0,
+          16.0,
+          16.0,
+          32.0,
+          32.0,
+          32.0,
+          16.0,
+          16.0,
+          16.0,
+          16.0,
+          32.0,
+          32.0,
+          32.0,
+          32.0,
+          64.0,
+          64.0,
+          64.0,
+          64.0,
+          128.0,
+          128.0,
+          128.0,
+          128.0,
+          256.0,
+          128.0,
+          128.0,
+          128.0,
+          128.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0,
+          256.0
+        ]
+      }
+    },
+    "R3_coverage_tail_timing": {
+      "pass": true,
+      "summary": "1:1..1:8 与补齐 0%..70% 组合覆盖 14/14；评分差异片段 0；窗口步账目不一致 0；W=3/5 尾批声明/实测一致；高补齐/直线完成时间比 0.8146≤1.35。",
+      "metrics": {
+        "coverage_clip_count": 91,
+        "combos_required": 14,
+        "combo_tags_present": 14,
+        "configs": [
+          {
+            "name": "B1_W3",
+            "microbatch": 1,
+            "accum_window": 3,
+            "window_clip_capacity": 3,
+            "clip_count": 91,
+            "window_count": 31,
+            "declared_tail_samples": 1,
+            "actual_tail_samples": 1,
+            "tail_record_tail_flag": true,
+            "tail_match": true,
+            "update_count": 31,
+            "overflow_windows": [],
+            "skip_windows": [],
+            "grad_max_rel_dev": 1.3916348441737863e-07,
+            "grad_violation_count": 0,
+            "ownership_mismatch_count": 0,
+            "ledger_account_mismatch": 0,
+            "ledger": "ledger_B1_W3.jsonl",
+            "elapsed_seconds": 0.9041700100005983,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "independent_step_account_issues": 0,
+            "pass": true
+          },
+          {
+            "name": "B2_W3",
+            "microbatch": 2,
+            "accum_window": 3,
+            "window_clip_capacity": 6,
+            "clip_count": 91,
+            "window_count": 16,
+            "declared_tail_samples": 1,
+            "actual_tail_samples": 1,
+            "tail_record_tail_flag": true,
+            "tail_match": true,
+            "update_count": 16,
+            "overflow_windows": [],
+            "skip_windows": [],
+            "grad_max_rel_dev": 7.00248896299209e-07,
+            "grad_violation_count": 0,
+            "ownership_mismatch_count": 0,
+            "ledger_account_mismatch": 0,
+            "ledger": "ledger_B2_W3.jsonl",
+            "elapsed_seconds": 0.16470900400054234,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "independent_step_account_issues": 0,
+            "pass": true
+          },
+          {
+            "name": "B1_W5",
+            "microbatch": 1,
+            "accum_window": 5,
+            "window_clip_capacity": 5,
+            "clip_count": 91,
+            "window_count": 19,
+            "declared_tail_samples": 1,
+            "actual_tail_samples": 1,
+            "tail_record_tail_flag": true,
+            "tail_match": true,
+            "update_count": 19,
+            "overflow_windows": [],
+            "skip_windows": [],
+            "grad_max_rel_dev": 1.64974266758847e-07,
+            "grad_violation_count": 0,
+            "ownership_mismatch_count": 0,
+            "ledger_account_mismatch": 0,
+            "ledger": "ledger_B1_W5.jsonl",
+            "elapsed_seconds": 0.20098131300073874,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "independent_step_account_issues": 0,
+            "pass": true
+          },
+          {
+            "name": "B2_W5",
+            "microbatch": 2,
+            "accum_window": 5,
+            "window_clip_capacity": 10,
+            "clip_count": 91,
+            "window_count": 10,
+            "declared_tail_samples": 1,
+            "actual_tail_samples": 1,
+            "tail_record_tail_flag": true,
+            "tail_match": true,
+            "update_count": 10,
+            "overflow_windows": [],
+            "skip_windows": [],
+            "grad_max_rel_dev": 2.3027727939637934e-07,
+            "grad_violation_count": 0,
+            "ownership_mismatch_count": 0,
+            "ledger_account_mismatch": 0,
+            "ledger": "ledger_B2_W5.jsonl",
+            "elapsed_seconds": 0.13746472599996196,
+            "score_mismatch_count": 0,
+            "score_max_abs_diff": 0.0,
+            "independent_step_account_issues": 0,
+            "pass": true
+          }
+        ],
+        "score_mismatch_total": 0,
+        "step_account_mismatch_total": 0,
+        "timing": {
+          "straight_group": {
+            "clip_count": 12,
+            "foot_steps": 132,
+            "total_steps": 132,
+            "repeats": 8,
+            "total_seconds": 0.18679,
+            "median_seconds": 0.022748,
+            "min_seconds": 0.020572
+          },
+          "heavy_padding_group": {
+            "clip_count": 12,
+            "foot_steps": 96,
+            "total_steps": 522,
+            "repeats": 8,
+            "total_seconds": 0.152158,
+            "median_seconds": 0.018717,
+            "min_seconds": 0.017133
+          },
+          "completion_ratio_heavy_over_straight": 0.8146,
+          "ratio_limit": 1.35
+        },
+        "timing_ratio_limit": 1.35,
+        "timing_ok": true
+      }
+    },
+    "R4_perf_3000_resources": {
+      "pass": true,
+      "summary": "3000 片段 B4/W4 端到端 6.116s（目标 ≤240s），进程峰值 RSS 363.8MB（硬限 1200MB）；评分差异 0，梯度最大偏差 2.64e-06，更新 188=真值 188。",
+      "metrics": {
+        "clips": 3000,
+        "microbatch": 4,
+        "accum_window": 4,
+        "elapsed_seconds": 6.116,
+        "time_limit_seconds": 240.0,
+        "time_target_met": true,
+        "peak_rss_mb": 363.8,
+        "memory_limit_mb": 1200.0,
+        "memory_hard_limit_met": true,
+        "score_mismatch_count": 0,
+        "score_max_abs_diff": 0.0,
+        "grad_max_rel_dev": 2.638118160600912e-06,
+        "ledger_account_issue_count": 0,
+        "update_count": 188,
+        "truth_update_count": 188,
+        "update_count_matches_truth": true,
+        "truth_window_grad_norm_max_rel_diff": 2.315705833050544e-06,
+        "ownership_mismatch_count": 0
+      }
+    },
+    "R5_input_schemes_ownership": {
+      "pass": true,
+      "summary": "乱序到达与片内打乱的片段/有效步错配均为 0；乱序/顺序耗时比（重复基准）1.0485≤1.5（单次跨进程 1.011）；窗口内归约次序调整不改变评分与梯度偏差清单内容。",
+      "metrics": {
+        "arrival_ownership_mismatch": {
+          "sequence": 0,
+          "length_sorted": 0
+        },
+        "arrival_grad_max_rel_dev": {
+          "sequence": 1.9542717185519175e-06,
+          "length_sorted": 1.972984269429297e-06
+        },
+        "arrival_ledger_issues": {
+          "sequence": 0,
+          "length_sorted": 0
+        },
+        "step_shuffle_ownership_mismatch": 0,
+        "step_shuffle_grad_max_rel_dev": 7.387577025275934e-06,
+        "step_shuffle_ledger_issues": 0,
+        "ordered_elapsed_seconds": 6.116,
+        "shuffled_elapsed_seconds": 6.185,
+        "arrival_time_ratio": 1.011,
+        "arrival_time_ratio_limit": 1.5,
+        "arrival_time_ratio_ok": true,
+        "repeated_timing_compare": {
+          "ordered_arrival": {
+            "median_seconds": 4.4556,
+            "min_seconds": 4.447,
+            "repeats": 3,
+            "times": [
+              4.4556,
+              4.447,
+              5.5283
+            ]
+          },
+          "shuffled_arrival": {
+            "median_seconds": 4.6717,
+            "min_seconds": 4.224,
+            "repeats": 3,
+            "times": [
+              4.6717,
+              4.9831,
+              4.224
+            ]
+          },
+          "ratio_shuffled_over_ordered": 1.0485,
+          "ratio_limit": 1.5
+        },
+        "reduction_order_invariance": {
+          "scores_identical": true,
+          "score_max_abs_diff": 0.0,
+          "grad_dev_list_max_abs_diff": 1.4868536807613859e-06,
+          "grad_list_diff_tol": 1e-05,
+          "scale_sequence_identical": true,
+          "skip_windows_identical": true,
+          "update_count_equal": true
+        }
+      }
+    },
+    "R6_determinism_two_runs": {
+      "pass": true,
+      "summary": "同一乱序方案/种子/微批次切分两次独立进程运行：五大字段差异数 0，账本记录（除计时）差异 0。",
+      "metrics": {
+        "field_diff_count": 0,
+        "fields": {
+          "scores": {
+            "equal": true,
+            "diff_leaf_count": 0,
+            "sample_diffs": []
+          },
+          "grad_dev_list": {
+            "equal": true,
+            "diff_leaf_count": 0,
+            "sample_diffs": []
+          },
+          "scale_sequence": {
+            "equal": true,
+            "diff_leaf_count": 0,
+            "sample_diffs": []
+          },
+          "skip_windows": {
+            "equal": true,
+            "diff_leaf_count": 0,
+            "sample_diffs": []
+          },
+          "update_count": {
+            "equal": true,
+            "diff_leaf_count": 0,
+            "sample_diffs": []
+          }
+        },
+        "ledger_record_diff_count_excluding_timing": 0,
+        "ledger_sample_diffs": [],
+        "run1_dir": "/home/liang/feedback/uid42a8691e-default-1162/reports/runs/det_run1",
+        "run2_dir": "/home/liang/feedback/uid42a8691e-default-1162/reports/runs/det_run2",
+        "same_seed": true,
+        "same_config": true
+      }
+    },
+    "R8_ledger_and_business_codes": {
+      "pass": true,
+      "summary": "可回看窗口账目文件 17 份、契约问题 0 条；业务码自检 6/6 通过（缺失=2/格式=3/种子越界=4）。",
+      "metrics": {
+        "ledger_files": 17,
+        "ledger_contract_issue_count": 0,
+        "error_contract": {
+          "all_passed": true,
+          "check_count": 6,
+          "checks": [
+            {
+              "name": "missing_clip_set",
+              "passed": true,
+              "observed_exit": 2
+            },
+            {
+              "name": "malformed_clip_format",
+              "passed": true,
+              "observed_exit": 3
+            },
+            {
+              "name": "duplicate_clip_id",
+              "passed": true,
+              "observed_exit": 3
+            },
+            {
+              "name": "seed_out_of_range_too_large",
+              "passed": true,
+              "observed_exit": 4
+            },
+            {
+              "name": "seed_out_of_range_negative",
+              "passed": true,
+              "observed_exit": 4
+            },
+            {
+              "name": "seed_out_of_range_non_integer",
+              "passed": true,
+              "observed_exit": 4
+            }
+          ]
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "data_dir": "/home/liang/feedback/uid42a8691e-default-1162/data",
+    "reports_dir": "/home/liang/feedback/uid42a8691e-default-1162/reports",
+    "acceptance_report_md": "/home/liang/feedback/uid42a8691e-default-1162/reports/acceptance_report.md"
+  }
+}
