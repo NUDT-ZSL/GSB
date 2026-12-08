@@ -18,3 +18,21 @@
 
 验收：
 以固定种子脚本的展位预期归属为真值，验证切换窗口内继续请求成功率、重连比例、归属错误数与吞吐时延界限同时达标。
+
+## 实现与验收入口
+
+本仓库已实现 C/OpenSSL 长连接服务、固定种子 Python 并发客户端、证书轮换、逐条归属真值校验和重复运行汇总。完整操作说明见 `RUNBOOK.md`。
+
+在当前 WSL Ubuntu 环境可直接执行：
+
+```bash
+./run_all.sh
+```
+
+该命令生成两组本地自签名证书、编译服务、运行归属守卫测试、重复 5 次 400 展位场景和 1 次 900 展位场景，并生成：
+
+- `results/ACCEPTANCE_REPORT.md`：指标与总体判定。
+- `results/repeat-consistency.json`：五次运行的连接清单、请求归属和范围结论哈希。
+- `results/c400-r01/` 至 `results/c400-r05/`、`results/c900-r01/`：每轮连接/请求日志、展位清单和规范化对照。
+- `results/guard-test/guard-test-result.json`：跨展位伪造归属的负向守卫测试结果。
+- `results/terminal-capture.log`：一键验收终端采集。
