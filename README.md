@@ -18,3 +18,51 @@
 
 验收：
 真实 Chromium 中越界落点归零、合法片段保留与站外请求为零共同成立，且耗时、内存与重复判定分档均在界限内。
+
+---
+
+## 交付工程与复现
+
+本工作区已实现“语料生成 → 多层解码归属 → 白名单净化 → Vite/Express 构建托管 → 真实 Chromium 矩阵点击 → 性能/内存/重复核验 → 验收报告”的完整可复现流水线。
+
+```bash
+npm install
+npm run verify
+```
+
+`npm run verify` 依次执行：
+
+1. `npm run typecheck`：TypeScript 严格类型检查。
+2. `npm run generate`：生成 10 个来源批次、100 条投放片段，以及 2000 条编码矩阵样本；三层/40% 编码压力场景精确包含 400 条编码片段。
+3. `npm run core`：逐片段追踪 HTML 实体/百分号编码的每一层解码，判定协议、主机、路径与声明是否一致，并生成净化前后对照。
+4. `npm run build`：构建当前 TypeScript + Vite 前端，写入 Express 数据视图、10 个只读批次快照、净化对照页、离线包和 `BUILD_MANIFEST.json`。
+5. `npm run audit`：用 Playwright 驱动本地真实 Chromium，在 `1440×900` 与 `390×844`、宽带与弱网、基准 100 片段与三倍 300 片段共 8 轮中检查 DOM 字段、点击全部合法链接、记录导航/请求/脚本/金丝雀和截图，并检查离线包。
+6. `npm run bench`：对比增强流水线与标准 HTML 解析基线的单批次中位数耗时；用两个独立 Chromium 实例测量 1×/3× 片段量的进程树峰值 RSS。
+7. `npm run repeat`：两次核心判定哈希、两次处理分档，以及 3 次同构建真实浏览器重复投放。
+8. `npm run report` 与 `npm run acceptance`：汇总 `artifacts/verdict.json` 和 `artifacts/ACCEPTANCE_REPORT.md`，独立校验阈值与证据文件。
+
+## 关键代码
+
+- `src/core/codec.ts`：多层编码解码轨迹、协议相对 URL 归一化、授权主机与 `/catalog/sheets/` 路径归属。
+- `src/core/sanitize.ts`：无依赖白名单 HTML 净化、事件属性/危险标签移除、安全链接重写和可辨认隔离替换。
+- `src/core/corpus.ts`：确定性来源批次、特殊字符注记、一层至三层编码、40% 编码占比和两档视口/带宽/规模矩阵。
+- `src/core/browser-audit.ts`：真实会话采集、逐字段 DOM 对照、弹出页真实点击落地、批次请求配额和脚本事件判定。
+- `src/server/archive-server.ts`：Express 静态托管 Vite 产物、图幅落地路由和安全响应头。
+- `src/web/`：当前 TypeScript + Vite 专题页，浏览器内复用同一净化/归属核心。
+- `scripts/`：生成、核心审计、构建、浏览器审计、基准、重复、报告和验收闸门。
+
+## 证据位置
+
+- `artifacts/ACCEPTANCE_REPORT.md`、`artifacts/verdict.json`：最终验收结论与逐项检查。
+- `artifacts/link-attribution.jsonl`：每条记录的解码层级、最终协议/主机/路径、落点层、来源批次和裁定。
+- `artifacts/sanitization-comparison.html`、`artifacts/sanitization-comparison.jsonl`：净化前后文本、样式、原始 href、最终 href 与替换范围。
+- `artifacts/browser-audit.json`、`browser-rounds.jsonl`、`browser-requests.jsonl`、`browser-clicks.jsonl`、`browser-field-checks.jsonl`：真实 Chromium 会话记录。
+- `artifacts/screenshots/`：八档视口/带宽/规模截图。
+- `artifacts/benchmark.md`、`artifacts/repeat-check.md`、`artifacts/batch-rollback-plan.json`：性能内存、重复稳定性和按来源批次退回计划。
+- `dist/app/`：当前构建与托管产物；`dist/offline-package/` 和 `artifacts/map-topic-offline-package.tar.gz`：只读离线分发物。
+
+## 环境说明
+
+- 本地 Chromium 位于 `~/.cache/ms-playwright/chromium-1255`；工程内置 `runtime/chromium-libs/` 提供其所需 NSS/NSPR 运行库。
+- 中文字体使用 `/home/liang/.local/share/fonts` 中的 Noto Sans/Serif SC 与文泉驿微米黑；浏览器启动时会将该目录加入 `XDG_DATA_HOME`。
+- 所有网络监听均绑定 `127.0.0.1`；页面和离线包不引用外部主机资源。

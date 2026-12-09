@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>只读快照 海岛与礁屿图幅批次</title>
+    <link rel="icon" href="data:," />
+  <style>
+:root {
+  --ink: #182536;
+  --muted: #5d6b7c;
+  --paper: #f6f1e7;
+  --card: #fffdf8;
+  --line: #d8cbb5;
+  --brand: #174a7c;
+  --brand-dark: #0d2f52;
+  --accent: #9a6a1f;
+  --safe: #1d6f42;
+  --warn-bg: #fff4e5;
+  --warn-border: #c77724;
+  --danger: #9b2c2c;
+  --shadow: 0 10px 30px rgba(31, 41, 55, 0.10);
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun",
+    "Noto Sans SC", "WenQuanYi Micro Hei", "PingFang SC", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  background:
+    linear-gradient(135deg, rgba(23, 74, 124, 0.08), transparent 38%),
+    var(--paper);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  color: #fff8e8;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(154, 106, 31, 0.42), transparent 34%),
+    linear-gradient(120deg, var(--brand-dark), var(--brand) 62%, #246099);
+  border-bottom: 4px solid var(--accent);
+  padding: 28px clamp(16px, 4vw, 56px) 22px;
+}
+
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e9cf9a;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 42px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: rgba(255, 248, 232, 0.86);
+  max-width: 820px;
+}
+
+.build-badge {
+  flex: 0 0 auto;
+  max-width: 300px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.run-meta {
+  max-width: 1480px;
+  margin: 16px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.run-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.14);
+  border: 1px solid rgba(255, 248, 232, 0.24);
+  font-size: 12px;
+}
+
+.topic-main {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 26px clamp(14px, 3vw, 48px) 48px;
+  flex: 1;
+}
+
+.topic-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.summary-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.summary-card .value {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-section {
+  margin: 0 0 30px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.72);
+  box-shadow: var(--shadow);
+}
+
+.batch-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(23, 74, 124, 0.16);
+}
+
+.batch-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--brand-dark);
+}
+
+.batch-heading .batch-locator {
+  color: var(--muted);
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.fragment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.map-fragment {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid #e2d6c0;
+  border-left: 5px solid var(--safe);
+  border-radius: var(--radius);
+  padding: 15px 16px 14px;
+  break-inside: avoid;
+}
+
+.map-fragment.is-quarantined {
+  border-left-color: var(--warn-border);
+  background: linear-gradient(180deg, #fffaf2, var(--card));
+}
+
+.fragment-head {
+  margin-bottom: 8px;
+}
+
+.place-name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sheet-meta {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sheet-no {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #eef4fb;
+  border: 1px solid #c9dcf0;
+  color: var(--brand-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
+.rich-text {
+  font-size: 14.5px;
+}
+
+.rich-text p {
+  margin: 7px 0;
+}
+
+.place-label {
+  color: var(--brand-dark);
+}
+
+.annotation-mark {
+  margin-left: 6px;
+  color: var(--accent);
+  font-style: italic;
+}
+
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.map-link:hover,
+.map-link:focus-visible {
+  color: #0a3d70;
+  background: #eaf3fc;
+  outline: 2px solid rgba(23, 74, 124, 0.35);
+  border-radius: 4px;
+}
+
+.link-quarantine {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--warn-border);
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: #7a3d08;
+  font-weight: 700;
+}
+
+.special-style-note {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(23, 74, 124, 0.07);
+}
+
+.page-error {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  background: #fff5f5;
+  color: var(--danger);
+  white-space: pre-wrap;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 18px clamp(16px, 4vw, 56px);
+  color: var(--muted);
+  font-size: 12px;
+  background: rgba(255, 253, 248, 0.8);
+}
+
+@media (max-width: 900px) {
+  .header-inner {
+    flex-direction: column;
+  }
+
+  .build-badge {
+    max-width: 100%;
+  }
+
+  .topic-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fragment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-section {
+    padding: 14px;
+  }
+
+  .place-name {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="offline-shell">
+<header class="snapshot-header">
+  <p class="eyebrow">Read-only Snapshot · BATCH-GSB-10</p>
+  <h1>海岛与礁屿图幅批次</h1>
+  <p>区域：海岛 · 逻辑馆藏主机：archive.gsb.local · build=gsb-map-c9ae16a79e906f67</p>
+  <p class="snapshot-note">本快照由当前 TypeScript 工程的同一净化核心生成；危险链接已替换为可辨认隔离范围。</p>
+</header>
+<main class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F001" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊测绘原点</span><em class="annotation-mark">注记层 9001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-001" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F001:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F002" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊古道</span><em class="annotation-mark">注记层 9002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-002" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F002:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="1">馆藏图幅 GSB-IS-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F003" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊界碑</span><em class="annotation-mark">注记层 9003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-003" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F003:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F004" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊河口</span><em class="annotation-mark">注记层 9004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-004" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F004:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="2">馆藏图幅 GSB-IS-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-10-F005" data-source-batch="BATCH-GSB-10" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊烽燧</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IS-005</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F006" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊驿站</span><em class="annotation-mark">注记层 9006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-006" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F006:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F007" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊盐池</span><em class="annotation-mark">注记层 9007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-007" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F007:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="3">馆藏图幅 GSB-IS-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F008" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊断崖</span><em class="annotation-mark">注记层 9008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-008" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F008:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-10-F009" data-source-batch="BATCH-GSB-10" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊渡口</span><em class="annotation-mark">注记层 9009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IS-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F010" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊城关</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="/catalog/sheets/GSB-IS-010" target="_blank" rel="noopener noreferrer" data-link-id="BATCH-GSB-10-F010:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></main></div>
+</body>
+</html>

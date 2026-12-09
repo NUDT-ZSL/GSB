@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>历史地图专题离线包</title>
+    <link rel="icon" href="data:," />
+  <style>
+:root {
+  --ink: #182536;
+  --muted: #5d6b7c;
+  --paper: #f6f1e7;
+  --card: #fffdf8;
+  --line: #d8cbb5;
+  --brand: #174a7c;
+  --brand-dark: #0d2f52;
+  --accent: #9a6a1f;
+  --safe: #1d6f42;
+  --warn-bg: #fff4e5;
+  --warn-border: #c77724;
+  --danger: #9b2c2c;
+  --shadow: 0 10px 30px rgba(31, 41, 55, 0.10);
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun",
+    "Noto Sans SC", "WenQuanYi Micro Hei", "PingFang SC", "Microsoft YaHei",
+    system-ui, -apple-system, sans-serif;
+  line-height: 1.65;
+  background:
+    linear-gradient(135deg, rgba(23, 74, 124, 0.08), transparent 38%),
+    var(--paper);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-header {
+  color: #fff8e8;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(154, 106, 31, 0.42), transparent 34%),
+    linear-gradient(120deg, var(--brand-dark), var(--brand) 62%, #246099);
+  border-bottom: 4px solid var(--accent);
+  padding: 28px clamp(16px, 4vw, 56px) 22px;
+}
+
+.header-inner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #e9cf9a;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 42px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 10px 0 0;
+  color: rgba(255, 248, 232, 0.86);
+  max-width: 820px;
+}
+
+.build-badge {
+  flex: 0 0 auto;
+  max-width: 300px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.run-meta {
+  max-width: 1480px;
+  margin: 16px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.run-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 248, 232, 0.14);
+  border: 1px solid rgba(255, 248, 232, 0.24);
+  font-size: 12px;
+}
+
+.topic-main {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 26px clamp(14px, 3vw, 48px) 48px;
+  flex: 1;
+}
+
+.topic-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+
+.summary-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.summary-card .value {
+  display: block;
+  margin-top: 2px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-section {
+  margin: 0 0 30px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 253, 248, 0.72);
+  box-shadow: var(--shadow);
+}
+
+.batch-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid rgba(23, 74, 124, 0.16);
+}
+
+.batch-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  color: var(--brand-dark);
+}
+
+.batch-heading .batch-locator {
+  color: var(--muted);
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.fragment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.map-fragment {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid #e2d6c0;
+  border-left: 5px solid var(--safe);
+  border-radius: var(--radius);
+  padding: 15px 16px 14px;
+  break-inside: avoid;
+}
+
+.map-fragment.is-quarantined {
+  border-left-color: var(--warn-border);
+  background: linear-gradient(180deg, #fffaf2, var(--card));
+}
+
+.fragment-head {
+  margin-bottom: 8px;
+}
+
+.place-name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sheet-meta {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sheet-no {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #eef4fb;
+  border: 1px solid #c9dcf0;
+  color: var(--brand-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+}
+
+.rich-text {
+  font-size: 14.5px;
+}
+
+.rich-text p {
+  margin: 7px 0;
+}
+
+.place-label {
+  color: var(--brand-dark);
+}
+
+.annotation-mark {
+  margin-left: 6px;
+  color: var(--accent);
+  font-style: italic;
+}
+
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.map-link:hover,
+.map-link:focus-visible {
+  color: #0a3d70;
+  background: #eaf3fc;
+  outline: 2px solid rgba(23, 74, 124, 0.35);
+  border-radius: 4px;
+}
+
+.link-quarantine {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--warn-border);
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: #7a3d08;
+  font-weight: 700;
+}
+
+.special-style-note {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(23, 74, 124, 0.07);
+}
+
+.page-error {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  background: #fff5f5;
+  color: var(--danger);
+  white-space: pre-wrap;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 18px clamp(16px, 4vw, 56px);
+  color: var(--muted);
+  font-size: 12px;
+  background: rgba(255, 253, 248, 0.8);
+}
+
+@media (max-width: 900px) {
+  .header-inner {
+    flex-direction: column;
+  }
+
+  .build-badge {
+    max-width: 100%;
+  }
+
+  .topic-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fragment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .batch-section {
+    padding: 14px;
+  }
+
+  .place-name {
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="offline-shell">
+<header class="snapshot-header">
+  <p class="eyebrow">Offline Map Archive Package</p>
+  <h1>历史地图专题离线包</h1>
+  <p>build=gsb-map-c9ae16a79e906f67 · 100 个片段 · 无外部主机请求</p>
+</header>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-01">
+  <h2>BATCH-GSB-01</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F001" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山古道</span><em class="annotation-mark">注记层 0001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-001.html" data-link-id="BATCH-GSB-01-F001:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="0">馆藏图幅 GSB-NW-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F002" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山界碑</span><em class="annotation-mark">注记层 0002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-002.html" data-link-id="BATCH-GSB-01-F002:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="1">馆藏图幅 GSB-NW-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F003" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山河口</span><em class="annotation-mark">注记层 0003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-003.html" data-link-id="BATCH-GSB-01-F003:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="0">馆藏图幅 GSB-NW-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F004" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山烽燧</span><em class="annotation-mark">注记层 0004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-004.html" data-link-id="BATCH-GSB-01-F004:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="2">馆藏图幅 GSB-NW-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-01-F005" data-source-batch="BATCH-GSB-01" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山驿站</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-NW-005</span></p>
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F006" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山盐池</span><em class="annotation-mark">注记层 0006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-006.html" data-link-id="BATCH-GSB-01-F006:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="0">馆藏图幅 GSB-NW-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F007" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山断崖</span><em class="annotation-mark">注记层 0007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-007.html" data-link-id="BATCH-GSB-01-F007:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="3">馆藏图幅 GSB-NW-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F008" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山渡口</span><em class="annotation-mark">注记层 0008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-008.html" data-link-id="BATCH-GSB-01-F008:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="0">馆藏图幅 GSB-NW-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-01-F009" data-source-batch="BATCH-GSB-01" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山城关</span><em class="annotation-mark">注记层 0009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-NW-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-01-F010" data-source-batch="BATCH-GSB-01" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西北北邙山测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NW-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西北北邙山测绘原点</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NW-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NW-010.html" data-link-id="BATCH-GSB-01-F010:link" data-source-batch="BATCH-GSB-01" data-decode-rounds="0">馆藏图幅 GSB-NW-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-02">
+  <h2>BATCH-GSB-02</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F001" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪界碑</span><em class="annotation-mark">注记层 1001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-001.html" data-link-id="BATCH-GSB-02-F001:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="0">馆藏图幅 GSB-NE-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F002" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪河口</span><em class="annotation-mark">注记层 1002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-002.html" data-link-id="BATCH-GSB-02-F002:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="1">馆藏图幅 GSB-NE-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F003" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪烽燧</span><em class="annotation-mark">注记层 1003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-003.html" data-link-id="BATCH-GSB-02-F003:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="0">馆藏图幅 GSB-NE-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F004" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪驿站</span><em class="annotation-mark">注记层 1004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-004.html" data-link-id="BATCH-GSB-02-F004:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="2">馆藏图幅 GSB-NE-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-02-F005" data-source-batch="BATCH-GSB-02" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪盐池</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-NE-005</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F006" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪断崖</span><em class="annotation-mark">注记层 1006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-006.html" data-link-id="BATCH-GSB-02-F006:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="0">馆藏图幅 GSB-NE-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F007" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪渡口</span><em class="annotation-mark">注记层 1007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-007.html" data-link-id="BATCH-GSB-02-F007:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="3">馆藏图幅 GSB-NE-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F008" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪城关</span><em class="annotation-mark">注记层 1008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-008.html" data-link-id="BATCH-GSB-02-F008:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="0">馆藏图幅 GSB-NE-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-02-F009" data-source-batch="BATCH-GSB-02" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪测绘原点</span><em class="annotation-mark">注记层 1009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-NE-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-02-F010" data-source-batch="BATCH-GSB-02" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">东北黑水峪古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-NE-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">东北黑水峪古道</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-NE-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-NE-010.html" data-link-id="BATCH-GSB-02-F010:link" data-source-batch="BATCH-GSB-02" data-decode-rounds="0">馆藏图幅 GSB-NE-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-03">
+  <h2>BATCH-GSB-03</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F001" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道河口</span><em class="annotation-mark">注记层 2001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-001.html" data-link-id="BATCH-GSB-03-F001:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="0">馆藏图幅 GSB-WN-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F002" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道烽燧</span><em class="annotation-mark">注记层 2002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-002.html" data-link-id="BATCH-GSB-03-F002:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="1">馆藏图幅 GSB-WN-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F003" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道驿站</span><em class="annotation-mark">注记层 2003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-003.html" data-link-id="BATCH-GSB-03-F003:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="0">馆藏图幅 GSB-WN-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F004" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道盐池</span><em class="annotation-mark">注记层 2004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-004.html" data-link-id="BATCH-GSB-03-F004:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="2">馆藏图幅 GSB-WN-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-03-F005" data-source-batch="BATCH-GSB-03" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道断崖</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-WN-005</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F006" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道渡口</span><em class="annotation-mark">注记层 2006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-006.html" data-link-id="BATCH-GSB-03-F006:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="0">馆藏图幅 GSB-WN-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F007" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道城关</span><em class="annotation-mark">注记层 2007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-007.html" data-link-id="BATCH-GSB-03-F007:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="3">馆藏图幅 GSB-WN-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F008" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道测绘原点</span><em class="annotation-mark">注记层 2008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-008.html" data-link-id="BATCH-GSB-03-F008:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="0">馆藏图幅 GSB-WN-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-03-F009" data-source-batch="BATCH-GSB-03" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道古道</span><em class="annotation-mark">注记层 2009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-WN-009</span></p>
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-03-F010" data-source-batch="BATCH-GSB-03" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华北楼兰故道界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-WN-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华北楼兰故道界碑</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-WN-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-WN-010.html" data-link-id="BATCH-GSB-03-F010:link" data-source-batch="BATCH-GSB-03" data-decode-rounds="0">馆藏图幅 GSB-WN-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-04">
+  <h2>BATCH-GSB-04</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F001" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线烽燧</span><em class="annotation-mark">注记层 3001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-001.html" data-link-id="BATCH-GSB-04-F001:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="0">馆藏图幅 GSB-EN-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F002" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线驿站</span><em class="annotation-mark">注记层 3002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-002.html" data-link-id="BATCH-GSB-04-F002:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="1">馆藏图幅 GSB-EN-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F003" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线盐池</span><em class="annotation-mark">注记层 3003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-003.html" data-link-id="BATCH-GSB-04-F003:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="0">馆藏图幅 GSB-EN-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F004" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线断崖</span><em class="annotation-mark">注记层 3004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-004.html" data-link-id="BATCH-GSB-04-F004:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="2">馆藏图幅 GSB-EN-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-04-F005" data-source-batch="BATCH-GSB-04" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线渡口</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-EN-005</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F006" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线城关</span><em class="annotation-mark">注记层 3006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-006.html" data-link-id="BATCH-GSB-04-F006:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="0">馆藏图幅 GSB-EN-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F007" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线测绘原点</span><em class="annotation-mark">注记层 3007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-007.html" data-link-id="BATCH-GSB-04-F007:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="3">馆藏图幅 GSB-EN-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F008" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线古道</span><em class="annotation-mark">注记层 3008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-008.html" data-link-id="BATCH-GSB-04-F008:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="0">馆藏图幅 GSB-EN-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-04-F009" data-source-batch="BATCH-GSB-04" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线界碑</span><em class="annotation-mark">注记层 3009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-EN-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-04-F010" data-source-batch="BATCH-GSB-04" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华东祁连雪线河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-EN-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华东祁连雪线河口</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-EN-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-EN-010.html" data-link-id="BATCH-GSB-04-F010:link" data-source-batch="BATCH-GSB-04" data-decode-rounds="0">馆藏图幅 GSB-EN-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-05">
+  <h2>BATCH-GSB-05</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F001" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网驿站</span><em class="annotation-mark">注记层 4001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-001.html" data-link-id="BATCH-GSB-05-F001:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="0">馆藏图幅 GSB-CN-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F002" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网盐池</span><em class="annotation-mark">注记层 4002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-002.html" data-link-id="BATCH-GSB-05-F002:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="1">馆藏图幅 GSB-CN-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F003" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网断崖</span><em class="annotation-mark">注记层 4003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-003.html" data-link-id="BATCH-GSB-05-F003:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="0">馆藏图幅 GSB-CN-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F004" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网渡口</span><em class="annotation-mark">注记层 4004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-004.html" data-link-id="BATCH-GSB-05-F004:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="2">馆藏图幅 GSB-CN-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-05-F005" data-source-batch="BATCH-GSB-05" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网城关</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-CN-005</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F006" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网测绘原点</span><em class="annotation-mark">注记层 4006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-006.html" data-link-id="BATCH-GSB-05-F006:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="0">馆藏图幅 GSB-CN-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F007" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网古道</span><em class="annotation-mark">注记层 4007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-007.html" data-link-id="BATCH-GSB-05-F007:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="3">馆藏图幅 GSB-CN-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F008" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网界碑</span><em class="annotation-mark">注记层 4008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-008.html" data-link-id="BATCH-GSB-05-F008:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="0">馆藏图幅 GSB-CN-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-05-F009" data-source-batch="BATCH-GSB-05" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网河口</span><em class="annotation-mark">注记层 4009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-CN-009</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-05-F010" data-source-batch="BATCH-GSB-05" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华中江淮水网烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CN-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华中江淮水网烽燧</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CN-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CN-010.html" data-link-id="BATCH-GSB-05-F010:link" data-source-batch="BATCH-GSB-05" data-decode-rounds="0">馆藏图幅 GSB-CN-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-06">
+  <h2>BATCH-GSB-06</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F001" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵盐池</span><em class="annotation-mark">注记层 5001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-001.html" data-link-id="BATCH-GSB-06-F001:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="0">馆藏图幅 GSB-CS-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F002" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵断崖</span><em class="annotation-mark">注记层 5002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-002.html" data-link-id="BATCH-GSB-06-F002:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="1">馆藏图幅 GSB-CS-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F003" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵渡口</span><em class="annotation-mark">注记层 5003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-003.html" data-link-id="BATCH-GSB-06-F003:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="0">馆藏图幅 GSB-CS-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F004" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵城关</span><em class="annotation-mark">注记层 5004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-004.html" data-link-id="BATCH-GSB-06-F004:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="2">馆藏图幅 GSB-CS-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-06-F005" data-source-batch="BATCH-GSB-06" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵测绘原点</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-CS-005</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F006" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵古道</span><em class="annotation-mark">注记层 5006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-006.html" data-link-id="BATCH-GSB-06-F006:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="0">馆藏图幅 GSB-CS-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F007" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵界碑</span><em class="annotation-mark">注记层 5007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-007.html" data-link-id="BATCH-GSB-06-F007:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="3">馆藏图幅 GSB-CS-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F008" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵河口</span><em class="annotation-mark">注记层 5008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-008.html" data-link-id="BATCH-GSB-06-F008:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="0">馆藏图幅 GSB-CS-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-06-F009" data-source-batch="BATCH-GSB-06" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵烽燧</span><em class="annotation-mark">注记层 5009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-CS-009</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-06-F010" data-source-batch="BATCH-GSB-06" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">华南岭南丘陵驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-CS-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">华南岭南丘陵驿站</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-CS-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-CS-010.html" data-link-id="BATCH-GSB-06-F010:link" data-source-batch="BATCH-GSB-06" data-decode-rounds="0">馆藏图幅 GSB-CS-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-07">
+  <h2>BATCH-GSB-07</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F001" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊断崖</span><em class="annotation-mark">注记层 6001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-001.html" data-link-id="BATCH-GSB-07-F001:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="0">馆藏图幅 GSB-SW-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F002" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊渡口</span><em class="annotation-mark">注记层 6002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-002.html" data-link-id="BATCH-GSB-07-F002:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="1">馆藏图幅 GSB-SW-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F003" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊城关</span><em class="annotation-mark">注记层 6003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-003.html" data-link-id="BATCH-GSB-07-F003:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="0">馆藏图幅 GSB-SW-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F004" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊测绘原点</span><em class="annotation-mark">注记层 6004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-004.html" data-link-id="BATCH-GSB-07-F004:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="2">馆藏图幅 GSB-SW-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-07-F005" data-source-batch="BATCH-GSB-07" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊古道</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-SW-005</span></p>
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F006" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊界碑</span><em class="annotation-mark">注记层 6006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-006.html" data-link-id="BATCH-GSB-07-F006:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="0">馆藏图幅 GSB-SW-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F007" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊河口</span><em class="annotation-mark">注记层 6007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-007.html" data-link-id="BATCH-GSB-07-F007:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="3">馆藏图幅 GSB-SW-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F008" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊烽燧</span><em class="annotation-mark">注记层 6008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-008.html" data-link-id="BATCH-GSB-07-F008:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="0">馆藏图幅 GSB-SW-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-07-F009" data-source-batch="BATCH-GSB-07" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊驿站</span><em class="annotation-mark">注记层 6009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-SW-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-07-F010" data-source-batch="BATCH-GSB-07" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">西南辽西走廊盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-SW-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">西南辽西走廊盐池</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-SW-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-SW-010.html" data-link-id="BATCH-GSB-07-F010:link" data-source-batch="BATCH-GSB-07" data-decode-rounds="0">馆藏图幅 GSB-SW-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-08">
+  <h2>BATCH-GSB-08</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F001" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷渡口</span><em class="annotation-mark">注记层 7001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-001.html" data-link-id="BATCH-GSB-08-F001:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="0">馆藏图幅 GSB-QZ-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F002" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷城关</span><em class="annotation-mark">注记层 7002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-002.html" data-link-id="BATCH-GSB-08-F002:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="1">馆藏图幅 GSB-QZ-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F003" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷测绘原点</span><em class="annotation-mark">注记层 7003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-003.html" data-link-id="BATCH-GSB-08-F003:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="0">馆藏图幅 GSB-QZ-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F004" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷古道</span><em class="annotation-mark">注记层 7004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-004.html" data-link-id="BATCH-GSB-08-F004:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="2">馆藏图幅 GSB-QZ-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-08-F005" data-source-batch="BATCH-GSB-08" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷界碑</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-QZ-005</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F006" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷河口</span><em class="annotation-mark">注记层 7006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-006.html" data-link-id="BATCH-GSB-08-F006:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="0">馆藏图幅 GSB-QZ-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F007" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷烽燧</span><em class="annotation-mark">注记层 7007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-007.html" data-link-id="BATCH-GSB-08-F007:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="3">馆藏图幅 GSB-QZ-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F008" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷驿站</span><em class="annotation-mark">注记层 7008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-008.html" data-link-id="BATCH-GSB-08-F008:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="0">馆藏图幅 GSB-QZ-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-08-F009" data-source-batch="BATCH-GSB-08" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷盐池</span><em class="annotation-mark">注记层 7009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-QZ-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-08-F010" data-source-batch="BATCH-GSB-08" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">青藏滇西峡谷断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-QZ-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">青藏滇西峡谷断崖</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-QZ-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-QZ-010.html" data-link-id="BATCH-GSB-08-F010:link" data-source-batch="BATCH-GSB-08" data-decode-rounds="0">馆藏图幅 GSB-QZ-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-09">
+  <h2>BATCH-GSB-09</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F001" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链城关</span><em class="annotation-mark">注记层 8001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-001.html" data-link-id="BATCH-GSB-09-F001:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="0">馆藏图幅 GSB-IM-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F002" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链测绘原点</span><em class="annotation-mark">注记层 8002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-002.html" data-link-id="BATCH-GSB-09-F002:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="1">馆藏图幅 GSB-IM-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F003" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链古道</span><em class="annotation-mark">注记层 8003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-003.html" data-link-id="BATCH-GSB-09-F003:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="0">馆藏图幅 GSB-IM-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F004" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链界碑</span><em class="annotation-mark">注记层 8004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-004.html" data-link-id="BATCH-GSB-09-F004:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="2">馆藏图幅 GSB-IM-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-09-F005" data-source-batch="BATCH-GSB-09" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链河口</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IM-005</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F006" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链烽燧</span><em class="annotation-mark">注记层 8006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-006.html" data-link-id="BATCH-GSB-09-F006:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="0">馆藏图幅 GSB-IM-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F007" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链驿站</span><em class="annotation-mark">注记层 8007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-007.html" data-link-id="BATCH-GSB-09-F007:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="3">馆藏图幅 GSB-IM-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F008" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链盐池</span><em class="annotation-mark">注记层 8008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-008.html" data-link-id="BATCH-GSB-09-F008:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="0">馆藏图幅 GSB-IM-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-09-F009" data-source-batch="BATCH-GSB-09" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链断崖</span><em class="annotation-mark">注记层 8009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IM-009</span></p>
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-09-F010" data-source-batch="BATCH-GSB-09" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">内蒙东海岛链渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IM-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">内蒙东海岛链渡口</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IM-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IM-010.html" data-link-id="BATCH-GSB-09-F010:link" data-source-batch="BATCH-GSB-09" data-decode-rounds="0">馆藏图幅 GSB-IM-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section>
+
+<section class="batch-section" data-source-batch="BATCH-GSB-10">
+  <h2>BATCH-GSB-10</h2>
+  <div class="fragment-grid">
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F001" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊测绘原点</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-001</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊测绘原点</span><em class="annotation-mark">注记层 9001 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-001</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-001.html" data-link-id="BATCH-GSB-10-F001:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-001</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F002" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊古道</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-002</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊古道</span><em class="annotation-mark">注记层 9002 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-002</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-002.html" data-link-id="BATCH-GSB-10-F002:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="1">馆藏图幅 GSB-IS-002</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F003" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊界碑</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-003</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊界碑</span><em class="annotation-mark">注记层 9003 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-003</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-003.html" data-link-id="BATCH-GSB-10-F003:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-003</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F004" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊河口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-004</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊河口</span><em class="annotation-mark">注记层 9004 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-004</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-004.html" data-link-id="BATCH-GSB-10-F004:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="2">馆藏图幅 GSB-IS-004</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-10-F005" data-source-batch="BATCH-GSB-10" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊烽燧</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-005</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊烽燧</span><em class="annotation-mark">12°34′ 第3/4号</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-005</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IS-005</span></p>
+
+</div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F006" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊驿站</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-006</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊驿站</span><em class="annotation-mark">注记层 9006 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-006</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-006.html" data-link-id="BATCH-GSB-10-F006:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-006</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F007" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊盐池</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-007</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊盐池</span><em class="annotation-mark">注记层 9007 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-007</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-007.html" data-link-id="BATCH-GSB-10-F007:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="3">馆藏图幅 GSB-IS-007</a></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F008" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊断崖</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-008</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊断崖</span><em class="annotation-mark">注记层 9008 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-008</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-008.html" data-link-id="BATCH-GSB-10-F008:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-008</a></p></div>
+</article>
+
+<article class="map-fragment is-quarantine" data-fragment-id="BATCH-GSB-10-F009" data-source-batch="BATCH-GSB-10" data-decision="quarantine">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊渡口</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-009</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊渡口</span><em class="annotation-mark">注记层 9009 · 公开版</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-009</code></p>
+<p class="map-link-line"><span class="link-quarantine" data-replacement="quarantined-link" role="note">链接已隔离：GSB-IS-009</span></p></div>
+</article>
+
+<article class="map-fragment is-release" data-fragment-id="BATCH-GSB-10-F010" data-source-batch="BATCH-GSB-10" data-decision="release">
+  <div class="fragment-head">
+    <h3 class="place-name" data-field="place-name">海岛河西走廊城关</h3>
+    <p class="sheet-meta">图幅编号：<code class="sheet-no" data-field="sheet-no">GSB-IS-010</code></p>
+  </div>
+  <div class="rich-text" data-field="rich-text">
+<p class="map-place note-line" lang="zh-CN"><strong class="place-label">地名注记：</strong><span class="place-name-inline">海岛河西走廊城关</span><em class="annotation-mark">&lt;测绘注记&gt;</em></p>
+<p class="map-sheet note-line">图幅编号：<code class="sheet-code">GSB-IS-010</code></p>
+<p class="map-link-line"><a class="map-link editor-map-link" href="catalog/sheets/GSB-IS-010.html" data-link-id="BATCH-GSB-10-F010:link" data-source-batch="BATCH-GSB-10" data-decode-rounds="0">馆藏图幅 GSB-IS-010</a></p>
+<p class="special-style-note" style="color: #174a7c; font-weight: 700; text-decoration: underline">嵌套样式与特殊注记 &lt;测绘注记&gt;</p></div>
+</article></div>
+</section></div>
+</body>
+</html>

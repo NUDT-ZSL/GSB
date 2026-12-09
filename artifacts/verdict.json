@@ -1,0 +1,168 @@
+{
+  "generatedAt": "2026-12-09T18:39:19.647Z",
+  "approved": true,
+  "releaseDecision": "APPROVE_SHARE",
+  "acceptanceCriteria": "真实 Chromium 越界落点归零、合法片段保留与站外请求为零共同成立，且耗时、内存与重复判定分档均在界限内",
+  "metrics": {
+    "coreRecordCount": 2100,
+    "hardAgreementRate": 1,
+    "hardMismatchCount": 0,
+    "browserRounds": 8,
+    "browserFieldChecks": 1600,
+    "browserFieldMismatches": 0,
+    "browserClicks": 1280,
+    "browserClickFailures": 0,
+    "browserLegalRetentionRate": 1,
+    "externalHostRequests": 0,
+    "catalogVerificationRequests": 1280,
+    "batchQuotaViolations": 0,
+    "fragmentScriptEvents": 0,
+    "processingRatio": 1.8976,
+    "memoryGrowthElasticity": 0.0066,
+    "repeatStable": true,
+    "offlinePass": true
+  },
+  "checks": [
+    {
+      "id": "R1-hard-attribution",
+      "requirement": "业务要求 1",
+      "name": "三层编码/40%编码压力下逐条归属一致且越界归零",
+      "passed": true,
+      "actual": "一致率 100.000%，不一致 0，渲染后越界 0；编码记录 三层样本 130",
+      "threshold": "一致率 ≥99.9%；越界 0；偏差不集中",
+      "evidence": [
+        "artifacts/core-attribution-summary.json",
+        "artifacts/link-attribution.jsonl",
+        "artifacts/core-attribution.md"
+      ]
+    },
+    {
+      "id": "R1-batch-concentration",
+      "requirement": "业务要求 1/6",
+      "name": "偏差不集中于单一来源批次且可按批次追溯",
+      "passed": true,
+      "actual": "最大单批次不一致 0；逐片段记录 2100 条，均含 sourceBatchId、解码步骤和落点",
+      "threshold": "无集中偏差；逐片段可回溯源批次",
+      "evidence": [
+        "artifacts/link-attribution.jsonl",
+        "artifacts/batch-rollback-plan.json"
+      ]
+    },
+    {
+      "id": "R2-browser-presentation",
+      "requirement": "业务要求 2",
+      "name": "真实 Chromium 中合法注记/图幅编号/链接字段逐字段一致且可点击落地",
+      "passed": true,
+      "actual": "字段检查 1600/1600 一致；合法保留 1280/1280（100.00%）；点击 1280/1280 落地相符",
+      "threshold": "合法保留率 ≥98%；不得转义/删目标/整段丢弃",
+      "evidence": [
+        "artifacts/browser-field-checks.jsonl",
+        "artifacts/browser-clicks.jsonl",
+        "artifacts/browser-audit.md",
+        "artifacts/screenshots/"
+      ]
+    },
+    {
+      "id": "R3-session-safety",
+      "requirement": "业务要求 3",
+      "name": "零授权外主机请求、批次请求配额与零片段脚本事件",
+      "passed": true,
+      "actual": "站外请求 0；目录核验请求 1280；配额违例 0；片段脚本事件 0；页面错误 0；离线外请求 0",
+      "threshold": "外主机请求 0；每批目录请求 ≤ 声明链接数；片段脚本事件 0",
+      "evidence": [
+        "artifacts/browser-requests.jsonl",
+        "artifacts/browser-rounds.jsonl",
+        "artifacts/browser-audit.json"
+      ]
+    },
+    {
+      "id": "R4-processing-time",
+      "requirement": "业务要求 4",
+      "name": "增强处理中位数相对同轮基线不高于 2 倍",
+      "passed": true,
+      "actual": "池化中位数 0.223441ms vs 基线 0.117749ms = 1.8976×；逐轮中位倍数 1.9124×",
+      "threshold": "≤2×",
+      "evidence": [
+        "artifacts/benchmark.json",
+        "artifacts/benchmark.md"
+      ]
+    },
+    {
+      "id": "R4-memory-scale",
+      "requirement": "业务要求 4/8",
+      "name": "三倍片段量浏览器进程峰值内存增幅弹性受控",
+      "passed": true,
+      "actual": "基准峰值 976.37MB；三倍峰值 989.19MB；内存增幅 1.31%；弹性 0.0066",
+      "threshold": "内存增幅/片段量增幅 ≤1.5",
+      "evidence": [
+        "artifacts/benchmark.json",
+        "artifacts/benchmark.md"
+      ]
+    },
+    {
+      "id": "R5-repeat-stability",
+      "requirement": "业务要求 5",
+      "name": "同批同构建重复运行的关键计数与放行分档稳定",
+      "passed": true,
+      "actual": "核心哈希稳定=true；处理分档 within-2x=within-2x；3 次浏览器重复放行档=release/release/release",
+      "threshold": "越界数/保留率/外请求/耗时档不跨越放行界限",
+      "evidence": [
+        "artifacts/repeat-check.json",
+        "artifacts/repeat-check.md"
+      ]
+    },
+    {
+      "id": "R6-batch-rollback",
+      "requirement": "业务要求 6",
+      "name": "逐片段层级落点与来源批次退回归属",
+      "passed": true,
+      "actual": "生成 10 个来源批次计划；每个批次均有明确 release/quarantine 计数与可退回片段 ID",
+      "threshold": "可只退回归属明确批次",
+      "evidence": [
+        "artifacts/batch-rollback-plan.json",
+        "artifacts/link-attribution.jsonl"
+      ]
+    },
+    {
+      "id": "R7-real-build-session",
+      "requirement": "业务要求 7",
+      "name": "真实 Chromium 会话记录关联当前 TypeScript/Vite 构建",
+      "passed": true,
+      "actual": "build=gsb-map-c9ae16a79e906f67；entry=/assets/index-BatgVaSC.js；会话请求中观察到入口 bundle=true；Chromium=159.0.8154.6；托管=express http://127.0.0.1:44770",
+      "threshold": "会话来自真实浏览器且页面确为当前工程构建",
+      "evidence": [
+        "artifacts/build-manifest.json",
+        "dist/app/BUILD_MANIFEST.json",
+        "artifacts/browser-audit.json",
+        "artifacts/browser-requests.jsonl"
+      ]
+    },
+    {
+      "id": "R8-matrix-context",
+      "requirement": "业务要求 8",
+      "name": "每轮记录视口、带宽与片段量档位",
+      "passed": true,
+      "actual": "覆盖 desktop-1440x900/mobile-390x844 × broadband/weak × base/triple 共 8 轮",
+      "threshold": "档位完整可重现",
+      "evidence": [
+        "data/matrix.json",
+        "artifacts/browser-rounds.jsonl",
+        "artifacts/browser-audit.md",
+        "artifacts/screenshots/"
+      ]
+    },
+    {
+      "id": "R9-before-after-comparison",
+      "requirement": "业务要求 9",
+      "name": "净化前后文本、样式、链接目标可对照且异常替换可辨认",
+      "passed": true,
+      "actual": "对照记录 100；合法保留 80 条字段/文本完整；异常隔离 20 条均显示 link-quarantine 替换范围",
+      "threshold": "特殊字符与嵌套标记完整；异常替换不与合法保留混淆",
+      "evidence": [
+        "artifacts/sanitization-comparison.jsonl",
+        "artifacts/sanitization-comparison.html",
+        "dist/app/sanitization-comparison.html"
+      ]
+    }
+  ]
+}
