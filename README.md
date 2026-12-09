@@ -1,19 +1,170 @@
-字体制作团队的字库构建服务把每个字形草稿的每次修改按版本链写入本地存储，字距表记录它所引用的字形版本，排版样张渲染端在构建高峰期并行读取这些版本生成样张。设计师合并草稿后依赖后台回收线程清理已被取代的旧版本；近来构建高峰时样张渲染端突然缺字并回退到更早的轮廓，而一些早已并入最新版本的孤儿草稿长期不被回收、占用持续上涨，同一批编辑重复执行后每次被误删的字形集合还不一样。设计师需要一个可本地运行的服务与回收裁决内核，输出逐版本的孤儿裁决、引用保护账目和回收后的读取对照，以便判断哪些草稿可以安全回收、回收后样张是否会丢字。
+# glyph-gc
 
-任务环境与准备：
-准备 Rust 工具链与 cargo，在 Linux（WSL Ubuntu）本地构建并运行服务与回收裁决内核，仅使用标准库与仓库内文件，不引入外部数据库或网络服务。
-由执行方按固定整数种子自行构造字形版本链事件流与多档并发读写负载配置，作为服务输入，真值由独立引用闭包复算得出。
-回收审计记录与保护账目写入本地文件，支持跨会话读取；回收前后存储占用与读取时延按同一测量口径在运行环境中采集。
+本地字库版本链存储、引用闭包回收裁决内核、并发读取验证器和审计复核工具。
 
-业务要求：
-1. 在不少于 20 组由固定整数种子生成的字形版本链事件流上，逐个字形版本输出的可达、引用保护、已回收三类裁决须与仅依据事件流中版本链与字距表、样张引用声明独立复算出的引用闭包逐版本一致，错判版本数为 0；该一致性是验收底线，不因存储占用或读取时延指标放宽而退让。
-2. 在前台排版样张读取与后台回收线程同时运行的条件下，读取端返回的每个字形版本在运行时刻均未被回收：因回收导致缺字、读取到已消失版本或同一读取结果自相矛盾的条数为 0；允许读取端在回收前或回收后取得某个版本，但不得观测到中间态消失。
-3. 回收有效性可测：在不少于 5 万个字形版本、含撤回与合并标记的多轮编辑负载下，回收线程开启运行后的残留孤儿版本数不超过独立复算的孤儿集合规模，被占用版本数相对不开启回收的基线至少下降 60%；允许调整回收轮次与并发度，但不得靠少回收换取读取成功率。
-4. 并发回收运行期间前台字形读取成功率不低于 99.5%，且 99 分位读取时延不超过不开启回收基线同一负载下所测 99 分位时延的 2 倍；两项允许有限互换，即残留孤儿比例每放宽 1 个百分点，时延上限相应放宽不超过 10%，任一项越界即不达标，不得以牺牲读取可用性换取回收彻底程度。
-5. 回收审计记录须使裁决可独立复核：任取其中 200 条条目，仅凭记录内的版本链引用与字距表、样张引用声明即可复算出相同裁决，复算一致条数为 200，且此项须与逐版本引用闭包一致性在同一次运行中同时成立。
-6. 对同一事件流与同一并发负载快照重复运行两次，回收裁决、残留孤儿集合、读取对照结果与审计记录逐字段相同，差异字段数为 0；随后继续推进新一轮编辑与回收时，此前被判为引用保护的字形版本在引用仍存在期间不得被回收，被误回收条数为 0。
-7. 撤回与合并标记须参与可达性裁决：某草稿被撤回后其独占版本须进入孤儿判定，某草稿合并到最新版本后旧版本的可达状态须随合并事件改变，而仍被字距表或样张引用的版本须保持保护；在含撤回、合并与引用撤销交错的事件流上，三类事件的裁决错判数为 0。
-8. 存储占用摘要与残留版本数须在回收前后按同一统计口径给出，且回收后前台读取对照须覆盖全部被保护版本；任取被保护版本抽查读取得到的字形轮廓与字距表条目须与事件流最后有效声明一致，不一致条数为 0。
+实现只使用 Rust 标准库与仓库内文件，不依赖数据库、外部 crate、网络服务或进程随机哈希。
 
-验收：
-在含撤回、合并与引用交错的负载下验证裁决零错判、回收后读取无缺字，且成功率与时延、占用下降同时达标。
+## 构建与测试
+
+```bash
+cargo build --release
+cargo test
+cargo clippy --all-targets -- -D warnings
+```
+
+仓库内 `.cargo/config.toml` 在当前 x86_64 Linux 环境把链接器指向 `/usr/bin/gcc`，用于绕开用户级损坏的 `cc` 包装器。其他 Linux 环境如系统路径不同，可删除该配置或改成对应编译器。
+
+## 快速运行
+
+完整验收会生成 24 组闭包流、6 万版本主负载、两轮重复运行和动态两阶段回收：
+
+```bash
+cargo run --release -- acceptance --out artifacts/acceptance
+```
+
+当前默认种子与负载的结果见 `artifacts/acceptance/report.gsb`，关键结果：
+
+```text
+result=PASS
+closure_streams=24
+closure_stream_versions=52800
+closure_verdict_mismatches=0
+large_version_count=60000
+large_verdict_mismatches=0
+independent_orphan_count=52246
+reclaimed_count=52246
+residual_orphan_count=0
+occupancy_drop_percent=87.077
+read_total=482724
+read_success_rate=1.000000
+baseline_p99_ns=14525
+concurrent_p99_ns=9974
+p99_ratio=0.686678
+audit_sample_checked=200
+audit_sample_consistent=200
+audit_all_consistent=60000
+repeat_diff_fields=0
+dynamic_misreclaimed=0
+dynamic_final_coverage_missing=0
+dynamic_final_coverage_mismatched=0
+```
+
+可使用较小参数快速检查流程，但正式门槛默认值不会降低：
+
+```bash
+cargo run --release -- acceptance \
+  --streams 3 --stream-versions 200 \
+  --versions 5000 --drafts 200 \
+  --reads 2000 --workers 4 \
+  --out artifacts/smoke
+```
+
+## CLI
+
+```bash
+# 固定种子生成事件流
+cargo run --release -- generate \
+  --seed 20261209 --versions 60000 --drafts 800 \
+  --out artifacts/generated/events.gsb
+
+# 仅做独立引用闭包裁决，输出逐版本审计和保护账目
+cargo run --release -- analyze \
+  --events artifacts/generated/events.gsb \
+  --out artifacts/analyze
+
+# 在线内核执行一次分批 GC，输出前后占用、审计、保护账目
+cargo run --release -- gc \
+  --events artifacts/generated/events.gsb \
+  --out artifacts/gc --batch 128
+
+# 新进程仅凭落盘事件与审计独立复算，默认抽查 200 条
+cargo run --release -- verify \
+  --events artifacts/acceptance/run-a/events.gsb \
+  --audit artifacts/acceptance/run-a/audit.gsb \
+  --protection artifacts/acceptance/run-a/protection.gsb \
+  --sample 200
+
+# 本地回环服务
+cargo run --release -- service \
+  --events artifacts/generated/events.gsb \
+  --bind 127.0.0.1:8099 \
+  --out artifacts/service
+```
+
+`generate --no-final-refs` 可省略末尾的批量样张/字距声明。
+
+## 事件格式
+
+文件头为 `GSB-EVENTS-V1`，每行一条事件，字段用 TAB 分隔。
+
+| 类型 | 字段 | 语义 |
+| --- | --- | --- |
+| `E` | `seq version draft glyph parent advance outline kerning point_count` | 提交字形草稿版本；`parent` 为 `-` 或父版本号 |
+| `K` | `seq source target1,target2,...` | 覆盖字距表 `source` 所引用的字形版本集合；`-` 表示空 |
+| `P` | `seq source target1,target2,...` | 覆盖样张引用 `source` 所引用的字形版本集合；`-` 表示空 |
+| `W` | `seq proof_source` | 撤销整个样张引用声明 |
+| `R` | `seq draft` | 撤回草稿；该草稿全部版本进入撤回态 |
+| `M` | `seq from_draft to_draft` | 将源草稿合并到目标草稿；源草稿全部版本进入已合并态 |
+
+`E` 中 `point_count` 必须与轮廓点对数一致。轮廓与字距字符串按确定性哈希写入审计；最后有效 `E` 声明就是读取核对时使用的轮廓和字距内容。
+
+## 裁决规则
+
+最终状态仅由事件重放得出：
+
+1. `E` 更新版本内容与草稿最新头版本。
+2. `K/P` 覆盖对应来源的引用目标集合，`W` 删除对应样张来源。
+3. `R` 将草稿及其中所有版本标记为撤回、非活跃。
+4. `M` 将源草稿及其中所有版本标记为已合并到目标、非活跃。
+5. 某版本被任一有效 `K` 或 `P` 直接引用时裁决为 `reference-protected`。
+6. 否则，仅当它是活跃、未撤回、未合并草稿的最新头版本时裁决为 `reachable`。
+7. 其余版本裁决为 `reclaimed`。
+
+在线内核与 `closure` 模块分别维护状态，两个实现不共享裁决逻辑；验收会在回收前后逐版本比较二者。
+
+## 并发与读取保证
+
+- 版本记录不可变，读取返回字段和哈希快照。
+- 前台读取使用受保护版本不可变快照；后台 GC 只按当前引用反表检查并分批移除孤儿。
+- GC 每批重新检查引用保护，新增引用或新草稿头不会被误删。
+- 验收集先测量无 GC 的 8–16 版本批量读取基线，再启动多读取线程与 GC 线程。
+- 读取集合覆盖全部保护版本，基线轨迹与并发轨迹逐行比对；任何缺字、丢失版本或内容矛盾都会使 `trace_mismatches` 非零。
+
+## 输出产物
+
+`artifacts/acceptance/`：
+
+- `report.gsb`：总体验收指标与 `PASS/FAIL`。
+- `closure/`：24 组种子流、逐版本审计和汇总。
+- `run-a/`、`run-b/`：同一事件流与读取计划的两次完整运行。
+- `dynamic/`：第一轮保护检查、继续编辑、第二轮回收及最终覆盖检查。
+
+单次运行目录中：
+
+- `events.gsb`：输入事件流。
+- `audit.gsb`：`A` 行逐版本裁决，包含父版本、草稿头、活跃/合并/撤回、引用来源、三类裁决、内容哈希和回收标记。
+- `protection.gsb`：`R` 行引用保护关系，`V` 行全部保留版本及最终内容摘要。
+- `baseline-read-trace.gsb`、`read-trace.gsb`：无 GC 与并发 GC 下同请求读取对照。
+- `storage-baseline.gsb`、`storage-before.gsb`、`storage-after.gsb`：同一逻辑字节口径的占用摘要。
+- `audit-verification.gsb`：跨会话独立复算的 200 条抽查与全量结果。
+- `run.gsb`：该次运行的并发、覆盖和审计摘要。
+
+存储摘要中的 `logical_bytes` 只统计保留在版本存储中的轮廓、字距和版本元数据；紧凑审计账另存于审计文件，不计入版本占用，保证回收前后统计口径一致。
+
+## 本地服务协议
+
+服务只监听指定本地地址，按行收发命令：
+
+```text
+PING
+READ 1,2,3
+PROTECTED
+STATS
+GC
+AUDIT <path>
+PROTECTION <path>
+SUMMARY
+SHUTDOWN
+```
+
+`READ` 返回 `OK version:glyph:content_hash:advance:kerning_hash,...`。`GC` 完成后自动把 `audit.gsb`、`protection.gsb`、`storage-after.gsb` 写入 `--out` 目录。服务启动后会把实际监听地址写入 `service-address.gsb`。
