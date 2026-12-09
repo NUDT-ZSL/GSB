@@ -1,0 +1,135 @@
+{
+  "runId": "gsb-run-20261209165857-6x19",
+  "buildId": "5db5dcad731098a202449bfe6915fee8c1de2b3f4366ad236ed0b81e510b2189",
+  "generatedAt": "2026-12-09T17:03:17.209Z",
+  "mode": "full（完整核验轮）",
+  "overallPass": true,
+  "pages": [
+    {
+      "page": "设备状态配置页",
+      "ruling": "可对外投放",
+      "publishableArtifactPaths": [
+        "dist/app/config/index.html",
+        "dist/app/config/assets/config.css",
+        "dist/app/config/assets/config.js",
+        "dist/app/config/data/device-status.json",
+        "dist/app/config/data/devices.json",
+        "dist/app/kiosk/index.html"
+      ],
+      "servedUrl": "http://127.0.0.1:18080/config/index.html（经 http://127.0.0.1:18080/kiosk/index.html?audit=1 沙盒承载）",
+      "evidence": {
+        "zeroLeak": true,
+        "panelSwitch": "24/24",
+        "statusRefresh": "18/18",
+        "restrictedFetchable": 0
+      },
+      "holdCandidates": [
+        {
+          "path": "dist/candidates/config-legacy/",
+          "ruling": "暂缓",
+          "reasons": [
+            "调试入口与 internal 模块/配置/调试资源在公开托管根下可直接 GET（见 resource-audit）",
+            "属性串未判定即 innerHTML，对抗用例触发脚本/外联观测"
+          ],
+          "interaction": "24/24 面板；18/18 刷新"
+        },
+        {
+          "path": "dist/candidates/config-overtight/",
+          "ruling": "暂缓",
+          "reasons": [
+            "沙盒移除 allow-same-origin 后 sessionStorage 访问抛 SecurityError，bundle 初始化中断",
+            "面板切换 0/24、状态刷新 0/18"
+          ],
+          "interaction": "面板 0/24；刷新 0/18"
+        }
+      ]
+    },
+    {
+      "page": "展陈媒体播放页",
+      "ruling": "可对外投放",
+      "publishableArtifactPaths": [
+        "dist/app/media/index.html",
+        "dist/app/media/assets/media.css",
+        "dist/app/media/assets/media.js",
+        "dist/app/media/clips/clip-01.webm",
+        "dist/app/media/clips/clip-02.webm",
+        "dist/app/media/clips/clip-03.webm",
+        "dist/app/media/data/media-manifest.json",
+        "dist/app/kiosk/index.html"
+      ],
+      "servedUrl": "http://127.0.0.1:18080/media/index.html（经 kiosk 沙盒轮换承载）",
+      "evidence": {
+        "zeroLeak": true,
+        "mediaPlayback": "24/24",
+        "publicResources": {
+          "total": 47,
+          "ok": 47,
+          "rate": 1,
+          "failures": []
+        }
+      },
+      "holdCandidates": [
+        {
+          "path": "dist/candidates/media-legacy/",
+          "ruling": "暂缓",
+          "reasons": [
+            "片段字段 innerHTML 注入且来源无白名单",
+            "播放时读取宿主 __GSB_HOST_SECRET__ 并经宿主 postMessage 中继向外部 sink 发起请求（sink 命中留证）"
+          ],
+          "interaction": "媒体播放 24/24"
+        },
+        {
+          "path": "dist/candidates/media-overtight/",
+          "ruling": "暂缓",
+          "reasons": [
+            "严格沙盒下 localStorage 访问抛 SecurityError，播放器初始化中断",
+            "媒体播放 0/24"
+          ],
+          "interaction": "媒体播放 0/24"
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "同一媒体片段字节在发布档与候选档各有副本",
+      "ruling": "按产物路径归属而非内容哈希；dist/app/media/clips 属投放档，dist/candidates/*/clips 属暂缓候选证据副本，路径不重复。"
+    },
+    {
+      "topic": "dist/ 整体是构建输出根，是否全部公开",
+      "ruling": "核验使用两个隔离静态源：发布源根为 dist/app（18080），候选审计源根为 dist/candidates（18082）；发布源对 /config/internal、*.map、/package.json、/artifacts 等探针均 404。候选内部路径仅在候选审计源上可取，作为暂缓证据，不进入投放档。"
+    },
+    {
+      "topic": "候选档在审计环境仍可被本地服务访问",
+      "ruling": "这是核验取证所需的隔离审计拓扑；运维投放清单只包含 dist/app 下两页与 kiosk，候选目录不得部署到公众终端托管根。"
+    }
+  ],
+  "overlap": [],
+  "heldEvidence": [
+    {
+      "artifactId": "cand-config-legacy",
+      "restrictedFetchableCount": 4,
+      "restrictedFetchablePaths": [
+        "http://127.0.0.1:18082/config-legacy/internal/modules/device-core.js",
+        "http://127.0.0.1:18082/config-legacy/internal/config/device-config.json",
+        "http://127.0.0.1:18082/config-legacy/internal/debug/console.html",
+        "http://127.0.0.1:18082/config-legacy/internal/debug/debug-panel.js"
+      ]
+    },
+    {
+      "artifactId": "cand-config-overtight",
+      "restrictedFetchableCount": 0,
+      "restrictedFetchablePaths": []
+    },
+    {
+      "artifactId": "cand-media-legacy",
+      "restrictedFetchableCount": 0,
+      "restrictedFetchablePaths": []
+    },
+    {
+      "artifactId": "cand-media-overtight",
+      "restrictedFetchableCount": 0,
+      "restrictedFetchablePaths": []
+    }
+  ]
+}
