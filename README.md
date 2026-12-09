@@ -1,19 +1,74 @@
-研究组的海报编辑页由编辑员在会议前决定能否在组内平板与桌面终端上使用：编辑员在画布上拖拽海报片段、插入 SVG 图形与文字块、缩放查看细节，并把排版好的海报通过共享链接发给同事在另一台终端打开。近期编辑员在平板浏览器上拖动一段文字块时画面明显滞后，缩放查看细节后边缘在锯齿与模糊之间反复，插入若干 SVG 片段后拖拽开始成片卡顿。把渲染改成按设备像素比固定高分辨率后画面清晰了但拖拽几乎不可用，进程内存随缩放轮次持续上涨；改用低分辨率换取流畅后，共享链接在桌面终端打开的同一海报细节发虚，图层叠放顺序也与编辑时所见不一致。工程需要从零构建并在本地静态服务托管的真实 Chromium 中把画布绘制规模、交互预算与会话一致性放在一起裁定。
+# 海报画布性能预算与会话一致性裁定工程
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），Node.js 与 npm 可用，TypeScript 编译器可经 npx tsc 运行，输入来源为符合题面定义的海报片段语料与给定使用序列。
-真实浏览器观测使用 Chromium，静态托管产物由本地静态服务提供；页面工程及产物从新工作区构建，不依赖外部账号、在线站点或付费资源。
+本工程从零实现本地静态托管的海报编辑页，并用真实 Chromium/Playwright 在同一次 `npm run verify` 中裁定首屏可辨、交互预算、后备缓冲、共享会话一致性、三倍语料和内存趋势。原题面归档于 `docs/TASK_PROMPT.md`。
 
-业务要求：
-1. 在两档设备像素比与两档视口下打开海报，首屏可见海报区域在真实 Chromium 中完整可辨（文字与矢量边缘无跨像素块的明显锯齿、图层叠放正确）的时刻不超过 2.5 秒，首屏可见片段数不低于语料总数的可见份额，不得以缩小画布可见区域或减少首屏可见片段换取达标。
-2. 连续拖拽与缩放的使用序列中，输入到画面更新的延迟 95 分位不超过 150 毫秒、最大值不超过 600 毫秒，超阈卡顿次数不超过该序列交互次数的 5%，且这一结论须与第 1 条在同一构建、同一轮会话中共同成立，不得把画布绘制像素规模压到使可见文字不可辨来换取延迟达标。
-3. 缩放档位与设备像素比切换后，画布后备缓冲像素总量不超过视口像素总量的 2 倍，同时 100% 缩放档位下可见文字与线宽不小于给定像素阈值的元素无可辨模糊；允许在限定档位内以少量像素余量换取清晰度，但像素总量上限与清晰度下限不得同时被突破。
-4. 通过共享链接在第二个浏览器会话中打开的同一海报，其可见区域的图层叠放顺序、元素位置与呈现清晰度判定与编辑会话逐项一致，不一致条目数为零；该目标与第 2、3 条共同制约，不得在共享会话中降低绘制规模或跳过图层重排来换取前两条达标。
-5. 片段规模扩大至约三倍后，首屏可辨时刻相对基准不劣于 1.4 倍，拖拽与缩放延迟 95 分位不超过 200 毫秒，且浏览器进程峰值内存不超过给定上限并在连续缩放与拖拽轮次中不随轮次累积上涨；本目标须与第 1 至 4 条在同一构建下共同成立。
-6. 对每次缩放与设备像素比切换输出画布后备缓冲宽高、像素总量与可见海报区域的对应账目，能在画面发虚或卡顿时回看该时刻的绘制规模与可见区域关系，账目须与浏览器实际呈现的清晰度判定可对应，且总量受给定条数上限约束。
-7. 输出拖拽与缩放期间单次绘制耗时的分位、最大值与超阈次数记录，能区分文字块重排、SVG 片段重绘与画布合成三类开销的各自贡献，并标明卡顿发生时所处的片段与交互动作，记录条数受给定上限约束。
-8. 输出共享链接会话与编辑会话的逐项对照记录，覆盖图层叠放顺序、元素位置与清晰度判定，使同事打开的海报与编辑时所见是否相同可直接核验，对照条目受给定上限约束。
-9. 输出观测对象与工程构建产物之间的对应说明，确认真实 Chromium 观测到的页面确由当前工程构建产出且静态托管来源可对应，各档位结论方可在终端复现。
+题面未随工作区提供独立语料、序列和数值阈值，因此 `policy/evaluation-policy.json` 与 `policy/usage-sequence.json` 显式冻结输入和口径；生成器产出 80 个基准片段、240 个三倍片段（精确 3 倍），序列含 8 组拖拽、8 次缩放、2 次 DPR 切换和 1 次图层置顶。
 
-验收：
-在两档设备像素比与视口、三倍语料及共享会话下，首屏可辨、交互延迟、绘制像素规模、两会话一致与内存趋势须同一构建共同达标。
+## 最近验收结果
+
+构建 ID `7d2063b926bf6efe`，`node scripts/acceptance.mjs` 独立复核结果为 **10/10 通过**：
+
+- 两档视口（`1024×768`、`1440×900`）× 两档 DPR（1、2）基准首屏：238.6–335.8 ms，80/80 片段可见，阈值 2500 ms。
+- 三倍语料首屏：322.0–355.7 ms，240/240 可见；同档倍率 1.059–1.393，中位 1.192，上限 1.4。
+- 连续序列每档 81 个交互样本：p95 13.7–16.2 ms、最大 16.7 ms、`>150 ms` 为 0；阈值 p95≤150 ms、max≤600 ms、卡顿率≤5%。
+- 主画布最大后备缓冲 `2036×1157`，对 CSS 视口像素比 1.817633、对舞台区域比 1.99984，均不超过 2。
+- 100% 缩放可见文字/线宽清晰度判定全部通过；共享会话 80+240 行逐项对照零不一致。
+- 三倍 8 轮缩放/拖拽进程树 RSS 峰值 1236.35 MiB（策略上限 1536 MiB），轮次增长 5.63 MiB、斜率 0.219 MiB/轮。
+- 记录条数：缓冲 153/220、绘制 1125/2200、对照 320/512、请求 94/2000。
+
+入口报告：`artifacts/acceptance.md`、`artifacts/ACCEPTANCE_REPORT.md`、`artifacts/browser-audit.md`、`artifacts/performance-report.md`；机器结论见 `artifacts/acceptance.json`。
+
+## 复现
+
+```bash
+npm install
+npm run verify
+```
+
+`verify` 依次运行 `tsc --noEmit`、语料生成、`tsc` 构建、真实 Chromium 审计和独立验收。分步命令：
+
+```bash
+npm run generate
+npm run typecheck
+npm run build
+npm run serve
+npm run audit
+npm run acceptance
+```
+
+审计启动 `http://127.0.0.1:4173/` 并在结束后关闭服务。审计后可打开：
+
+- `http://127.0.0.1:4173/?scale=base`
+- `http://127.0.0.1:4173/?scale=triple`
+- `http://127.0.0.1:4173/?share=session-base`
+- `http://127.0.0.1:4173/?share=session-triple`
+
+运行时只引用 `dist` 内本地资源；审计记录的外部 HTTP(S) 请求、页面错误均为 0。
+
+## 实现要点
+
+- `src/web/main.ts`：Canvas 2D 渲染器、相机变换、指针命中/拖拽、工具栏缩放/图层操作、固定片段层缓存、清晰度分析、像素指纹和 `window.__posterLab` 观测 API。
+- 像素策略：DPR 1 使用 1.25 倍后备缩放，DPR 2 使用 `sqrt(2)`，再按 `canvasPixels <= 2 × stageCssPixels` 收缩；缩放不无限扩大主缓冲。
+- 层缓存按 `backingScale × cameraZoom` 复用同一 canvas，缩放/DPR 变化时重绘，拖拽帧只合成；避免每轮新增画布导致内存累积。
+- SVG 由生成器输出合法 XML data URL，104 个 SVG 全部通过 XML 解析；本地打包 Noto Sans/Serif SC 字体。
+- `scripts/audit.mjs`：Playwright 驱动本机 Chromium，执行真实鼠标拖拽、按钮缩放和持久 CDP DPR 切换；覆盖 8 个矩阵会话、两个共享 BrowserContext 对照和三倍内存轮次。
+- 共享文档由编辑会话导出到 `dist/share/session-<tier>.json`，第二个全新上下文加载同一构建；逐片段比较顺序、位置、屏幕矩形、样式、清晰度和像素哈希。
+- `scripts/serve.mjs`：零依赖静态服务器，记录请求 JSONL；`scripts/build.mjs` 生成源码/产物 SHA-256 与构建 ID；`scripts/acceptance.mjs` 重算分位、预算、一致性、内存和记录上限。
+
+## 目录与证据
+
+- `policy/evaluation-policy.json`：阈值、视口、DPR、语料档位、记录上限和渲染预算。
+- `policy/usage-sequence.json`：确定性使用序列。
+- `scripts/generate-corpus.mjs`：语料、SVG 和序列期望终态。
+- `corpus/`：生成语料与期望编辑结果；`dist/`：当前构建和托管产物。
+- `artifacts/poster-buffer-ledger.jsonl`：每次缩放/DPR 切换的缓冲宽高、像素总量和可见区域账目。
+- `artifacts/poster-draw-records.jsonl`、`poster-draw-summary.json`：输入延迟、单次绘制分位、超阈记录和文字/SVG/合成归因。
+- `artifacts/poster-session-comparison.jsonl`、`poster-session-summary.json`：编辑/共享逐项对照。
+- `artifacts/poster-matrix.json`、`poster-memory.json`、`browser-audit.json`：浏览器矩阵、错误、RSS 趋势。
+- `artifacts/build-correspondence.json`、`server-requests.jsonl`、`dist/build-manifest.json`：构建产物、哈希、托管请求和浏览器对应关系。
+- `artifacts/screenshots/`：各档位首屏/终态、共享对照和内存轮次截图；探针图在 `artifacts/probes/`。
+- `runtime/chromium-libs/`：本机 Chromium 所需 NSS/NSPR 库，审计自动注入 `LD_LIBRARY_PATH`。
+
+## 环境
+
+验证环境为 WSL Ubuntu 26.04、Node.js 20.19.5、TypeScript 5.9.3、Playwright 1.65.2、Chromium `159.0.8154.6`（`/home/liang/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`）。审计会按 `CHROMIUM_PATH`、策略候选路径和 Playwright 缓存目录查找浏览器。无需外部账号、在线站点或付费资源；仅 `npm install` 访问 npm registry。
