@@ -1,0 +1,359 @@
+{
+  "schema": "ocean-glider-attribution-summary/v1",
+  "generated_by": "scripts/run_acceptance.py",
+  "reproducibility": {
+    "seed": 20261209,
+    "benchmark_repeats": 7,
+    "commands": [
+      "bash run_all.sh",
+      "python3 scripts/run_acceptance.py --repeat 7"
+    ],
+    "measurement_contract": {
+      "correctness": "separate ocean_cli process writes split JSONL; scripts/compare_accounts.py compares to ocean_cli truth whole-stream JSONL",
+      "pending": "ocean_cli pending-check compares every chunk boundary (every byte for byte mode) against whole-reference active objects",
+      "throughput_gate": "steady bulk throughput uses burst_large median uninstrumented kernel feed time versus median whole read+parse reference time; all four mode throughputs are recorded",
+      "joint_four_mode_metric": "4 * reference median / sum of four mode median kernel times; conservative fragmentation aggregate, not the sole steady-state gate",
+      "p99": "median of three nearest-rank p99 runs of per-chunk kernel feed durations",
+      "rss": "getrusage(RUSAGE_SELF).ru_maxrss from each separate ocean_cli process",
+      "rss_note": "CLI now reads /proc/self/status VmHWM, which is the current C++ process high-water mark even when launched by a Python parent"
+    },
+    "environment": {
+      "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+      "machine": "x86_64",
+      "cpu_count": "24",
+      "mem_total_kb": "8012764",
+      "cxx": "/usr/bin/g++",
+      "cxx_version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "cmake": "/home/liang/.local/bin/cmake",
+      "cmake_version": "cmake version 3.30.5",
+      "python": "3.14.4"
+    }
+  },
+  "thresholds": {
+    "accuracy_difference_count": 0,
+    "speedup_min": 1.5,
+    "tail_p99_multiplier": 1.3,
+    "memory_absolute_formula": "6 * max_single_document_bytes + 48 MiB",
+    "rss_growth_max_percent": 15.0,
+    "exchange_floor_speedup": 1.3,
+    "exchange_max_rss_growth_percent": 25.0
+  },
+  "rss_growth_by_mode_percent": {
+    "byte": -0.187,
+    "half_label": 0.0,
+    "utf8_break": 0.095,
+    "burst_large": -1.005
+  },
+  "peak_rss_growth_percent": -1.005,
+  "joint_speedups": {
+    "baseline": 1.5833087023143546,
+    "triple": 1.3363748541516434
+  },
+  "bulk_speedups": {
+    "baseline": 2.0544,
+    "triple": 1.6096
+  },
+  "minimum_mode_speedups": {
+    "baseline": 1.2804808271809431,
+    "triple": 1.0965176123719362
+  },
+  "exchange": {
+    "contract_speed_metric": "minimum burst_large speedup across baseline and triple tiers",
+    "contract_speedup": 1.6096,
+    "nominal_speed_target": 1.5,
+    "hard_speed_floor": 1.3,
+    "exchange_applied": false,
+    "nominal_rss_growth_limit_percent": 15.0,
+    "effective_rss_growth_limit_percent": 15.0,
+    "measured_max_rss_growth_percent": 0.095,
+    "hard_rss_growth_cap_percent": 25.0,
+    "rule": "each 0.1 speedup relaxation tightens RSS growth limit by 2 percentage points"
+  },
+  "edge_check": {
+    "pass": true,
+    "case_count": 15,
+    "total_differences": 0
+  },
+  "tiers": {
+    "baseline": {
+      "dataset": {
+        "path": "/home/liang/feedback/uid42a8691e-default-1234/build/acceptance/campaign/data/baseline.stream",
+        "sha256": "7b0a841f923d97f5190421cdb5b4fc33520e081367d71a17d4539f7d7c7bc3e6",
+        "bytes": 4713789,
+        "documents": 6,
+        "max_document_bytes": 786120,
+        "truth_records": 18240
+      },
+      "reference_measurement": {
+        "median_total_ns": 39785976,
+        "median_document_block_avg_ns": 6183374,
+        "runs_total_ns": [
+          39510211,
+          45996867,
+          36116080,
+          43147953,
+          42396715,
+          36719435,
+          39785976
+        ],
+        "runs_document_block_avg_ns": [
+          6183374,
+          6551975,
+          5617127,
+          6715595,
+          6702676,
+          5422134,
+          5753875
+        ],
+        "method": "read whole stream into memory then independent recursive one-pass attribution"
+      },
+      "modes": [
+        {
+          "mode": "byte",
+          "mode_label": "逐字节",
+          "input_bytes": 4713789,
+          "chunks": 4713789,
+          "records": 18240,
+          "throughput_mib_s": 144.682,
+          "kernel_feed_median_ns": 31071122,
+          "whole_reference_median_total_ns": 39785976,
+          "speedup_vs_whole_reference": 1.2805,
+          "p99_chunk_ns": 127,
+          "p99_chunk_microseconds": 0.127,
+          "reference_document_block_avg_ns": 6183374,
+          "tail_ratio_to_reference_average": 0.0,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4280,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 4713789
+        },
+        {
+          "mode": "half_label",
+          "mode_label": "半标签中断",
+          "input_bytes": 4713789,
+          "chunks": 285879,
+          "records": 18240,
+          "throughput_mib_s": 163.881,
+          "kernel_feed_median_ns": 27431000,
+          "whole_reference_median_total_ns": 39785976,
+          "speedup_vs_whole_reference": 1.4504,
+          "p99_chunk_ns": 533,
+          "p99_chunk_microseconds": 0.533,
+          "reference_document_block_avg_ns": 6183374,
+          "tail_ratio_to_reference_average": 0.0001,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4284,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 285879
+        },
+        {
+          "mode": "utf8_break",
+          "mode_label": "多字节字符中断",
+          "input_bytes": 4713789,
+          "chunks": 56458,
+          "records": 18240,
+          "throughput_mib_s": 198.516,
+          "kernel_feed_median_ns": 22645090,
+          "whole_reference_median_total_ns": 39785976,
+          "speedup_vs_whole_reference": 1.7569,
+          "p99_chunk_ns": 1299,
+          "p99_chunk_microseconds": 1.299,
+          "reference_document_block_avg_ns": 6183374,
+          "tail_ratio_to_reference_average": 0.0002,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4216,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 56458
+        },
+        {
+          "mode": "burst_large",
+          "mode_label": "突发大块",
+          "input_bytes": 4713789,
+          "chunks": 13,
+          "records": 18240,
+          "throughput_mib_s": 232.126,
+          "kernel_feed_median_ns": 19366291,
+          "whole_reference_median_total_ns": 39785976,
+          "speedup_vs_whole_reference": 2.0544,
+          "p99_chunk_ns": 3503376,
+          "p99_chunk_microseconds": 3503.376,
+          "reference_document_block_avg_ns": 6183374,
+          "tail_ratio_to_reference_average": 0.5666,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 5172,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 13
+        }
+      ],
+      "aggregate_performance": {
+        "four_mode_joint_speedup": 1.5833,
+        "burst_large_speedup": 2.0544,
+        "minimum_mode_speedup": 1.2805,
+        "formula": "4 * reference_median_total_ns / sum(four mode median kernel feed ns)"
+      },
+      "memory": {
+        "max_document_bytes": 786120,
+        "absolute_limit_kb": 53758,
+        "peak_rss_kb_across_modes": 5172,
+        "absolute_limit_pass": true,
+        "rss_by_mode_kb": {
+          "byte": 4280,
+          "half_label": 4284,
+          "utf8_break": 4216,
+          "burst_large": 5172
+        }
+      }
+    },
+    "triple": {
+      "dataset": {
+        "path": "/home/liang/feedback/uid42a8691e-default-1234/build/acceptance/campaign/data/triple.stream",
+        "sha256": "976d679b7cc394d88b568cb267c63210ca95105dca65c81686b130a10ad7042a",
+        "bytes": 14139504,
+        "documents": 18,
+        "max_document_bytes": 786093,
+        "truth_records": 54681
+      },
+      "reference_measurement": {
+        "median_total_ns": 102630748,
+        "median_document_block_avg_ns": 5374236,
+        "runs_total_ns": [
+          106425157,
+          100001102,
+          98929546,
+          95381309,
+          102630748,
+          114970156,
+          108568635
+        ],
+        "runs_document_block_avg_ns": [
+          5570177,
+          5224578,
+          5105293,
+          5016882,
+          5374236,
+          6024293,
+          5619484
+        ],
+        "method": "read whole stream into memory then independent recursive one-pass attribution"
+      },
+      "modes": [
+        {
+          "mode": "byte",
+          "mode_label": "逐字节",
+          "input_bytes": 14139504,
+          "chunks": 14139504,
+          "records": 54681,
+          "throughput_mib_s": 144.07,
+          "kernel_feed_median_ns": 93596990,
+          "whole_reference_median_total_ns": 102630748,
+          "speedup_vs_whole_reference": 1.0965,
+          "p99_chunk_ns": 143,
+          "p99_chunk_microseconds": 0.143,
+          "reference_document_block_avg_ns": 5374236,
+          "tail_ratio_to_reference_average": 0.0,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4272,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 14139504
+        },
+        {
+          "mode": "half_label",
+          "mode_label": "半标签中断",
+          "input_bytes": 14139504,
+          "chunks": 856389,
+          "records": 54681,
+          "throughput_mib_s": 177.627,
+          "kernel_feed_median_ns": 75914438,
+          "whole_reference_median_total_ns": 102630748,
+          "speedup_vs_whole_reference": 1.3519,
+          "p99_chunk_ns": 541,
+          "p99_chunk_microseconds": 0.541,
+          "reference_document_block_avg_ns": 5374236,
+          "tail_ratio_to_reference_average": 0.0001,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4284,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 856389
+        },
+        {
+          "mode": "utf8_break",
+          "mode_label": "多字节字符中断",
+          "input_bytes": 14139504,
+          "chunks": 169252,
+          "records": 54681,
+          "throughput_mib_s": 182.427,
+          "kernel_feed_median_ns": 73917123,
+          "whole_reference_median_total_ns": 102630748,
+          "speedup_vs_whole_reference": 1.3885,
+          "p99_chunk_ns": 1284,
+          "p99_chunk_microseconds": 1.284,
+          "reference_document_block_avg_ns": 5374236,
+          "tail_ratio_to_reference_average": 0.0002,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 4220,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 169252
+        },
+        {
+          "mode": "burst_large",
+          "mode_label": "突发大块",
+          "input_bytes": 14139504,
+          "chunks": 41,
+          "records": 54681,
+          "throughput_mib_s": 211.478,
+          "kernel_feed_median_ns": 63762946,
+          "whole_reference_median_total_ns": 102630748,
+          "speedup_vs_whole_reference": 1.6096,
+          "p99_chunk_ns": 3033542,
+          "p99_chunk_microseconds": 3033.542,
+          "reference_document_block_avg_ns": 5374236,
+          "tail_ratio_to_reference_average": 0.5645,
+          "tail_limit_ratio_1_3_pass": true,
+          "peak_rss_kb": 5120,
+          "correctness_differences": 0,
+          "pending_boundary_mismatches": 0,
+          "boundaries_checked": 41
+        }
+      ],
+      "aggregate_performance": {
+        "four_mode_joint_speedup": 1.3364,
+        "burst_large_speedup": 1.6096,
+        "minimum_mode_speedup": 1.0965,
+        "formula": "4 * reference_median_total_ns / sum(four mode median kernel feed ns)"
+      },
+      "memory": {
+        "max_document_bytes": 786093,
+        "absolute_limit_kb": 53758,
+        "peak_rss_kb_across_modes": 5120,
+        "absolute_limit_pass": true,
+        "rss_by_mode_kb": {
+          "byte": 4272,
+          "half_label": 4284,
+          "utf8_break": 4220,
+          "burst_large": 5120
+        }
+      }
+    }
+  },
+  "gates": {
+    "correctness_zero_difference": true,
+    "all_pending_boundary_checks_zero_mismatch": true,
+    "edge_cases_pass": true,
+    "tail_p99_within_1_3_reference_block_average": true,
+    "steady_bulk_throughput_speedup_at_least_1_5": true,
+    "four_mode_throughput_p99_rss_records_present": true,
+    "performance_exchange_speed_floor_at_least_1_3": true,
+    "memory_absolute_limit_pass": true,
+    "triple_document_rss_growth_at_most_15_percent": true,
+    "rss_growth_meets_exchange_tightened_limit": true,
+    "overall_pass": true
+  },
+  "overall_pass": true
+}
