@@ -16,3 +16,15 @@
 
 验收：
 容量守恒、时段留存份额与分位偏差须在同一轮运行中共同达标，边界序列与多档配置结论可判定，耗时与峰值内存均在界限内且不得放宽以上界限。
+
+## 交付实现
+
+本仓库已提供仅使用 C++17 标准库（Linux/POSIX 资源接口）的核验内核：
+
+- 一键构建、自检、生成输入、执行主基线/覆盖率/边界/11 档矩阵/独立复算：`./run_all.sh`
+- 使用说明与 VIBTEXT 输入格式：`docs/USAGE.md`
+- 最近一轮验收报告：`docs/ACCEPTANCE_REPORT.md`
+- 逐行裁定证据：`docs/FINAL_VERDICT.txt`
+- 多档矩阵原始指标：`docs/matrix-metrics.csv`
+
+`./run_all.sh` 成功时最后输出 `OVERALL: PASS`，完整账目写入 `build/run/`（该目录由 `.gitignore` 忽略，可随时由脚本复算重建）。
