@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>公告海报逐片段裁定</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #152536;
+  --muted: #5c6f80;
+  --paper: #ffffff;
+  --wash: #edf2f6;
+  --line: #c8d5df;
+  --accent: #0d6e78;
+  --accent-soft: #e1f0ef;
+  --warn: #8f2f3c;
+  --warn-soft: #f8e8ea;
+  --ok: #27624c;
+  --ok-soft: #e3f2ea;
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7fafc 0, #e9eff4 360px, #edf2f6 100%);
+  min-height: 100vh;
+}
+.masthead {
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+}
+.masthead-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+.masthead h1 { margin: 0; font-size: clamp(20px, 2.1vw, 29px); letter-spacing: -0.02em; }
+.masthead p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--paper);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: #b6d7c7; background: var(--ok-soft); }
+.pill.warn { color: var(--warn); border-color: #e1bec3; background: var(--warn-soft); }
+.shell { max-width: 1440px; margin: 0 auto; padding: 18px 22px 34px; }
+.announcement-card, .panel {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 10px 26px rgba(22, 39, 54, 0.07);
+}
+.announcement-card h2, .panel h2 { margin: 0 0 4px; font-size: 16px; }
+.announcement-card p, .panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.stage-wrap {
+  margin-top: 12px;
+  width: 400px;
+  max-width: 100%;
+}
+.fragment-stage {
+  width: 400px;
+  height: 300px;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: #ffffff;
+  line-height: 0;
+}
+.fragment-stage > img,
+.fragment-stage > svg { display: block; width: 400px; height: 300px; }
+.fragment-stage.inline-scope {
+  color: var(--ink);
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --poster-accent: #0d6e78;
+}
+.fragment-stage.inline-scope svg { display: block; }
+.inline-cascade-glyph { transform: translateX(3px); }
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 940px) { .mode-grid { grid-template-columns: 1fr; } }
+.mode-card { min-width: 0; }
+.mode-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.mode-heading h3 { margin: 0; font-size: 15px; }
+.mode-heading code { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.table th, .table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e2e9ef;
+  text-align: left;
+  vertical-align: top;
+}
+.table th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+.table td code { overflow-wrap: anywhere; }
+.fragment-title { font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: #25464d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); color: #5d2b33; }
+.sources { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.sources code { overflow-wrap: anywhere; }
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.field input, .field textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fcfeff;
+  font: inherit;
+  font-size: 12px;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input[readonly], .field textarea[readonly] { background: #f5f8fa; color: #405363; }
+.small { color: var(--muted); font-size: 11px; }
+.footer { padding: 0 22px 34px; color: var(--muted); font-size: 11px; text-align: center; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cookiecrumb { margin-top: 14px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <h1>公告海报逐片段裁定</h1>
+        <p>真实 Chromium 会话记录汇总 · 两档结论可逐片段解释</p>
+      </div>
+      <div class="toolbar"><a class="pill" href="/index.html">公告目录</a></div>
+    </div>
+  </header>
+  <main class="shell">
+  <section class="panel" style="margin-bottom:16px">
+    <div class="masthead-row">
+      <div>
+        <h2>逐片段两档裁定</h2>
+        <p>每条退回均落到具体引用方式与来源标识；采信片段给出唯一同源来源与 SHA-256。</p>
+      </div>
+      <div class="toolbar">
+        <span class="pill ok">采信 117</span>
+        <span class="pill warn">退回 27</span>
+        <span class="pill">未裁决 0</span>
+      </div>
+    </div>
+    <p class="note">轮廓门槛 96%，图例文字门槛 98%，三种方式间几何位置差门槛 1 px。退回依据分为外链来源越界与片段标识复用后的呈现偏差。</p>
+  </section>
+  <section class="panel">
+    <table class="table">
+      <thead><tr><th>片段</th><th>裁定</th><th>来源与退回定位</th><th>三模式实测</th></tr></thead>
+      <tbody><tr data-fragment-id="s-001">
+        <td class="fragment-title">FACILITY PLAN A-01<div class="small">s-001 · page-s-001</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-001.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-001.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-002">
+        <td class="fragment-title">FACILITY PLAN B-02<div class="small">s-002 · page-s-002</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-002.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-002.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-003">
+        <td class="fragment-title">FACILITY PLAN C-03<div class="small">s-003 · page-s-003</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-003.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-003.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-004">
+        <td class="fragment-title">FACILITY PLAN D-04<div class="small">s-004 · page-s-004</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-004.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-004.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-005">
+        <td class="fragment-title">FACILITY PLAN E-05<div class="small">s-005 · page-s-005</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-005.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-005.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-006">
+        <td class="fragment-title">FACILITY PLAN F-06<div class="small">s-006 · page-s-006</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-006.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-006.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-007">
+        <td class="fragment-title">FACILITY PLAN A-07<div class="small">s-007 · page-s-007</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-007.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-007.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-008">
+        <td class="fragment-title">FACILITY PLAN B-08<div class="small">s-008 · page-s-008</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://maps.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://maps.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-008.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-009">
+        <td class="fragment-title">FACILITY PLAN C-09<div class="small">s-009 · page-s-009</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-009.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-009.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-010">
+        <td class="fragment-title">FACILITY PLAN D-10<div class="small">s-010 · page-s-010</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-010.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-010.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-011">
+        <td class="fragment-title">FACILITY PLAN E-11<div class="small">s-011 · page-s-011</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-011.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-011.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-012">
+        <td class="fragment-title">FACILITY PLAN F-12<div class="small">s-012 · page-s-012</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.9265</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.5745</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 92.65% · legend 57.45% · Δ 3.00 px</div><div><a class="pill" href="/preview/s-012.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-013">
+        <td class="fragment-title">FACILITY PLAN A-13<div class="small">s-013 · page-s-013</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-013.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-013.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-014">
+        <td class="fragment-title">FACILITY PLAN B-14<div class="small">s-014 · page-s-014</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-014.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-014.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-015">
+        <td class="fragment-title">FACILITY PLAN C-15<div class="small">s-015 · page-s-015</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-015.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-015.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-016">
+        <td class="fragment-title">FACILITY PLAN D-16<div class="small">s-016 · page-s-016</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-016</code> · fragment-reuse-presentation-deviation · 0.8941</div><div><code>fragment · #facility-s-016</code> · fragment-reuse-presentation-deviation · 0.3703</div><div><code>fragment · #facility-s-016</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 89.41% · legend 37.03% · Δ 3.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-016.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-017">
+        <td class="fragment-title">FACILITY PLAN E-17<div class="small">s-017 · page-s-017</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-017.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-017.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-018">
+        <td class="fragment-title">FACILITY PLAN F-18<div class="small">s-018 · page-s-018</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-018.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-018.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-019">
+        <td class="fragment-title">FACILITY PLAN A-19<div class="small">s-019 · page-s-019</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-019.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-019.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-020">
+        <td class="fragment-title">FACILITY PLAN B-20<div class="small">s-020 · page-s-020</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-020.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-020.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-021">
+        <td class="fragment-title">FACILITY PLAN C-21<div class="small">s-021 · page-s-021</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-021.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-021.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-022">
+        <td class="fragment-title">FACILITY PLAN D-22<div class="small">s-022 · page-s-022</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-022.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-022.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-023">
+        <td class="fragment-title">FACILITY PLAN E-23<div class="small">s-023 · page-s-023</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-023.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-023.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-024">
+        <td class="fragment-title">FACILITY PLAN F-24<div class="small">s-024 · page-s-024</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://intranet.example.invalid/media/facility-plan.svg</code> · external-source-out-of-bounds · https://intranet.example.invalid/media/facility-plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-024.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-025">
+        <td class="fragment-title">FACILITY PLAN A-25<div class="small">s-025 · page-s-025</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-025.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-025.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-026">
+        <td class="fragment-title">FACILITY PLAN B-26<div class="small">s-026 · page-s-026</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-026.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-026.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-027">
+        <td class="fragment-title">FACILITY PLAN C-27<div class="small">s-027 · page-s-027</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-027.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-027.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-028">
+        <td class="fragment-title">FACILITY PLAN D-28<div class="small">s-028 · page-s-028</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · https://tracker.example.invalid/poster-pixel.png</code> · external-source-out-of-bounds · 2</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-028.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-029">
+        <td class="fragment-title">FACILITY PLAN E-29<div class="small">s-029 · page-s-029</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-029.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-029.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-030">
+        <td class="fragment-title">FACILITY PLAN F-30<div class="small">s-030 · page-s-030</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-030.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-030.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-031">
+        <td class="fragment-title">FACILITY PLAN A-31<div class="small">s-031 · page-s-031</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-031.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-031.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-032">
+        <td class="fragment-title">FACILITY PLAN B-32<div class="small">s-032 · page-s-032</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-032</code> · fragment-reuse-presentation-deviation · 0.6748</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 67.48% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-032.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-033">
+        <td class="fragment-title">FACILITY PLAN C-33<div class="small">s-033 · page-s-033</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-033.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-033.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-034">
+        <td class="fragment-title">FACILITY PLAN D-34<div class="small">s-034 · page-s-034</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-034.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-034.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-035">
+        <td class="fragment-title">FACILITY PLAN E-35<div class="small">s-035 · page-s-035</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-035.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-035.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-036">
+        <td class="fragment-title">FACILITY PLAN F-36<div class="small">s-036 · page-s-036</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg&gt;script</code> · external-source-out-of-bounds · script-or-event-handler</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-036.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-037">
+        <td class="fragment-title">FACILITY PLAN A-37<div class="small">s-037 · page-s-037</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-037.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-037.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-038">
+        <td class="fragment-title">FACILITY PLAN B-38<div class="small">s-038 · page-s-038</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-038.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-038.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-039">
+        <td class="fragment-title">FACILITY PLAN C-39<div class="small">s-039 · page-s-039</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-039.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-039.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-040">
+        <td class="fragment-title">FACILITY PLAN D-40<div class="small">s-040 · page-s-040</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://cdn.poster.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://cdn.poster.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-040.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-041">
+        <td class="fragment-title">FACILITY PLAN E-41<div class="small">s-041 · page-s-041</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-041.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-041.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-042">
+        <td class="fragment-title">FACILITY PLAN F-42<div class="small">s-042 · page-s-042</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-042.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-042.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-043">
+        <td class="fragment-title">FACILITY PLAN A-43<div class="small">s-043 · page-s-043</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-043.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-043.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-044">
+        <td class="fragment-title">FACILITY PLAN B-44<div class="small">s-044 · page-s-044</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-044-missing</code> · fragment-reuse-presentation-deviation · 0</div><div><code>fragment · #facility-s-044-missing</code> · fragment-reuse-presentation-deviation · 999</div></div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 0.00% · legend 10.48% · Δ n/a px</div><div class="num">inline: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-044.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-045">
+        <td class="fragment-title">FACILITY PLAN C-45<div class="small">s-045 · page-s-045</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-045.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.93% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-045.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-046">
+        <td class="fragment-title">FACILITY PLAN D-46<div class="small">s-046 · page-s-046</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-046.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-046.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-047">
+        <td class="fragment-title">FACILITY PLAN E-47<div class="small">s-047 · page-s-047</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-047.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-047.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-048">
+        <td class="fragment-title">FACILITY PLAN F-48<div class="small">s-048 · page-s-048</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-048.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-048.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-049">
+        <td class="fragment-title">FACILITY PLAN A-01 E2<div class="small">s-049 · page-s-049</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-049.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-049.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-050">
+        <td class="fragment-title">FACILITY PLAN B-02 E2<div class="small">s-050 · page-s-050</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-050.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-050.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-051">
+        <td class="fragment-title">FACILITY PLAN C-03 E2<div class="small">s-051 · page-s-051</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-051.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-051.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-052">
+        <td class="fragment-title">FACILITY PLAN D-04 E2<div class="small">s-052 · page-s-052</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-052.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-052.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-053">
+        <td class="fragment-title">FACILITY PLAN E-05 E2<div class="small">s-053 · page-s-053</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-053.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-053.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-054">
+        <td class="fragment-title">FACILITY PLAN F-06 E2<div class="small">s-054 · page-s-054</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-054.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-054.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-055">
+        <td class="fragment-title">FACILITY PLAN A-07 E2<div class="small">s-055 · page-s-055</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-055.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-055.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-056">
+        <td class="fragment-title">FACILITY PLAN B-08 E2<div class="small">s-056 · page-s-056</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://maps.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://maps.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-056.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-057">
+        <td class="fragment-title">FACILITY PLAN C-09 E2<div class="small">s-057 · page-s-057</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-057.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-057.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-058">
+        <td class="fragment-title">FACILITY PLAN D-10 E2<div class="small">s-058 · page-s-058</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-058.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-058.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-059">
+        <td class="fragment-title">FACILITY PLAN E-11 E2<div class="small">s-059 · page-s-059</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-059.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-059.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-060">
+        <td class="fragment-title">FACILITY PLAN F-12 E2<div class="small">s-060 · page-s-060</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.9233</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.5745</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 92.33% · legend 57.45% · Δ 3.00 px</div><div><a class="pill" href="/preview/s-060.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-061">
+        <td class="fragment-title">FACILITY PLAN A-13 E2<div class="small">s-061 · page-s-061</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-061.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-061.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-062">
+        <td class="fragment-title">FACILITY PLAN B-14 E2<div class="small">s-062 · page-s-062</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-062.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-062.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-063">
+        <td class="fragment-title">FACILITY PLAN C-15 E2<div class="small">s-063 · page-s-063</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-063.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-063.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-064">
+        <td class="fragment-title">FACILITY PLAN D-16 E2<div class="small">s-064 · page-s-064</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-064</code> · fragment-reuse-presentation-deviation · 0.8902</div><div><code>fragment · #facility-s-064</code> · fragment-reuse-presentation-deviation · 0.3703</div><div><code>fragment · #facility-s-064</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 89.02% · legend 37.03% · Δ 3.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-064.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-065">
+        <td class="fragment-title">FACILITY PLAN E-17 E2<div class="small">s-065 · page-s-065</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-065.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-065.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-066">
+        <td class="fragment-title">FACILITY PLAN F-18 E2<div class="small">s-066 · page-s-066</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-066.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-066.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-067">
+        <td class="fragment-title">FACILITY PLAN A-19 E2<div class="small">s-067 · page-s-067</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-067.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-067.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-068">
+        <td class="fragment-title">FACILITY PLAN B-20 E2<div class="small">s-068 · page-s-068</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-068.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-068.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-069">
+        <td class="fragment-title">FACILITY PLAN C-21 E2<div class="small">s-069 · page-s-069</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-069.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-069.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-070">
+        <td class="fragment-title">FACILITY PLAN D-22 E2<div class="small">s-070 · page-s-070</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-070.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-070.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-071">
+        <td class="fragment-title">FACILITY PLAN E-23 E2<div class="small">s-071 · page-s-071</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-071.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-071.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-072">
+        <td class="fragment-title">FACILITY PLAN F-24 E2<div class="small">s-072 · page-s-072</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://intranet.example.invalid/media/facility-plan.svg</code> · external-source-out-of-bounds · https://intranet.example.invalid/media/facility-plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-072.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-073">
+        <td class="fragment-title">FACILITY PLAN A-25 E2<div class="small">s-073 · page-s-073</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-073.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-073.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-074">
+        <td class="fragment-title">FACILITY PLAN B-26 E2<div class="small">s-074 · page-s-074</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-074.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-074.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-075">
+        <td class="fragment-title">FACILITY PLAN C-27 E2<div class="small">s-075 · page-s-075</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-075.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-075.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-076">
+        <td class="fragment-title">FACILITY PLAN D-28 E2<div class="small">s-076 · page-s-076</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · https://tracker.example.invalid/poster-pixel.png</code> · external-source-out-of-bounds · 2</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-076.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-077">
+        <td class="fragment-title">FACILITY PLAN E-29 E2<div class="small">s-077 · page-s-077</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-077.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-077.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-078">
+        <td class="fragment-title">FACILITY PLAN F-30 E2<div class="small">s-078 · page-s-078</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-078.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-078.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-079">
+        <td class="fragment-title">FACILITY PLAN A-31 E2<div class="small">s-079 · page-s-079</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-079.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-079.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-080">
+        <td class="fragment-title">FACILITY PLAN B-32 E2<div class="small">s-080 · page-s-080</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-080</code> · fragment-reuse-presentation-deviation · 0.6748</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 67.48% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-080.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-081">
+        <td class="fragment-title">FACILITY PLAN C-33 E2<div class="small">s-081 · page-s-081</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-081.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-081.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-082">
+        <td class="fragment-title">FACILITY PLAN D-34 E2<div class="small">s-082 · page-s-082</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-082.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-082.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-083">
+        <td class="fragment-title">FACILITY PLAN E-35 E2<div class="small">s-083 · page-s-083</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-083.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-083.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-084">
+        <td class="fragment-title">FACILITY PLAN F-36 E2<div class="small">s-084 · page-s-084</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg&gt;script</code> · external-source-out-of-bounds · script-or-event-handler</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-084.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-085">
+        <td class="fragment-title">FACILITY PLAN A-37 E2<div class="small">s-085 · page-s-085</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-085.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-085.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-086">
+        <td class="fragment-title">FACILITY PLAN B-38 E2<div class="small">s-086 · page-s-086</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-086.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-086.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-087">
+        <td class="fragment-title">FACILITY PLAN C-39 E2<div class="small">s-087 · page-s-087</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-087.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-087.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-088">
+        <td class="fragment-title">FACILITY PLAN D-40 E2<div class="small">s-088 · page-s-088</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://cdn.poster.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://cdn.poster.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-088.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-089">
+        <td class="fragment-title">FACILITY PLAN E-41 E2<div class="small">s-089 · page-s-089</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-089.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-089.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-090">
+        <td class="fragment-title">FACILITY PLAN F-42 E2<div class="small">s-090 · page-s-090</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-090.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-090.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-091">
+        <td class="fragment-title">FACILITY PLAN A-43 E2<div class="small">s-091 · page-s-091</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-091.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-091.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-092">
+        <td class="fragment-title">FACILITY PLAN B-44 E2<div class="small">s-092 · page-s-092</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-092-missing</code> · fragment-reuse-presentation-deviation · 0</div><div><code>fragment · #facility-s-092-missing</code> · fragment-reuse-presentation-deviation · 999</div></div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 0.00% · legend 10.48% · Δ n/a px</div><div class="num">inline: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-092.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-093">
+        <td class="fragment-title">FACILITY PLAN C-45 E2<div class="small">s-093 · page-s-093</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-093.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.93% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-093.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-094">
+        <td class="fragment-title">FACILITY PLAN D-46 E2<div class="small">s-094 · page-s-094</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-094.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-094.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-095">
+        <td class="fragment-title">FACILITY PLAN E-47 E2<div class="small">s-095 · page-s-095</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-095.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-095.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-096">
+        <td class="fragment-title">FACILITY PLAN F-48 E2<div class="small">s-096 · page-s-096</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-096.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-096.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-097">
+        <td class="fragment-title">FACILITY PLAN A-01 E3<div class="small">s-097 · page-s-097</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-097.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-097.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-098">
+        <td class="fragment-title">FACILITY PLAN B-02 E3<div class="small">s-098 · page-s-098</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-098.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-098.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-099">
+        <td class="fragment-title">FACILITY PLAN C-03 E3<div class="small">s-099 · page-s-099</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-099.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-099.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-100">
+        <td class="fragment-title">FACILITY PLAN D-04 E3<div class="small">s-100 · page-s-100</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-100.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-100.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-101">
+        <td class="fragment-title">FACILITY PLAN E-05 E3<div class="small">s-101 · page-s-101</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-101.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-101.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-102">
+        <td class="fragment-title">FACILITY PLAN F-06 E3<div class="small">s-102 · page-s-102</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-102.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-102.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-103">
+        <td class="fragment-title">FACILITY PLAN A-07 E3<div class="small">s-103 · page-s-103</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-103.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-103.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-104">
+        <td class="fragment-title">FACILITY PLAN B-08 E3<div class="small">s-104 · page-s-104</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://maps.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://maps.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-104.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-105">
+        <td class="fragment-title">FACILITY PLAN C-09 E3<div class="small">s-105 · page-s-105</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-105.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-105.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-106">
+        <td class="fragment-title">FACILITY PLAN D-10 E3<div class="small">s-106 · page-s-106</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-106.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-106.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-107">
+        <td class="fragment-title">FACILITY PLAN E-11 E3<div class="small">s-107 · page-s-107</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-107.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-107.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-108">
+        <td class="fragment-title">FACILITY PLAN F-12 E3<div class="small">s-108 · page-s-108</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.9235</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 0.5745</div><div><code>inline · svg#fragment-inline</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 92.35% · legend 57.45% · Δ 3.00 px</div><div><a class="pill" href="/preview/s-108.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-109">
+        <td class="fragment-title">FACILITY PLAN A-13 E3<div class="small">s-109 · page-s-109</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-109.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-109.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-110">
+        <td class="fragment-title">FACILITY PLAN B-14 E3<div class="small">s-110 · page-s-110</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-110.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-110.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-111">
+        <td class="fragment-title">FACILITY PLAN C-15 E3<div class="small">s-111 · page-s-111</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-111.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-111.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-112">
+        <td class="fragment-title">FACILITY PLAN D-16 E3<div class="small">s-112 · page-s-112</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-112</code> · fragment-reuse-presentation-deviation · 0.8903</div><div><code>fragment · #facility-s-112</code> · fragment-reuse-presentation-deviation · 0.3703</div><div><code>fragment · #facility-s-112</code> · fragment-reuse-presentation-deviation · 3</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 89.03% · legend 37.03% · Δ 3.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-112.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-113">
+        <td class="fragment-title">FACILITY PLAN E-17 E3<div class="small">s-113 · page-s-113</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-113.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-113.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-114">
+        <td class="fragment-title">FACILITY PLAN F-18 E3<div class="small">s-114 · page-s-114</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-114.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-114.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-115">
+        <td class="fragment-title">FACILITY PLAN A-19 E3<div class="small">s-115 · page-s-115</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-115.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-115.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-116">
+        <td class="fragment-title">FACILITY PLAN B-20 E3<div class="small">s-116 · page-s-116</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-116.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-116.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-117">
+        <td class="fragment-title">FACILITY PLAN C-21 E3<div class="small">s-117 · page-s-117</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-117.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-117.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-118">
+        <td class="fragment-title">FACILITY PLAN D-22 E3<div class="small">s-118 · page-s-118</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-118.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-118.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-119">
+        <td class="fragment-title">FACILITY PLAN E-23 E3<div class="small">s-119 · page-s-119</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-119.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-119.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-120">
+        <td class="fragment-title">FACILITY PLAN F-24 E3<div class="small">s-120 · page-s-120</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://intranet.example.invalid/media/facility-plan.svg</code> · external-source-out-of-bounds · https://intranet.example.invalid/media/facility-plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-120.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-121">
+        <td class="fragment-title">FACILITY PLAN A-25 E3<div class="small">s-121 · page-s-121</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-121.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-121.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-122">
+        <td class="fragment-title">FACILITY PLAN B-26 E3<div class="small">s-122 · page-s-122</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-122.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-122.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-123">
+        <td class="fragment-title">FACILITY PLAN C-27 E3<div class="small">s-123 · page-s-123</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-123.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-123.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-124">
+        <td class="fragment-title">FACILITY PLAN D-28 E3<div class="small">s-124 · page-s-124</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · https://tracker.example.invalid/poster-pixel.png</code> · external-source-out-of-bounds · 2</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-124.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-125">
+        <td class="fragment-title">FACILITY PLAN E-29 E3<div class="small">s-125 · page-s-125</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-125.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-125.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-126">
+        <td class="fragment-title">FACILITY PLAN F-30 E3<div class="small">s-126 · page-s-126</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-126.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-126.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-127">
+        <td class="fragment-title">FACILITY PLAN A-31 E3<div class="small">s-127 · page-s-127</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-127.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-127.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-128">
+        <td class="fragment-title">FACILITY PLAN B-32 E3<div class="small">s-128 · page-s-128</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-128</code> · fragment-reuse-presentation-deviation · 0.6748</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 67.48% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-128.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-129">
+        <td class="fragment-title">FACILITY PLAN C-33 E3<div class="small">s-129 · page-s-129</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-129.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-129.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-130">
+        <td class="fragment-title">FACILITY PLAN D-34 E3<div class="small">s-130 · page-s-130</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-130.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-130.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-131">
+        <td class="fragment-title">FACILITY PLAN E-35 E3<div class="small">s-131 · page-s-131</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-131.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-131.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-132">
+        <td class="fragment-title">FACILITY PLAN F-36 E3<div class="small">s-132 · page-s-132</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>inline · svg&gt;script</code> · external-source-out-of-bounds · script-or-event-handler</div></div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-132.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-133">
+        <td class="fragment-title">FACILITY PLAN A-37 E3<div class="small">s-133 · page-s-133</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-133.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-133.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-134">
+        <td class="fragment-title">FACILITY PLAN B-38 E3<div class="small">s-134 · page-s-134</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-134.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-134.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-135">
+        <td class="fragment-title">FACILITY PLAN C-39 E3<div class="small">s-135 · page-s-135</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-135.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-135.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-136">
+        <td class="fragment-title">FACILITY PLAN D-40 E3<div class="small">s-136 · page-s-136</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>external · https://cdn.poster.example.invalid/facility/plan.svg</code> · external-source-out-of-bounds · https://cdn.poster.example.invalid/facility/plan.svg</div></div></td>
+        <td class="small"><div class="num">external: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-136.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-137">
+        <td class="fragment-title">FACILITY PLAN E-41 E3<div class="small">s-137 · page-s-137</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-137.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.97% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.96% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-137.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-138">
+        <td class="fragment-title">FACILITY PLAN F-42 E3<div class="small">s-138 · page-s-138</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-138.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-138.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-139">
+        <td class="fragment-title">FACILITY PLAN A-43 E3<div class="small">s-139 · page-s-139</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-139.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-139.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-140">
+        <td class="fragment-title">FACILITY PLAN B-44 E3<div class="small">s-140 · page-s-140</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><div class="small">采信来源</div><code>—</code><div class="sources"><div><code>fragment · #facility-s-140-missing</code> · fragment-reuse-presentation-deviation · 0</div><div><code>fragment · #facility-s-140-missing</code> · fragment-reuse-presentation-deviation · 999</div></div></td>
+        <td class="small"><div class="num">external: outline 99.95% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 0.00% · legend 10.48% · Δ n/a px</div><div class="num">inline: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-140.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-141">
+        <td class="fragment-title">FACILITY PLAN C-45 E3<div class="small">s-141 · page-s-141</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-141.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.94% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.93% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-141.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-142">
+        <td class="fragment-title">FACILITY PLAN D-46 E3<div class="small">s-142 · page-s-142</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-142.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-142.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-143">
+        <td class="fragment-title">FACILITY PLAN E-47 E3<div class="small">s-143 · page-s-143</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-143.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.98% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-143.html">预审</a></div></td>
+      </tr>
+<tr data-fragment-id="s-144">
+        <td class="fragment-title">FACILITY PLAN F-48 E3<div class="small">s-144 · page-s-144</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><div class="small">采信来源</div><code>/assets/fragments/s-144.svg</code><div class="sources">无退回定位</div></td>
+        <td class="small"><div class="num">external: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div class="num">fragment: outline 100.00% · legend 100.00% · Δ 0.00 px</div><div class="num">inline: outline 99.99% · legend 100.00% · Δ 0.00 px</div><div><a class="pill" href="/preview/s-144.html">预审</a></div></td>
+      </tr></tbody>
+    </table>
+  </section>
+</main>
+  <footer class="footer">社区设施服务中心 · 公告海报编辑与发布前端 · 静态页面无脚本、无外部主机引用</footer>
+</body>
+</html>

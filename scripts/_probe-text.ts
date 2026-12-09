@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+import { ensurePreviewServer } from '../src/browser.js';
+process.env.LD_LIBRARY_PATH='/home/liang/feedback/uid42a8691e-default-1237/runtime/chromium-libs/usr/lib/x86_64-linux-gnu';
+const server=await ensurePreviewServer();
+const browser=await chromium.launch({headless:true, executablePath:'/home/liang/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome', chromiumSandbox:false,args:['--no-sandbox']});
+const page=await (await browser.newContext({viewport:{width:1280,height:900}})).newPage();
+await page.goto(`${server.baseUrl}/preview/f-032.html`,{waitUntil:'load'});
+await page.waitForTimeout(100);
+const ref=await page.evaluate(()=>Array.from(document.querySelectorAll('#stage-reference text')).map(e=>e.textContent));
+const frag=await page.evaluate(()=>Array.from(document.querySelectorAll('#stage-fragment defs text')).map(e=>e.textContent));
+console.log({ref,frag});
+await page.locator('#stage-fragment').screenshot({path:'/tmp/frag.png'});
+await page.locator('#stage-reference').screenshot({path:'/tmp/ref.png'});
+await browser.close(); await server.close();

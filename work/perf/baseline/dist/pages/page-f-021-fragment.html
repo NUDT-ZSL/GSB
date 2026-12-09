@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FACILITY PLAN C-21</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #152536;
+  --muted: #5c6f80;
+  --paper: #ffffff;
+  --wash: #edf2f6;
+  --line: #c8d5df;
+  --accent: #0d6e78;
+  --accent-soft: #e1f0ef;
+  --warn: #8f2f3c;
+  --warn-soft: #f8e8ea;
+  --ok: #27624c;
+  --ok-soft: #e3f2ea;
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7fafc 0, #e9eff4 360px, #edf2f6 100%);
+  min-height: 100vh;
+}
+.masthead {
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+}
+.masthead-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+.masthead h1 { margin: 0; font-size: clamp(20px, 2.1vw, 29px); letter-spacing: -0.02em; }
+.masthead p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--paper);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: #b6d7c7; background: var(--ok-soft); }
+.pill.warn { color: var(--warn); border-color: #e1bec3; background: var(--warn-soft); }
+.shell { max-width: 1440px; margin: 0 auto; padding: 18px 22px 34px; }
+.announcement-card, .panel {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 10px 26px rgba(22, 39, 54, 0.07);
+}
+.announcement-card h2, .panel h2 { margin: 0 0 4px; font-size: 16px; }
+.announcement-card p, .panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.stage-wrap {
+  margin-top: 12px;
+  width: 400px;
+  max-width: 100%;
+}
+.fragment-stage {
+  width: 400px;
+  height: 300px;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: #ffffff;
+  line-height: 0;
+}
+.fragment-stage > img,
+.fragment-stage > svg { display: block; width: 400px; height: 300px; }
+.fragment-stage.inline-scope {
+  color: var(--ink);
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --poster-accent: #0d6e78;
+}
+.fragment-stage.inline-scope svg { display: block; }
+.inline-cascade-glyph { transform: translateX(3px); }
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 940px) { .mode-grid { grid-template-columns: 1fr; } }
+.mode-card { min-width: 0; }
+.mode-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.mode-heading h3 { margin: 0; font-size: 15px; }
+.mode-heading code { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.table th, .table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e2e9ef;
+  text-align: left;
+  vertical-align: top;
+}
+.table th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+.table td code { overflow-wrap: anywhere; }
+.fragment-title { font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: #25464d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); color: #5d2b33; }
+.sources { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.sources code { overflow-wrap: anywhere; }
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.field input, .field textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fcfeff;
+  font: inherit;
+  font-size: 12px;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input[readonly], .field textarea[readonly] { background: #f5f8fa; color: #405363; }
+.small { color: var(--muted); font-size: 11px; }
+.footer { padding: 0 22px 34px; color: var(--muted); font-size: 11px; text-align: center; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cookiecrumb { margin-top: 14px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <h1>FACILITY PLAN C-21</h1>
+        <p>公告页 · 带片段标识复用 · page-f-021</p>
+      </div>
+      <div class="toolbar"><a class="pill" href="/index.html">返回公告目录</a></div>
+    </div>
+  </header>
+  <main class="shell">
+  <section class="announcement-card" id="fragment-card" data-fragment-id="f-021" data-mode="fragment">
+    <div class="mode-heading">
+      <h2>FACILITY PLAN C-21</h2>
+      <span class="pill">带片段标识复用</span>
+    </div>
+    <p>面向居民发布的设施公告页；本页只使用一种 SVG 使用方式，便于逐片段退回定位。</p>
+    <div class="stage-wrap">
+      <div id="stage-fragment" class="fragment-stage " data-mode="fragment">
+        <svg id="fragment-fragment" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" data-fragment-ref="#facility-f-021"><defs><g id="glyph-f-021"><g id="content-f-021">
+    <text x="20" y="30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#142b3d">FACILITY PLAN C-21</text>
+    <rect x="20" y="40" width="360" height="2" fill="#0d6e78" opacity="0.75"/>
+    <path d="M 60 197 L 60 93 L 174 49 L 288 93 L 288 197 Z" fill="#e9f2f9" stroke="#2d5d7e" stroke-width="2"/>
+    <path d="M 50 93 L 174 44 L 298 93" fill="none" stroke="#c8dfef" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 191 195 L 227 215 L 233 215 L 197 195 Z" fill="#d6e6ef" stroke="#2d5d7e" stroke-width="1.5"/>
+    <rect x="78" y="119" width="30" height="22" fill="#cfe6f3" stroke="#2d5d7e" stroke-width="1.5"/>
+    <rect x="136" y="122" width="30" height="22" fill="#cfe6f3" stroke="#2d5d7e" stroke-width="1.5"/>
+    <rect x="194" y="119" width="30" height="22" fill="#cfe6f3" stroke="#2d5d7e" stroke-width="1.5"/>
+    <rect x="161" y="162" width="26" height="35" fill="#0d6e78" stroke="#2d5d7e" stroke-width="1.5"/>
+    <line x1="306" y1="200" x2="306" y2="209" stroke="#6f5b3f" stroke-width="2"/><circle cx="306" cy="191" r="9" fill="#8fb46a" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="328" y1="196" x2="328" y2="205" stroke="#6f5b3f" stroke-width="2"/><circle cx="328" cy="186" r="10" fill="#8fb46a" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="350" y1="202" x2="350" y2="211" stroke="#6f5b3f" stroke-width="2"/><circle cx="350" cy="191" r="11" fill="#8fb46a" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="372" y1="198" x2="372" y2="207" stroke="#6f5b3f" stroke-width="2"/><circle cx="372" cy="186" r="12" fill="#8fb46a" stroke="#5f7e43" stroke-width="1.5"/>
+    <g class="legend-panel"><rect x="20" y="218" width="360" height="66" rx="5" fill="#f7fafc" stroke="#c5d3df"/>
+    <rect x="34" y="225" width="10" height="10" fill="#0d6e78"/><text x="50" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">ENTRY</text>
+    <rect x="198" y="225" width="10" height="10" fill="#3f7f5f"/><text x="214" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">RAMP</text>
+    <rect x="34" y="245" width="10" height="10" fill="#b5691b"/><text x="50" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">ROOM 2</text>
+    <rect x="198" y="245" width="10" height="10" fill="#5a6f86"/><text x="214" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">INFO</text>
+    <rect x="34" y="265" width="10" height="10" fill="#7a4e8e"/><text x="50" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">WC</text>
+    <rect x="198" y="265" width="10" height="10" fill="#a53d4e"/><text x="214" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LIFT</text></g>
+  </g></g></defs><use href="#glyph-f-021"/></svg>
+      </div>
+    </div>
+    <div class="sources">
+      <div>来源定位：<code>#facility-f-021</code></div>
+      <div>期望图例：<code>ENTRY / RAMP / ROOM 2 / INFO / WC / LIFT</code></div>
+      <div>轮廓字段：<code>viewBox 0 0 400 300 · 11 primitives</code></div>
+    </div>
+  </section>
+</main>
+  <footer class="footer">社区设施服务中心 · 公告海报编辑与发布前端 · 静态页面无脚本、无外部主机引用</footer>
+</body>
+</html>

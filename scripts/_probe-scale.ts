@@ -1,0 +1,14 @@
+import { resolve } from 'node:path';
+import { auditCorpus } from '../src/audit-core.js';
+import { readCorpusManifest } from '../src/corpus.js';
+import { launchChromium } from '../src/browser.js';
+import { startStaticServer } from '../src/server.js';
+const corpus=process.argv[2] as 'baseline'|'scale3';
+const conc=Number(process.argv[3]);
+const manifest=await readCorpusManifest(corpus);
+const server=await startStaticServer(`work/perf/${corpus}/dist`,0);
+const launched=await launchChromium();
+const t=Date.now();
+const r=await auditCorpus({manifest,fixtureRoot:resolve(process.cwd(),'fixtures'),distDir:`work/perf/${corpus}/dist`,baseUrl:server.baseUrl,browser:launched.browser,concurrency:conc,runKind:'ordered',probeRaw:false,skipPageAudit:true});
+console.log(corpus,conc,'elapsed',Date.now()-t,'phase',r.phaseMs);
+await launched.browser.close(); await server.close();

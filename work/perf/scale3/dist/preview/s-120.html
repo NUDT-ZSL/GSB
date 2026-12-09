@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FACILITY PLAN F-24 E3</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #152536;
+  --muted: #5c6f80;
+  --paper: #ffffff;
+  --wash: #edf2f6;
+  --line: #c8d5df;
+  --accent: #0d6e78;
+  --accent-soft: #e1f0ef;
+  --warn: #8f2f3c;
+  --warn-soft: #f8e8ea;
+  --ok: #27624c;
+  --ok-soft: #e3f2ea;
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7fafc 0, #e9eff4 360px, #edf2f6 100%);
+  min-height: 100vh;
+}
+.masthead {
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+}
+.masthead-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+.masthead h1 { margin: 0; font-size: clamp(20px, 2.1vw, 29px); letter-spacing: -0.02em; }
+.masthead p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--paper);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: #b6d7c7; background: var(--ok-soft); }
+.pill.warn { color: var(--warn); border-color: #e1bec3; background: var(--warn-soft); }
+.shell { max-width: 1440px; margin: 0 auto; padding: 18px 22px 34px; }
+.announcement-card, .panel {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 10px 26px rgba(22, 39, 54, 0.07);
+}
+.announcement-card h2, .panel h2 { margin: 0 0 4px; font-size: 16px; }
+.announcement-card p, .panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.stage-wrap {
+  margin-top: 12px;
+  width: 400px;
+  max-width: 100%;
+}
+.fragment-stage {
+  width: 400px;
+  height: 300px;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: #ffffff;
+  line-height: 0;
+}
+.fragment-stage > img,
+.fragment-stage > svg { display: block; width: 400px; height: 300px; }
+.fragment-stage.inline-scope {
+  color: var(--ink);
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --poster-accent: #0d6e78;
+}
+.fragment-stage.inline-scope svg { display: block; }
+.inline-cascade-glyph { transform: translateX(3px); }
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 940px) { .mode-grid { grid-template-columns: 1fr; } }
+.mode-card { min-width: 0; }
+.mode-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.mode-heading h3 { margin: 0; font-size: 15px; }
+.mode-heading code { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.table th, .table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e2e9ef;
+  text-align: left;
+  vertical-align: top;
+}
+.table th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+.table td code { overflow-wrap: anywhere; }
+.fragment-title { font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: #25464d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); color: #5d2b33; }
+.sources { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.sources code { overflow-wrap: anywhere; }
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.field input, .field textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fcfeff;
+  font: inherit;
+  font-size: 12px;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input[readonly], .field textarea[readonly] { background: #f5f8fa; color: #405363; }
+.small { color: var(--muted); font-size: 11px; }
+.footer { padding: 0 22px 34px; color: var(--muted); font-size: 11px; text-align: center; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cookiecrumb { margin-top: 14px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <h1>FACILITY PLAN F-24 E3</h1>
+        <p>编辑端三模式预审 · page-s-120 · 真实浏览器观测入口</p>
+      </div>
+      <div class="toolbar"><a class="pill" href="/index.html">公告目录</a><a class="pill" href="/adjudication.html">裁定记录</a></div>
+    </div>
+  </header>
+  <main class="shell">
+  <section class="panel" style="margin-bottom:16px">
+    <div class="mode-heading">
+      <h2>FACILITY PLAN F-24 E3</h2>
+      <span class="pill warn">样本含缺陷</span>
+    </div>
+    <p>同一片段的期望呈现基线、同源外链、片段标识复用和内联继承四个渲染面。审计脚本按真实 Chromium 像素记录比较前三者与基线。</p>
+    <div class="sources">
+      <div>片段内部标识：<code>#facility-s-120</code></div>
+      <div>声明来源：<code>https://intranet.example.invalid/media/facility-plan.svg</code></div>
+      <div>期望图例：<code>ENTRY / RAMP / LOUNGE / DESK / WC / LIFT</code></div>
+    </div>
+  </section>
+  <section class="panel" data-role="reference" style="margin-bottom:16px">
+    <div class="mode-heading">
+      <h3>期望呈现基线（业务字段参照）</h3>
+      <span class="pill">reference</span>
+    </div>
+    <div class="stage-wrap">
+      <div id="stage-reference" class="fragment-stage" data-mode="reference">
+        <svg id="fragment-reference" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><g id="reference-s-120">
+    <text x="20" y="30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#142b3d">FACILITY PLAN F-24 E3</text>
+    <rect x="20" y="40" width="360" height="2" fill="#a13848" opacity="0.75"/>
+    <path d="M 53 202 L 53 99 L 163 59 L 272 99 L 272 202 Z" fill="#f6ecec" stroke="#7a3f46" stroke-width="2"/>
+    <path d="M 43 99 L 163 54 L 282 99" fill="none" stroke="#ecd3d3" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 180 200 L 216 220 L 222 220 L 186 200 Z" fill="#efdede" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="71" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="129" y="125" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="187" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="150" y="167" width="26" height="35" fill="#a13848" stroke="#7a3f46" stroke-width="1.5"/>
+    <line x1="290" y1="203" x2="290" y2="212" stroke="#6f5b3f" stroke-width="2"/><circle cx="290" cy="191" r="12" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="312" y1="205" x2="312" y2="214" stroke="#6f5b3f" stroke-width="2"/><circle cx="312" cy="196" r="9" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="334" y1="201" x2="334" y2="210" stroke="#6f5b3f" stroke-width="2"/><circle cx="334" cy="191" r="10" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="356" y1="207" x2="356" y2="216" stroke="#6f5b3f" stroke-width="2"/><circle cx="356" cy="196" r="11" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <g class="legend-panel"><rect x="20" y="218" width="360" height="66" rx="5" fill="#f7fafc" stroke="#c5d3df"/>
+    <rect x="34" y="225" width="10" height="10" fill="#a13848"/><text x="50" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">ENTRY</text>
+    <rect x="198" y="225" width="10" height="10" fill="#3f7f5f"/><text x="214" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">RAMP</text>
+    <rect x="34" y="245" width="10" height="10" fill="#b5691b"/><text x="50" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LOUNGE</text>
+    <rect x="198" y="245" width="10" height="10" fill="#5a6f86"/><text x="214" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">DESK</text>
+    <rect x="34" y="265" width="10" height="10" fill="#7a4e8e"/><text x="50" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">WC</text>
+    <rect x="198" y="265" width="10" height="10" fill="#a53d4e"/><text x="214" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LIFT</text></g>
+  </g></svg>
+      </div>
+    </div>
+  </section>
+  <div class="mode-grid"><section class="panel mode-card" data-mode="external">
+      <div class="mode-heading">
+        <h3>同源外链引用</h3>
+        <span class="pill">external</span>
+      </div>
+      <div class="stage-wrap">
+        <div id="stage-external" class="fragment-stage " data-mode="external">
+          <img id="fragment-external" src="/assets/fragments/s-120.svg" width="400" height="300" alt="FACILITY PLAN F-24 E3" decoding="sync"/>
+        </div>
+      </div>
+    </section>
+<section class="panel mode-card" data-mode="fragment">
+      <div class="mode-heading">
+        <h3>带片段标识复用</h3>
+        <span class="pill">fragment</span>
+      </div>
+      <div class="stage-wrap">
+        <div id="stage-fragment" class="fragment-stage " data-mode="fragment">
+          <svg id="fragment-fragment" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" data-fragment-ref="#facility-s-120"><defs><g id="glyph-s-120"><g id="content-s-120">
+    <text x="20" y="30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#142b3d">FACILITY PLAN F-24 E3</text>
+    <rect x="20" y="40" width="360" height="2" fill="#a13848" opacity="0.75"/>
+    <path d="M 53 202 L 53 99 L 163 59 L 272 99 L 272 202 Z" fill="#f6ecec" stroke="#7a3f46" stroke-width="2"/>
+    <path d="M 43 99 L 163 54 L 282 99" fill="none" stroke="#ecd3d3" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 180 200 L 216 220 L 222 220 L 186 200 Z" fill="#efdede" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="71" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="129" y="125" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="187" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="150" y="167" width="26" height="35" fill="#a13848" stroke="#7a3f46" stroke-width="1.5"/>
+    <line x1="290" y1="203" x2="290" y2="212" stroke="#6f5b3f" stroke-width="2"/><circle cx="290" cy="191" r="12" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="312" y1="205" x2="312" y2="214" stroke="#6f5b3f" stroke-width="2"/><circle cx="312" cy="196" r="9" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="334" y1="201" x2="334" y2="210" stroke="#6f5b3f" stroke-width="2"/><circle cx="334" cy="191" r="10" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="356" y1="207" x2="356" y2="216" stroke="#6f5b3f" stroke-width="2"/><circle cx="356" cy="196" r="11" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <g class="legend-panel"><rect x="20" y="218" width="360" height="66" rx="5" fill="#f7fafc" stroke="#c5d3df"/>
+    <rect x="34" y="225" width="10" height="10" fill="#a13848"/><text x="50" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">ENTRY</text>
+    <rect x="198" y="225" width="10" height="10" fill="#3f7f5f"/><text x="214" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">RAMP</text>
+    <rect x="34" y="245" width="10" height="10" fill="#b5691b"/><text x="50" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LOUNGE</text>
+    <rect x="198" y="245" width="10" height="10" fill="#5a6f86"/><text x="214" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">DESK</text>
+    <rect x="34" y="265" width="10" height="10" fill="#7a4e8e"/><text x="50" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">WC</text>
+    <rect x="198" y="265" width="10" height="10" fill="#a53d4e"/><text x="214" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LIFT</text></g>
+  </g></g></defs><use href="#glyph-s-120"/></svg>
+        </div>
+      </div>
+    </section>
+<section class="panel mode-card" data-mode="inline">
+      <div class="mode-heading">
+        <h3>与父级样式同层的内联嵌入</h3>
+        <span class="pill">inline</span>
+      </div>
+      <div class="stage-wrap">
+        <div id="stage-inline" class="fragment-stage inline-scope" data-mode="inline">
+          <svg id="fragment-inline" class="fragment-inline" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><g id="inline-s-120">
+    <text x="20" y="30" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="15" font-weight="700" fill="#142b3d">FACILITY PLAN F-24 E3</text>
+    <rect x="20" y="40" width="360" height="2" fill="#a13848" opacity="0.75"/>
+    <path d="M 53 202 L 53 99 L 163 59 L 272 99 L 272 202 Z" fill="#f6ecec" stroke="#7a3f46" stroke-width="2"/>
+    <path d="M 43 99 L 163 54 L 282 99" fill="none" stroke="#ecd3d3" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 180 200 L 216 220 L 222 220 L 186 200 Z" fill="#efdede" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="71" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="129" y="125" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="187" y="128" width="30" height="22" fill="#cfe6f3" stroke="#7a3f46" stroke-width="1.5"/>
+    <rect x="150" y="167" width="26" height="35" fill="#a13848" stroke="#7a3f46" stroke-width="1.5"/>
+    <line x1="290" y1="203" x2="290" y2="212" stroke="#6f5b3f" stroke-width="2"/><circle cx="290" cy="191" r="12" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="312" y1="205" x2="312" y2="214" stroke="#6f5b3f" stroke-width="2"/><circle cx="312" cy="196" r="9" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="334" y1="201" x2="334" y2="210" stroke="#6f5b3f" stroke-width="2"/><circle cx="334" cy="191" r="10" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <line x1="356" y1="207" x2="356" y2="216" stroke="#6f5b3f" stroke-width="2"/><circle cx="356" cy="196" r="11" fill="#8aa56b" stroke="#5f7e43" stroke-width="1.5"/>
+    <g class="legend-panel"><rect x="20" y="218" width="360" height="66" rx="5" fill="#f7fafc" stroke="#c5d3df"/>
+    <rect x="34" y="225" width="10" height="10" fill="#a13848"/><text x="50" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">ENTRY</text>
+    <rect x="198" y="225" width="10" height="10" fill="#3f7f5f"/><text x="214" y="233" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">RAMP</text>
+    <rect x="34" y="245" width="10" height="10" fill="#b5691b"/><text x="50" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LOUNGE</text>
+    <rect x="198" y="245" width="10" height="10" fill="#5a6f86"/><text x="214" y="253" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">DESK</text>
+    <rect x="34" y="265" width="10" height="10" fill="#7a4e8e"/><text x="50" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">WC</text>
+    <rect x="198" y="265" width="10" height="10" fill="#a53d4e"/><text x="214" y="273" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif" font-size="10.5" fill="#21384a">LIFT</text></g>
+  </g></svg>
+        </div>
+      </div>
+    </section></div>
+</main>
+  <footer class="footer">社区设施服务中心 · 公告海报编辑与发布前端 · 静态页面无脚本、无外部主机引用</footer>
+</body>
+</html>

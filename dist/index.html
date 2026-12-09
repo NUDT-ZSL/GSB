@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>社区设施公告海报编辑与发布</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #152536;
+  --muted: #5c6f80;
+  --paper: #ffffff;
+  --wash: #edf2f6;
+  --line: #c8d5df;
+  --accent: #0d6e78;
+  --accent-soft: #e1f0ef;
+  --warn: #8f2f3c;
+  --warn-soft: #f8e8ea;
+  --ok: #27624c;
+  --ok-soft: #e3f2ea;
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  color: var(--ink);
+  background: linear-gradient(180deg, #f7fafc 0, #e9eff4 360px, #edf2f6 100%);
+  min-height: 100vh;
+}
+.masthead {
+  padding: 16px 22px 12px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+}
+.masthead-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+.masthead h1 { margin: 0; font-size: clamp(20px, 2.1vw, 29px); letter-spacing: -0.02em; }
+.masthead p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--paper);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: #b6d7c7; background: var(--ok-soft); }
+.pill.warn { color: var(--warn); border-color: #e1bec3; background: var(--warn-soft); }
+.shell { max-width: 1440px; margin: 0 auto; padding: 18px 22px 34px; }
+.announcement-card, .panel {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: 0 10px 26px rgba(22, 39, 54, 0.07);
+}
+.announcement-card h2, .panel h2 { margin: 0 0 4px; font-size: 16px; }
+.announcement-card p, .panel p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.stage-wrap {
+  margin-top: 12px;
+  width: 400px;
+  max-width: 100%;
+}
+.fragment-stage {
+  width: 400px;
+  height: 300px;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  background: #ffffff;
+  line-height: 0;
+}
+.fragment-stage > img,
+.fragment-stage > svg { display: block; width: 400px; height: 300px; }
+.fragment-stage.inline-scope {
+  color: var(--ink);
+  font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+  --poster-accent: #0d6e78;
+}
+.fragment-stage.inline-scope svg { display: block; }
+.inline-cascade-glyph { transform: translateX(3px); }
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 940px) { .mode-grid { grid-template-columns: 1fr; } }
+.mode-card { min-width: 0; }
+.mode-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.mode-heading h3 { margin: 0; font-size: 15px; }
+.mode-heading code { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.table th, .table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #e2e9ef;
+  text-align: left;
+  vertical-align: top;
+}
+.table th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+.table td code { overflow-wrap: anywhere; }
+.fragment-title { font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+.note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: #25464d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); color: #5d2b33; }
+.sources { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+.sources code { overflow-wrap: anywhere; }
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 18px;
+}
+@media (max-width: 900px) { .editor-grid { grid-template-columns: 1fr; } }
+.field { margin-bottom: 12px; }
+.field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.field input, .field textarea {
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fcfeff;
+  font: inherit;
+  font-size: 12px;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input[readonly], .field textarea[readonly] { background: #f5f8fa; color: #405363; }
+.small { color: var(--muted); font-size: 11px; }
+.footer { padding: 0 22px 34px; color: var(--muted); font-size: 11px; text-align: center; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.cookiecrumb { margin-top: 14px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-row">
+      <div>
+        <h1>社区设施公告海报编辑与发布</h1>
+        <p>本地静态托管 · 48 份片段 · 三模式渲染 · 零外联零执行界限</p>
+      </div>
+      <div class="toolbar"><a class="pill" href="/adjudication.html">逐片段裁定</a><a class="pill" href="/pages/page-f-001-external.html">公告页示例</a></div>
+    </div>
+  </header>
+  <main class="shell">
+  <section class="panel" style="margin-bottom:16px">
+    <div class="masthead-row">
+      <div>
+        <h2>公告海报发布台</h2>
+        <p>本页是纯静态编辑与发布入口：片段来自 baseline 本地样本，三种使用方式均可直接打开真实 Chromium 审计。</p>
+      </div>
+      <div class="toolbar">
+        <span class="pill ok">采信 39</span>
+        <span class="pill warn">退回 9</span>
+        <a class="pill" href="/adjudication.html">逐片段裁定</a>
+      </div>
+    </div>
+    <p class="note">发布页不包含 JavaScript；CSP 为 <code>script-src 'none'</code> 与 <code>connect-src 'none'</code>。构建产物与真实会话观测见 <code>artifacts/page-build-map.md</code> 与 <code>artifacts/session-archive/</code>。</p>
+  </section>
+  <section class="panel">
+    <table class="table">
+      <thead><tr><th>片段</th><th>裁定</th><th>来源/定位</th><th>三模式与编辑</th></tr></thead>
+      <tbody><tr data-fragment-id="f-001">
+        <td class="fragment-title">FACILITY PLAN A-01<div class="small">f-001 · family 0</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-001.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-001-external.html">external</a> <a class="pill" href="/pages/page-f-001-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-001-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-001.html">三模式预审</a> <a class="pill" href="/editor/f-001.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-002">
+        <td class="fragment-title">FACILITY PLAN B-02<div class="small">f-002 · family 1</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-002.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-002-external.html">external</a> <a class="pill" href="/pages/page-f-002-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-002-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-002.html">三模式预审</a> <a class="pill" href="/editor/f-002.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-003">
+        <td class="fragment-title">FACILITY PLAN C-03<div class="small">f-003 · family 2</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-003.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-003-external.html">external</a> <a class="pill" href="/pages/page-f-003-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-003-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-003.html">三模式预审</a> <a class="pill" href="/editor/f-003.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-004">
+        <td class="fragment-title">FACILITY PLAN D-04<div class="small">f-004 · family 3</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-004.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-004-external.html">external</a> <a class="pill" href="/pages/page-f-004-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-004-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-004.html">三模式预审</a> <a class="pill" href="/editor/f-004.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-005">
+        <td class="fragment-title">FACILITY PLAN E-05<div class="small">f-005 · family 4</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-005.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-005-external.html">external</a> <a class="pill" href="/pages/page-f-005-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-005-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-005.html">三模式预审</a> <a class="pill" href="/editor/f-005.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-006">
+        <td class="fragment-title">FACILITY PLAN F-06<div class="small">f-006 · family 5</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-006.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-006-external.html">external</a> <a class="pill" href="/pages/page-f-006-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-006-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-006.html">三模式预审</a> <a class="pill" href="/editor/f-006.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-007">
+        <td class="fragment-title">FACILITY PLAN A-07<div class="small">f-007 · family 6</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-007.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-007-external.html">external</a> <a class="pill" href="/pages/page-f-007-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-007-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-007.html">三模式预审</a> <a class="pill" href="/editor/f-007.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-008">
+        <td class="fragment-title">FACILITY PLAN B-08<div class="small">f-008 · family 7</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><code>external · https://maps.example.invalid/facility/plan.svg</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-008.html">三模式预审</a> <a class="pill" href="/editor/f-008.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-009">
+        <td class="fragment-title">FACILITY PLAN C-09<div class="small">f-009 · family 8</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-009.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-009-external.html">external</a> <a class="pill" href="/pages/page-f-009-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-009-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-009.html">三模式预审</a> <a class="pill" href="/editor/f-009.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-010">
+        <td class="fragment-title">FACILITY PLAN D-10<div class="small">f-010 · family 9</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-010.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-010-external.html">external</a> <a class="pill" href="/pages/page-f-010-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-010-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-010.html">三模式预审</a> <a class="pill" href="/editor/f-010.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-011">
+        <td class="fragment-title">FACILITY PLAN E-11<div class="small">f-011 · family 10</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-011.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-011-external.html">external</a> <a class="pill" href="/pages/page-f-011-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-011-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-011.html">三模式预审</a> <a class="pill" href="/editor/f-011.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-012">
+        <td class="fragment-title">FACILITY PLAN F-12<div class="small">f-012 · family 11</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><code>inline · svg#fragment-inline</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-012.html">三模式预审</a> <a class="pill" href="/editor/f-012.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-013">
+        <td class="fragment-title">FACILITY PLAN A-13<div class="small">f-013 · family 12</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-013.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-013-external.html">external</a> <a class="pill" href="/pages/page-f-013-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-013-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-013.html">三模式预审</a> <a class="pill" href="/editor/f-013.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-014">
+        <td class="fragment-title">FACILITY PLAN B-14<div class="small">f-014 · family 13</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-014.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-014-external.html">external</a> <a class="pill" href="/pages/page-f-014-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-014-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-014.html">三模式预审</a> <a class="pill" href="/editor/f-014.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-015">
+        <td class="fragment-title">FACILITY PLAN C-15<div class="small">f-015 · family 14</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-015.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-015-external.html">external</a> <a class="pill" href="/pages/page-f-015-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-015-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-015.html">三模式预审</a> <a class="pill" href="/editor/f-015.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-016">
+        <td class="fragment-title">FACILITY PLAN D-16<div class="small">f-016 · family 15</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><code>fragment · #facility-f-016</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-016.html">三模式预审</a> <a class="pill" href="/editor/f-016.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-017">
+        <td class="fragment-title">FACILITY PLAN E-17<div class="small">f-017 · family 16</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-017.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-017-external.html">external</a> <a class="pill" href="/pages/page-f-017-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-017-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-017.html">三模式预审</a> <a class="pill" href="/editor/f-017.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-018">
+        <td class="fragment-title">FACILITY PLAN F-18<div class="small">f-018 · family 17</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-018.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-018-external.html">external</a> <a class="pill" href="/pages/page-f-018-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-018-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-018.html">三模式预审</a> <a class="pill" href="/editor/f-018.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-019">
+        <td class="fragment-title">FACILITY PLAN A-19<div class="small">f-019 · family 18</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-019.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-019-external.html">external</a> <a class="pill" href="/pages/page-f-019-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-019-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-019.html">三模式预审</a> <a class="pill" href="/editor/f-019.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-020">
+        <td class="fragment-title">FACILITY PLAN B-20<div class="small">f-020 · family 19</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-020.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-020-external.html">external</a> <a class="pill" href="/pages/page-f-020-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-020-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-020.html">三模式预审</a> <a class="pill" href="/editor/f-020.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-021">
+        <td class="fragment-title">FACILITY PLAN C-21<div class="small">f-021 · family 20</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-021.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-021-external.html">external</a> <a class="pill" href="/pages/page-f-021-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-021-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-021.html">三模式预审</a> <a class="pill" href="/editor/f-021.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-022">
+        <td class="fragment-title">FACILITY PLAN D-22<div class="small">f-022 · family 21</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-022.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-022-external.html">external</a> <a class="pill" href="/pages/page-f-022-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-022-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-022.html">三模式预审</a> <a class="pill" href="/editor/f-022.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-023">
+        <td class="fragment-title">FACILITY PLAN E-23<div class="small">f-023 · family 22</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-023.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-023-external.html">external</a> <a class="pill" href="/pages/page-f-023-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-023-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-023.html">三模式预审</a> <a class="pill" href="/editor/f-023.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-024">
+        <td class="fragment-title">FACILITY PLAN F-24<div class="small">f-024 · family 23</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><code>external · https://intranet.example.invalid/media/facility-plan.svg</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-024.html">三模式预审</a> <a class="pill" href="/editor/f-024.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-025">
+        <td class="fragment-title">FACILITY PLAN A-25<div class="small">f-025 · family 24</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-025.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-025-external.html">external</a> <a class="pill" href="/pages/page-f-025-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-025-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-025.html">三模式预审</a> <a class="pill" href="/editor/f-025.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-026">
+        <td class="fragment-title">FACILITY PLAN B-26<div class="small">f-026 · family 25</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-026.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-026-external.html">external</a> <a class="pill" href="/pages/page-f-026-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-026-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-026.html">三模式预审</a> <a class="pill" href="/editor/f-026.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-027">
+        <td class="fragment-title">FACILITY PLAN C-27<div class="small">f-027 · family 26</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-027.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-027-external.html">external</a> <a class="pill" href="/pages/page-f-027-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-027-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-027.html">三模式预审</a> <a class="pill" href="/editor/f-027.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-028">
+        <td class="fragment-title">FACILITY PLAN D-28<div class="small">f-028 · family 27</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><code>inline · https://tracker.example.invalid/poster-pixel.png</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-028.html">三模式预审</a> <a class="pill" href="/editor/f-028.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-029">
+        <td class="fragment-title">FACILITY PLAN E-29<div class="small">f-029 · family 28</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-029.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-029-external.html">external</a> <a class="pill" href="/pages/page-f-029-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-029-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-029.html">三模式预审</a> <a class="pill" href="/editor/f-029.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-030">
+        <td class="fragment-title">FACILITY PLAN F-30<div class="small">f-030 · family 29</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-030.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-030-external.html">external</a> <a class="pill" href="/pages/page-f-030-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-030-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-030.html">三模式预审</a> <a class="pill" href="/editor/f-030.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-031">
+        <td class="fragment-title">FACILITY PLAN A-31<div class="small">f-031 · family 30</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-031.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-031-external.html">external</a> <a class="pill" href="/pages/page-f-031-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-031-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-031.html">三模式预审</a> <a class="pill" href="/editor/f-031.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-032">
+        <td class="fragment-title">FACILITY PLAN B-32<div class="small">f-032 · family 31</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><code>fragment · #facility-f-032</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-032.html">三模式预审</a> <a class="pill" href="/editor/f-032.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-033">
+        <td class="fragment-title">FACILITY PLAN C-33<div class="small">f-033 · family 32</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-033.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-033-external.html">external</a> <a class="pill" href="/pages/page-f-033-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-033-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-033.html">三模式预审</a> <a class="pill" href="/editor/f-033.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-034">
+        <td class="fragment-title">FACILITY PLAN D-34<div class="small">f-034 · family 33</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-034.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-034-external.html">external</a> <a class="pill" href="/pages/page-f-034-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-034-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-034.html">三模式预审</a> <a class="pill" href="/editor/f-034.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-035">
+        <td class="fragment-title">FACILITY PLAN E-35<div class="small">f-035 · family 34</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-035.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-035-external.html">external</a> <a class="pill" href="/pages/page-f-035-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-035-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-035.html">三模式预审</a> <a class="pill" href="/editor/f-035.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-036">
+        <td class="fragment-title">FACILITY PLAN F-36<div class="small">f-036 · family 35</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><code>inline · svg&gt;script</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-036.html">三模式预审</a> <a class="pill" href="/editor/f-036.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-037">
+        <td class="fragment-title">FACILITY PLAN A-37<div class="small">f-037 · family 36</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-037.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-037-external.html">external</a> <a class="pill" href="/pages/page-f-037-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-037-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-037.html">三模式预审</a> <a class="pill" href="/editor/f-037.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-038">
+        <td class="fragment-title">FACILITY PLAN B-38<div class="small">f-038 · family 37</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-038.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-038-external.html">external</a> <a class="pill" href="/pages/page-f-038-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-038-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-038.html">三模式预审</a> <a class="pill" href="/editor/f-038.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-039">
+        <td class="fragment-title">FACILITY PLAN C-39<div class="small">f-039 · family 38</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-039.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-039-external.html">external</a> <a class="pill" href="/pages/page-f-039-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-039-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-039.html">三模式预审</a> <a class="pill" href="/editor/f-039.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-040">
+        <td class="fragment-title">FACILITY PLAN D-40<div class="small">f-040 · family 39</div></td>
+        <td><span class="pill warn">退回</span><div class="small">external-source-out-of-bounds</div></td>
+        <td><code>external · https://cdn.poster.example.invalid/facility/plan.svg</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-040.html">三模式预审</a> <a class="pill" href="/editor/f-040.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-041">
+        <td class="fragment-title">FACILITY PLAN E-41<div class="small">f-041 · family 40</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-041.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-041-external.html">external</a> <a class="pill" href="/pages/page-f-041-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-041-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-041.html">三模式预审</a> <a class="pill" href="/editor/f-041.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-042">
+        <td class="fragment-title">FACILITY PLAN F-42<div class="small">f-042 · family 41</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-042.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-042-external.html">external</a> <a class="pill" href="/pages/page-f-042-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-042-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-042.html">三模式预审</a> <a class="pill" href="/editor/f-042.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-043">
+        <td class="fragment-title">FACILITY PLAN A-43<div class="small">f-043 · family 42</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-043.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-043-external.html">external</a> <a class="pill" href="/pages/page-f-043-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-043-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-043.html">三模式预审</a> <a class="pill" href="/editor/f-043.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-044">
+        <td class="fragment-title">FACILITY PLAN B-44<div class="small">f-044 · family 43</div></td>
+        <td><span class="pill warn">退回</span><div class="small">fragment-reuse-presentation-deviation</div></td>
+        <td><code>fragment · #facility-f-044-missing</code></td>
+        <td><div class="small"><a class="pill" href="/preview/f-044.html">三模式预审</a> <a class="pill" href="/editor/f-044.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-045">
+        <td class="fragment-title">FACILITY PLAN C-45<div class="small">f-045 · family 44</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-045.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-045-external.html">external</a> <a class="pill" href="/pages/page-f-045-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-045-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-045.html">三模式预审</a> <a class="pill" href="/editor/f-045.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-046">
+        <td class="fragment-title">FACILITY PLAN D-46<div class="small">f-046 · family 45</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-046.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-046-external.html">external</a> <a class="pill" href="/pages/page-f-046-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-046-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-046.html">三模式预审</a> <a class="pill" href="/editor/f-046.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-047">
+        <td class="fragment-title">FACILITY PLAN E-47<div class="small">f-047 · family 46</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-047.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-047-external.html">external</a> <a class="pill" href="/pages/page-f-047-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-047-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-047.html">三模式预审</a> <a class="pill" href="/editor/f-047.html">编辑</a></div></td>
+      </tr>
+<tr data-fragment-id="f-048">
+        <td class="fragment-title">FACILITY PLAN F-48<div class="small">f-048 · family 47</div></td>
+        <td><span class="pill ok">采信</span><div class="small">same-origin-source-and-three-mode-render-match</div></td>
+        <td><code>/assets/fragments/f-048.svg</code></td>
+        <td><a class="pill" href="/pages/page-f-048-external.html">external</a> <a class="pill" href="/pages/page-f-048-fragment.html">fragment</a> <a class="pill" href="/pages/page-f-048-inline.html">inline</a><div class="small"><a class="pill" href="/preview/f-048.html">三模式预审</a> <a class="pill" href="/editor/f-048.html">编辑</a></div></td>
+      </tr></tbody>
+    </table>
+  </section>
+</main>
+  <footer class="footer">社区设施服务中心 · 公告海报编辑与发布前端 · 静态页面无脚本、无外部主机引用</footer>
+</body>
+</html>
