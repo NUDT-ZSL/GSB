@@ -1,0 +1,157 @@
+{
+  "schema": "observatory-routes/v1",
+  "app": "observatory-schedule-console",
+  "scheduleDate": "2026-12-10",
+  "site": "凤凰岭台站",
+  "firstRoute": "/windows",
+  "datasets": {
+    "baseline": {
+      "windows": 24,
+      "targets": 120,
+      "label": "基线"
+    },
+    "scale3": {
+      "windows": 72,
+      "targets": 360,
+      "label": "三倍规模+突发分块"
+    }
+  },
+  "gates": {
+    "readableMaxMs": 1800,
+    "readableHardMaxMs": 2200,
+    "criticalScriptStyleBytes": 266240,
+    "hardScriptStyleBytes": 307200,
+    "rowCoverageRatio": 0.95,
+    "switchMaxNewRequests": 2,
+    "switchReadableMaxMs": 1200,
+    "controlResponseMaxMs": 400,
+    "clsMaxColdWarm": 0.05,
+    "clsMaxScale": 0.07,
+    "scaleReadableRatio": 1.4
+  },
+  "routes": [
+    {
+      "id": "windows",
+      "path": "/windows",
+      "title": "观测窗口表",
+      "navLabel": "观测窗口",
+      "order": 1,
+      "entry": "eager",
+      "contentSelector": "#window-view",
+      "rowSelector": "#window-tbody tr[data-window-id]",
+      "requiredFieldAttrs": [
+        "time",
+        "target",
+        "constraints"
+      ],
+      "rowDataKey": "windowId",
+      "firstScreenWindowRows": {
+        "baseline": 24,
+        "scale3": 72
+      },
+      "minReadableRows": {
+        "baseline": 23,
+        "scale3": 69
+      },
+      "interaction": {
+        "clickSelector": "[data-window-chip]",
+        "clickIndex": 3,
+        "fallbackClickSelector": "#next-window-btn",
+        "feedbackSelector": "#window-tbody tr.is-selected",
+        "feedbackDataAttr": "data-window-id"
+      },
+      "lateResources": [
+        "chart-area-script",
+        "catalog-full-data"
+      ]
+    },
+    {
+      "id": "targets",
+      "path": "/targets",
+      "title": "目标目录条目",
+      "navLabel": "目标目录",
+      "order": 2,
+      "entry": "lazy",
+      "contentSelector": "#targets-view",
+      "rowSelector": "#target-tbody tr[data-target-id]",
+      "requiredFieldAttrs": [
+        "name",
+        "coords",
+        "window"
+      ],
+      "rowDataKey": "targetId",
+      "firstScreenWindowRows": {
+        "baseline": 24,
+        "scale3": 72
+      },
+      "minReadableRows": {
+        "baseline": 23,
+        "scale3": 69
+      },
+      "interaction": null,
+      "lateResources": [
+        "chart-area-script",
+        "catalog-full-data"
+      ]
+    },
+    {
+      "id": "charts",
+      "path": "/charts",
+      "title": "图表区",
+      "navLabel": "图表区",
+      "order": 3,
+      "entry": "lazy",
+      "contentSelector": "#charts-view",
+      "rowSelector": "#chart-legend-body tr[data-chart-row]",
+      "requiredFieldAttrs": [
+        "time",
+        "target"
+      ],
+      "rowDataKey": "windowId",
+      "firstScreenWindowRows": {
+        "baseline": 24,
+        "scale3": 72
+      },
+      "minReadableRows": {
+        "baseline": 12,
+        "scale3": 24
+      },
+      "interaction": null,
+      "lateResources": [
+        "chart-area-script",
+        "catalog-full-data"
+      ]
+    },
+    {
+      "id": "controls",
+      "path": "/controls",
+      "title": "交互控件台",
+      "navLabel": "控件台",
+      "order": 4,
+      "entry": "lazy",
+      "contentSelector": "#controls-view",
+      "rowSelector": "#control-window-body tr[data-window-id]",
+      "requiredFieldAttrs": [
+        "time",
+        "target",
+        "constraints"
+      ],
+      "rowDataKey": "windowId",
+      "minReadableRows": {
+        "baseline": 12,
+        "scale3": 24
+      },
+      "interaction": {
+        "clickSelector": "#controls-next-btn",
+        "clickIndex": 0,
+        "fallbackClickSelector": "#controls-next-btn",
+        "feedbackSelector": "#controls-detail[data-selected-id]",
+        "feedbackDataAttr": "data-selected-id"
+      },
+      "lateResources": [
+        "chart-area-script",
+        "catalog-full-data"
+      ]
+    }
+  ]
+}
