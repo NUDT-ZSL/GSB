@@ -1,0 +1,18 @@
+Sanitizer verification
+======================
+
+Compiler command:
+  /usr/bin/g++ -std=c++17 -O1 -g -fsanitize=address,undefined \
+    -fno-omit-frame-pointer -Iinclude -Isrc src/kernel.cpp src/cli.cpp \
+    -o /tmp/wasteassign-asan
+
+Run configuration:
+  ASAN_OPTIONS=detect_leaks=1:halt_on_error=1
+  UBSAN_OPTIONS=halt_on_error=1
+
+Profiles exercised through process-manifest:
+  base boundary25 triangle nearhole empty single samepoint
+
+Result:
+  PASS for all profiles; no AddressSanitizer, UndefinedBehaviorSanitizer,
+  or leak report observed.

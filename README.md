@@ -1,19 +1,161 @@
-城市废物收运调度员在班次结束后，把当日称重事件按服务区域归属做批量核对，用各片区服务次数与净重签认计费口径。近期同一容器同一净重的称重事件在不同班次被计到不同片区，相邻片区共享边界上的事件归属来回翻转，含内洞的片区把不属于自己的容器也统计进去；改为复用上次结果后，片区汇总数字与逐事件明细对不上，工程师无法判断哪一批结论可直接签认。工作区需从零构建一套本地可取得收运数据集上的 C++ 判定内核，并给出可反复核验的差异清单与调用级性能记录。
+# 城市废物收运区域归属判定内核（C++17）
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），C++ 编译器与常用构建工具可用，题面所需资源均来自本地文件。
-收运数据集与独立参考归属结果以本地文件提供，字段、坐标范围与事件规模符合题面定义，无需联网或外部服务。
-判定内核以本地进程方式被外部调用，可在同一机器上连续处理当日全部批次并进行计时与进程内存观测。
+`wasteassign` 是面向班次结束后批量签认的本地原生内核。它逐条读取称重事件，用精确整数几何判定服务片区归属，同时输出逐事件依据、边界裁决、区域/片区服务次数与净重账目，并提供可复验差异清单与调用级性能记录。
 
-业务要求：
-1. 对当日全部称重事件逐条判定区域归属，结果须与本地独立参考逐事件一致且差异计数为零；判定依据为归属差异清单为空，不得以丢弃事件或改写归属换取清单通过。
-2. 落在相邻片区共享边界、多边形顶点与内洞边界上的事件必须给出唯一归属并带显式裁决标记，不得出现零归属或同时归属两个片区；当边界附近事件占比提升到当日事件的 25% 时，该要求不得放宽。
-3. 按区域与按片区的服务次数与净重汇总须与逐事件明细自洽，明细中归属该区域的事件数与重量之和须与汇总逐项相等且与独立参考汇总一致，不得以剔除单条事件换取汇总对齐。
-4. 在同一机器同一输入顺序下连续处理当日全部批次时，相对逐事件重算基线的整批吞吐提升不低于 3.0 倍，且单次批次调用耗时的第 95 百分位不高于基线中位耗时的 1.2 倍；吞吐每超出 3.0 倍 0.5 倍可换 95 分位放宽 0.1 倍，但吞吐不得低于 3.0 倍、95 分位不得超过 1.5 倍，互换不得放宽前三条的界限。
-5. 进程峰值常驻内存不超过逐事件重算基线的 1.6 倍，当日事件总量扩至 4 倍时峰值内存增幅不超过 1.3 倍；该内存界限不得通过降低归属正确性、放弃边界裁决或全量驻留输入来换取。
-6. 同一批称重事件以不同批次切分、不同提交顺序重复判定时，逐事件归属与区域汇总须逐字段一致；复用上次结果后若区域边界或事件内容变化，重新判定须与全量重新判定逐事件一致。
-7. 逐事件须留下归属依据类别、所在区域与边界裁决记录，供片区争议时回看来源；依据记录与归属结果必须一一对应，不得出现有归属无依据或依据指向其他区域的情形。
-8. 在空批次、单事件批次、全部事件落在同一容器位置、片区多边形仅三个顶点、内洞几乎覆盖整个多边形等边界配置下，须给出明确归属或明确的不归属理由，不得崩溃，不得因坐标比较产生错误归属。
+题面原文归档在 [`docs/TASK_PROMPT.md`](docs/TASK_PROMPT.md)，完整数据契约与裁决口径在 [`docs/SPEC.md`](docs/SPEC.md)。本机最终验收结果见 [`reports/acceptance.json`](reports/acceptance.json)、[`reports/acceptance.md`](reports/acceptance.md) 和 [`reports/diff-list.json`](reports/diff-list.json)。
 
-验收：
-在给定收运数据集上逐事件归属与独立参考零差异，边界与内洞事件唯一归属且带裁决标记，明细与片区汇总自洽，吞吐与批次尾耗时、峰值内存及切分乱序一致性共同达标。
+## 当前实测结论
+
+固定语料 `data/base`（32,000 事件、512 片区、8 区域）和 `data/boundary25`（边界事件 31%）均与独立 Python 参考逐事件零差异：
+
+- 逐事件差异 `0`，证据缺失/孤立 `0/0`，汇总反算差异 `0`。
+- 共享边、共享顶点、内洞边事件均唯一归属，`boundary_flag=true` 且候选清单可回查。
+- 内洞内部事件明确标记 `inside_hole`，不计入洞主片区。
+- 快速路径相对逐事件重算：核心吞吐 `32.53x`，外部整清单墙钟 `8.33x`；批次 P95/基线中位数 `0.040`。
+- 峰值 RSS 为逐事件重算基线的 `1.027x`；事件扩至 4 倍时快速路径 RSS 比为 `0.981x`。
+- 复用紧凑状态时峰值 RSS 为逐事件重算基线的 `1.487x`，仍低于 1.6 倍界限。
+- 不同切分/乱序、几何变化、事件内容变化下，复用路径与全量重算差异均为 `0`。
+
+数字随主机调度会波动，`tools/acceptance.py` 每次按同机实测重新裁决。
+
+## 快速开始
+
+```bash
+# 构建 C++17 静态库与 CLI
+./build.sh
+
+# 快速契约测试：精确边界、空批/单事件/同点/三角/近满内洞、切分复用、确定性
+python3 tests/test_contract.py
+
+# 全量验收：8 个剖面、独立参考、25% 边界压力、性能、RSS、状态失效
+python3 tools/acceptance.py
+
+# 或在已构建后运行测试与全量验收
+make verify
+```
+
+## 直接处理固定语料
+
+```bash
+# 全日清单连续处理
+build/wasteassign process-manifest \
+  --manifest data/base/manifest.json \
+  --out-dir reports/kernel-base \
+  --mode fast
+
+# 与随包独立参考比较，输出差异清单
+python3 tools/validate.py \
+  --manifest data/base/manifest.json \
+  --kernel reports/kernel-base \
+  --reference data/base/reference \
+  --out reports/diff-list-base.json \
+  --mutation-selftest
+```
+
+`data/base/reference/` 是独立 Python 实现的结果，不是 C++ 内核导出。`data/boundary25/` 保持同一几何，仅把边界事件比例提高到 31%；可把上面的路径替换为 `data/boundary25` 复跑。
+
+## CLI
+
+```bash
+build/wasteassign version
+build/wasteassign geometry-info --geometry data/base/geometry.json
+
+# 单批次
+build/wasteassign process \
+  --geometry data/base/geometry.json \
+  --events data/base/batches/B00000.jsonl \
+  --out /tmp/waste-one \
+  --batch-id B00000 \
+  --mode fast
+
+# 全日清单；每批次耗时写入 batch_timings.jsonl
+build/wasteassign process-manifest \
+  --manifest data/base/manifest.json \
+  --out-dir /tmp/waste-day \
+  --mode fast \
+  --timings /tmp/waste-day/timings.jsonl
+
+# 复用上次状态；几何指纹变化会自动作废旧缓存
+build/wasteassign process-manifest \
+  --manifest data/base/manifest.json \
+  --out-dir /tmp/waste-reuse \
+  --state-in /tmp/waste-day/state.json \
+  --state-out /tmp/waste-reuse/state.json
+
+# 吞吐与批次调用耗时探针
+build/wasteassign bench \
+  --manifest data/base/manifest.json \
+  --mode fast \
+  --repeat 50 \
+  --warmup 8 \
+  --timings reports/bench/base-fast.jsonl
+
+build/wasteassign bench \
+  --manifest data/base/manifest.json \
+  --mode naive \
+  --repeat 8 \
+  --warmup 2 \
+  --timings reports/bench/base-naive.jsonl
+```
+
+`--mode fast` 使用网格候选索引；`--mode naive` 逐事件扫描全部片区，作为题面要求的重算基线。两种模式共用解析、事件累加、几何裁决和输出口径。
+
+## 单个批次输出
+
+`process` / `process-manifest` 的输出目录包含：
+
+- `decisions.jsonl`：每事件唯一 `area_id`/`region_id`、依据类别、边界标记、候选片区、几何指纹。
+- `evidence.jsonl`：与 `decisions.jsonl` 一一对应的依据记录，含 `decision_id` 与人类可读 `detail`。
+- `region_summary.json`：按区域的服务次数/净重，并嵌套各片区账目。
+- `area_summary.json`：按片区的服务次数/净重。
+- `unassigned_summary.json`：`inside_hole`、`outside_all` 等未归属原因及重量。
+- `batch_timings.jsonl`：批次调用耗时。
+- `metrics.json`：事件总数、吞吐、峰值 RSS、状态命中等指标。
+
+所有事件，包括未归属事件，都保留在逐事件输出与总量账目中；不会用丢弃事件或改写归属换取差异清单通过。
+
+## 裁决语义
+
+- 坐标是 `int64` 整数网格；交叉积、线段包含、绕数判定均为精确整数运算。
+- 外环内部且所有内洞外部 -> `interior`。
+- 落在任意片区外环边/顶点、内洞边/顶点 -> 收集全部候选，按 `area_id` 字典序取最小，`boundary_flag=true`。
+- 落在内洞内部 -> `inside_hole`，不归属，不计入洞主片区。
+- 落在所有片区之外 -> `outside_all`。
+- 每个事件只有一个归属；边界事件另带 `boundary_kind`、`boundary_rule`、`boundary_candidates`，可解释“为什么是它”。
+- 固定语料中的同一容器同一净重跨班次事件保持同一片区，不因批次顺序翻转。
+
+## 状态复用与一致性
+
+状态文件只缓存“几何指纹 + 点坐标 -> 纯归属结果”。区域边界改变时几何指纹变化，旧缓存整体作废；事件净重或事件号改变时，当前批次字段与汇总仍以当前输入为准。由此：
+
+- 不同批次切分/提交顺序，逐事件归属与三份汇总逐字段一致；
+- 几何变化后的复用路径与全量重算逐事件一致；
+- 净重/点位变化后的复用路径与全量重算逐事件一致；
+- 复用不会造成“汇总来自旧结果、明细来自新结果”的失配。
+
+常规生产路径不启用缓存，按 JSONL 行流式处理，内存只保留几何、固定大小索引和汇总累加器。
+
+## 代码结构
+
+```text
+include/waste_assign.h       C++ 公共 API：Geometry/Kernel/AssignmentCache
+src/json.hpp               标准库最小 JSON 解析与转义
+src/kernel.cpp             精确几何、网格索引、裁决、状态缓存
+src/cli.cpp                流式批处理、汇总、清单、基准与指标
+build/libwasteassign.a     可链接静态库
+build/wasteassign          命令行进程
+tools/generate_corpus.py   固定种子语料与边界夹具生成器
+tools/reference.py         不链接 C++ 的独立 Python 参考
+tools/validate.py          逐事件/证据/汇总差异清单
+tools/acceptance.py        全量验收与性能/RSS 裁决
+tests/test_contract.py     快速契约测试
+data/base                  32,000 事件基准语料 + 独立参考
+data/boundary25            31% 边界事件压力语料 + 独立参考
+reports/                   验收、差异清单、调用级耗时
+```
+
+仅依赖 C++17 编译器、Make 与 Python 3 标准库；无第三方 C/C++ 库、无网络或外部服务。
+
+## 环境
+
+本机验证环境：Ubuntu 26.04 / WSL2，`g++ 15.2.0`，Python 3.14。`build.sh` 会优先尝试 `$CXX`，再尝试 `/usr/bin/g++`、`/usr/bin/c++`，可绕开 PATH 中失效的编译器包装脚本。
