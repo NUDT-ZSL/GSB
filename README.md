@@ -18,3 +18,16 @@
 
 验收：
 同一构建下方案间差异、换算后偏差、漂移定位与资源界限在常规、注入与劣化配置中共同达标，且边界情形与重判结论一致。
+
+---
+
+## 本地实现与验收入口
+
+本工作区已按题面交付 C++17/CMake/GoogleTest 诊断内核、独立全量顺序基线、确定性语料生成器和自动验收驱动。完整说明见 `docs/DELIVERY.md`。
+
+```bash
+bash scripts/build.sh
+python3 scripts/run_acceptance.py
+```
+
+最新一次完整验收结果写入 `artifacts/acceptance_report.json`，示例季报产物在 `examples/quarterly_wetland_demo/`。验收覆盖 12 个无注入对照、20 个常规/弱信号注入、12 个劣化配置、边界语料、三轮确定性、方案枚举重排以及耗时/内存门槛；当前构建下全部套件通过，GoogleTest 全部通过。
