@@ -16,3 +16,20 @@
 
 验收：
 同一多文档织物档案字节流在五类切分下逐事件归属与字节字符偏移须与整块参考一致，并在 100 MB 批次上同时满足吞吐不低于基准 0.7 倍与峰值内存不超过 128 MB。
+
+---
+
+## 交付实现
+
+本工作区已交付仅依赖 Python 3 标准库的 `fabric_stream` 包、`tests/` 回归测试、`scripts/run_acceptance.sh` 和完整本地账目。项目说明见 `PROJECT_README.md`，架构与坐标语义见 `docs/ARCHITECTURE.md`。
+
+一键复现：
+
+```bash
+python3 -m unittest discover -s tests
+python3 -m fabric_stream.cli acceptance
+python3 -m fabric_stream.cli benchmark
+python3 scripts/verify_delivery.py
+```
+
+当前本地验收结果：500 文档 / 16,912 事件 / 38 个带锚点错误，五类切分差异为 0；四类边界全部一致且可重复；最终一键复跑的 100 MB / 179,000 文档批次中，严格逐字节调用相对 64 KiB 整块分块基准的吞吐比为 `0.7236`，逐字节路径峰值 RSS 为 `23.602 MB`；同机绑核配对复测比值为 `0.804`，交付生成器自产的 104,857,996 字节批次比值为 `0.7257`。判定记录见 `artifacts/reports/acceptance.json` 与 `artifacts/bench/performance_report.md`。
