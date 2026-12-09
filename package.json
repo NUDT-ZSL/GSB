@@ -1,0 +1,31 @@
+{
+  "name": "repair-dispatch-console",
+  "version": "1.0.0",
+  "description": "社区设施报修派单台的值班员每天把外部来电者、协作系统发来的故障描述、部位编号、预约时段与现场照片截图一次性粘贴进维修工单的备注编辑区，备注内容会直接下发给维修班组并同步到对外公告位。一次粘贴常同时携带纯文本、text/html 富文本、内含站内相对资源引用的富文本片段与位图文件条目这多份表示，而这些表示之间可能出现编号与时段互相矛盾、空文本配非空富文本、单字符内容、深层嵌套内联写法与多次再编码链接等形态；来源也分为已声明协作系统与未声明来源两类。改版后值班员发现：同一份粘贴内容里备注出现的是纯文本那份的旧部位编号，另一些粘贴把带站内相对资源引用的富文本原样带入，备注区在受限网络下长时间空白，还有未声明来源的富文本把链接指向站外地址并在对外公告预览位置呈现。值班员无法判断写进工单的究竟是哪一份表示、备注里可见文字与链接是否指向正确去向，也就无法决定这条工单能否下发、公告内容能否同步。",
+  "main": "dist/cli/index.js",
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "build:scale4": "node scripts/generate-scale4.mjs",
+    "build:ts": "tsc -p tsconfig.json",
+    "build:web": "esbuild src/web/main.ts --bundle --format=esm --target=es2022 --outfile=dist/web/main.js",
+    "copy:assets": "node scripts/copy-assets.mjs",
+    "build": "npm run build:ts && npm run build:web && npm run copy:assets",
+    "gen:data": "npm run build:data && npm run build:scale4",
+    "serve": "node scripts/serve.mjs dist 8137",
+    "cli:verify": "node dist/cli/index.js verify --batch data/batch/batch.json --criteria data/criteria/acceptance-criteria.json --report artifacts/decision-report.json --audit artifacts/audit-trail.jsonl",
+    "pretest": "npm run build:ts",
+    "test": "node --test tests/",
+    "acceptance": "npm run gen:data && npm run build && node scripts/acceptance.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.25.5",
+    "playwright-core": "^1.63.0",
+    "typescript": "^5.9.3"
+  }
+}

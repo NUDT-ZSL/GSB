@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>社区设施报修派单台 · 粘贴包采信与下发</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">修</span>
+      <div>
+        <h1>社区设施报修派单台</h1>
+        <p class="brand-sub">剪贴板粘贴包 · 多表示采信 · 来源准入 · 备注下发与公告同步</p>
+      </div>
+    </div>
+    <div class="shift-meta" id="shift-meta">
+      <span id="shift-text">班次加载中…</span>
+      <span class="dot-sep">·</span>
+      <span id="operator-text">值班员 –</span>
+      <span class="dot-sep">·</span>
+      <span id="batch-text">批次 –</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-rerun" class="btn">重新采信本班</button>
+      <button type="button" id="btn-export-audit" class="btn btn-ghost">导出留痕 JSONL</button>
+    </div>
+  </header>
+
+  <section class="exit-bar" aria-label="当班出口结论">
+    <article class="exit-card" id="exit-note-card" data-exit="note-delivery">
+      <div class="exit-head">
+        <h2>出口一 · 备注交付维修班组</h2>
+        <span class="exit-badge" id="exit-note-badge" data-state="pending">裁定中</span>
+      </div>
+      <p class="exit-statement" id="exit-note-statement">正在逐包采信…</p>
+      <div class="exit-actions">
+        <button type="button" id="btn-deliver-note" class="btn btn-primary">生成班组交付清单</button>
+        <span class="exit-counts" id="exit-note-counts"></span>
+      </div>
+      <ul class="block-list" id="exit-note-blocks" aria-label="备注出口越界条目"></ul>
+      <div class="exit-manifest" id="manifest-note" hidden></div>
+    </article>
+    <article class="exit-card" id="exit-announce-card" data-exit="announcement-sync">
+      <div class="exit-head">
+        <h2>出口二 · 对外公告同步</h2>
+        <span class="exit-badge" id="exit-announce-badge" data-state="pending">裁定中</span>
+      </div>
+      <p class="exit-statement" id="exit-announce-statement">正在逐包采信…</p>
+      <div class="exit-actions">
+        <button type="button" id="btn-sync-announcement" class="btn btn-primary">生成公告同步清单</button>
+        <span class="exit-counts" id="exit-announce-counts"></span>
+      </div>
+      <ul class="block-list" id="exit-announce-blocks" aria-label="公告出口越界条目"></ul>
+      <div class="exit-manifest" id="manifest-announcement" hidden></div>
+    </article>
+  </section>
+
+  <section class="metrics-strip" aria-label="本班裁定指标">
+    <div class="metric"><span class="metric-label">粘贴包总数</span><strong id="m-total">–</strong></div>
+    <div class="metric metric-ok"><span class="metric-label">可采信</span><strong id="m-accept">–</strong></div>
+    <div class="metric metric-bad"><span class="metric-label">需退回</span><strong id="m-reject">–</strong></div>
+    <div class="metric"><span class="metric-label">未声明准入条目</span><strong id="m-leak">0</strong></div>
+    <div class="metric"><span class="metric-label">单包裁定 p95</span><strong id="m-p95">–</strong></div>
+    <div class="metric"><span class="metric-label">单包裁定最长</span><strong id="m-max">–</strong></div>
+  </section>
+
+  <main class="workspace">
+    <aside class="package-pane" aria-label="粘贴包列表">
+      <div class="pane-head">
+        <h2>本班粘贴包</h2>
+        <span class="pane-hint" id="package-list-hint"></span>
+      </div>
+      <ul class="package-list" id="package-list"></ul>
+    </aside>
+
+    <section class="bench" aria-label="粘贴包采信工作台">
+      <div class="pkg-head" id="pkg-head"></div>
+      <div class="rep-strip" id="rep-strip"></div>
+
+      <div class="carrier-grid">
+        <section class="carrier carrier-note" data-carrier="note-editor">
+          <header class="carrier-head">
+            <h3>① 备注编辑区</h3>
+            <span class="carrier-tag">真实 contenteditable 承载</span>
+            <span class="carrier-status" id="note-status"></span>
+          </header>
+          <p class="carrier-hint">采信表示经安全净化后写入；未声明/越界表示不写入，仅在取证检视中留痕。</p>
+          <div id="note-editor" class="note-editor" contenteditable="true" role="textbox"
+               aria-multiline="true" data-context="note-editor" spellcheck="false"></div>
+          <div class="quarantine" id="note-quarantine" hidden></div>
+        </section>
+
+        <section class="carrier carrier-desc" data-carrier="description-attribute">
+          <header class="carrier-head">
+            <h3>② 说明属性承载位置</h3>
+            <span class="carrier-tag">工单 description 属性</span>
+          </header>
+          <label class="field-label" for="description-property">工单说明属性 <code>remark.description</code>（提交班组的同源文本）</label>
+          <textarea id="description-property" class="description-property" rows="5" readonly
+                    data-context="description-attribute"></textarea>
+          <div id="description-attr-host" class="attr-host" data-context="description-attribute" title=""></div>
+          <table class="attr-table" aria-label="说明属性承载检查">
+            <tbody>
+              <tr><th>host.title</th><td id="attr-title">–</td></tr>
+              <tr><th>aria-description</th><td id="attr-aria">–</td></tr>
+              <tr><th>data-remark-text</th><td id="attr-data-text">–</td></tr>
+              <tr><th>data-resolved-links</th><td id="attr-links-json" class="mono">–</td></tr>
+            </tbody>
+          </table>
+          <h4 class="link-list-title">链接去向解释（与备注/公告同源）</h4>
+          <ul class="link-list" id="description-link-list"></ul>
+        </section>
+
+        <section class="carrier carrier-announce" data-carrier="announcement-preview">
+          <header class="carrier-head">
+            <h3>③ 对外公告预览位置</h3>
+            <span class="carrier-tag">公开公告卡片</span>
+            <span class="carrier-status" id="announce-status">非首屏 · 延迟呈现</span>
+          </header>
+          <div id="announcement-preview" class="announcement-preview" data-pending="true"
+               data-context="announcement-preview">
+            <div class="skeleton">公告预览为非首屏内容，备注区可交互后再延迟呈现…</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="evidence-pane" aria-label="原始表示取证检视">
+        <h3>表示取证检视（原始表示只读，不属于三个交付承载语境）</h3>
+        <div id="raw-inspector" class="raw-inspector"></div>
+      </section>
+
+      <section class="audit-pane" aria-label="业务留痕">
+        <h3>采信与来源留痕（本班逐包一条）</h3>
+        <div class="audit-table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr><th>工单/包号</th><th>裁定</th><th>采信表示</th><th>来源归属</th><th>部位编号</th><th>链接去向</th><th>留痕指纹</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section class="board-section" aria-label="对外公告位">
+    <h2>对外公告位 · 本班同步板（仅渲染裁定可采信条目）</h2>
+    <div class="announcement-board" id="announcement-board">
+      <div class="skeleton">公告同步板在空闲时段渲染…</div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>规则版本 <code id="rule-version">–</code></span>
+    <span>数据：本地剪贴板粘贴包与逐表示采信口径清单（<code>data/</code>）</span>
+    <span>所有裁定在同一构建产物内由同一 TypeScript 核心计算，重复采信结果确定。</span>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
