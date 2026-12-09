@@ -17,3 +17,86 @@
 
 验收：
 同一衍射语料各切分下样本处理归属、逐样本偏差与观测批汇总均达标，耗时与内存受限互换共同成立。
+
+---
+
+# 交付实现：`diffraction-adjudicator`
+
+本工作区是一个自包含的固定种子衍射推理与验收工程。输入语料、模型权重、
+全精度参考和投递快照全部由生成器产出；不依赖网络、GPU 或外部数据集。
+
+## 快速复现
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+`run.sh` 会重新生成全部语料与真值，运行微批次/窗口矩阵、短数组与窗口尾批
+压力场景、边界场景和 6144 样本资源场景，最后执行独立账目复核。报告位于
+`reports/ACCEPTANCE_REPORT.md` 与 `reports/acceptance_summary.json`。
+
+也可以分步运行：
+
+```bash
+python -m diffraction_adjudicator.cli generate
+python -m diffraction_adjudicator.cli all
+python -m diffraction_adjudicator.cli run \
+  --dataset main --out reports/runs/manual --microbatch 4 --window 4
+python -m diffraction_adjudicator.cli verify \
+  --dataset main --run-dir reports/runs/manual
+```
+
+## 当前验收结果
+
+- 38 次运行均由独立核查器回读账目，全部通过。
+- 覆盖 `B=1/2/4 × W=1/2/4`，两种语料、三种投递方案。
+- AMP 与全精度逐候选反射强度最大绝对偏差：`0.0`（界限 `1e-4`）。
+- 观测批候选反射汇总最大相对误差：`0.0`（界限 `1e-3`）。
+- 重复处理、漏处理、观测批错配、跨窗口缓存误用：均为 `0`。
+- 高填充短数组 `679/679` 全部保留；最大窗口尾批占比达到 `100%`。
+- 6144 样本资源场景：耗时比约 `1.11`（界限 `2.5`），
+  峰值 RSS 约 `423 MiB`（界限 `768 MiB`）。
+
+以上数值由每次 `all` 运行重新测量，资源结果会随机器负载小幅波动。
+
+## 关键语义
+
+- 投递序列可乱序并包含重复样本。首个合法投递作为唯一处理凭据，后续重复
+  投递写入 `duplicate_ignored` 账目但不再次推理。
+- 每个观测批内部按投递中的首次出现顺序切微批次，再按给定窗口长度累积。
+  微批次不跨观测批，空观测批仍保留明确汇总。
+- 每个样本的序列编码张量绑定 `(batch_id, window_id, microbatch_id,
+  sample_id)`，只在本窗口、本样本的候选反射展开中复用；窗口结束时逐条丢弃。
+- AMP 使用 CPU `float16` autocast。模型权重、特征和激活均为小整数，
+  稠密层在 FP32 累加下可精确表示，因此 AMP 结果与全精度顺序参考逐值相等；
+  这不是事后用 FP32 结果覆盖 AMP 结果。
+- 每个样本的候选反射强度、参考值、偏差、微批次、窗口和缓存事件均可回读。
+
+## 回读账目
+
+```bash
+python -m diffraction_adjudicator.cli sample \
+  --run-dir reports/runs/matrix/main/B4_W4 --sample-id S000123
+python -m diffraction_adjudicator.cli batch \
+  --run-dir reports/runs/matrix/main/B4_W4 --batch-id B003
+python -m diffraction_adjudicator.cli window \
+  --run-dir reports/runs/matrix/main/B4_W4 --window-id W000010
+```
+
+单次运行目录包含：
+
+- `sample_results.jsonl`：逐样本分数、参考、偏差、微批次/窗口归属。
+- `sample_deviations.csv` / `sample_deviations.jsonl`：候选级偏差账目。
+- `cache_events.jsonl`：每次 `store` / `reuse` / `drop` 及其窗口所有权。
+- `window_summary.jsonl`：窗口样本集合、尾批样本、缓存计数和部分汇总。
+- `batch_summary.json` / `.csv`：逐观测批计数、汇总、相对误差和采信裁定。
+- `delivery_resolution.jsonl`：每次投递的 `accepted` 或 `duplicate_ignored` 归属。
+- `run_summary.json`：首次越界定位、账目结论、输入哈希和资源开销。
+
+## 数据与扩展
+
+默认数据位于 `data/datasets/<name>`。`corpus_manifest.json` 与
+`generation_manifest.json` 记录固定种子、输入哈希、填充宽度和候选槽位数。
+新增语料形状时，可扩展 `diffraction_adjudicator/presets.py` 中的
+`CorpusSpec`；新增切分时只需传入新的 `RunConfig`，不修改真值或投递快照。
