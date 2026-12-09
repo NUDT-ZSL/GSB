@@ -1,21 +1,85 @@
-档案平台工程师正在准备发布一个包含档案检索说明与目录富文本的静态页面，片段由多个档案室提交，结构差异很大：有的嵌着多层表格与列表，有的带内联样式与站内链接，也存在空片段、单字符片段以及叠加多层编码与属性分隔的可疑片段。这些片段在编辑视图里显示正常，发布到真实浏览器后却偶发脚本执行与外联请求，同一片段换一种提交顺序后裁定还会翻转。工程师需要一套在真实 Chromium 中逐片段判定的核对结果，既要压住可执行内容，也要保住合法富文本的展示结构，并把首屏与处理时延控制在可接受范围内，同时不得让构建产物暴露内部结构。
+# 档案检索说明与目录富文本发布核对工程
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），Node.js 与 TypeScript 编译器可用。
-Playwright 及其 Chromium 浏览器内核可用，用于真实浏览器会话托管与观测。
-本地静态服务可用 Node.js 内置 HTTP 模块或 Vite 预览服务，端口可配置。
-输入片段集合由本地文件提供，须包含嵌套标签、合法加粗与链接、内联样式、表格与列表、空片段与单字符片段，以及带多层编码与属性分隔的对抗片段。
-构建产物由 Vite 构建命令生成，构建目录的配置与输出内容须可检查。
+面向多档案室提交、结构差异极大的富文本片段，本工程在**真实 Chromium** 中逐片段判定，
+在压住可执行内容与外联请求的同时保留合法富文本结构，并对构建产物、性能与可复核记录做完整验收。
 
-业务要求：
-1. 对给定片段集合，在编辑视图、属性上下文、文本上下文与导出后再解析这四条路径下，触发脚本执行或外联请求的片段数必须为0，判定依据为真实 Chromium 会话中的运行时记录与本地静态服务的请求日志，而非对源码的推断。
-2. 同一片段在改变提交顺序与到达时间后，准入或退回的裁定必须一致，翻转条目数为0，对抗片段与合法片段交错提交时该稳定性同样成立。
-3. 合法加粗、站内链接、列表与表格在净化后的展示结构与输入语义对照，误伤条目不超过合法片段总数的5%，且任一合法片段不得因净化被整体移除；不得以全量拒绝或对整批片段统一转义来换取第一条达标。
-4. 由当前工程构建产物发布的目录中，可还原组件内部结构的调试映射与开发期信息暴露条目数为0，同时检索、目录展开与站内链接跳转在这份产物上均可用，两项须在同一构建产物上同时成立。
-5. 在常规与受限两档网络条件下，首屏可读时刻分别不超过2.0秒与4.5秒，单片段处理时延的95分位不超过80毫秒、最长不超过400毫秒；允许把首屏时刻放宽至2.4秒与5.4秒以换取处理时延收束，但第一条至第四条不得因此放宽。
-6. 每条被退回的片段须附带至少一条可定位的退回依据，标明问题类别与片段内位置，使档案室能只改该片段而不必整批重做；放行数与退回数之和等于片段总数，不存在无依据的放行或退回条目。
-7. 须说明浏览器实际打开的托管页面与本次工程构建产物的对应关系，确认观测对象是待交付构建而非其他版本，使首屏时刻与处理时延的结论能够对应本次发布内容。
-8. 上下文转换与提交顺序的记录须覆盖有限且明确的片段子集，记录总量受固定上限约束，片段规模增大时上限保持不变；这些记录须足以支撑执行行为与裁定稳定性的复核。
+## 技术栈与目录
 
-验收：
-真实 Chromium 托管当前构建产物时，四路径下执行与外联片段为0，合法片段误伤率不超5%，换序后零翻转，产物无调试暴露且交互可用，两档网络首屏与处理时延达标。
+- Vite + TypeScript 多入口构建：`index.html`（检索/目录应用）与 `audit.html`（发布核对台）。
+- 自研白名单净化管线 `src/sanitizer/`，不依赖全局拒绝或整批转义。
+- Playwright 驱动真实 Chromium；Node 内置 `http` 静态服务并落盘请求日志。
+
+```
+data/snippets.ts             本地片段集合（合法/对抗/空/单字符）
+src/sanitizer/policy.ts      标签、属性、样式、协议白名单
+src/sanitizer/scan.ts        多层编码与属性分隔源码扫描（带字符偏移）
+src/sanitizer/url.ts         URL 与内联样式策略
+src/sanitizer/sanitize.ts    DOM 白名单遍历净化 + 可定位退回依据
+src/sanitizer/contexts.ts    四条渲染路径
+src/sanitizer/audit-trail.ts 固定上限审计环缓冲与稳定子集
+src/main.ts                  检索、目录展开、站内锚点应用
+src/audit.ts                 浏览器内核对 API（window.__archiveAudit）
+scripts/static-server.mjs    同源静态服务 + NDJSON 请求日志
+tests/unit                   linkedom 下的净化裁定单测
+tests/e2e                    真实 Chromium 验收
+artifacts/                   核对报告与请求日志样本
+```
+
+## 四条判定路径
+
+1. `editor` 编辑视图：净化结果以 `innerHTML` 渲染。
+2. `attribute` 属性上下文：净化结果写入 `title`/`data-raw` 属性（经属性转义）。
+3. `text` 文本上下文：净化结果写入 `textContent`，不解析标签。
+4. `export` 导出后再解析：`XMLSerializer` 序列化后用 `DOMParser` 重新解析并挂载。
+
+## 运行方式
+
+```bash
+npm install
+npm run build      # 产物输出到 dist/，sourcemap 关闭
+npm run unit       # Node 单测（linkedom 适配器）
+npx playwright test
+npm run report     # 生成 artifacts/verification-report.{json,txt}
+```
+
+静态服务端口可用 `PORT` 覆盖，默认 `4173`；请求日志写入 `dist/.request-log.ndjson`。
+
+### 受限环境说明
+
+- 若 Chromium 缺 `libnspr4/libnss3` 且无 root，可 `apt-get download libnspr4 libnss3`
+  后 `dpkg-deb -x` 解包到 `~/.local/chromium-libs`，`playwright.config.ts` 会自动注入
+  `LD_LIBRARY_PATH` 并选用完整 `chromium-1255` 二进制。
+- 当存在系统 HTTP 代理时，配置自动让 `127.0.0.1/localhost` 绕过代理，保证观测对象是本地托管产物。
+
+## 证据与判定来源
+
+- 脚本执行：页面注入 `window.__xssCanary` 与 error 监听，运行时事件写入 `__runtimeEvents`。
+- 外联请求：Playwright `request` 事件按主机名判定，叠加静态服务 NDJSON 日志，两路均要求为 0。
+- 退回依据：每条危险发现带 `category` 与位置（源码字符偏移 `raw[n]`、解码层 `decode-lN[n]`
+  或 DOM 路径如 `div[1] > p[1] > img[1]`），档案室可只改对应片段。
+- 裁定稳定性：纯函数净化，换序/延迟/交错提交多次运行后逐 id 比对，要求翻转数为 0。
+- 审计记录：`AuditTrail` 固定上限 256 条环形缓冲，稳定子集固定 12 条，规模增大上限不变。
+
+## 构建产物对应关系（要求 7）
+
+所有 e2e 均通过 `scripts/static-server.mjs` 托管**当前 `dist/`**。
+`build-identity.spec.ts` 对浏览器实际加载的 audit 入口 JS 计算 SHA-256，
+与本地 `dist` 中 manifest 指向的同一文件哈希比对，并核对构建指纹 `__BUILD_ID__`，
+确认首屏与时延结论对应本次待交付构建而非其他版本。
+
+## 验收指标与当前结果
+
+| 项目 | 阈值 | 实测 |
+| --- | --- | --- |
+| 四路径脚本执行/外联片段 | 0 | 0 |
+| 换序裁定翻转 | 0 | 0 |
+| 合法片段误伤率 | ≤ 5% | 0% |
+| 合法片段整体移除 | 0 | 0 |
+| sourcemap / sourceMappingURL | 0 | 0 |
+| 常规网络首屏可读 | ≤ 2.0s（严格档） | 见 `artifacts/performance-chromium.json` |
+| 受限网络首屏可读 | ≤ 4.5s（严格档） | 见 `artifacts/performance-chromium.json` |
+| 单片段净化 p95 / 最大 | 80ms / 400ms | Chromium 实测，见 `artifacts/performance-chromium.json` |
+
+详细逐条裁定见 `artifacts/verification-report.json`，请求日志样本见
+`artifacts/request-log.sample.ndjson`，真实 Chromium 性能见
+`artifacts/performance-chromium.json`。
