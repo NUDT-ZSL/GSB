@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>设备清册 · 巡检控制台</title>
+    <link rel="stylesheet" href="./src/styles/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+            <path d="M9 17.5l4.2 4.2L23 11.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        巡检控制台
+      </span>
+      <nav class="topnav" aria-label="页面入口切换">
+        <a href="./index.html" data-nav="rules">规则说明</a>
+        <a href="./devices.html" data-nav="devices" aria-current="page">设备清册</a>
+      </nav>
+      <span class="batch-badge" id="batch-badge">配置批次加载中…</span>
+    </header>
+
+    <main class="page">
+      <section class="page-head" aria-labelledby="page-title">
+        <h1 id="page-title">设备清册</h1>
+        <p>核对设备编号、名称、安装位置、当前读数与读数状态；点击任意设备行查看明细并打开对应设备详册。</p>
+      </section>
+
+      <section class="legend" id="status-legend" aria-label="读数状态图例"></section>
+
+      <section class="toolbar" aria-label="设备检索与状态筛选">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+          </span>
+          <label class="visually-hidden" for="device-search">搜索设备名称、编号或位置</label>
+          <input id="device-search" class="search-input" type="search" placeholder="搜索设备名称 / 资产编号 / 位置，如：主变压器、SB-FA、消防泵房" autocomplete="off" />
+        </div>
+        <div class="chips" id="status-chips" role="group" aria-label="按读数状态筛选"></div>
+      </section>
+
+      <div class="result-meta">
+        <span id="device-count-meta">正在读取设备配置…</span>
+        <span>状态徽章与配置数据逐字段一致</span>
+      </div>
+
+      <section class="list-card" aria-label="设备清册列表">
+        <div class="table-head" aria-hidden="true">
+          <span>设备编号</span>
+          <span>设备名称</span>
+          <span>读数</span>
+          <span>状态</span>
+          <span>位置 / 型号</span>
+          <span>时间 / 详册</span>
+        </div>
+        <div id="device-list" role="list" aria-live="polite"></div>
+      </section>
+
+      <section class="help-section" id="help" aria-labelledby="help-title">
+        <h2 id="help-title">清册核对说明</h2>
+        <p>设备清册中的每条记录包含资产编号、设备名称、专业类别、安装位置、型号、当前读数、读数状态与读数时间。状态分为正常、关注、异常、离线四档，徽章颜色与上方图例一致。</p>
+        <p>“设备详册”链接按需打开对应专业的详册资源（PDF），不会在首屏加载；状态筛选与搜索均在本地完成，切换页面后仍保持当前配置批次。更多图示见《设备清册帮助》。</p>
+        <div class="help-actions">
+          <a class="btn" href="/help/devices-help.html">打开设备清册帮助（含图例）</a>
+          <a class="btn secondary" href="./index.html" data-nav="rules">返回规则说明页</a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>巡检控制台 · 设备清册页</span>
+        <span>本地静态服务托管 · 配置批次 <span id="footer-batch">—</span></span>
+      </footer>
+    </main>
+
+    <div id="modal-root"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/devices/devices.ts"></script>
+  </body>
+</html>

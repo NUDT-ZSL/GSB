@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>巡检规则说明 · 巡检控制台</title>
+    <link rel="stylesheet" href="./src/styles/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+            <path d="M9 17.5l4.2 4.2L23 11.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        巡检控制台
+      </span>
+      <nav class="topnav" aria-label="页面入口切换">
+        <a href="./index.html" data-nav="rules" aria-current="page">规则说明</a>
+        <a href="./devices.html" data-nav="devices">设备清册</a>
+      </nav>
+      <span class="batch-badge" id="batch-badge">配置批次加载中…</span>
+    </header>
+
+    <main class="page">
+      <section class="page-head" aria-labelledby="page-title">
+        <h1 id="page-title">巡检规则说明</h1>
+        <p>按专业类别核对点检项名称、计量单位、标准范围与点检方法；点击任意规则行可查看判定说明与帮助图示。</p>
+      </section>
+
+      <section class="toolbar" aria-label="规则检索与类别筛选">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.6-3.6" />
+            </svg>
+          </span>
+          <label class="visually-hidden" for="rule-search">搜索点检项名称、编号或类别</label>
+          <input id="rule-search" class="search-input" type="search" placeholder="搜索点检项名称 / 编号 / 类别，如：油温、GZ-DQ、消防" autocomplete="off" />
+        </div>
+        <div class="chips" id="category-chips" role="group" aria-label="按专业类别筛选"></div>
+      </section>
+
+      <div class="result-meta">
+        <span id="rule-count-meta">正在读取规则配置…</span>
+        <span>数据与当前配置批次逐字段同源</span>
+      </div>
+
+      <section class="list-card" aria-label="巡检规则列表">
+        <div class="table-head" aria-hidden="true">
+          <span>编号</span>
+          <span>点检项名称</span>
+          <span>单位</span>
+          <span>标准范围</span>
+          <span>方法 / 周期</span>
+          <span>帮助</span>
+        </div>
+        <div id="rule-list" role="list" aria-live="polite"></div>
+      </section>
+
+      <section class="help-section" id="help" aria-labelledby="help-title">
+        <h2 id="help-title">帮助说明</h2>
+        <p>本页规则条目来自当班巡检配置，每条规则包含点检项名称、计量单位、标准范围、点检方法与巡检周期。单位列直接取自配置数据，例如温度类为 ℃、压力类为 MPa、电阻类为 Ω 或 MΩ；定性点检项以“项”或状态文字表示。</p>
+        <p>判定时先读取现场读数并与“标准范围”比对：处于区间内为正常，接近限值列为关注，超出限值列为异常，采集链路中断则记为离线。规则行右侧的“查看帮助图示”链接指向带附图的规则帮助页，附图仅在打开帮助页时加载，不占用规则列表首屏。</p>
+        <p>若对字段口径或资料出处有疑问，可打开《规则说明帮助》查看列字段映射示意图与分类索引；设备读数状态与设备详册请切换到“设备清册”页核对。</p>
+        <div class="help-actions">
+          <a class="btn" href="/help/rules-help.html">打开规则说明帮助（含附图）</a>
+          <a class="btn secondary" href="./devices.html" data-nav="devices">前往设备清册核对读数</a>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>巡检控制台 · 规则说明页</span>
+        <span>本地静态服务托管 · 配置批次 <span id="footer-batch">—</span></span>
+      </footer>
+    </main>
+
+    <div id="modal-root"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/rules/rules.ts"></script>
+  </body>
+</html>
