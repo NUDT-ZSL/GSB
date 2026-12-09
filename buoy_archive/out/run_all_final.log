@@ -1,0 +1,117 @@
+==========================================================
+ 浮标遥测归档任务 · 端到端构建与验收
+ 项目目录: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive  固定种子: 20261209
+==========================================================
+[1/5] 准备 g++ / make 工具链...
+[toolchain] g++  : /usr/bin/g++ (g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0)
+[toolchain] make : /home/liang/.local/bin/make (GNU Make 4.4.1)
+[toolchain] 环境文件: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/build_env.sh
+[2/5] 构建 buoy-gen / buoy-kernel / buoy-measure 并运行编解码自测...
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE -c src/core/codec.cpp -o build/core/codec.o
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE -c src/core/format.cpp -o build/core/format.o
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE -c src/core/trust.cpp -o build/core/trust.o
+src/core/format.cpp: In function ‘std::vector<unsigned char> ba::buildVolumeBytes(u32, i64, u32, const std::vector<BuoyInfo>&, const std::vector<SlotInfo>&, const std::vector<DictEntry>&, const std::vector<MemberFrame>&, VolumeLayout*)’:
+src/core/format.cpp:86:21: warning: ‘char* __builtin_strncpy(char*, const char*, long unsigned int)’ specified bound 8 equals destination size [-Wstringop-truncation]
+   86 |         std::strncpy(code, b.code, 8);
+      |                     ^
+In file included from src/core/codec.hpp:3,
+                 from src/core/format.hpp:3,
+                 from src/core/trust.hpp:3,
+                 from src/core/trust.cpp:1:
+src/core/common.hpp: In function ‘std::string ba::isoTime(i64)’:
+src/core/common.hpp:277:52: warning: ‘%02lld’ directive output may be truncated writing between 2 and 19 bytes into a region of size between 9 and 24 [-Wformat-truncation=]
+  277 |     std::snprintf(buf, sizeof(buf), "%04lld-%02lld-%02lldT%02lld:%02lld:%02lldZ",
+      |                                                    ^~~~~~
+src/core/common.hpp:277:37: note: directive argument in the range [-106751991167300, 9223372036854775807]
+  277 |     std::snprintf(buf, sizeof(buf), "%04lld-%02lld-%02lldT%02lld:%02lld:%02lldZ",
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/core/common.hpp:277:37: note: directive argument in the range [0, 23]
+src/core/common.hpp:277:37: note: directive argument in the range [0, 59]
+src/core/common.hpp:277:37: note: directive argument in the range [0, 59]
+In file included from /usr/include/stdio.h:974,
+                 from /usr/include/c++/15/cstdio:47,
+                 from src/core/common.hpp:4:
+In function ‘int snprintf(char*, size_t, const char*, ...)’,
+    inlined from ‘std::string ba::isoTime(i64)’ at src/core/common.hpp:277:18:
+/usr/include/x86_64-linux-gnu/bits/stdio2.h:68:35: note: ‘__builtin___snprintf_chk’ output between 21 and 53 bytes into a destination of size 32
+   68 |   return __builtin___snprintf_chk (__s, __n, __USE_FORTIFY_LEVEL - 1,
+      |          ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   69 |                                    __glibc_objsize (__s), __fmt,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   70 |                                    __va_arg_pack ());
+      |                                    ~~~~~~~~~~~~~~~~~
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE src/kernel/kernel.cpp build/core/format.o build/core/codec.o build/core/trust.o -o build/buoy-kernel 
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE src/gen/generator.cpp build/core/format.o build/core/codec.o build/core/trust.o -o build/buoy-gen 
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE src/measure/measure.cpp build/core/format.o build/core/codec.o build/core/trust.o -o build/buoy-measure 
+/usr/bin/g++ -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -D_GNU_SOURCE tests/test_codec.cpp build/core/format.o build/core/codec.o build/core/trust.o -o build/test_codec 
+src/gen/generator.cpp: In function ‘int runCampaign(const std::string&, ba::u32, bool)’:
+src/gen/generator.cpp:688:17: warning: unused variable ‘M’ [-Wunused-variable]
+  688 |             u32 M = S * B;
+      |                 ^
+./build/test_codec
+[test_codec] ok: tokens=47 refs=5 payload=61 bytes
+[test_codec] truncation detection ok
+src/measure/measure.cpp:125:6: warning: ‘long int {anonymous}::semanticDiffLines(const std::string&, const std::string&)’ defined but not used [-Wunused-function]
+  125 | long semanticDiffLines(const std::string& a, const std::string& b) {
+      |      ^~~~~~~~~~~~~~~~~
+[3/5] 固定种子生成归档卷与真值（4 个畸形方案 + 2 规模 x 3 档性能矩阵）...
+[gen] scheme r20_run2   members=216 corrupt=43 runs=22 oobRefs=36 size=0.18 MB
+[gen] scheme r20_run6   members=216 corrupt=43 runs=8 oobRefs=31 size=0.19 MB
+[gen] scheme r50_run2   members=216 corrupt=108 runs=54 oobRefs=31 size=0.18 MB
+[gen] scheme r50_run6   members=216 corrupt=103 runs=16 oobRefs=29 size=0.18 MB
+[gen] perf   s24_r0       members=18470 size=24.68 MB corrupt=0
+[gen] perf   s24_r20      members=18470 size=24.51 MB corrupt=3694
+[gen] perf   s24_r50      members=18470 size=24.23 MB corrupt=9235
+[gen] perf   s200_r0      members=53040 size=201.08 MB corrupt=0
+[gen] perf   s200_r20     members=53040 size=200.38 MB corrupt=10608
+[gen] perf   s200_r50     members=53040 size=199.57 MB corrupt=26520
+[gen] campaign written to out/campaign (seed=20261209)
+[4/5] 运行对照测量与全部门槛验收（verify + split + bench）...
+[measure] root=out/campaign kernel=/home/liang/feedback/uid42a8691e-default-1191/buoy_archive/build/buoy-kernel report=out/reports
+[verify] r20_run2   fields diff=0 missing=0 extra=0 ref=36/36(1.000) misflagOverride=0 catDiff=0 rec=22/22(1.000) ledgerDiff=0 pass=PASS
+[verify] r20_run6   fields diff=0 missing=0 extra=0 ref=31/31(1.000) misflagOverride=0 catDiff=0 rec=8/8(1.000) ledgerDiff=0 pass=PASS
+[verify] r50_run2   fields diff=0 missing=0 extra=0 ref=31/31(1.000) misflagOverride=0 catDiff=0 rec=54/54(1.000) ledgerDiff=0 pass=PASS
+[verify] r50_run6   fields diff=0 missing=0 extra=0 ref=29/29(1.000) misflagOverride=0 catDiff=0 rec=16/16(1.000) ledgerDiff=0 pass=PASS
+[verify] overall=PASS gate3=PASS (acc20=1.0000 acc50=1.0000 drop=0.0000)
+[split] r20_run2   members_4        shards=4   diff=0 PASS
+[split] r20_run2   members_16       shards=16  diff=0 PASS
+[split] r20_run2   members_64       shards=64  diff=0 PASS
+[split] r20_run2   cuts_boundary    shards=4   diff=0 PASS
+[split] r20_run2   cuts_internal    shards=4   diff=0 PASS
+[split] r50_run6   members_4        shards=4   diff=0 PASS
+[split] r50_run6   members_16       shards=16  diff=0 PASS
+[split] r50_run6   members_64       shards=64  diff=0 PASS
+[split] r50_run6   cuts_boundary    shards=4   diff=0 PASS
+[split] r50_run6   cuts_internal    shards=4   diff=0 PASS
+[split] overall=PASS (10 mode runs)
+[bench] s200_r0      run=0 wall=6109 ms kernel=6103 ms rss=33884 KB status=0
+[bench] s200_r0      run=1 wall=3823 ms kernel=3816 ms rss=33888 KB status=0
+[bench] s200_r0      run=2 wall=3524 ms kernel=3516 ms rss=33888 KB status=0
+[bench] s200_r20     run=0 wall=4559 ms kernel=4539 ms rss=40620 KB status=0
+[bench] s200_r20     run=1 wall=3707 ms kernel=3701 ms rss=40548 KB status=0
+[bench] s200_r20     run=2 wall=3975 ms kernel=3966 ms rss=40564 KB status=0
+[bench] s200_r50     run=0 wall=4166 ms kernel=4158 ms rss=42620 KB status=0
+[bench] s200_r50     run=1 wall=3046 ms kernel=3040 ms rss=42520 KB status=0
+[bench] s200_r50     run=2 wall=2783 ms kernel=2776 ms rss=42624 KB status=0
+[bench] s24_r0       run=0 wall=1089 ms kernel=1077 ms rss=15148 KB status=0
+[bench] s24_r0       run=1 wall=431 ms kernel=429 ms rss=15188 KB status=0
+[bench] s24_r0       run=2 wall=494 ms kernel=481 ms rss=15200 KB status=0
+[bench] s24_r20      run=0 wall=729 ms kernel=724 ms rss=16228 KB status=0
+[bench] s24_r20      run=1 wall=425 ms kernel=421 ms rss=16256 KB status=0
+[bench] s24_r20      run=2 wall=443 ms kernel=436 ms rss=16296 KB status=0
+[bench] s24_r50      run=0 wall=567 ms kernel=559 ms rss=16880 KB status=0
+[bench] s24_r50      run=1 wall=348 ms kernel=343 ms rss=16912 KB status=0
+[bench] s24_r50      run=2 wall=392 ms kernel=387 ms rss=16860 KB status=0
+[bench] ratio20=1.040 ratio50=0.797 rssGrowth=1.049 rss20=40620KB rss50=42624KB -> PASS
+[measure] ALL=PASS (verify=1 split=1 bench=1)
+[measure] report: out/reports/VERIFICATION_REPORT.md
+[5/5] 汇总产物...
+
+==========================================================
+ 验收报告: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/out/reports/VERIFICATION_REPORT.md
+ 正确性:   /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/out/reports/gate_report.md
+ 切分一致: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/out/reports/split_report.md
+ 性能对照: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/out/reports/perf_report.md
+ 持久账目: /home/liang/feedback/uid42a8691e-default-1191/buoy_archive/out/campaign/accounts/<scheme>/
+==========================================================
+ALL GATES PASS
