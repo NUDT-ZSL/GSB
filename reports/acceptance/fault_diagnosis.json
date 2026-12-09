@@ -1,0 +1,178 @@
+{
+  "all_faults_detected": true,
+  "cases": [
+    {
+      "comparison_passed": false,
+      "detected": true,
+      "detection_rule": "gradient max abs > 1e-5 and path/window/process/step location",
+      "fault_class": "duplicate_shared_gradient",
+      "injected_location": {
+        "event": {
+          "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+          "microbatch_id": "MB-0003",
+          "type": "duplicate_shared_gradient",
+          "window_id": 1,
+          "worker_rank": 1
+        },
+        "window_id": 1,
+        "worker_rank": 1
+      },
+      "located_evidence": {
+        "account_mismatches": [
+          {
+            "field": "gradient_digest",
+            "parallel": "d7372e8f97e476cd81bf7aa197f9c967c1514b409025f9e144abc130634e3514",
+            "reference": "ff63b98c92362d210ba72b9456b1cc7c023e857b149512f559baa50213414759",
+            "window_id": 1
+          }
+        ],
+        "gradient_first_violation": {
+          "fault_event": {
+            "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+            "microbatch_id": "MB-0003",
+            "type": "duplicate_shared_gradient",
+            "window_id": 1,
+            "worker_rank": 1
+          },
+          "limit": 1e-05,
+          "max_abs_diff": 0.26417943835258484,
+          "microbatch_id": "MB-0003",
+          "parameter": "shared_core.value_proj.weight",
+          "path_step_ids": [
+            "BND-MIXED_BOUNDARY_TAIL-0002"
+          ],
+          "process_id": "worker-1",
+          "step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+          "window_id": 1,
+          "worker_rank": 1
+        },
+        "optimizer_first_drift": null
+      }
+    },
+    {
+      "comparison_passed": false,
+      "detected": true,
+      "detection_rule": "gradient max abs > 1e-5 and path/window/process/step location",
+      "fault_class": "missing_shared_gradient",
+      "injected_location": {
+        "event": {
+          "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+          "microbatch_id": "MB-0003",
+          "type": "missing_shared_gradient",
+          "window_id": 1,
+          "worker_rank": 1
+        },
+        "window_id": 1,
+        "worker_rank": 1
+      },
+      "located_evidence": {
+        "account_mismatches": [
+          {
+            "field": "gradient_digest",
+            "parallel": "84eac9261236fc7c7e099daee036e700e4027fe5ec08f34a428fa6d8eae26d9a",
+            "reference": "ff63b98c92362d210ba72b9456b1cc7c023e857b149512f559baa50213414759",
+            "window_id": 1
+          }
+        ],
+        "gradient_first_violation": {
+          "fault_event": {
+            "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+            "microbatch_id": "MB-0003",
+            "type": "missing_shared_gradient",
+            "window_id": 1,
+            "worker_rank": 1
+          },
+          "limit": 1e-05,
+          "max_abs_diff": 0.26417943835258484,
+          "microbatch_id": "MB-0003",
+          "parameter": "shared_core.value_proj.weight",
+          "path_step_ids": [
+            "BND-MIXED_BOUNDARY_TAIL-0002"
+          ],
+          "process_id": "worker-1",
+          "step_id": "BND-MIXED_BOUNDARY_TAIL-0003",
+          "window_id": 1,
+          "worker_rank": 1
+        },
+        "optimizer_first_drift": null
+      }
+    },
+    {
+      "comparison_passed": false,
+      "detected": true,
+      "detection_rule": "window commit count > 1 and version sequence drift",
+      "fault_class": "double_optimizer_commit",
+      "injected_location": {
+        "event": {
+          "commit_sequences": [
+            2,
+            3
+          ],
+          "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0002",
+          "type": "double_optimizer_commit",
+          "window_id": 1
+        },
+        "window_id": 1,
+        "worker_rank": 0
+      },
+      "located_evidence": {
+        "account_mismatches": [],
+        "gradient_first_violation": null,
+        "optimizer_first_drift": {
+          "drift": "duplicate_commit",
+          "microbatch_id": "MB-0002",
+          "parallel_commit_count": 2,
+          "parallel_version_after": 2,
+          "reference_commit_count": 1,
+          "reference_version_after": 2,
+          "step_id": "BND-MIXED_BOUNDARY_TAIL-0002",
+          "window_id": 1,
+          "worker_rank": 0
+        }
+      }
+    },
+    {
+      "comparison_passed": false,
+      "detected": true,
+      "detection_rule": "expected window commit absent and version sequence drift",
+      "fault_class": "missing_optimizer_commit",
+      "injected_location": {
+        "event": {
+          "expected_commit_sequence": 2,
+          "first_step_id": "BND-MIXED_BOUNDARY_TAIL-0002",
+          "type": "missing_optimizer_commit",
+          "window_id": 1
+        },
+        "window_id": 1,
+        "worker_rank": 0
+      },
+      "located_evidence": {
+        "account_mismatches": [],
+        "gradient_first_violation": null,
+        "optimizer_first_drift": {
+          "drift": "missing_commit",
+          "microbatch_id": "MB-0002",
+          "parallel_commit_count": 0,
+          "parallel_version_after": null,
+          "reference_commit_count": 1,
+          "reference_version_after": 2,
+          "step_id": "BND-MIXED_BOUNDARY_TAIL-0002",
+          "window_id": 1,
+          "worker_rank": 0
+        }
+      }
+    }
+  ],
+  "config": {
+    "feature_dim": 4,
+    "hidden_dim": 16,
+    "learning_rate": 0.05,
+    "microbatch_size": 1,
+    "mode": "parallel",
+    "seed": 20261210,
+    "window_microbatches": 2,
+    "worker_count": 2
+  },
+  "corpus_dir": "/home/liang/feedback/uid42a8691e-default-1242/data/generated/fault_small",
+  "schema": "spacecraft-fault-diagnosis/v1"
+}
