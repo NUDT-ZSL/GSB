@@ -1,0 +1,61 @@
+rm -rf build
+mkdir -p build
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/cli.c -o build/cli.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/json.c -o build/json.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/parse.c -o build/parse.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/kernel.c -o build/kernel.o
+src/kernel.c: In function ‘run_naive_regroup_baseline’:
+src/kernel.c:329:39: warning: pointer ‘turn_keys’ may be used after ‘realloc’ [-Wuse-after-free]
+  329 |                         free(turn_keys[index]);
+      |                                       ^
+src/kernel.c:322:35: note: call to ‘realloc’ here
+  322 |                 char **new_keys = realloc(turn_keys, (turn_count + 1) * sizeof(*new_keys));
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:332:21: warning: pointer ‘turn_keys’ may be used after ‘realloc’ [-Wuse-after-free]
+  332 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                     ^~~~~~~~~~~~~~~
+src/kernel.c:322:35: note: call to ‘realloc’ here
+  322 |                 char **new_keys = realloc(turn_keys, (turn_count + 1) * sizeof(*new_keys));
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:332:38: warning: pointer ‘member_counts’ may be used after ‘realloc’ [-Wuse-after-free]
+  332 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                      ^~~~~~~~~~~~~~~~~~~
+src/kernel.c:323:38: note: call to ‘realloc’ here
+  323 |                 size_t *new_counts = realloc(member_counts, (turn_count + 1) * sizeof(*new_counts));
+      |                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:332:59: warning: pointer ‘member_capacities’ may be used after ‘realloc’ [-Wuse-after-free]
+  332 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                                           ^~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:324:36: note: call to ‘realloc’ here
+  324 |                 size_t *new_caps = realloc(member_capacities, (turn_count + 1) * sizeof(*new_caps));
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:330:37: warning: pointer ‘members’ may be used after ‘realloc’ [-Wuse-after-free]
+  330 |                         free(members[index]);
+      |                                     ^
+src/kernel.c:325:40: note: call to ‘realloc’ here
+  325 |                 size_t **new_members = realloc(members, (turn_count + 1) * sizeof(*new_members));
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:332:84: warning: pointer ‘members’ may be used after ‘realloc’ [-Wuse-after-free]
+  332 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                                                                    ^~~~~~~~~~~~~
+src/kernel.c:325:40: note: call to ‘realloc’ here
+  325 |                 size_t **new_members = realloc(members, (turn_count + 1) * sizeof(*new_members));
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c: In function ‘tt_build_result’:
+src/kernel.c:760:5: warning: ‘event_to_fragment’ may be used uninitialized [-Wmaybe-uninitialized]
+  760 |     free(event_to_fragment);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:399:13: note: ‘event_to_fragment’ was declared here
+  399 |     size_t *event_to_fragment = NULL;
+      |             ^~~~~~~~~~~~~~~~~
+src/kernel.c:761:5: warning: ‘operation_target’ may be used uninitialized [-Wmaybe-uninitialized]
+  761 |     free(operation_target);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:400:13: note: ‘operation_target’ was declared here
+  400 |     size_t *operation_target = NULL;
+      |             ^~~~~~~~~~~~~~~~
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/ledger.c -o build/ledger.o
+ar rcs build/libttsubtitle.a build/json.o build/parse.o build/kernel.o build/ledger.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic build/cli.o build/libttsubtitle.a  -o build/ttsubtitle
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/bench.c -o build/bench.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic build/bench.o build/libttsubtitle.a  -o build/tt_bench

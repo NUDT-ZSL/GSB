@@ -1,0 +1,88 @@
+rm -rf build
+mkdir -p build
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/cli.c -o build/cli.o
+src/cli.c: In function ‘read_manifest’:
+src/cli.c:90:12: warning: pointer ‘file’ used after ‘fclose’ [-Wuse-after-free]
+   90 |     return ferror(file) ? -1 : 0;
+      |            ^~~~~~~~~~~~
+src/cli.c:89:5: note: call to ‘fclose’ here
+   89 |     fclose(file);
+      |     ^~~~~~~~~~~~
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/json.c -o build/json.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/parse.c -o build/parse.o
+src/parse.c:1:9: warning: ‘_GNU_SOURCE’ redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+src/parse.c: In function ‘tt_string_map_put’:
+src/parse.c:108:29: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+  108 |     map->entries[index].key = key;
+      |                             ^
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/kernel.c -o build/kernel.o
+src/kernel.c:1:9: warning: ‘_GNU_SOURCE’ redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+src/kernel.c: In function ‘run_naive_regroup_baseline’:
+src/kernel.c:331:39: warning: pointer ‘turn_keys’ may be used after ‘realloc’ [-Wuse-after-free]
+  331 |                         free(turn_keys[index]);
+      |                                       ^
+src/kernel.c:324:35: note: call to ‘realloc’ here
+  324 |                 char **new_keys = realloc(turn_keys, (turn_count + 1) * sizeof(*new_keys));
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:334:21: warning: pointer ‘turn_keys’ may be used after ‘realloc’ [-Wuse-after-free]
+  334 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                     ^~~~~~~~~~~~~~~
+src/kernel.c:324:35: note: call to ‘realloc’ here
+  324 |                 char **new_keys = realloc(turn_keys, (turn_count + 1) * sizeof(*new_keys));
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:334:38: warning: pointer ‘member_counts’ may be used after ‘realloc’ [-Wuse-after-free]
+  334 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                      ^~~~~~~~~~~~~~~~~~~
+src/kernel.c:325:38: note: call to ‘realloc’ here
+  325 |                 size_t *new_counts = realloc(member_counts, (turn_count + 1) * sizeof(*new_counts));
+      |                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:334:59: warning: pointer ‘member_capacities’ may be used after ‘realloc’ [-Wuse-after-free]
+  334 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                                           ^~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:326:36: note: call to ‘realloc’ here
+  326 |                 size_t *new_caps = realloc(member_capacities, (turn_count + 1) * sizeof(*new_caps));
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:332:37: warning: pointer ‘members’ may be used after ‘realloc’ [-Wuse-after-free]
+  332 |                         free(members[index]);
+      |                                     ^
+src/kernel.c:327:40: note: call to ‘realloc’ here
+  327 |                 size_t **new_members = realloc(members, (turn_count + 1) * sizeof(*new_members));
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:334:84: warning: pointer ‘members’ may be used after ‘realloc’ [-Wuse-after-free]
+  334 |                     free(turn_keys); free(member_counts); free(member_capacities); free(members);
+      |                                                                                    ^~~~~~~~~~~~~
+src/kernel.c:327:40: note: call to ‘realloc’ here
+  327 |                 size_t **new_members = realloc(members, (turn_count + 1) * sizeof(*new_members));
+      |                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c: In function ‘tt_build_result’:
+src/kernel.c:754:5: warning: ‘event_to_fragment’ may be used uninitialized [-Wmaybe-uninitialized]
+  754 |     free(event_to_fragment);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:401:13: note: ‘event_to_fragment’ was declared here
+  401 |     size_t *event_to_fragment = malloc(events->count * sizeof(*event_to_fragment));
+      |             ^~~~~~~~~~~~~~~~~
+src/kernel.c:755:5: warning: ‘operation_target’ may be used uninitialized [-Wmaybe-uninitialized]
+  755 |     free(operation_target);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+src/kernel.c:402:13: note: ‘operation_target’ was declared here
+  402 |     size_t *operation_target = malloc(events->count * sizeof(*operation_target));
+      |             ^~~~~~~~~~~~~~~~
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/ledger.c -o build/ledger.o
+src/ledger.c:1:9: warning: ‘_GNU_SOURCE’ redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+ar rcs build/libttsubtitle.a build/json.o build/parse.o build/kernel.o build/ledger.o
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic build/cli.o build/libttsubtitle.a  -o build/ttsubtitle
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -Iinclude -c src/bench.c -o build/bench.o
+src/bench.c:1:9: warning: ‘_GNU_SOURCE’ redefined
+    1 | #define _GNU_SOURCE
+      |         ^~~~~~~~~~~
+<command-line>: note: this is the location of the previous definition
+/usr/bin/gcc -O3 -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wpedantic build/bench.o build/libttsubtitle.a  -o build/tt_bench

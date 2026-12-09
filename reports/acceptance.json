@@ -1,0 +1,153 @@
+{
+  "overall_passed": true,
+  "gates": [
+    {
+      "requirement": "r1/r2 zero fragment and special-sample differences",
+      "passed": true,
+      "detail": "fragment_diff=0, special_order=0, special_attribution=0, batches=3615",
+      "value": 0,
+      "limit": 0
+    },
+    {
+      "requirement": "r3 throughput >= 2.0x naive median batch throughput",
+      "passed": true,
+      "detail": "fast=171050.1 ev/s, naive=59515.2 ev/s",
+      "value": 2.8741,
+      "limit": ">= 2.0"
+    },
+    {
+      "requirement": "r4 p95 <= 2.0x median and max <= 5.0x median",
+      "passed": true,
+      "detail": "p95/med=1.224, max/med=4.251",
+      "value": {
+        "p95_ratio": 1.22374114262551,
+        "max_ratio": 4.251047091953772
+      },
+      "limit": "p95<=2.0, max<=5.0"
+    },
+    {
+      "requirement": "r5 peak RSS <= 192 MiB",
+      "passed": true,
+      "detail": "12k-call RSS=5764 KiB; single 4x batch RSS=50836 KiB (49.6 MiB)",
+      "value": 50836,
+      "limit": 196608
+    },
+    {
+      "requirement": "r5 4x scale RSS growth <= 1.8x",
+      "passed": true,
+      "detail": "3000 calls=5816 KiB, 12000 calls=5764 KiB, growth=0.991x; single 4x batch=50836 KiB",
+      "value": 0.9911,
+      "limit": "<= 1.8"
+    },
+    {
+      "requirement": "r6 repeated fixed batch byte/field consistency and 3000-call probe",
+      "passed": true,
+      "detail": "repeat3000_mismatches=0, deterministic=True, ledger_readback_mismatches=0",
+      "value": 0,
+      "limit": 0
+    },
+    {
+      "requirement": "r7 rev40 correctness and throughput drop <= 45%",
+      "passed": true,
+      "detail": "rev40 throughput drop=21.9%, batches=300",
+      "value": 0.2191,
+      "limit": "<= 0.45"
+    },
+    {
+      "requirement": "r7 maxrun64 correctness and throughput drop <= 45%",
+      "passed": true,
+      "detail": "maxrun throughput drop=-5.1%, batches=300",
+      "value": -0.0511,
+      "limit": "<= 0.45"
+    }
+  ],
+  "correctness": {
+    "batches": 3615,
+    "total_fragments": 1824245,
+    "fragment_difference_count": 0,
+    "special_samples": 308530,
+    "special_order_errors": 0,
+    "special_attribution_errors": 0,
+    "ledger": {
+      "ledger": "reports/acceptance/ledger.jsonl",
+      "fragment_records": 3,
+      "event_records": 8,
+      "result_fragments": 3,
+      "readback_mismatches": 0
+    },
+    "repeat": {
+      "batch": "corpus/edge/same-time-tie.jsonl",
+      "byte_identical": true,
+      "json_identical": true
+    },
+    "failed_batches": [],
+    "first_differences": []
+  },
+  "performance": {
+    "fast": {
+      "batches": 3000,
+      "total_events": 2106123,
+      "median_latency_ms": 4.1062535,
+      "p95_latency_ms": 5.02499135,
+      "max_latency_ms": 17.455877,
+      "p95_over_median": 1.22374114262551,
+      "max_over_median": 4.251047091953772,
+      "median_batch_throughput_events_per_s": 171050.1429494746,
+      "aggregate_throughput_events_per_s": 167880.98209368016
+    },
+    "naive": {
+      "batches": 3000,
+      "total_events": 2106123,
+      "median_latency_ms": 11.7883855,
+      "p95_latency_ms": 14.111199599999997,
+      "max_latency_ms": 27.703688,
+      "p95_over_median": 1.1970425975635084,
+      "max_over_median": 2.3500833086939683,
+      "median_batch_throughput_events_per_s": 59515.22647467835,
+      "aggregate_throughput_events_per_s": 58622.28925127761
+    },
+    "throughput_ratio": 2.87405682682314
+  },
+  "repeat_3000": {
+    "command": "repeat",
+    "input": "corpus/edge/same-time-tie.jsonl",
+    "count": 3000,
+    "mismatches": 0,
+    "total_elapsed_ns": 274192619,
+    "max_rss_kib": 2008
+  },
+  "extreme": {
+    "rev40": {
+      "batches": 300,
+      "total_events": 54281,
+      "median_latency_ms": 1.345568,
+      "p95_latency_ms": 2.080134,
+      "max_latency_ms": 3.375917,
+      "p95_over_median": 1.5459151822873316,
+      "max_over_median": 2.5089159373587955,
+      "median_batch_throughput_events_per_s": 133564.68269353145,
+      "aggregate_throughput_events_per_s": 128439.87406413678
+    },
+    "rev40_throughput_drop": 0.2191489560287344,
+    "maxrun64": {
+      "batches": 300,
+      "total_events": 153600,
+      "median_latency_ms": 2.847841,
+      "p95_latency_ms": 3.6358041000000005,
+      "max_latency_ms": 4.141182,
+      "p95_over_median": 1.2766878839092493,
+      "max_over_median": 1.4541478965995644,
+      "median_batch_throughput_events_per_s": 179785.31814534962,
+      "aggregate_throughput_events_per_s": 175428.97526829145
+    },
+    "maxrun_throughput_drop": -0.0510679210508187
+  },
+  "memory": {
+    "base_rss_kib": 5816,
+    "scale4_rss_kib": 5764,
+    "growth_ratio": 0.9910591471801926,
+    "single_large_batch_rss_kib": 50836,
+    "fast_bench_max_rss_kib": 5816,
+    "naive_bench_max_rss_kib": 5524
+  }
+}
