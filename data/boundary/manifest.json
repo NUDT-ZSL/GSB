@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "case_id": "empty",
+      "filename": "empty.bin",
+      "description": "空输入（0 字节）",
+      "bytes": 0,
+      "expect": {
+        "top_candidates": 0,
+        "objects": 0,
+        "keys": 0,
+        "dropped_keys": 0,
+        "errors": 0
+      }
+    },
+    {
+      "case_id": "single_object",
+      "filename": "single_object.bin",
+      "description": "仅含单个观测对象（含多字节键与嵌套对象）",
+      "bytes": 161,
+      "expect": {
+        "top_candidates": 1,
+        "objects": 2,
+        "keys": 8,
+        "dropped_keys": 0,
+        "errors": 0
+      }
+    },
+    {
+      "case_id": "whitespace_only",
+      "filename": "whitespace_only.bin",
+      "description": "仅由空格/制表/换行/回车组成",
+      "bytes": 11,
+      "expect": {
+        "top_candidates": 0,
+        "objects": 0,
+        "keys": 0,
+        "dropped_keys": 0,
+        "errors": 0
+      }
+    },
+    {
+      "case_id": "truncated_key_midname",
+      "filename": "truncated_key_midname.bin",
+      "description": "末尾截断在键名 water_level 中间（残段 water_lev，无闭合引号）",
+      "bytes": 75,
+      "expect": {
+        "top_candidates": 1,
+        "top_truncated": 1,
+        "objects": 1,
+        "keys": 3,
+        "dropped_keys": 0,
+        "errors": 1,
+        "error_category": "TRUNCATED_KEY",
+        "partial_key_name": "water_lev"
+      }
+    },
+    {
+      "case_id": "triple_consecutive_duplicate",
+      "filename": "triple_consecutive_duplicate.bin",
+      "description": "同一对象内同名键连续出现三次（顶层 water_level 三次、嵌套 COD 四次）",
+      "bytes": 142,
+      "expect": {
+        "top_candidates": 1,
+        "objects": 2,
+        "keys": 10,
+        "dropped_keys": 5,
+        "retained_keys": 5,
+        "errors": 0
+      }
+    }
+  ]
+}
