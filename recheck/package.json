@@ -1,0 +1,25 @@
+{
+  "name": "gsb-braille-recheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "盲文版面预览两档终端/网络/规模实测复核工程",
+  "scripts": {
+    "gen:data": "node scripts/generate-data.mjs",
+    "gen:assets": "python3 scripts/generate-assets.py",
+    "gen": "npm run gen:data && npm run gen:assets",
+    "build:info": "node scripts/write-build-info.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:current": "npm run gen && BUILD_PROFILE=current npm run build:info && npm run typecheck && vite build",
+    "build:legacy": "npm run gen && BUILD_PROFILE=legacy npm run build:info && npm run typecheck && VITE_OUT_DIR=dist-legacy BUILD_PROFILE=legacy vite build --mode legacy",
+    "build": "npm run build:current && npm run build:legacy",
+    "serve:current": "node scripts/serve.mjs dist 46120",
+    "serve:legacy": "node scripts/serve.mjs dist-legacy 46121",
+    "acceptance": "node scripts/acceptance.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}

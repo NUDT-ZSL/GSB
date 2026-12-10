@@ -1,0 +1,92 @@
+
+> gsb-braille-recheck@1.0.0 build
+> npm run build:current && npm run build:legacy
+
+
+> gsb-braille-recheck@1.0.0 build:current
+> npm run gen && BUILD_PROFILE=current npm run build:info && npm run typecheck && vite build
+
+
+> gsb-braille-recheck@1.0.0 gen
+> npm run gen:data && npm run gen:assets
+
+
+> gsb-braille-recheck@1.0.0 gen:data
+> node scripts/generate-data.mjs
+
+[data] empty   pages=   1 rows=    0 batch=0.4 KiB
+[data] single  pages=   1 rows=   20 batch=17.2 KiB
+[data] p600    pages= 600 rows=14400 batch=12064.5 KiB
+[data] scale3  pages=1800 rows=43200 batch=36626.1 KiB
+[data] manifest -> public/data/data-manifest.json revision=GSB-BRAILLE-BATCH-20261210-r1-RECHECK
+
+> gsb-braille-recheck@1.0.0 gen:assets
+> python3 scripts/generate-assets.py
+
+[assets] critical first-screen resources: 4063 B
+  - resources/fonts/braille-subset.woff2 3764 B
+  - resources/textures/dot-on.png 152 B
+  - resources/textures/dot-off.png 147 B
+[assets] legacy preload set: 761781 B across 15 files
+[assets] manifest -> public/resources/resource-manifest.json
+
+> gsb-braille-recheck@1.0.0 build:info
+> node scripts/write-build-info.mjs
+
+[build-info] gsb-recheck-current-20261210044823-9f7ec634 profile=current data=9f7ec634fae2
+
+> gsb-braille-recheck@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+vite v5.4.11 building for production...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.66 kB │ gzip: 0.41 kB
+dist/assets/index-DetKD3jg.js  17.57 kB │ gzip: 6.49 kB
+✓ built in 1.60s
+
+> gsb-braille-recheck@1.0.0 build:legacy
+> npm run gen && BUILD_PROFILE=legacy npm run build:info && npm run typecheck && VITE_OUT_DIR=dist-legacy BUILD_PROFILE=legacy vite build --mode legacy
+
+
+> gsb-braille-recheck@1.0.0 gen
+> npm run gen:data && npm run gen:assets
+
+
+> gsb-braille-recheck@1.0.0 gen:data
+> node scripts/generate-data.mjs
+
+[data] empty   pages=   1 rows=    0 batch=0.4 KiB
+[data] single  pages=   1 rows=   20 batch=17.2 KiB
+[data] p600    pages= 600 rows=14400 batch=12064.5 KiB
+[data] scale3  pages=1800 rows=43200 batch=36626.1 KiB
+[data] manifest -> public/data/data-manifest.json revision=GSB-BRAILLE-BATCH-20261210-r1-RECHECK
+
+> gsb-braille-recheck@1.0.0 gen:assets
+> python3 scripts/generate-assets.py
+
+[assets] critical first-screen resources: 4063 B
+  - resources/fonts/braille-subset.woff2 3764 B
+  - resources/textures/dot-on.png 152 B
+  - resources/textures/dot-off.png 147 B
+[assets] legacy preload set: 761781 B across 15 files
+[assets] manifest -> public/resources/resource-manifest.json
+
+> gsb-braille-recheck@1.0.0 build:info
+> node scripts/write-build-info.mjs
+
+[build-info] gsb-recheck-legacy-20261210044828-9f7ec634 profile=legacy data=9f7ec634fae2
+
+> gsb-braille-recheck@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+vite v5.4.11 building for legacy...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+dist-legacy/index.html                 0.66 kB │ gzip: 0.41 kB
+dist-legacy/assets/index-6WxRwUK4.js  18.52 kB │ gzip: 6.79 kB
+✓ built in 2.40s
