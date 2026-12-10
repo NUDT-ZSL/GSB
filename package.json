@@ -1,0 +1,30 @@
+{
+  "name": "font-generation-release-orchestrator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic font resource generation mapping, release service, and whole-generation browser convergence client.",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "preserve": "npm run build",
+    "start": "npm run build && node dist/cli/serve.js",
+    "test": "tsx --test tests/*.test.ts",
+    "generate": "node dist/cli/generate.js",
+    "publish": "node dist/cli/publish.js",
+    "serve": "node dist/cli/serve.js",
+    "bench": "node dist/cli/bench.js",
+    "acceptance": "npm run build && node dist/cli/acceptance.js",
+    "demo": "npm run build && npm run generate && npm run publish -- --all data/corpus --release-root releases && npm run serve",
+    "verify": "npm run typecheck && npm test && npm run build && npm run generate && npm run acceptance"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "playwright-core": "1.65.2",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

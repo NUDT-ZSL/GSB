@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GSB 字库整代核对台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457d6'/%3E%3Ctext x='32' y='43' font-size='26' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EGSB%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="boot-banner" class="boot-banner">正在载入发布清单与上一代在用资源…</div>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">GSB</div>
+        <div>
+          <h1>字库资源整代核对台</h1>
+          <p id="manifest-meta" class="manifest-meta">等待发布清单</p>
+        </div>
+      </div>
+      <div class="controls">
+        <label class="generation-control">
+          初始代
+          <select id="from-generation-select" aria-label="初始代"></select>
+        </label>
+        <label class="generation-control">
+          目标代
+          <select id="to-generation-select" aria-label="目标代"></select>
+        </label>
+        <button id="step-button" class="primary-button" type="button" disabled>执行整代步进</button>
+        <button id="export-audit-button" class="secondary-button" type="button" disabled>导出审计 JSON</button>
+      </div>
+    </header>
+
+    <section class="status-strip" aria-live="polite">
+      <div id="status-pill" class="status-pill status-loading">初始化</div>
+      <div id="step-progress" class="step-progress">尚未执行步进</div>
+      <div id="byte-meter" class="byte-meter">已载入 0 B</div>
+    </section>
+
+    <section class="summary-grid" aria-label="按资源类型的在用代次">
+      <article class="type-summary" id="summary-glyph-volume" data-kind="glyph-volume">
+        <header><span class="type-dot glyph"></span><h2>字形卷</h2><span class="gen-badge" id="gen-glyph-volume">—</span></header>
+        <p class="summary-line" id="summary-glyph-volume-text">等待加载</p>
+      </article>
+      <article class="type-summary" id="summary-weight-file" data-kind="weight-file">
+        <header><span class="type-dot weight"></span><h2>字重文件</h2><span class="gen-badge" id="gen-weight-file">—</span></header>
+        <p class="summary-line" id="summary-weight-file-text">等待加载</p>
+      </article>
+      <article class="type-summary" id="summary-coverage-list" data-kind="coverage-list">
+        <header><span class="type-dot coverage"></span><h2>码点覆盖清单</h2><span class="gen-badge" id="gen-coverage-list">—</span></header>
+        <p class="summary-line" id="summary-coverage-list-text">等待加载</p>
+      </article>
+    </section>
+
+    <section class="delivery-panel">
+      <div class="section-title-row">
+        <div>
+          <h2>排印交付判定</h2>
+          <p>按字形卷、字重文件与码点覆盖清单分别核对当前在用代次；待裁定资源不进入在用集合。</p>
+        </div>
+        <div id="delivery-verdict" class="verdict verdict-pending">等待审计</div>
+      </div>
+      <div id="type-conclusions" class="conclusion-grid"></div>
+    </section>
+
+    <main class="resource-panels">
+      <section class="resource-section" data-kind="glyph-volume">
+        <div class="section-head">
+          <h2>字形卷在用产物</h2>
+          <span id="count-glyph-volume" class="count-badge">0</span>
+        </div>
+        <div id="grid-glyph-volume" class="card-grid"></div>
+      </section>
+      <section class="resource-section" data-kind="weight-file">
+        <div class="section-head">
+          <h2>字重文件在用产物</h2>
+          <span id="count-weight-file" class="count-badge">0</span>
+        </div>
+        <div id="grid-weight-file" class="card-grid"></div>
+      </section>
+      <section class="resource-section" data-kind="coverage-list">
+        <div class="section-head">
+          <h2>码点覆盖清单在用产物</h2>
+          <span id="count-coverage-list" class="count-badge">0</span>
+        </div>
+        <div id="grid-coverage-list" class="card-grid"></div>
+      </section>
+    </main>
+
+    <section class="trace-panel">
+      <div class="section-title-row">
+        <div>
+          <h2>依赖重写与待裁定定位</h2>
+          <p>每条跨代依赖都保留旧标识、血缘、重写目标与资源级原因。</p>
+        </div>
+      </div>
+      <div id="trace-list" class="trace-list"></div>
+    </section>
+
+    <section class="audit-panel">
+      <div class="section-title-row">
+        <div>
+          <h2>浏览器核对结果</h2>
+          <p>审计对象来自实际 fetch 字节、SHA-256 校验、活动注册表与可见 DOM。</p>
+        </div>
+      </div>
+      <pre id="audit-json" class="audit-json">等待审计结果…</pre>
+    </section>
+
+    <script type="module" src="/dist/web/app.js"></script>
+  </body>
+</html>
