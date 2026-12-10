@@ -1,3 +1,95 @@
+# TVSTEP — 热真空试验步骤记录常驻接入内核
+
+本工程从空工作区实现了面向型号整机热真空试验的定长头/变长记录流接入内核。
+记录采用 `TVR1` 64 字节头、UTF-8 设备名、16 字节核心参数块、变长扩展 TLV 与
+`TVE1` 尾标记；支持逐字节、记录头内部、参数字段/多字节设备名内部、64 KiB
+以上突发大块四类到达方式。流式解析器只保留当前记录，拒绝后以强校验头重同步，
+不会把后续合法记录并入上一拒绝段。
+
+题面未给出现有字节布局，因此字节格式、拒绝口径、重发清单和 JSON 结果由
+[`docs/protocol.md`](docs/protocol.md) 定义；确定性语料生成器、独立 Python
+整批 oracle、GoogleTest 单元测试与端到端验收均随工程提供。
+
+## 一键验收
+
+```bash
+./scripts/run_acceptance.sh
+```
+
+脚本会完成 Release 构建、单元测试、生成 384 MiB 基准与 3 倍语料，并运行：
+
+- 边缘批次的逐字节/头内/参数内/大块/整批切分逐 JSON 行对账；
+- 空批次、单记录、纯填充批次、三类拒绝及拒绝后恢复；
+- 基准批次耗时、峰值 RSS、跨块比例与 64 KiB 突发块 p95/max 时延；
+- 三倍批次耗时增幅、峰值 RSS、完整扩展字段/拒绝偏移与摘要哈希；
+- 重发清单条目上限、字段范围和段内起始偏移。
+
+报告写入 `artifacts/runs/acceptance-report.json`。
+
+## 最近一次实测
+
+同一台共享宿主机的完整验收录入如下（构建为 Release，64 KiB 固定块；三倍批次
+自动使用 4 个工作线程）：
+
+| 批次/模式 | 耗时 | 峰值 RSS | 块 p95 / max | 跨块记录 |
+|---|---:|---:|---:|---:|
+| 基准 384 MiB / fixed | 2.893 s | 4.52 MiB | 0.555 / 7.844 ms | 3,140 |
+| 基准 384 MiB / payload | 2.919 s | 8.21 MiB | 0.042 / 3.057 ms | 65,532 / 65,536 |
+| 基准 384 MiB / burst | 2.901 s | 4.58 MiB | 0.600 / 2.033 ms | 3,975 |
+| 三倍 1,152 MiB / fixed | 2.591 s | 6.41 MiB | 1.705 / 9.382 ms | 9,573 |
+
+三倍耗时 / 基准耗时 = 0.896；144 项验收检查全部通过。基准整批耗时与三倍增幅
+均落在允许组合内，峰值内存远低于 128/256/384 MiB 门槛。
+
+## 快速运行
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=/usr/bin/g++-15
+cmake --build build -j"$(nproc)"
+python3 tools/gen_corpus.py --out artifacts/corpus
+
+./build/tvstep process \
+  --input artifacts/corpus/edge/recovery.bin \
+  --out-dir artifacts/runs/manual --prefix recovery \
+  --chunk-mode byte
+
+./build/tvstep process \
+  --input artifacts/corpus/base/benchmark.bin \
+  --out-dir artifacts/runs/manual --prefix base \
+  --chunk-mode fixed --chunk-size 65536
+```
+
+分块方式：
+
+| `--chunk-mode` | 行为 |
+|---|---|
+| `byte` | 每次送入 1 字节 |
+| `header` | 每次 1–63 字节，覆盖记录头内部切点 |
+| `payload` | 每次 64–2112 字节，覆盖参数/设备名内部切点 |
+| `burst` | 每次至少 64 KiB 的确定性突发块 |
+| `fixed` | 固定 `--chunk-size` |
+| `whole` | 只用于小样本的整批一次送入 |
+
+默认顺序解析；固定/突发大块且输入超过 512 MiB 时自动启用最多 4 个工作线程。
+工作线程若发现声明边界本身不可信，会自动回退到顺序重同步路径。
+
+## 工程结构
+
+```text
+include/tvstep/       公共协议常量与流式解析接口
+src/                  TVR1 校验/CRC、状态机与拒绝恢复
+tools/tvstep_cli.cpp  顺序/有界并行接入与四个 JSONL/JSON 输出
+tools/gen_corpus.py   确定性边缘、384 MiB、3 倍语料
+tools/oracle.py       不调用 C++ 的整批 Python oracle
+tools/verify_acceptance.py  逐记录与性能/内存验收
+tests/test_parser.cpp GoogleTest 单元测试
+scripts/run_acceptance.sh   一键构建与验收
+docs/protocol.md      TVR1 字节布局、拒绝类别、重发与摘要口径
+```
+
+## 原始任务说明
+
 型号整机热真空试验要连续跑四十余小时，舱内多台设备按步骤节拍把步骤记录上送到试验现场的常驻接入端，当班试验信息工程师靠这一路记录在步骤推进到下一步之前确认该步的加载率、真空度、温度与保持时长是否可信，并在发现缺数据时只针对真正缺参数字段的步骤向指定设备发起重发。记录在链路里会被切成任意长度的字节块到达，块边界可能落在固定长度记录头、步骤参数字段乃至多字节设备名中间，记录之间还夹着填充字节与空行。
 
 改按小块接收以后，工程师遇到的情况自相矛盾：同一批记录整块读一次时每步参数都能和台账对上，换成小块送入后个别步骤的加载率与真空度取值却不同，两条相邻步骤记录被合并成一条，尾部被截断的记录被当作可入库收下，紧随其后的正常记录整段消失；接入端也给不出哪台设备的哪一步需要重发。热真空试验不能为核对一条记录停下节拍，因此接入端必须在切点随机、记录形态参差、批次规模随试验阶段变化的情况下保持结论稳定，并能长时间连续运行。
