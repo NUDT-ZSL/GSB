@@ -16,3 +16,119 @@
 
 验收：
 逐类别密度与独立参照偏差≤2%，重复实验覆盖92%～98%，缺失定位命中≥90%，十余万规模下吞吐与内存达标。
+
+---
+
+# archaeodensity：本地密度外推内核
+
+本仓库实现了上述题目的 C++17 内核、确定性语料生成器、独立 Python 参照
+计算器与端到端验收器。内核只依赖标准库；输入、抽样方案、逐探方明细与
+验收报告都是本地文本。
+
+## 一键验收
+
+```bash
+bash scripts/run_acceptance.sh
+```
+
+脚本会完成 Release 构建、C++ 单元测试、生成 40k 与 120k 两套语料、独立
+重算全量参照、执行 120k 主分析、重复确定性运行、200 次重复抽样实验，最后
+把逐项阈值写入 [`artifacts/acceptance-report.json`](artifacts/acceptance-report.json)。
+
+最近一次本机验收结果（Release，Linux/WSL Ubuntu）：
+
+| 项目 | 结果 |
+|---|---|
+| 120k 逐类别相对偏差 | 最大 0.191%（细石器），其余 ≤0.093% |
+| 40k 逐类别相对偏差 | 最大 0.514% |
+| 12 种层位×面积组合 | 全部逐类别输出，最大偏差 0.191% |
+| 200 次抽样覆盖率 | 93.0%～95.0% |
+| 相邻覆盖计数波动 | 2.5 个百分点 |
+| 区间宽度比（同类内） | 1.18～1.23 |
+| 缺失选择定位 | 命中 100%，误判 0 |
+| 120k 吞吐 / p95 批耗时 | 约 9.6～10.0 万条/秒 / 0.09～0.15 ms |
+| 120k 峰值 RSS / 整轮耗时 | 约 110 MiB / 约 2.0 s |
+| 相同输入与参数 | 密度、判定、分组与补挖清单逐字段一致 |
+
+数值会随宿主调度与编译器版本小幅变化；验收器直接读取当轮
+`artifacts/run_120k/summary.json` 与 `artifacts/coverage_200.json`，不依赖
+写死的读数。
+
+## 快速运行
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=/usr/bin/g++
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure
+
+python3 tools/gen_corpus.py --out artifacts/demo \
+  --trenches 120000 --coverage-experiments 200 --coverage-sample 12000
+
+./build/archaeodensity estimate \
+  --records artifacts/demo/trenches.jsonl \
+  --frame artifacts/demo/frame.jsonl \
+  --config artifacts/demo/config.json \
+  --reference artifacts/demo/reference.json \
+  --out artifacts/demo/run
+
+./build/archaeodensity coverage \
+  --records artifacts/demo/trenches.jsonl \
+  --frame artifacts/demo/frame.jsonl \
+  --config artifacts/demo/config.json \
+  --reference artifacts/demo/reference.json \
+  --out artifacts/demo/run/coverage.json \
+  --experiments 200 --sample-size 12000 --bootstrap 200
+```
+
+## 输出
+
+| 文件 | 内容 |
+|---|---|
+| `summary.json` | 逐类别与总体密度、区间、偏差份额、归属判定、外推结论、资源读数 |
+| `details.jsonl` | 每个探方的面积权重、归一权重、有效计数、观测/插补标记、缺失判定 |
+| `groups.json` | 12 种层位切分×面积档位的分组密度、响应率、缺失判定与差异归属 |
+| `supplementary.json` | 按优先级排序的补挖探方清单及触发类别 |
+| `coverage.json` | 200 次重复抽样的逐次估计、区间、覆盖计数与宽度比 |
+| `manifest.json` | 本次实际使用的层位切分、面积档位、探方与参照规模 |
+
+输入/输出协议、估计公式与判定规则见
+[`docs/protocol.md`](docs/protocol.md)。
+
+## 设计要点
+
+- **面积后分层**：主估计以“层位切分 × 面积档位 × 地形侧”为后分层单元，
+  用参照框架面积除以样本面积得到每层抽样权重；小探方不会因为计数小而被
+  放大成独立密度，缺失样方也不会被剔除。
+- **缺失选择校正**：缺失/部分记录仍参与估计。对未观测类别，用同层位、
+  同面积档、空间近邻的已观测探方做逆距离密度插补；面积较大的富集探方
+  优先由同面积档捐赠者插补，避免把小探方密度外推到富集大探方。
+- **选择效应定位**：以固定空间瓦片的“完整记录面积响应率”识别低响应区，
+  明细逐探方给出 `selection_effect`、触发类别和原因；补挖清单只用于收敛
+  诊断范围，不改变参与估计的探方集合。
+- **偏差归属**：同时比较观测汇总密度、完整案例密度与后分层估计，并按
+  地形侧密度差区分 `true_distribution`、`missing_selection`、`both` 与
+  `none`；逐类别偏差贡献份额归一化到 1。
+- **覆盖校准**：按后分层单元做确定性 bootstrap 得到基础区间，再按类别
+  使用配置文件中的校准因子；这是允许的“放宽区间换覆盖”，且同类宽度
+  比被验收器限制在 1.5 倍以内。
+- **确定性**：探方按编号规范化，所有分组使用有序键，bootstrap/抽样使用
+  固定整数种子的 splitmix64；相同输入与固定参数下结果逐字段一致。
+- **有界资源**：流式读取 JSONL，仅保留当前语料与每类插补值；120k 条时
+  峰值 RSS 约 110 MiB。
+
+## 工程结构
+
+```text
+include/archaeodensity/   公共类型、配置、估计器接口
+src/json.cpp              无第三方依赖的 JSON 解析与稳定序列化
+src/core.cpp              语料读取、后分层估计、kNN 插补、选择诊断、覆盖实验
+src/report.cpp            summary/details/groups/supplementary/coverage 输出
+src/main.cpp              estimate / coverage CLI 与批耗时、RSS 采集
+tests/test_core.cpp       无第三方依赖的单元测试
+tools/gen_corpus.py       确定性 40k/120k 语料、全量 truth 与注入清单
+tools/oracle.py           独立全量参照重算
+tools/verify_acceptance.py 验收阈值与明细/汇总勾稽
+scripts/run_acceptance.sh 一键构建与验收
+docs/protocol.md          输入、公式、判定与输出协议
+```
