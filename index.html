@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN" data-app-ready="false" data-sample="base" data-viewport="desktop">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="烘焙工坊当班批次核对工作台：长表格、批次详情侧栏、日期与豆种处理筛选、本机台账交接。" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>烘焙批次核对工作台</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">焙</div>
+          <div class="brand-text">
+            <h1>烘焙批次核对工作台</h1>
+            <p id="shift-context">产季当班 · 本地确定性样本 · 键盘逐行核对</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="sample-switch" role="group" aria-label="选择本地样本形态">
+            <button type="button" class="sample-button" data-sample="empty" data-testid="sample-empty" aria-pressed="false">空表格 · 0</button>
+            <button type="button" class="sample-button" data-sample="single" data-testid="sample-single" aria-pressed="false">单批次 · 1</button>
+            <button type="button" class="sample-button" data-sample="base" data-testid="sample-base" aria-pressed="true">数千批次 · 3000</button>
+            <button type="button" class="sample-button" data-sample="triple" data-testid="sample-triple" aria-pressed="false">三倍规模 · 9000</button>
+          </div>
+          <button type="button" id="ledger-open" class="button secondary" data-testid="ledger-open">
+            当班台账 <span id="ledger-count" class="count-badge" data-testid="ledger-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="filter-bar" aria-label="按日期、豆种与处理法筛选">
+        <div class="filter-field">
+          <label for="filter-date">烘焙日期</label>
+          <select id="filter-date" data-testid="filter-date"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-bean">豆种</label>
+          <select id="filter-bean" data-testid="filter-bean"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-process">处理法</label>
+          <select id="filter-process" data-testid="filter-process"></select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-status">核对状态</label>
+          <select id="filter-status" data-testid="filter-status"></select>
+        </div>
+        <button type="button" id="filter-reset" class="button ghost filter-reset" data-testid="filter-reset">重置筛选</button>
+        <div class="filter-summary" id="filter-summary" data-testid="filter-summary" aria-live="polite">正在载入样本…</div>
+        <div class="row-nav">
+          <button type="button" id="row-prev" class="button secondary" data-testid="row-prev" aria-label="移动到上一行">上一行</button>
+          <span id="row-position" class="row-position" data-testid="row-position" aria-live="off">第 — / — 行</span>
+          <button type="button" id="row-next" class="button secondary" data-testid="row-next" aria-label="移动到下一行">下一行</button>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="table-card" aria-labelledby="table-title">
+          <div class="table-toolbar">
+            <div class="table-heading">
+              <h2 id="table-title">当班批次长表</h2>
+              <p id="table-subtitle">每行包含编号、日期、豆种处理、投豆量、脱水率、温度曲线、评分与完整备注</p>
+            </div>
+            <p class="keyboard-hint" id="keyboard-hint">
+              <kbd>↑</kbd><kbd>↓</kbd> 逐行移动 · <kbd>Home</kbd>/<kbd>End</kbd> 首尾 · <kbd>Enter</kbd> 详情 · <kbd>Tab</kbd> 行内操作
+            </p>
+          </div>
+          <div class="table-viewport">
+            <div
+              id="table-scroll"
+              class="table-scroll"
+              role="table"
+              aria-label="烘焙批次长表格"
+              aria-rowcount="1"
+              aria-colcount="9"
+              tabindex="-1"
+              data-testid="table-scroll"
+            >
+              <div id="table-grid" class="table-grid">
+                <div class="table-header-row" role="row">
+                  <div class="cell header-cell" role="columnheader" aria-colindex="1">批次编号</div>
+                  <div class="cell header-cell" role="columnheader" aria-colindex="2">烘焙日期</div>
+                  <div class="cell header-cell" role="columnheader" aria-colindex="3">豆种与处理法</div>
+                  <div class="cell header-cell header-number" role="columnheader" aria-colindex="4">投豆量</div>
+                  <div class="cell header-cell header-number" role="columnheader" aria-colindex="5">脱水率</div>
+                  <div class="cell header-cell" role="columnheader" aria-colindex="6">温度曲线摘要</div>
+                  <div class="cell header-cell header-number" role="columnheader" aria-colindex="7">风味评分</div>
+                  <div class="cell header-cell" role="columnheader" aria-colindex="8">批次备注</div>
+                  <div class="cell header-cell" role="columnheader" aria-colindex="9">核对操作</div>
+                </div>
+                <div id="virtual-canvas" class="virtual-canvas">
+                  <div id="row-window" class="row-window"></div>
+                </div>
+              </div>
+            </div>
+            <div id="empty-state" class="empty-state" data-testid="empty-state" hidden>
+              <div class="empty-mark" aria-hidden="true">∅</div>
+              <h3 id="empty-title">当前样本没有批次</h3>
+              <p id="empty-note">空表格仍保留完整列头与键盘语义；可切换到单批次或数千批次样本继续核对。</p>
+              <button type="button" id="empty-load-single" class="button primary" data-testid="empty-load-single">载入仅一批次</button>
+            </div>
+          </div>
+          <footer class="table-footer">
+            <span id="visible-count" data-testid="visible-count">0 条</span>
+            <span id="focus-state" data-testid="focus-state">焦点尚未进入表格</span>
+            <span id="ready-timing" class="ready-timing" data-testid="ready-timing"></span>
+            <span id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></span>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <div id="detail-scrim" class="detail-scrim" hidden></div>
+    <aside id="detail-panel" class="detail-panel" role="dialog" aria-modal="false" aria-labelledby="detail-title" data-testid="detail-panel" hidden>
+      <header class="detail-header">
+        <div>
+          <p class="detail-kicker">批次详情侧栏</p>
+          <h2 id="detail-title">批次详情</h2>
+        </div>
+        <button type="button" id="detail-close" class="icon-button" aria-label="关闭批次详情" data-testid="detail-close">×</button>
+      </header>
+      <div id="detail-body" class="detail-body"></div>
+    </aside>
+
+    <div id="ledger-scrim" class="ledger-scrim" hidden></div>
+    <section id="ledger-dialog" class="ledger-dialog" role="dialog" aria-modal="true" aria-labelledby="ledger-title" data-testid="ledger-dialog" hidden>
+      <header class="ledger-header">
+        <div>
+          <p class="detail-kicker">本机台账 · localStorage</p>
+          <h2 id="ledger-title">当班核对台账与交接起始行</h2>
+        </div>
+        <button type="button" id="ledger-close" class="icon-button" aria-label="关闭台账" data-testid="ledger-close">×</button>
+      </header>
+      <div class="ledger-body">
+        <div id="ledger-summary"></div>
+        <div class="ledger-toolbar">
+          <button type="button" id="ledger-export-csv" class="button secondary" data-testid="ledger-export-csv">导出 CSV</button>
+          <button type="button" id="ledger-export-json" class="button secondary">导出 JSON</button>
+          <button type="button" id="ledger-clear" class="button ghost danger" data-testid="ledger-clear">清空本样本台账</button>
+        </div>
+        <div id="ledger-list"></div>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

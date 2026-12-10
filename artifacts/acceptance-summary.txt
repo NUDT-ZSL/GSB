@@ -1,0 +1,26 @@
+烘焙批次核对工作台 — 最终自动化验收摘要
+生成报告：artifacts/acceptance-report.json
+
+结论：PASS（0 failures）
+
+检查链路
+- npm run typecheck：src 与 tests/scripts/playwright 配置均通过
+- npm run test：13/13 Vitest 用例通过
+- npm run build：样本生成 + tsc + Vite 构建通过；最终 JS 38.40 KiB、CSS 19.31 KiB
+- npm run e2e：6/6 Playwright + 本机 Chromium 用例通过
+- node scripts/acceptance.mjs：16 组首屏矩阵、10 组连续导航矩阵、2 组内存矩阵、1 组持久化场景通过
+
+业务指标（最终本机复跑）
+- 可访问行/可见行不一致：0 次（desktop + tablet，single/base/triple，含 deep index 6000）
+- 播报到稳定呈现时差：所有导航样本 p95 最大 33.0 ms；单次最大 45.5 ms
+  - 界限：desktop p95 <= 90 ms / max <= 400 ms；tablet p95 <= 160 ms / max <= 400 ms
+- 帧间隔 p95 最大 16.8 ms（界限 <= 20 ms）
+- 每百行 > 32 ms 帧次数：0（界限 <= 4）
+- 首屏可交互：共享网络（140 ms RTT、250 KB/s）两视口四形态最大 613.2 ms（界限 2500 ms）
+- 首屏累计 CLS：最大 0.00149（界限 <= 0.05）
+- 页面渲染进程峰值：base 281.4 MiB / HWM 280.4 MiB；triple 311.8 MiB / HWM 313.5 MiB（界限 <= 320 MiB）
+- 台账重载：光标批次 RB-20260902-00016 恢复一致；已记录 RB-20260902-00013 在 triple 9000 行中仍按同一批次 ID 命中
+
+真实浏览器语义抽查
+- CDP Accessibility partial tree：当前活动行 role=row 且 focusable/focused=true
+- 该行首个 cell 文本为当前批次编号，后续 cell 包含中文豆种、处理法、参数、曲线摘要、评分和完整长备注
