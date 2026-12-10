@@ -15,3 +15,52 @@
 
 验收：
 多档进程与微批次配置下逐构件归属恰好一次、计权偏差与重组差异各自达标，高填充重复乱序档位等级一致率不低于99.5%，墙钟与峰值内存共同合规且三类采信裁定与唯一构件数相符。
+
+## 实现与运行
+
+本仓库提供 `component_quality` Python 包。台账中的 `component_id` 与
+`position` 是唯一归属来源；采集记录只提供实测序列、掩码、采信标记与到达
+序号。重复上报按采信状态、有效点数、到达序号和内容摘要确定唯一记录，乱序
+到达不会改变结果。所有计权只使用有效且有限的测点，因此短记录、高填充记录、
+整段无效记录和单点有效记录都保留在输出中。
+
+```bash
+# 生成四类可复现样本（低有效比例、高有效比例、高填充重复乱序、边界）
+python3 -m component_quality generate --out artifacts/demo
+
+# 对单个台账执行分片批量推断
+python3 -m component_quality infer \
+  --ledger artifacts/demo/low_validity/ledger.jsonl \
+  --records artifacts/demo/low_validity/records.jsonl \
+  --archive artifacts/demo/low_validity/archive \
+  --config artifacts/demo/low_validity/config.json \
+  --processes 4 --micro-batch 32 --accum-window 2048 \
+  --backend process --out artifacts/demo/candidate.json
+
+# 整批串行参考、逐构件审计与分片参数对照
+python3 -m component_quality reference \
+  --ledger artifacts/demo/low_validity/ledger.jsonl \
+  --records artifacts/demo/low_validity/records.jsonl \
+  --checkpoint artifacts/demo/low_validity/monolithic.pt \
+  --out artifacts/demo/reference.json
+python3 -m component_quality compare \
+  --candidate artifacts/demo/candidate.json \
+  --reference artifacts/demo/reference.json \
+  --out artifacts/demo/audit.json
+python3 -m component_quality verify-archive \
+  --archive artifacts/demo/low_validity/archive \
+  --checkpoint artifacts/demo/low_validity/monolithic.pt \
+  --out artifacts/demo/archive_verify.json
+
+# 全矩阵验收：3 个常规场景 × 2×2×2 配置、边界、分片变体、故障注入
+bash scripts/run_acceptance.sh
+```
+
+完整输入/输出协议见 `docs/protocol.md`。`artifacts/result.json` 保存验收结论
+与逐配置指标，`artifacts/trace.jsonl` 保存每次运行的墙钟、聚合峰值内存、
+计权偏差、等级一致率与三类采信裁定。验收输出中的
+`accepted`/`manual_review`/`rejected` 分别对应可入库、需人工复核与拒收。
+
+核心不变量在每次推断后强制检查：输出组件数等于台账唯一组件数，重复输出与
+漏计均为零，归属错误为零，`trusted + untrusted` 等于台账总量，三类裁定之和
+等于唯一组件数，且可信构件的所有计权指标均为有限值。
