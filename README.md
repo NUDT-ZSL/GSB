@@ -1,19 +1,128 @@
-区域地质调查所的编图员在本地静态托管的剖面浏览页面上工作，该页面按图例开关叠加岩性图层，可在多个比例尺档位间缩放，并能从剖面页导航到图例说明页查阅后返回。剖面资料包含单线段、空剖面与重复标记三类边界形态；两版图例资源文件名相同，第二版替换了部分图例图片与符号映射。目前，编图员在两页之间切换并返回剖面页后，画面上仍保留旧图例符号，却搭配已更新的岩性图层；返回较小比例尺档位时，部分岩性界线与标注位置又与首次进入该档位时对不上；而重新进入剖面页仍需重新等待图幅绘制，导致难以判断本版页面能否交给野外地质组在调查现场使用。
+# GSB 剖面浏览与图例一致性工作台
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），Node.js 与 TypeScript 工具链可用，Vite 构建工具与 React 框架可用，真实 Chromium 可用。
-本地静态托管服务由工程构建产物提供，剖面资料与两版图例资源为符合题面定义的本地文件。
-常用与受限两档带宽、桌面与平板两档视口为运行条件，不依赖真实账号、线上站点或付费资源。
+面向区域地质调查所编图员的本地静态剖面工作台。工程使用 React 18 + TypeScript + Vite，以确定性内联 SVG 渲染剖面、岩性界线、标注和重复标记，并提供剖面页与图例说明页之间的无重绘往返、多比例尺稳定几何、同名图例资源版本切换和真实 Chromium 指标验收。
 
-业务要求：
-1. 在常用带宽与桌面视口下，剖面页面进入后剖面图幅、岩性标注与图例在 2.2 s 内呈现完整并可交互，该时刻之前取得的资源字节合计不超过 900 KiB；允许首屏字节下降以推迟非当前档位数据的可辨识为代价，但呈现完整时刻不得超过上限，首屏图幅也不得以削减岩性标注或缺省图例换取字节达标。
-2. 从剖面页离开到图例说明页再返回剖面页时，返回后剖面图幅、当前缩放档位与图例开关状态与离开前一致，返回后的呈现等待不超过 600 ms；允许以延长部分附注可读为代价换取等待下降，但返回后不得出现空白图幅或视口复位，也不得通过关闭图例叠加换取等待达标。
-3. 往返与缩放期间取得的资源中，图例图片与岩性符号在内容版本未变时不被重复完整取得，受限带宽下每次往返新增取得字节不超过 200 KiB；允许以增加往返后的取得量为代价换取一致性，但内容未变资源的重复取得上限不得突破，且往返后剖面与图例的逐层对应关系仍须成立。
-4. 版本更新替换图例资源后，剖面呈现中的图例符号、图例条目与剖面侧的岩性映射逐层一致，错配层数为零，陈旧图例命中次数为零；允许以延迟新图例可辨识为代价换取一致性，但延迟期间不得显示与当前映射不符的符号，且返回后剖面图层内容不得停留在旧版本。
-5. 在比例尺档位缩放过程中，返回较小档位后岩性界线与标注位置相对首次进入同一档位的几何偏差不超过 1.5 px，重复标记不堆叠或错位；允许以稍长的档位切换等待换取几何稳定，但以此换取的等待延长不得使档位切换可辨识时刻突破 900 ms，也不得通过减少岩性标注换取偏差达标。
-6. 常用带宽下，单次缩放档位切换从触发到新档位图幅可辨识的等待 95 分位不超过 350 ms，连续切换不少于 10 次档位时超过 500 ms 的停顿不超过 3 次；允许以放宽单次最长等待换取分位下降，但分位与停顿次数两项上限均不得突破，也不得通过关闭图例叠加或减少可见岩性标注换取。
-7. 在受限带宽与平板视口下，呈现完整时刻、返回等待、每次往返新增取得字节、图例一致性、几何偏差与缩放等待分位须同时满足，允许的权衡仅限以较长的首次呈现换取较小的往返取得字节，且首次呈现不得突破 3.0 s、往返等待不得突破 1.0 s、几何偏差不得突破 1.5 px。
-8. 同一个剖面工作台构建产物在空剖面、单线段、重复标记三类资料边界及两版图例资源下，空剖面进入时图例开关保持可用且不出现空白图幅卡死，单线段剖面呈现完整且无错位，重复标记按标记逐条列出而非合并或丢弃，且上述边界下首次呈现完整时刻与返回等待仍满足第一、二项的上限。
+## 运行
 
-验收：
-剖面页在两档带宽与两类视口下往返后呈现保持、缩放几何一致，且各目标上限与边界形态结果同时成立。
+```bash
+npm install
+npm run build
+PORT=4199 npm run serve
+```
+
+打开 `http://127.0.0.1:4199/profile`。
+
+开发模式：
+
+```bash
+npm run dev
+```
+
+`npm run serve` 托管 `dist/`，实现 SPA 回退、MIME、gzip、ETag/304 和 `/legend/` 同名资源的 `no-cache` 重验证。验收脚本也会自动启动该服务。
+
+## 自动验收
+
+```bash
+npm run acceptance
+```
+
+该命令先构建，再用本机真实 Chromium（Playwright 1.65.2 / Chromium 159）运行 75 项检查，覆盖：
+
+- 桌面 `1440×900` + 常用带宽；
+- 平板 `820×1180` 触控视口 + 受限带宽；
+- 单线段、空剖面、重复标记三类资料；
+- 剖面 → 图例说明 → 返回剖面的状态与几何保持；
+- 10/14 次连续档位切换的 P95、最长等待和 >500 ms 停顿；
+- 返回较小档位后的元素级几何偏差；
+- v1 → v2 同名图例文件替换、哈希、映射、陈旧符号和往返保持；
+- v2 下继续切换空剖面与重复标记，验证三类边界与两版图例的组合一致性；
+- 网络字节、重复资源请求、控制台错误和空剖面交互。
+
+带宽模拟参数：常用档为 `latency=20ms`、下行 `4 MiB/s`、上行 `1 MiB/s`；受限档为 `latency=180ms`、下行 `128 KiB/s`、上行 `64 KiB/s`。
+
+结果写入：
+
+- `artifacts/acceptance-report.json`：完整机器可读报告；
+- `artifacts/acceptance-summary.md`：场景指标摘要；
+- `artifacts/screenshots/`：桌面、平板、空剖面、重复标记和两版图例页截图。
+
+本机若使用随任务环境提供的 Chromium 库，验收脚本会自动使用 `/home/liang/.cache/gsb-browser-libs` 中的运行库；也可用 `CHROME_PATH=/path/to/chrome npm run acceptance` 指定浏览器。
+
+## 最终验收实测
+
+最近一次 `npm run acceptance` 结果为 `75/75 PASS`：
+
+| 场景 | 首屏完整 | 首屏字节 | 返回等待 | 往返新增 | 缩放 P95（点击计时） | >500 ms | 几何偏差 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 桌面常用 / 单线段 | 169 ms | 69.9 KiB | 100 ms | 0 KiB | 96 ms（14 次） | 0 | 0 px |
+| 平板受限 / 重复标记 | 1442 ms | 70.2 KiB | 127 ms | 0 KiB | 126 ms（14 次） | 0 | 0 px |
+| 桌面常用 / 空剖面 | 203 ms | 69.1 KiB | 100 ms | 0 KiB | 112 ms（10 次） | 0 | 0 px |
+| 桌面常用 / 重复标记 | 157 ms | 70.2 KiB | 100 ms | 0 KiB | 105 ms（10 次） | 0 | 0 px |
+
+应用内从状态更新到布局/绘制完成的缩放 P95 约为 `30 ms`。重复标记在最小档的相邻点最小屏幕间距在平板受限档为 `47.9 px`、桌面档为 `60.5 px`；8 条重复发生记录均有独立 DOM 节点和清单行。
+
+这些数值来自当前容器和 CDP 节流配置；阈值判定以 `artifacts/acceptance-report.json` 中的实际记录为准。
+
+## 资料与两版图例
+
+确定性生成器位于 `scripts/generate-assets.mjs`，生成：
+
+- `resources/profiles/single-segment.json`：六层岩性、七条界线、单线段主线和完整标注；
+- `resources/profiles/empty-profile.json`：零岩性层、零界线、零标注，但保留图框、坐标和可用图例；
+- `resources/profiles/duplicate-marks.json`：与单线段相同的剖面几何，另含 8 条重复/独立标记发生记录；
+- `resources/legend-v1/` 与 `resources/legend-v2/`：两套文件名完全相同的图例资源：
+  - `legend-map.json`
+  - `legend-sheet.svg`
+  - `symbols/Qal.svg`、`K.svg`、`J.svg`、`T.svg`、`P.svg`、`G.svg`
+
+v2 替换 `K/J/T` 的编码、名称、颜色、形状和图片内容；`Qal/P/G` 字节保持一致。每个清单包含 `contentId`、版本号和资源 SHA-256。
+
+构建时 `scripts/prepare-assets.mjs` 重新生成资料，并把 v1 复制到 `public/legend` 与 `dist/legend`。模拟部署中的同名文件替换：
+
+```bash
+node scripts/switch-legend.mjs v2 --target=dist
+```
+
+恢复第一版：
+
+```bash
+node scripts/switch-legend.mjs v1 --target=dist
+```
+
+验收脚本会在版本场景中自动切换到 v2、重载页面、校验哈希和映射，最后恢复 v1。
+
+## 关键实现
+
+- `src/store.ts`：单一 `WorkbenchController`，用 `useSyncExternalStore` 驱动 React；保存路由、资料 ID、比例尺档位、图例开关和图例 Bundle，并写入 `sessionStorage`。
+- `src/App.tsx`：剖面页与图例页始终挂载，仅切换 `display`；离开剖面不卸载 SVG、React 状态和缩放变换，返回时无需重新绘制。
+- `src/components/ProfilePage.tsx`：工具栏、数据集切换、五档比例尺、图例开关、SVG 剖面、当前图例面板和逐条标记清单。
+- `src/components/LegendPage.tsx`：图例图版、版本横幅、符号条目、资源路径、内容哈希和剖面图层映射表。
+- `src/geometry.ts`：固定世界坐标、共享界线点、以图心为锚点的缩放变换、重复标记确定性扇形避让，以及 DOM 几何签名比较。
+- `src/store.ts` 的图例加载器：先取 `legend-map.json`，再按清单加载图版和符号；只有全部资源哈希与映射校验完成后才原子提交 Bundle。同步期间不渲染旧符号。
+- 图例 SVG 以 Blob URL 提供给 `<img>`，剖面和图例页共享同一个已校验 Bundle；会话级内容缓存按清单哈希复用未变资源。
+- `scripts/serve.mjs`：静态产物服务，提供强 ETag、条件 304、gzip、安全路径和 SPA 回退；对 `/legend` 这种与资源目录同名的前端路由也能正确回退到 `index.html`。
+- `scripts/acceptance.mjs`：CDP 带宽模拟、网络字节计量、Playwright 交互、几何采样和报告生成。
+
+## 主要测试入口
+
+- 剖面页：`/profile?profile=single-segment|empty-profile|duplicate-marks&scale=0..4&legend=1`
+- 图例页：`/legend`
+- 关键 testid：
+  - `profile-tab-single-segment`、`profile-tab-empty-profile`、`profile-tab-duplicate-marks`
+  - `scale-tier-0` … `scale-tier-4`、`zoom-in`、`zoom-out`
+  - `legend-toggle`、`legend-resync`
+  - `nav-profile`、`nav-legend`、`back-to-profile`
+  - `empty-profile-state`
+  - `marker-row-<recordNo>`、`marker-list`
+  - `legend-item-<key>`、`legend-sheet-image`、`legend-mapping-table`
+
+## 目录
+
+```text
+src/                  React 应用、类型、几何与状态控制器
+scripts/              资产生成、构建准备、静态服务、版本切换、截图与验收
+resources/            三类剖面资料和两版同名图例源资源
+public/               构建前静态资源（由 prepare 脚本生成）
+dist/                 Vite 构建产物（验收与静态服务使用）
+artifacts/            验收报告、摘要、截图和运行日志
+```
