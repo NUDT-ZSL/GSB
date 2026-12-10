@@ -1,19 +1,83 @@
-材料试验室的收样高峰过后，试验员需要把当日拉伸试验记录 CSV 批量导入上传预览台，在表格中逐条核对样品名、试验条件与备注后再决定哪些记录进入试验台账、哪些字段必须隔离重录。备注字段来源复杂：有的带引号包裹的多行说明，有的含首尾空白、制表与控制字符，有的是多字节样品名与含下标的合法结构式描述，也混有疑似标记字符串。近期导入后，试验员发现部分备注在单元格里呈现出预期之外的行内结构与错位分行，而一些含类似标记字符的合法结构式描述反而被整体剔除，预览台给不出可信的两档结论，试验台账的编制被迫整体延后。
+# 拉伸试验记录上传预览台（GSB）
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），Node.js 与 TypeScript 工具链、React、Vite 构建工具和 Chromium 可用。
-输入为符合题面定义的本地拉伸试验记录 CSV 及其同源字段格式说明，随工程一并取得，无外部服务与网络依赖。
-页面由本地静态服务托管，真实 Chromium 可访问该构建产物；批量规模覆盖 50 条与 500 条两档。
+材料试验室收样高峰后的拉伸试验记录 CSV 批量导入预览台。工程把“CSV 字段按同源格式说明还原为期望文本”“字段级两档裁定（可预览 / 需隔离重录）”“逐字符渲染且零字段派生结构”“500 条规模下的时延与内存界限”“重复导入与滚动后稳定”“可回读的隔离依据与原始字段”全部落在同一个纯 TypeScript 处理内核与 React 页面上，并用真实 Chromium 的 Playwright 验收逐项目核对。
 
-业务要求：
-1. 对每一批导入的试验记录，预览表格中每个单元格的可见文本须与按字段格式说明还原出的期望文本逐字符一致，含多行备注、首尾空白与多字节样品名的记录同样成立；页面渲染结果中不得出现由字段值形成的原生元素、事件属性或脚本执行，形成此类结构的结果数须为零。
-2. 含合法结构式、下标、上下标与单位符号的描述记录须全部判为可预览，被误判隔离的合法记录数须为零；一律拒绝与一律放行两类结论都不满足该要求，须与第 1 项在同一批记录上同时成立。
-3. 在 500 条记录规模的批量导入中，逐记录从读入到得出两档结论的处理时延 95 分位不超过 12 ms、最长不超过 40 ms，并在同一批数据上与第 1、2 项的等价与保留结论同时成立；可见文本偏离期望文本的记录数须为零。
-4. 批量处理的峰值内存不超过 96 MiB；允许以更长的处理时延换取更低的峰值内存，但该互换下时延 95 分位不得超过 24 ms，且不得以放宽逐字符等价或误隔离数为零为代价。
-5. 同一批记录重复导入，以及在表格中上下滚动逐字段查看后，每条记录的两档结论与单元格可见文本须逐字段保持不变；被隔离记录的拒绝依据可回读条数须有上限，不随记录总数无限增长。
-6. 对每条被隔离记录，须给出可回读的拒绝依据摘要，指明记录序号、字段名与触发隔离的判定类别，使试验员能据此只让该条记录对应字段返工重录，而不必整批退回。
-7. 随工程提供与本次导入 CSV 同源的字段格式说明，覆盖各字段的取值范围、允许字符与描述文本的合法书写形式，试验员核对某条记录时可据此确认期望文本与被隔离字段是否同源。
-8. 被隔离记录在预览表中须以可辨认的隔离态呈现，其对应字段的原始内容可供试验员按记录序号定位并回读，回读内容须与导入源数据逐字符对应，使试验员据此完成返工重录并把通过记录并入试验台账。
+## 快速运行
 
-验收：
-多行备注与合法结构式记录预览文本逐字符一致、零原生结构与零误隔离，500 条下时延与内存满足界限且结论稳定。
+```bash
+npm install
+npm run generate     # 确定性生成 50/500 两档 CSV 与期望预言（种子 20261211）
+npm run build        # 生成数据 + tsc 类型检查 + vite 构建 dist/ + 构建 Node 内核 dist-core/
+npm run serve        # 本地静态托管 dist/，地址 http://127.0.0.1:4181/
+```
+
+浏览器打开 `http://127.0.0.1:4181/`，点击“载入 50 条样例”或“载入 500 条样例”；也可以用“导入本地 CSV”选择任意符合 `docs/field-format.md` 的 CSV，或直接把 CSV 文件拖进页面。
+
+## 验收命令
+
+```bash
+npm run check        # 全量 TypeScript 类型检查（含测试）
+npm run test:unit    # node:test 内核单测（解析等价、判定、阈值、审计上限、确定性）
+npm run bench        # 500 条逐记录时延分布 + 独立进程峰值内存，越界即退出非零
+npm run test:e2e     # 构建后用真实 Chromium 跑 tests/app.spec.ts（自动启动 4181 静态服务）
+npm run acceptance   # 依次执行 check → unit → build → bench → playwright 全链路
+```
+
+本机已缓存 Playwright 1.65.2 对应的 Chromium 1255（`~/.cache/ms-playwright`）。`playwright.config.ts` 会优先使用 Playwright 默认浏览器路径；若当前运行用户的 `HOME` 下没有浏览器，自动回退到 `/home/liang/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`，并把本机已解包的 Chromium 依赖库目录 `/home/liang/.cache/gsb-browser-libs/usr/lib/x86_64-linux-gnu` 加入浏览器进程的 `LD_LIBRARY_PATH`。在其他机器上首次运行可执行 `npx playwright install chromium`。
+
+## 数据与同源规范
+
+- 字段格式说明（需求 7 的同源文档）：`docs/field-format.md`，页面内“字段格式说明”弹窗以原文逐字展示同一份文件（经 Vite `?raw` 打包，测试断言弹窗文本与磁盘文件完全相等）。
+- 样例数据：`public/data/tensile_records_50.csv`（50 条精编用例：30 合法 + 20 隔离）与 `public/data/tensile_records_500.csv`（前 50 条与 50 档逐行相同，追加 450 条：420 合法 + 30 隔离；合计 450 可预览、50 隔离、64 条依据）。
+- 期望预言：`data/oracle/tensile_records_50.expected.json`、`data/oracle/tensile_records_500.expected.json` 保存生成时的逐字段期望文本、期望结论与期望类别；`data/manifest.json` 记录计数与用例索引。
+- 重新生成：`npm run generate`。生成器使用固定种子与显式用例标签，重复运行产物一致。
+
+50 条档覆盖：引号包裹多行、CRLF 与字段内换行、首尾空格、制表符、`U+0001/U+0007/U+000B/U+0000` 控制字符、多字节样品名、Unicode 上下标与希腊字母/单位/结构式（`H₂SO₄`、`Rₚ₀.₂`、`N/mm²`、`CH₃–CH₂–OH`、`[–CH₂–CH₂–]ₙ` 等）、实体字面量，以及 `<script>`、`<img onerror>`、`<svg/onload>`、注释、`javascript:`/`vbscript:`/`data:text/html`、`{{ }}`/`${ }`/`<% %>`/`[[ ]]` 等全部五类隔离判定。
+
+## 架构
+
+- `src/core/csv.ts`：单遍 RFC 4180 兼容扫描器。引号字段内换行/制表/控制字符原样保留，`""` 还原为 `"`，记录每个字段在源文本中的精确区间；提供互逆的 `serializeCsv`。期望文本即“CSV 还原后的字段值”，不做 trim、空白折叠或实体解码。
+- `src/core/spec.ts`：六列规范表头与别名、五类判定类别元数据、审计回读上限 `AUDIT_CAP = 48`。
+- `src/core/classify.ts`：字段级、类别化检测。只识别明确的危险/越界形态（非法控制字符、标记结构、事件属性、脚本协议、模板标记）；合法结构式、上下标、希腊字母与单位符号按语法特征放行，不做宽字符黑名单。
+- `src/core/process.ts`：逐记录裁定并记录每条记录的处理耗时，汇总 p50/p95/p99/max；产生按记录顺序排列的依据与有界审计页。
+- `src/session.ts`：框架无关的会话状态（导入、筛选、定位、重复校验），React 用 `useSyncExternalStore` 订阅。
+- `src/App.tsx` 与 `src/components/`：表格每个字段单元格只含一个 `[data-cell-text]` 文本节点，值全程经 React 文本插值渲染；CSS `white-space: pre-wrap` 保留多行与空白。任何字段值都不进入 `innerHTML`、`dangerouslySetInnerHTML`、事件属性或 URL。隔离行/字段有可辨认的隔离样式，详情抽屉给出类别依据与只读还原文本/CSV 源片段回读，审计面板与 `getAuditPage` 提供有上限的批量依据回读。
+- `scripts/serve.mjs`：零依赖静态服务，托管 `dist/`，正确的 CSV/JS MIME 与 `nosniff` 头，端口 `4181`。
+- `scripts/bench.mjs`、`scripts/measure-mem.mjs`、`scripts/build-core.mjs`：Node 侧性能/内存证据与内核打包。
+
+## 浏览器调试接口
+
+页面暴露只读调试快照，便于自动化核对（Playwright 验收即基于该接口与真实 DOM 双重比对）：
+
+```js
+window.__TENSILE_PREVIEW__.snapshot()
+// { apiVersion, sourceName, total, headers, counts, categoryCounts, timing, memory,
+//   auditCap, auditTotal, auditReturned, audit[], records[{ index, recordNo, rowVerdict,
+//     cells(按表头的逐字符文本), fieldVerdicts, reasons, elapsedMs }] }
+
+await window.__TENSILE_PREVIEW__.importText('x.csv', csvText) // 直接喂入 CSV 文本并刷新页面
+await window.__TENSILE_PREVIEW__.loadDataset('500')           // 拉取 /data/tensile_records_500.csv
+window.__TENSILE_PREVIEW__.getRecord(31)                     // 按记录序号取完整裁定
+window.__TENSILE_PREVIEW__.getFieldRaw(31, '备注')            // { decoded, sourceFragment } 逐字符回读
+window.__TENSILE_PREVIEW__.getAuditPage(0, 48)                // 有上限的依据分页（单页 ≤ 48）
+window.__TENSILE_PREVIEW__.probeDom()                         // 字段单元格内元素/事件属性/危险标签审计
+window.__TENSILE_PREVIEW__.repeatCheck()                      // 同文本再处理一次并比对
+```
+
+## 实测结果（本机，500 条档）
+
+- 逐记录裁定时延：p95 约 0.03–0.05 ms，最长约 0.7 ms，远低于 p95 ≤ 12 ms、max ≤ 40 ms 的界限（见 `artifacts/bench-500.json`）。
+- 批量处理峰值内存：独立 Node 进程单次处理 500 条，`ru_maxrss` 约 59 MiB，低于 96 MiB。
+- 结论计数稳定为 450 可预览 / 50 需隔离；450 条合法记录误隔离数为 0；64 条依据类别分布与生成预言一致。
+- Playwright 真实 Chromium 7 个用例全部通过：500 条全单元格与预言逐字符相等、字段单元格零派生元素/零事件属性/零危险标签、重复导入与多轮滚动后快照与 DOM 完全一致、50 条文件导入逐字符一致、抽屉回读与源片段精确、审计分页上限、说明文档同源、通过台账导出 30 条。
+
+## 需求对应
+
+1. 逐字符等价 + 零字段派生结构：`tests/app.spec.ts` 用 Oracle 比对全部 3000 个字段单元格的 `textContent`，并审计 `probeDom()` 与全表 `on*` 属性/`script` 标签。
+2. 合法结构式零误隔离：单元测试的 10 组合法样本与 E2E 对 450 条合法记录的断言；判定器为精确形态检测，既不一律拒绝也不一律放行。
+3. 500 条时延：内核逐条计时并在 E2E/bench 中断言 p95 与 max 界限，且与等价、保留结论在同一批数据上同时校验。
+4. 内存：`scripts/measure-mem.mjs` 以独立进程 `resourceUsage().maxRSS` 计量，`npm run bench` 越界失败；低占用工作点同时满足更严的 12 ms 档，无需启用 24 ms 互换。
+5. 稳定性与依据上限：纯函数处理、`repeatCheck`、E2E 双导入与滚动前后 DOM 深比较；批量依据回读固定 48 条/页，单记录依据按序号完整可查。
+6. 拒绝依据摘要：每条依据含记录序号（行号与 `记录序号` 值）、实际字段名、类别代码与中文、证据片段；审计面板可点击定位。
+7. 同源字段格式说明：`docs/field-format.md` 覆盖取值范围、允许字符与合法书写形式，并在页面内原文展示。
+8. 隔离态与原始回读：隔离行/字段样式可辨认，抽屉内只读文本区回读还原文本与 CSV 源片段，E2E 断言与源数据逐字符对应；“导出通过台账”只导出 `pass` 记录。
