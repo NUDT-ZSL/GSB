@@ -17,3 +17,74 @@
 
 验收：
 同一构建同一批台账下首次展开时延、首屏字节与未呈现占比、受限网络可筛选时刻、连续展开长任务与面板字段一致性共同达标。
+
+---
+
+# 交付工程：旧楼拆除构件检索工作台
+
+本目录已从零实现上述工作台，并附带确定性台账、真实 Chromium/Playwright 验收器与证据产物。前端为 TypeScript 编译后的零框架静态产物，由 Node 原生 HTTP 服务托管；不需要外部账号、线上站点或外部图片。
+
+## 快速运行
+
+```bash
+npm install
+npm run verify
+```
+
+`npm run verify` 会依次执行：
+
+1. `npm run generate`：生成原始量 240 条与三倍量 720 条台账、逐行详情和 SVG 现场照片。
+2. `npm run typecheck`：TypeScript 严格检查。
+3. `npm run build`：编译 `src/app.ts` 到 `dist/assets/app.js`，复制页面、样式与台账。
+4. `npm run acceptance`：启动本地静态服务和真实 Chromium，执行两档网络 × 两档视口 × 两档规模矩阵、边界、全量字段比对、长任务/帧间隔、内存与缩放增长验收。
+
+轻量冒烟：
+
+```bash
+npm run smoke
+```
+
+手动启动产物：
+
+```bash
+npm run build
+PORT=45173 npm run serve
+# 打开 http://127.0.0.1:45173/?dataset=base
+# 三倍量：http://127.0.0.1:45173/?dataset=triple
+```
+
+## 目录结构
+
+- `src/app.ts`、`src/types.ts`：检索、筛选、详情分片缓存、一次性完整渲染与性能埋点。
+- `web/index.html`、`web/styles.css`：工作台结构与平板/桌面响应式样式。
+- `scripts/generate-data.mjs`：确定性台账生成器，内置空结果关键词、单构件位置和三组重复编号。
+- `scripts/build.mjs`：TypeScript 编译与 `dist` 产物装配。
+- `scripts/serve.mjs`：零依赖静态服务，支持 gzip、MIME、路径越界防护和 `no-store`。
+- `scripts/acceptance.mjs`：Playwright + Chromium 端到端验收与报告生成。
+- `data/ledger/base/`、`data/ledger/triple/`：`index.json` 列表索引、`details/*.json` 逐行详情、`photos/*.svg` 照片尺寸示意图、`ledger.json` 全量台账和边界清单。
+- `artifacts/acceptance/`：`results.json`、`acceptance.md`、网络台账、逐字段 JSONL、截图和运行日志。
+
+## 性能与一致性设计
+
+- 首屏只下载文档、19 KB 级 JS、18 KB 级 CSS 和列表索引；原始索引未压缩约 92 KB，gzip 后约 8.7 KB，三倍索引 gzip 后约 20 KB。
+- 详情不前置：点击构件后才请求 `details/<row-key>.json`（单条未压缩约 1.2 KB、gzip 约 0.75 KB），并在页面内缓存与合并并发请求；再次展开、切换和收起后重开不重新等待网络。
+- 详情的尺寸、材料类别、检测结论、检测人/时间、备注和照片尺寸在同一个 DOM 模板中完整提交，下一帧即带 `elementtiming="detail-content"` 的完整内容绘制；不先渲染空壳或骨架屏。
+- 列表使用事件委托和稳定的行键 `data-key`；选中、切换、收起只更新行的 `aria-selected` 与详情区，不重建筛选列表、不重置滚动位置。
+- 桌面为左右稳定双栏；768 px 平板仍保持列表与详情同屏且不重叠；窄屏才切换为上下堆叠。
+- 重复构件编号使用唯一台账行 `key`/`recordNo` 绑定详情，而不是按 `componentId` 查第一条；三组重复编号包含互相冲突的检测结论。
+
+## 验收口径
+
+验收器使用 CDP `Network.emulateNetworkConditions` 模拟受限网络（200 ms RTT、上下行各 100 KiB/s），常规网络不节流；视口为平板 `768×1024@2x+touch` 与桌面 `1440×900@1x`。默认每个矩阵格执行 24 次全新导航、每次 6 个不同构件展开（每格 144 个展开样本），边界与 960 条台账字段核对单独全量执行。
+
+关键指标均来自真实页面时间线与浏览器 API：
+
+- 展开时延：点击事件 `timeStamp` 到完整详情所在帧的 `requestAnimationFrame`/Element Timing 时间。
+- 首屏字节：导航条目与 `PerformanceResourceTiming.transferSize` 之和，按文档、脚本、样式、索引和惰性详情/照片归因。
+- 可筛选时刻：`window.__WORKBENCH__.timing.readyAt`，即索引渲染且事件委托就绪后的 `performance.now()`。
+- 长任务：页面内 `PerformanceObserver({entryTypes:['longtask']})`，统计连续 30 次展开/收起窗口。
+- 帧间隔：注入 `requestAnimationFrame` 环，统计同一交互窗口内的 delta p95。
+- 内存：以 Chromium 主进程 PID 枚举 `/proc` 等价的 `ps` 后代进程并采样 RSS；门禁使用渲染进程峰值 ≤512 MiB，进程树合计仅记录。
+- 字段一致性：逐条打开台账记录并读取 DOM `data-field` 文本和 SVG 图片自然尺寸，与 `data/ledger/<dataset>/details/*.json` 比对。
+
+最新机器可读结论以 `artifacts/acceptance/results.json` 和 `artifacts/acceptance/acceptance.md` 为准。

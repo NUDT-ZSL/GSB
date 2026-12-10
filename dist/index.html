@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>旧楼拆除构件检索工作台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M18 46V22l14-8 14 8v24H34V34h-4v12z' fill='white'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">拆</div>
+          <div class="brand-text">
+            <h1>旧楼拆除构件检索工作台</h1>
+            <p>构件材料评估 · 原建筑位置筛选 · 尺寸 / 检测结论 / 照片核对</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span id="reuse-count" class="reuse-count">再利用清单 0</span>
+          <label class="dataset-switch">
+            <span>台账规模</span>
+            <select id="dataset-select" aria-label="切换台账规模">
+              <option value="base">原始量</option>
+              <option value="triple">三倍量</option>
+            </select>
+          </label>
+          <span id="build-status" class="status-pill" data-state="loading" role="status">台账载入中</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="list-pane" aria-labelledby="list-title">
+          <div class="list-toolbar">
+            <div class="search-row">
+              <label class="search-field">
+                <span>按原建筑位置或构件编号检索</span>
+                <input
+                  id="search-input"
+                  type="search"
+                  inputmode="search"
+                  placeholder="如：3号楼 三层 A轴、LOC-SINGLE-01、GJ-DUP-A01"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-describedby="search-help"
+                />
+              </label>
+              <label class="location-field">
+                <span>原建筑位置</span>
+                <select id="location-select" aria-label="按原建筑位置筛选">
+                  <option value="">全部原建筑位置</option>
+                </select>
+              </label>
+            </div>
+            <div class="list-meta">
+              <div>
+                <h2 id="list-title">构件检索结果</h2>
+                <p id="search-help" class="help-text">支持位置名称、位置编号、台账行号与重复构件编号；重复编号按台账行分别打开。</p>
+              </div>
+              <div class="count-line" aria-live="polite">
+                <strong id="result-count">–</strong>
+                <span>条台账记录</span>
+                <span id="filter-summary" class="filter-summary">当前条件：全部原建筑位置</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="list-scroll" class="result-scroll" role="region" aria-label="构件筛选结果列表" tabindex="0">
+            <div id="list-loading" class="list-state loading-state">
+              <span class="loading-dot" aria-hidden="true"></span>
+              正在读取构件索引，列表即将可点选…
+            </div>
+
+            <div id="empty-state" class="list-state empty-state" hidden>
+              <div class="empty-icon" aria-hidden="true">⌕</div>
+              <h3>未找到匹配构件</h3>
+              <p id="empty-detail">请调整原建筑位置、位置编号或构件标识后重试。</p>
+              <button type="button" id="reset-filters" class="button primary">清除筛选条件</button>
+            </div>
+
+            <div id="result-list" class="result-list" role="list" aria-busy="true"></div>
+          </div>
+        </section>
+
+        <aside class="detail-pane" aria-labelledby="detail-title">
+          <div class="detail-header">
+            <div>
+              <p class="eyebrow">构件详情面板</p>
+              <h2 id="detail-title">选择一条构件</h2>
+            </div>
+            <button id="detail-close" class="icon-button" type="button" aria-label="收起详情面板" hidden>×</button>
+          </div>
+          <div id="detail-body" class="detail-scroll">
+            <div class="detail-placeholder">
+              <div class="placeholder-mark" aria-hidden="true">▣</div>
+              <h3>点选后完整呈现</h3>
+              <p>从左侧筛选结果中点选构件；尺寸、材料类别、检测结论、照片尺寸与备注在同一帧渲染，不先显示空壳。</p>
+              <ul class="placeholder-facts">
+                <li>索引与详情分片加载，首屏不预取详情</li>
+                <li>重复构件编号按唯一台账行绑定</li>
+                <li>展开、切换、收起不重建筛选列表</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>
