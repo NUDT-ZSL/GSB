@@ -1,0 +1,57 @@
+== build ==
+make: Nothing to be done for 'all'.
+build/test_geometry
+[selftest] PASS : square interior assigned, no review
+[selftest] PASS : square exterior is region 0
+[selftest] PASS : edge midpoint review with edge 0 evidence
+[selftest] PASS : corner touches two closing edges
+[selftest] PASS : top edge index 2
+[selftest] PASS : right edge index 1
+[selftest] PASS : degenerate ring interior stable
+[selftest] PASS : duplicate vertex point flagged self-contact with 3 incident edges
+[selftest] PASS : repeated top-right vertex handled
+[selftest] PASS : left lobe interior
+[selftest] PASS : right lobe interior
+[selftest] PASS : gap point outside both lobes
+[selftest] PASS : southeast gap outside
+[selftest] PASS : pinch contact flagged with four boundary edges
+[selftest] PASS : area overlap -> review, min region, ray evidence
+[selftest] PASS : shared corner -> boundary + multi-region evidence
+[selftest] ALL PASS (0 failures)
+== generate corpora (deterministic) ==
+[gen] building std ...
+[gen] std: {'regions': 8, 'polygons': 24, 'points': 7714, 'edges': 347, 'adverse_edges': 67, 'adverse_edge_ratio': 0.1931}
+[gen] building adverse ...
+[gen] adverse: {'regions': 40, 'polygons': 90, 'points': 108252, 'edges': 30652, 'adverse_edges': 28854, 'adverse_edge_ratio': 0.9413}
+[gen] building perf ...
+[gen] perf: {'regions': 96, 'polygons': 338, 'points': 1000000, 'edges': 31257, 'adverse_edges': 2195, 'adverse_edge_ratio': 0.0702}
+[gen] building perf4x ...
+[gen] perf4x: {'points': 4000000, 'polygons': 338, 'edges': 31257, 'regions': 96}
+[gen] building adverseperf ...
+[gen] adverseperf: {'regions': 90, 'polygons': 318, 'points': 1000000, 'edges': 59405, 'adverse_edges': 46358, 'adverse_edge_ratio': 0.7804}
+[gen] building rev ...
+[gen] rev: {'regions': 8, 'polygons': 12, 'points': 6191, 'edges': 82, 'adverse_edges': 9, 'adverse_edge_ratio': 0.1098}
+[gen] done -> /home/liang/feedback/uid42a8691e-default-1253/data/corpora
+== acceptance matrix ==
+[PASS] selftest C++ built-in geometric known-answer tests [selftest] ALL PASS (0 failures)
+[PASS] correct:std corpus_std engine vs independent reference (7.7k pts) compared=7714 diffs=0 ref_run=0.5s
+[PASS] invariance:cuts same points under 3 sheet cuts produce identical decisions {"cut-grid-coarse": 0, "cut-grid-fine": 0, "cut-strips-5": 0}
+[PASS] trace:evidence-std every review point carries verified boundary indices review_points=1367 edges_checked=2750 violations=0
+[PASS] correct:adverse adverse tier (vertices up to 4000, degenerate/self-contact ~30%) vs reference compared=108252 diffs=0 ref_run=-1.0s
+[PASS] trace:evidence-adverse adverse review points carry verifiable boundary indices review_points=77864 edges_checked=287808 violations=0
+[PASS] correct:rev-base revision bundle base vs reference compared=6191 diffs=0
+[PASS] correct:rev-r1 revision bundle r1 vs reference compared=6191 diffs=0
+[PASS] correct:rev-r2 revision bundle r2 vs reference compared=6191 diffs=0
+[PASS] correct:rev-r3 revision bundle r3 vs reference compared=6191 diffs=0
+[PASS] rev:impact-command gsb-channel impact produces batch impact list 
+[PASS] rev:impact-RB-001 RB-001 affected regions/sheets match ops and all 91 changed points are explained regions=[501, 507] sheets=3 changed=91 unexplained=0
+[PASS] rev:impact-RB-002 RB-002 affected regions/sheets match ops and all 310 changed points are explained regions=[502, 503] sheets=6 changed=310 unexplained=0
+[PASS] rev:impact-RB-003 RB-003 affected regions/sheets match ops and all 289 changed points are explained regions=[504, 508] sheets=5 changed=289 unexplained=0
+[PASS] correct:perf-sample corpus_perf engine vs reference on deterministic 20000 stratified sample compared=20000 diffs=0
+[PASS] correct:adverseperf-sample corpus_adverse_perf engine vs reference on deterministic 20000 stratified sample compared=20000 diffs=0
+[FAIL] perf:baseline-continuous 500 continuous batches x 1M points (threads=16) bps=12.89 p95=90.4ms max=180.9ms rss=868MiB primary=False relaxed=False
+[FAIL] mem:scale-4x 4x points peak RSS growth <= 1.6x baseline rss_base=868MiB rss_4x=868MiB growth=0.00x ratio=1.00x
+[FAIL] perf:adverse-tier 4000-vert/30% pathology tier throughput drop <= 45% and RSS <= 320MiB regular_bps=12.32 adverse_bps=9.86 drop=19.91% p95=123.0ms max=174.6ms rss=868MiB
+
+[acceptance] OVERALL=FAIL (16/19 checks)
+EXIT=1
