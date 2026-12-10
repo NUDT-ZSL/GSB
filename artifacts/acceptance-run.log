@@ -1,0 +1,87 @@
+== [1/8] configure, build and run CTest ==
+[ 12%] Building CXX object CMakeFiles/msmatch_core.dir/src/json.cpp.o
+[ 25%] Linking CXX static library libmsmatch_core.a
+[ 50%] Built target msmatch_core
+[ 62%] Linking CXX executable msmatch
+[ 75%] Linking CXX executable msmatch_tests
+[100%] Built target msmatch_tests
+[100%] Built target msmatch
+Internal ctest changing into directory: /home/liang/feedback/uid42a8691e-default-1312/build
+Test project /home/liang/feedback/uid42a8691e-default-1312/build
+    Start 1: core_unit
+1/1 Test #1: core_unit ........................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+== [2/8] generate deterministic corpora (std / 3x scale / alternate seed) ==
+{"generated": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/std", "candidates": 164, "peak_files": 60, "sample_records": 5760, "peak_entries": 89396, "low_intensity_entries": 31881, "empty_sample_records": 340, "renorm_records": 18, "widths": {"narrow": 6, "base": 9, "wide": 12}, "drift_episode": ["B008", "B009", "B010"]}
+{"generated": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/scale3", "candidates": 164, "peak_files": 60, "sample_records": 17280, "peak_entries": 269008, "low_intensity_entries": 97405, "empty_sample_records": 1050, "renorm_records": 18, "widths": {"narrow": 6, "base": 9, "wide": 12}, "drift_episode": ["B008", "B009", "B010"]}
+{"generated": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/seedalt", "candidates": 164, "peak_files": 60, "sample_records": 5760, "peak_entries": 89944, "low_intensity_entries": 32571, "empty_sample_records": 340, "renorm_records": 18, "widths": {"narrow": 6, "base": 9, "wide": 12}, "drift_episode": ["B008", "B009", "B010"]}
+== [3/8] run independent Python reference oracle ==
+{"oracle": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/std/reference", "schema": "msmatch/oracle-summary/v1", "cells": 17280, "samples": 1152, "grade_distribution_cells": {"D": 1029, "A": 11280, "B": 1359, "C": 3612}, "archive_grade_distribution": {"D": 68, "A": 748, "B": 104, "C": 232}, "canonical_renorm_needed": 18, "episodes": 1, "empty_cells": 1020, "low_intensity_entries": 31881}
+{"oracle": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/scale3/reference", "schema": "msmatch/oracle-summary/v1", "cells": 51840, "samples": 3456, "grade_distribution_cells": {"D": 3183, "A": 33771, "B": 3966, "C": 10920}, "archive_grade_distribution": {"D": 212, "A": 2239, "B": 314, "C": 691}, "canonical_renorm_needed": 18, "episodes": 1, "empty_cells": 3150, "low_intensity_entries": 97405}
+{"oracle": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/corpus/seedalt/reference", "schema": "msmatch/oracle-summary/v1", "cells": 17280, "samples": 1152, "grade_distribution_cells": {"D": 1020, "A": 11265, "B": 1344, "C": 3651}, "archive_grade_distribution": {"D": 68, "A": 748, "B": 109, "C": 227}, "canonical_renorm_needed": 18, "episodes": 1, "empty_cells": 1020, "low_intensity_entries": 32571}
+== [4/8] kernel full-season runs (std, byte-repeat, 3x scale, alternate seed) ==
+{"msmatch":"analyze-full","batches":12,"rounds":5,"samples":5760,"entries":89396,"rows":17280,"episodes":1,"certificates":1152,"elapsed_ms":154.765,"peak_rss_kib":14068,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/std"}
+{"msmatch":"analyze-full","batches":12,"rounds":5,"samples":5760,"entries":89396,"rows":17280,"episodes":1,"certificates":1152,"elapsed_ms":161.793,"peak_rss_kib":14060,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/std_repeat"}
+{"msmatch":"analyze-full","batches":12,"rounds":5,"samples":17280,"entries":269008,"rows":51840,"episodes":1,"certificates":3456,"elapsed_ms":473.114,"peak_rss_kib":31912,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/scale"}
+{"msmatch":"analyze-full","batches":12,"rounds":5,"samples":5760,"entries":89944,"rows":17280,"episodes":1,"certificates":1152,"elapsed_ms":163.240,"peak_rss_kib":14100,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/seedalt"}
+== [5/8] same peak file + same config twice (single-file byte equality) ==
+{"msmatch":"match-file","samples":96,"entries":1494,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/file_a.jsonl"}
+{"msmatch":"match-file","samples":96,"entries":1494,"out":"/home/liang/feedback/uid42a8691e-default-1312/artifacts/run/file_b.jsonl"}
+single-file repeat: byte-identical
+== [6/8] independent wall-time / peak-RSS measurements (one round, all batches) ==
+{"median_s": 0.035224, "min_s": 0.032958, "max_rss_kib": 13512, "out": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/measure/std_round0.json"}
+{"median_s": 0.098153, "min_s": 0.097387, "max_rss_kib": 13596, "out": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/measure/scale_round0.json"}
+== [7/8] archive query smoke evidence ==
+{
+  "schema": "msmatch/archive-certificate/v1",
+  "certificate_id": "CERT/B008/B008-S009",
+  "batch_id": "B008",
+  "sample_id": "B008-S009",
+  "quality": 0.76275943369999999,
+  "attribution_margin": 0.76090338280000003,
+  "matched_intensity_weight": 0.98049297840000005,
+  "grade": "B",
+  "attribution": "STD_09",
+  "decision": "RETEST_DRIFT",
+  "decision_reason": "batch belongs to detected drift interval DRIFT-E01 (B008..B010)",
+  "renorm_corrected": false,
+  "renorm_rounds": 0,
+  "episode_id": "DRIFT-E01",
+  "config_fingerprint": "f417fd7493fecca4",
+  "peak_entry_range": {
+    "file": "peaks/B008/round_0.peak.tsv",
+    "round": 0,
+    "entry_start": 115,
+    "entry_end": 134,
+    "entry_count": 19
+  },
+  "peak_entry_ranges_by_round": [
+    {
+      "file": "peaks/B008/round_0.peak.tsv",
+      "round": 0,
+      "entry_start": 115,
+      "entry_end": 134,
+      "entry_count": 19
+    },
+    {
+      "file": "peaks/B008/round_1.peak.tsv",
+      "round": 1,
+      "entry_start": 115,
+      "entry_end": 134,
+      "entry_count": 19
+    },
+    {
+      "file": "peaks/B008/round_2.peak.tsv",
+      "round": 2,
+      "entry_start": 118,
+== [8/8] verify every acceptance threshold ==
+{
+  "passed": true,
+  "failed": [],
+  "report": "/home/liang/feedback/uid42a8691e-default-1312/artifacts/acceptance-report.json"
+}
+ACCEPTANCE ALL CHECKS PASSED
+SCRIPT_EXIT=0
