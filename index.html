@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN" data-app-ready="false" data-connection-state="booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07111f" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M8 48 26 18l10 17 6-9 14 22z' fill='%237dd3fc'/%3E%3Cpath d='m26 18 6 10-5-1-4 6-5-2z' fill='%23f8fafc'/%3E%3C/svg%3E" />
+    <title>雪场运营调度看板 · 断连同步与告警台账</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="42" height="42"><rect width="64" height="64" rx="14" fill="#0b1d33"/><path d="M8 48 26 18l10 17 6-9 14 22z" fill="#7dd3fc"/><path d="m26 18 6 10-5-1-4 6-5-2z" fill="#f8fafc"/></svg>
+          </span>
+          <div class="brand-text">
+            <h1>雪场运营调度看板</h1>
+            <p>缆车站 · 雪道入口 · 安全告警与最近成功同步口径</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="scenario-picker">
+            <span>数据档</span>
+            <select id="scenario-select" data-testid="scenario-select" aria-label="选择本地数据档">
+              <option value="base">基准 60 条</option>
+              <option value="large">三倍 180 条</option>
+              <option value="edge">边界全集</option>
+              <option value="single">单雪道</option>
+              <option value="empty">空看板</option>
+            </select>
+          </label>
+          <div class="connection-pill" id="connection-pill" data-testid="connection-pill" data-state="booting">
+            <span class="connection-dot" aria-hidden="true"></span>
+            <span id="connection-label">连接初始化</span>
+          </div>
+          <button type="button" class="btn" id="sync-log-open" data-testid="sync-log-open" aria-haspopup="dialog">
+            同步记录 <span class="count-badge" id="sync-log-count" data-testid="sync-log-count">0</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="sync-now" data-testid="sync-now">立即同步</button>
+        </div>
+      </header>
+
+      <section class="degraded-banner" id="degraded-banner" data-testid="degraded-banner" role="status" aria-live="assertive" hidden>
+        <span class="banner-icon" aria-hidden="true">!</span>
+        <div class="banner-content">
+          <strong id="degraded-title">网络中断</strong>
+          <p id="degraded-detail"></p>
+          <p class="banner-times">上次成功同步：<time id="degraded-last-success" data-testid="last-success-time">—</time>　降级开始：<time id="degraded-since" data-testid="degraded-start-time">—</time></p>
+        </div>
+      </section>
+
+      <section class="kpi-strip" id="kpi-strip" data-testid="kpi-strip" aria-label="值班关键指标"></section>
+
+      <main class="dashboard-grid">
+        <section class="panel trail-panel" aria-labelledby="trail-title">
+          <header class="panel-header">
+            <div><h2 id="trail-title">雪道开放清单</h2><p>稳定雪道 ID 绑定状态与详情</p></div>
+            <span class="panel-meta" id="trail-count" data-testid="trail-count">0 条</span>
+          </header>
+          <div class="filter-bar" role="search" aria-label="雪道筛选">
+            <input id="trail-search" data-testid="trail-search" type="search" placeholder="搜索编号 / 名称 / 区域" autocomplete="off" aria-label="搜索雪道" />
+            <select id="filter-status" data-testid="filter-status" aria-label="按开放状态筛选">
+              <option value="all">全部状态</option>
+              <option value="open">开放</option>
+              <option value="closed">封闭</option>
+              <option value="maintenance">维保</option>
+              <option value="weather">天气管控</option>
+            </select>
+            <select id="filter-zone" data-testid="filter-zone" aria-label="按区域筛选"></select>
+            <select id="filter-difficulty" data-testid="filter-difficulty" aria-label="按难度筛选">
+              <option value="all">全部难度</option>
+              <option value="beginner">初级</option>
+              <option value="intermediate">中级</option>
+              <option value="advanced">高级</option>
+              <option value="expert">专家</option>
+            </select>
+            <button type="button" class="btn btn-small" id="filter-reset" data-testid="filter-reset">重置</button>
+          </div>
+          <div class="trail-workspace">
+            <div class="list-scroll" id="trail-list-scroll">
+              <ul class="trail-list" id="trail-list" data-testid="trail-list" aria-label="雪道开放状态列表"></ul>
+              <div class="empty-state" id="trail-empty" data-testid="trail-empty" hidden></div>
+            </div>
+            <section class="trail-detail" id="trail-detail" data-testid="trail-detail" aria-live="polite"></section>
+          </div>
+        </section>
+
+        <section class="panel lift-panel" aria-labelledby="lift-title">
+          <header class="panel-header">
+            <div><h2 id="lift-title">缆车等待时长曲线</h2><p>每个采样点来自最近成功同步</p></div>
+            <span class="panel-meta" id="lift-count" data-testid="lift-count">0 部</span>
+          </header>
+          <div class="panel-scroll lift-scroll" id="lift-list" data-testid="lift-list"></div>
+        </section>
+
+        <section class="panel alert-panel" aria-labelledby="alert-title">
+          <header class="panel-header">
+            <div><h2 id="alert-title">雪道安全告警流</h2><p>幂等去重 · 收束结论独立成卡</p></div>
+            <span class="panel-meta" id="alert-count" data-testid="alert-count">0 条</span>
+          </header>
+          <div class="panel-scroll alert-scroll" id="alert-list" data-testid="alert-list" role="feed" aria-label="雪道安全告警流"></div>
+        </section>
+      </main>
+
+      <footer class="status-footer">
+        <span><span class="footer-dot" aria-hidden="true"></span>最近成功同步：<time id="last-sync-time" data-testid="global-last-sync">—</time></span>
+        <span class="footer-hint">Service Worker + IndexedDB 已用于离线外壳、工作位与同步账本；恢复不刷新页面、不重置筛选。</span>
+      </footer>
+    </div>
+
+    <div class="drawer" id="sync-drawer" data-testid="sync-drawer" hidden>
+      <div class="drawer-backdrop" id="sync-drawer-backdrop"></div>
+      <aside class="drawer-panel" role="dialog" aria-modal="false" aria-labelledby="sync-drawer-title">
+        <header class="drawer-header">
+          <div><h2 id="sync-drawer-title">同步状态记录</h2><p>成功同步时刻、降级区间与归并留存</p></div>
+          <button type="button" class="btn btn-small" id="sync-log-close" data-testid="sync-log-close" aria-label="关闭同步记录">关闭</button>
+        </header>
+        <div class="drawer-summary" id="sync-log-summary" data-testid="sync-log-summary"></div>
+        <ol class="sync-log-list" id="sync-log-list" data-testid="sync-log-list"></ol>
+      </aside>
+    </div>
+
+    <div class="visually-hidden" id="announcer" aria-live="polite" aria-atomic="false"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
