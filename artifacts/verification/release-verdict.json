@@ -1,0 +1,843 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-10T02:51:58.268Z",
+  "decision": "GO",
+  "passedChecks": 15,
+  "totalChecks": 15,
+  "blockingFailures": [],
+  "metrics": {
+    "businessInventoryBytes": 32455,
+    "warmConditionalFullBytes": 0,
+    "warmConditionalRatio": 0,
+    "staleHitsUpdate": 0,
+    "oldVersionRequestsUpdate": 0,
+    "criticalReadyMs": 590.5,
+    "repeatOverallDirectHitRate": 0.745614,
+    "repeatReusableRate": 0.833333,
+    "sessionByteRatio": 1,
+    "clsCold": 0,
+    "clsWarm": 0,
+    "durationMs": 91748,
+    "peakMemoryMiB": 917.4
+  },
+  "checks": [
+    {
+      "id": "R1-warm-conditional-full-bytes",
+      "requirement": "二次访问条件验证资源完整下载字节 <= 业务清单总量 20%",
+      "passed": true,
+      "actual": {
+        "warmConditionalFullBytes": 0,
+        "businessInventoryBytes": 32455,
+        "ratio": 0,
+        "revalidationRecords": [
+          {
+            "url": "/index.html",
+            "behavior": "conditional_revalidation",
+            "status": 200,
+            "downloadedBodyBytes": 0,
+            "transferSize": 300
+          },
+          {
+            "url": "/manifest.json",
+            "behavior": "conditional_revalidation",
+            "status": 200,
+            "downloadedBodyBytes": 0,
+            "transferSize": 300
+          }
+        ]
+      },
+      "limit": {
+        "maxRatio": 0.2,
+        "maxBytes": 6491
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R1-zero-stale-hits-cold-warm",
+      "requirement": "冷启动与二次访问同一构建顺序下旧版本资源陈旧命中为零",
+      "passed": true,
+      "actual": {
+        "staleHitsInUpdateTransition": 0,
+        "coldOk": true,
+        "warmOk": true
+      },
+      "limit": {
+        "staleHitTolerance": 0
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R2-update-old-version-hit-zero",
+      "requirement": "版本更新后首次访问旧版本资源命中次数为零且不发起旧 URL 请求",
+      "passed": true,
+      "actual": {
+        "staleHits": 0,
+        "oldVersionRequests": 0,
+        "oldUrls": [
+          "/legend/legend-data.4864410dbbf3.json",
+          "/legend/legend-strip.20b5cd771513.svg",
+          "/tiles/tile-r0-c0.2a6155449f17.png",
+          "/tiles/tile-r1-c0.3a046c20b05e.png",
+          "/tiles/tile-r1-c1.127d0b4d0a85.png",
+          "/tiles/tile-r1-c2.c27e117abb75.png"
+        ]
+      },
+      "limit": {
+        "staleHitTolerance": 0,
+        "oldRequestTolerance": 0
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R2-critical-available-1200ms",
+      "requirement": "更新后图例与受影响剖面瓦片首次可用时刻 <= 1.2s",
+      "passed": true,
+      "actual": {
+        "criticalReadyMs": 590.5,
+        "details": [
+          {
+            "id": "legend:data",
+            "businessId": "legend:data",
+            "url": "/legend/legend-data.c79e3e29998d.json",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 590.5,
+            "loadMs": null,
+            "decodedMs": null,
+            "status": "available"
+          },
+          {
+            "id": "legend:strip",
+            "businessId": "legend:strip",
+            "url": "/legend/legend-strip.8cab08fce7fa.svg",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 583.5,
+            "loadMs": 583.5,
+            "decodedMs": 583.5,
+            "status": "available"
+          },
+          {
+            "id": "tile-r0-c0",
+            "businessId": "tile-r0-c0",
+            "url": "/tiles/tile-r0-c0.6c45bf427873.png",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 503.3,
+            "loadMs": 502.3,
+            "decodedMs": 503.3,
+            "status": "available"
+          },
+          {
+            "id": "tile-r1-c0",
+            "businessId": "tile-r1-c0",
+            "url": "/tiles/tile-r1-c0.be833f5fe518.png",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 528,
+            "loadMs": 527.7,
+            "decodedMs": 528,
+            "status": "available"
+          },
+          {
+            "id": "tile-r1-c1",
+            "businessId": "tile-r1-c1",
+            "url": "/tiles/tile-r1-c1.6909a0ed46e9.png",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 539,
+            "loadMs": 538.3,
+            "decodedMs": 539,
+            "status": "available"
+          },
+          {
+            "id": "tile-r1-c2",
+            "businessId": "tile-r1-c2",
+            "url": "/tiles/tile-r1-c2.1ead720d6762.png",
+            "version": "1.1.0",
+            "contentVersion": "1.1.0",
+            "availableMs": 551.2,
+            "loadMs": 550.5,
+            "decodedMs": 551.2,
+            "status": "available"
+          }
+        ]
+      },
+      "limit": {
+        "maxMs": 1200
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R3-repeat-cache-hit-rate",
+      "requirement": "1Mbps/200ms 重复访问整体资源缓存命中率 >= 70%，且每个会话均不低于 70%",
+      "passed": true,
+      "actual": {
+        "overallDirectCacheHitRate": 0.745614,
+        "reusableValidationHitRate": 0.833333,
+        "counts": {
+          "cache_hit": 510,
+          "conditional_revalidation": 60,
+          "full_download": 114,
+          "failed": 0,
+          "unknown": 0
+        },
+        "sessionCount": 6,
+        "perSessionDirectHitRates": [
+          0.745614,
+          0.745614,
+          0.745614,
+          0.745614,
+          0.745614,
+          0.745614
+        ],
+        "minSessionDirectHitRate": 0.745614
+      },
+      "limit": {
+        "minHitRate": 0.7,
+        "minSessions": 5
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R3-session-full-bytes-stability",
+      "requirement": "同一访问序列多次会话完整下载字节最大值/中位数 <= 1.3",
+      "passed": true,
+      "actual": {
+        "sessionFullDownloadBytes": [
+          71156,
+          71156,
+          71156,
+          71156,
+          71156,
+          71156
+        ],
+        "max": 71156,
+        "median": 71156,
+        "ratio": 1
+      },
+      "limit": {
+        "maxMedianRatio": 1.3
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R4-displayed-versions-consistent",
+      "requirement": "真实渲染后剖面图层版本与图例版本在三类序列中一致",
+      "passed": true,
+      "actual": {
+        "cold": {
+          "auditProfile": "1.0.0",
+          "auditLegend": "1.0.0",
+          "domProfile": "1.0.0",
+          "domLegend": "1.0.0"
+        },
+        "warm": {
+          "auditProfile": "1.0.0",
+          "auditLegend": "1.0.0",
+          "domProfile": "1.0.0",
+          "domLegend": "1.0.0"
+        },
+        "update": {
+          "auditProfile": "1.1.0",
+          "auditLegend": "1.1.0",
+          "domProfile": "1.1.0",
+          "domLegend": "1.1.0"
+        }
+      },
+      "limit": {
+        "expectedV1": "1.0.0",
+        "expectedV2": "1.1.0"
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R4-cls-cold-warm",
+      "requirement": "冷启动与二次访问累计布局偏移均 <= 0.05",
+      "passed": true,
+      "actual": {
+        "coldCls": 0,
+        "warmCls": 0,
+        "updateCls": 0,
+        "coldEntries": [],
+        "warmEntries": []
+      },
+      "limit": {
+        "maxCls": 0.05
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R4-fixed-slots-no-shift",
+      "requirement": "图例条与读图工具栏在资源到位过程中保持固定槽位且控件完整",
+      "passed": true,
+      "actual": {
+        "controls": 4,
+        "maxGeometryDeltaPx": 0,
+        "deltas": [
+          {
+            "selector": "legendBar",
+            "property": "x",
+            "cold": 0,
+            "warm": 0,
+            "update": 0,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendBar",
+            "property": "y",
+            "cold": 56,
+            "warm": 56,
+            "update": 56,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendBar",
+            "property": "width",
+            "cold": 1440,
+            "warm": 1440,
+            "update": 1440,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendBar",
+            "property": "height",
+            "cold": 104,
+            "warm": 104,
+            "update": 104,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendFrame",
+            "property": "x",
+            "cold": 16,
+            "warm": 16,
+            "update": 16,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendFrame",
+            "property": "y",
+            "cold": 64,
+            "warm": 64,
+            "update": 64,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendFrame",
+            "property": "width",
+            "cold": 1160,
+            "warm": 1160,
+            "update": 1160,
+            "maxDelta": 0
+          },
+          {
+            "selector": "legendFrame",
+            "property": "height",
+            "cold": 88,
+            "warm": 88,
+            "update": 88,
+            "maxDelta": 0
+          },
+          {
+            "selector": "toolbar",
+            "property": "x",
+            "cold": 0,
+            "warm": 0,
+            "update": 0,
+            "maxDelta": 0
+          },
+          {
+            "selector": "toolbar",
+            "property": "y",
+            "cold": 160,
+            "warm": 160,
+            "update": 160,
+            "maxDelta": 0
+          },
+          {
+            "selector": "toolbar",
+            "property": "width",
+            "cold": 1440,
+            "warm": 1440,
+            "update": 1440,
+            "maxDelta": 0
+          },
+          {
+            "selector": "toolbar",
+            "property": "height",
+            "cold": 52,
+            "warm": 52,
+            "update": 52,
+            "maxDelta": 0
+          },
+          {
+            "selector": "mapStage",
+            "property": "x",
+            "cold": 277.33,
+            "warm": 277.33,
+            "update": 277.33,
+            "maxDelta": 0
+          },
+          {
+            "selector": "mapStage",
+            "property": "y",
+            "cold": 224,
+            "warm": 224,
+            "update": 224,
+            "maxDelta": 0
+          },
+          {
+            "selector": "mapStage",
+            "property": "width",
+            "cold": 885.33,
+            "warm": 885.33,
+            "update": 885.33,
+            "maxDelta": 0
+          },
+          {
+            "selector": "mapStage",
+            "property": "height",
+            "cold": 663.98,
+            "warm": 663.98,
+            "update": 663.98,
+            "maxDelta": 0
+          },
+          {
+            "selector": "tileGrid",
+            "property": "x",
+            "cold": 277.33,
+            "warm": 277.33,
+            "update": 277.33,
+            "maxDelta": 0
+          },
+          {
+            "selector": "tileGrid",
+            "property": "y",
+            "cold": 224,
+            "warm": 224,
+            "update": 224,
+            "maxDelta": 0
+          },
+          {
+            "selector": "tileGrid",
+            "property": "width",
+            "cold": 885.33,
+            "warm": 885.33,
+            "update": 885.33,
+            "maxDelta": 0
+          },
+          {
+            "selector": "tileGrid",
+            "property": "height",
+            "cold": 663.98,
+            "warm": 663.98,
+            "update": 663.98,
+            "maxDelta": 0
+          }
+        ]
+      },
+      "limit": {
+        "maxGeometryDeltaPx": 1,
+        "requiredControls": 4
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R5-audit-duration",
+      "requirement": "完整浏览器核验轮次耗时 <= 10 分钟",
+      "passed": true,
+      "actual": {
+        "durationMs": 91748,
+        "durationMinutes": 1.529
+      },
+      "limit": {
+        "maxMs": 600000
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R5-browser-memory",
+      "requirement": "Chromium 进程树峰值内存 <= 1 GiB",
+      "passed": true,
+      "actual": {
+        "peakBytes": 961966080,
+        "peakMiB": 917.4,
+        "sampleCount": 364
+      },
+      "limit": {
+        "maxBytes": 1073741824,
+        "maxMiB": 1024
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R6-per-resource-records",
+      "requirement": "逐资源记录包含标识、版本、行为、字节、时刻，归档有明确上限且不含响应体全文",
+      "passed": true,
+      "actual": {
+        "recordCount": 994,
+        "recordFile": "artifacts/verification/resource-records.jsonl",
+        "recordArchiveBytes": 1441739,
+        "recordArchiveKiB": 1407.95,
+        "maxArchiveBytes": 8388608,
+        "fields": [
+          "resourceId",
+          "businessId",
+          "resourceVersion",
+          "behavior",
+          "downloadedBodyBytes",
+          "cdpEncodedDataLength",
+          "occurredAtMs",
+          "absoluteOccurredAt"
+        ],
+        "responseBodiesRetained": false
+      },
+      "limit": {
+        "maxArchiveBytes": 8388608
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R7-build-observation-correspondence",
+      "requirement": "被观测页面与当前构建清单一一对应，磁盘哈希与响应哈希一致",
+      "passed": true,
+      "actual": {
+        "oneToOne": true,
+        "diskCheckedCount": 36,
+        "diskMismatches": [],
+        "hashMismatches": [],
+        "missingByPhase": {
+          "cold": [],
+          "warm": [],
+          "update": []
+        },
+        "unmatchedByPhase": {
+          "cold": [],
+          "warm": [],
+          "update": []
+        },
+        "buildIds": {
+          "1.0.0": {
+            "buildId": "geo-profile-1.0.0-7204887f9c",
+            "manifestPath": "dist/releases/1.0.0/manifest.json",
+            "resourceCount": 18,
+            "groups": {
+              "entry": {
+                "count": 1,
+                "bytes": 8662,
+                "resourceIds": [
+                  "entry:index"
+                ]
+              },
+              "controls": {
+                "count": 2,
+                "bytes": 18087,
+                "resourceIds": [
+                  "control:app",
+                  "control:styles"
+                ]
+              },
+              "legend": {
+                "count": 2,
+                "bytes": 3886,
+                "resourceIds": [
+                  "legend:data",
+                  "legend:strip"
+                ]
+              },
+              "annotation": {
+                "count": 1,
+                "bytes": 6862,
+                "resourceIds": [
+                  "annotation:lithology"
+                ]
+              },
+              "profileLayer": {
+                "count": 12,
+                "bytes": 21707,
+                "resourceIds": [
+                  "tile-r0-c0",
+                  "tile-r0-c1",
+                  "tile-r0-c2",
+                  "tile-r0-c3",
+                  "tile-r1-c0",
+                  "tile-r1-c1",
+                  "tile-r1-c2",
+                  "tile-r1-c3",
+                  "tile-r2-c0",
+                  "tile-r2-c1",
+                  "tile-r2-c2",
+                  "tile-r2-c3"
+                ]
+              }
+            }
+          },
+          "1.1.0": {
+            "buildId": "geo-profile-1.1.0-37d91159e8",
+            "manifestPath": "dist/releases/1.1.0/manifest.json",
+            "resourceCount": 18,
+            "groups": {
+              "entry": {
+                "count": 1,
+                "bytes": 8662,
+                "resourceIds": [
+                  "entry:index"
+                ]
+              },
+              "controls": {
+                "count": 2,
+                "bytes": 18087,
+                "resourceIds": [
+                  "control:app",
+                  "control:styles"
+                ]
+              },
+              "legend": {
+                "count": 2,
+                "bytes": 3989,
+                "resourceIds": [
+                  "legend:data",
+                  "legend:strip"
+                ]
+              },
+              "annotation": {
+                "count": 1,
+                "bytes": 6862,
+                "resourceIds": [
+                  "annotation:lithology"
+                ]
+              },
+              "profileLayer": {
+                "count": 12,
+                "bytes": 21816,
+                "resourceIds": [
+                  "tile-r0-c0",
+                  "tile-r0-c1",
+                  "tile-r0-c2",
+                  "tile-r0-c3",
+                  "tile-r1-c0",
+                  "tile-r1-c1",
+                  "tile-r1-c2",
+                  "tile-r1-c3",
+                  "tile-r2-c0",
+                  "tile-r2-c1",
+                  "tile-r2-c2",
+                  "tile-r2-c3"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "limit": {
+        "requireOneToOne": true
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R8-order-flip-adjudication",
+      "requirement": "访问顺序矩阵无预期外命中翻转；若有翻转须定位资源、顺序和版本标识冲突原因",
+      "passed": true,
+      "actual": {
+        "orderSummaries": [
+          {
+            "id": "canonical-transition",
+            "description": "冷启动 v1 -> 二次访问 v1 -> 切换 v2 -> 更新后首次访问",
+            "updatePhase": "update-first-v2",
+            "recordCount": 19,
+            "counts": {
+              "cache_hit": 11,
+              "conditional_revalidation": 0,
+              "full_download": 8,
+              "failed": 0,
+              "unknown": 0
+            },
+            "oldVersionRequests": 0,
+            "staleHits": 0,
+            "criticalReadyMs": 592.4,
+            "clsTotal": 0
+          },
+          {
+            "id": "direct-update-after-cold",
+            "description": "冷启动 v1 -> 立即切换 v2 -> 更新后首次访问",
+            "updatePhase": "update-first-v2",
+            "recordCount": 19,
+            "counts": {
+              "cache_hit": 11,
+              "conditional_revalidation": 0,
+              "full_download": 8,
+              "failed": 0,
+              "unknown": 0
+            },
+            "oldVersionRequests": 0,
+            "staleHits": 0,
+            "criticalReadyMs": 594.3,
+            "clsTotal": 0
+          },
+          {
+            "id": "multi-warm-then-update",
+            "description": "冷启动 v1 -> 两次二次访问 v1 -> 切换 v2 -> 更新后首次访问",
+            "updatePhase": "update-first-v2",
+            "recordCount": 19,
+            "counts": {
+              "cache_hit": 11,
+              "conditional_revalidation": 0,
+              "full_download": 8,
+              "failed": 0,
+              "unknown": 0
+            },
+            "oldVersionRequests": 0,
+            "staleHits": 0,
+            "criticalReadyMs": 596.5,
+            "clsTotal": 0
+          },
+          {
+            "id": "update-then-reload",
+            "description": "冷启动 v1 -> 二次访问 v1 -> 切换 v2 -> 更新访问 -> 再次刷新 v2",
+            "updatePhase": "update-first-v2",
+            "recordCount": 19,
+            "counts": {
+              "cache_hit": 11,
+              "conditional_revalidation": 0,
+              "full_download": 8,
+              "failed": 0,
+              "unknown": 0
+            },
+            "oldVersionRequests": 0,
+            "staleHits": 0,
+            "criticalReadyMs": 608.9,
+            "clsTotal": 0
+          }
+        ],
+        "flipFindings": [],
+        "productionFlipDetected": false,
+        "adjudication": "四种访问顺序下，变更资源均以新内容哈希 URL 完整下载，未变更资源均稳定命中；未观察到与预期相反的翻转，也没有版本标识冲突。"
+      },
+      "limit": {
+        "allowUnexpectedFlip": false
+      },
+      "evidence": {}
+    },
+    {
+      "id": "R8-conflict-drill-detector",
+      "requirement": "隔离冲突演练证明核验器能识别同 URL 版本标识冲突及其翻转",
+      "passed": true,
+      "actual": {
+        "injectedConflictDetected": true,
+        "correctControlPassed": true,
+        "findings": [
+          {
+            "resource": "/legend/conflict.svg",
+            "resourceLabel": "同 URL + immutable 的图例夹具",
+            "accessOrder": "flip-drill: cold-v1 -> overwrite-same-url-v2 -> same-context-revisit",
+            "beforeBehavior": "full_download",
+            "afterBehavior": "cache_hit",
+            "afterStatus": 200,
+            "afterOccurredAtMs": 220.79999999981374,
+            "afterAbsoluteOccurredAt": "2026-12-10T02:51:27.326Z",
+            "cachedResponseReleaseHeader": "v1",
+            "flipDetected": true,
+            "cause": "version_identifier_conflict",
+            "adjudication": "稳定 URL 被当作不可变内容缓存，版本切换未产生新标识；浏览器复用旧响应，属于版本标识冲突引发的命中翻转。"
+          },
+          {
+            "resource": "/legend/revalidated.svg",
+            "resourceLabel": "同 URL + no-cache + ETag 的对照夹具",
+            "accessOrder": "flip-drill: cold-v1 -> overwrite-same-url-v2 -> same-context-revalidate",
+            "beforeBehavior": "full_download",
+            "afterBehavior": "full_download",
+            "validationOutcome": "fresh_200",
+            "afterOccurredAtMs": 221.09999999962747,
+            "flipDetected": false,
+            "cause": null,
+            "adjudication": "条件验证检测到 ETag 变化并下载新表示，未发生旧版本命中。"
+          }
+        ]
+      },
+      "limit": {
+        "requireDetectorWorks": true
+      },
+      "evidence": {}
+    }
+  ],
+  "flipAnalysis": {
+    "orderSummaries": [
+      {
+        "id": "canonical-transition",
+        "description": "冷启动 v1 -> 二次访问 v1 -> 切换 v2 -> 更新后首次访问",
+        "updatePhase": "update-first-v2",
+        "recordCount": 19,
+        "counts": {
+          "cache_hit": 11,
+          "conditional_revalidation": 0,
+          "full_download": 8,
+          "failed": 0,
+          "unknown": 0
+        },
+        "oldVersionRequests": 0,
+        "staleHits": 0,
+        "criticalReadyMs": 592.4,
+        "clsTotal": 0
+      },
+      {
+        "id": "direct-update-after-cold",
+        "description": "冷启动 v1 -> 立即切换 v2 -> 更新后首次访问",
+        "updatePhase": "update-first-v2",
+        "recordCount": 19,
+        "counts": {
+          "cache_hit": 11,
+          "conditional_revalidation": 0,
+          "full_download": 8,
+          "failed": 0,
+          "unknown": 0
+        },
+        "oldVersionRequests": 0,
+        "staleHits": 0,
+        "criticalReadyMs": 594.3,
+        "clsTotal": 0
+      },
+      {
+        "id": "multi-warm-then-update",
+        "description": "冷启动 v1 -> 两次二次访问 v1 -> 切换 v2 -> 更新后首次访问",
+        "updatePhase": "update-first-v2",
+        "recordCount": 19,
+        "counts": {
+          "cache_hit": 11,
+          "conditional_revalidation": 0,
+          "full_download": 8,
+          "failed": 0,
+          "unknown": 0
+        },
+        "oldVersionRequests": 0,
+        "staleHits": 0,
+        "criticalReadyMs": 596.5,
+        "clsTotal": 0
+      },
+      {
+        "id": "update-then-reload",
+        "description": "冷启动 v1 -> 二次访问 v1 -> 切换 v2 -> 更新访问 -> 再次刷新 v2",
+        "updatePhase": "update-first-v2",
+        "recordCount": 19,
+        "counts": {
+          "cache_hit": 11,
+          "conditional_revalidation": 0,
+          "full_download": 8,
+          "failed": 0,
+          "unknown": 0
+        },
+        "oldVersionRequests": 0,
+        "staleHits": 0,
+        "criticalReadyMs": 608.9,
+        "clsTotal": 0
+      }
+    ],
+    "flipFindings": [],
+    "productionFlipDetected": false,
+    "adjudication": "四种访问顺序下，变更资源均以新内容哈希 URL 完整下载，未变更资源均稳定命中；未观察到与预期相反的翻转，也没有版本标识冲突。"
+  },
+  "auditResult": "artifacts/verification/audit-results.json",
+  "recordCsv": "artifacts/verification/resource-records.csv",
+  "recordJsonl": "artifacts/verification/resource-records.jsonl",
+  "report": "artifacts/verification/release-report.md"
+}
