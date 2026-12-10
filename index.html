@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#082b38">
+  <title>断面读图工作台 · 海洋浮标观测</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23082b38'/%3E%3Cpath d='M4 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2M4 18c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2' stroke='%2384d2c0' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="./assets/workbench-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./app.js" as="script">
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      let dataUrl = params.get("data");
+      if (!dataUrl) {
+        let stored = null;
+        try { stored = localStorage.getItem("workbench.scenario.v1"); } catch { /* optional */ }
+        if (stored === "import" && !params.get("scenario")) return;
+        const scenario = params.get("scenario") || (stored && stored !== "import" ? stored : "default");
+        dataUrl = `./data/scenarios/${encodeURIComponent(scenario)}.json`;
+      }
+      const dataPromise = fetch(dataUrl, { cache: "force-cache" }).then((response) => {
+        if (!response.ok) throw new Error(`工作区数据不可得（HTTP ${response.status}）`);
+        return response.json();
+      });
+      dataPromise.catch(() => {});
+      window.__workbenchBootData = { url: dataUrl, promise: dataPromise };
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: "Workbench Sans";
+      src: url("./assets/workbench-sans.woff2") format("woff2");
+      font-weight: 300 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      color-scheme: light;
+      --ink: #102b36;
+      --ink-soft: #45616a;
+      --paper: #f3f1e8;
+      --paper-2: #fbfaf5;
+      --panel: #fffef9;
+      --navy: #082b38;
+      --navy-2: #0b3b49;
+      --teal: #0d716f;
+      --teal-2: #14968c;
+      --mint: #d7eee7;
+      --mint-2: #e9f5f0;
+      --coral: #d96f45;
+      --gold: #c4953e;
+      --red: #b84836;
+      --line: #d7dfd9;
+      --line-strong: #b8c8c3;
+      --shadow: 0 18px 50px rgba(11, 48, 60, .10);
+      --radius: 14px;
+      --sans: "Workbench Sans", "Workbench Extended", "Noto Sans SC", "WenQuanYi Micro Hei", "Ubuntu", "Microsoft YaHei", sans-serif;
+      --serif: "Workbench Sans", "Noto Serif SC", "Songti SC", "STSong", serif;
+      --mono: "Ubuntu Mono", "DejaVu Sans Mono", "Workbench Sans", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .48; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid rgba(20, 150, 140, .42); outline-offset: 2px; }
+    ::selection { background: #bfe5dc; color: var(--navy); }
+
+    .app {
+      height: 100dvh;
+      min-height: 560px;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .topbar {
+      min-height: 66px;
+      padding: 9px clamp(12px, 2vw, 24px);
+      background:
+        radial-gradient(circle at 78% 10%, rgba(63, 154, 155, .30), transparent 27%),
+        linear-gradient(112deg, #062531 0%, #0a3543 62%, #0b4050 100%);
+      color: #f5fbf9;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      z-index: 3;
+    }
+    .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #4ab7aa 22%, #d8b66e 74%, transparent);
+      opacity: .8;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 236px; }
+    .brand-mark {
+      width: 39px; height: 39px;
+      display: grid; place-items: center;
+      border: 1px solid rgba(207, 240, 231, .38);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .06);
+      flex: 0 0 auto;
+    }
+    .brand-mark svg { width: 26px; height: 26px; }
+    .brand-kicker {
+      display: block;
+      color: #91c7c2;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      margin-bottom: 1px;
+    }
+    .brand-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1.16;
+      letter-spacing: .06em;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .top-context {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex: 1;
+      padding-left: 16px;
+      border-left: 1px solid rgba(209, 240, 234, .17);
+    }
+    .context-block { min-width: 0; }
+    .context-label {
+      display: block;
+      font-size: 10px;
+      color: #81b7b4;
+      letter-spacing: .08em;
+      margin-bottom: 1px;
+    }
+    .context-value {
+      display: block;
+      max-width: 330px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #eef8f5;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .context-sub { color: #a6cac8; font-weight: 400; margin-left: 6px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(206, 236, 229, .22);
+      background: rgba(2, 23, 31, .25);
+      color: #d5ebe7;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .chip::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #61c9ab;
+      box-shadow: 0 0 0 3px rgba(97, 201, 171, .13);
+    }
+    .chip.is-warn { color: #ffdf9e; border-color: rgba(217, 180, 96, .35); }
+    .chip.is-warn::before { background: #e5b452; box-shadow: 0 0 0 3px rgba(229, 180, 82, .14); }
+    .chip.is-bad { color: #ffd2c2; border-color: rgba(224, 123, 89, .38); }
+    .chip.is-bad::before { background: #e07b59; }
+    .btn {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 12px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 12px;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .btn:hover { background: #f0f7f3; border-color: #83a9a2; }
+    .btn:active { transform: translateY(1px); }
+    .btn-dark {
+      color: #effaf6;
+      background: rgba(255, 255, 255, .07);
+      border-color: rgba(218, 242, 236, .24);
+    }
+    .btn-dark:hover { background: rgba(255, 255, 255, .13); border-color: rgba(218, 242, 236, .42); }
+    .btn-primary {
+      color: #fff;
+      border-color: #0d716f;
+      background: linear-gradient(180deg, #138780, #0d6c6a);
+      box-shadow: 0 5px 14px rgba(13, 113, 111, .18);
+    }
+    .btn-primary:hover { background: linear-gradient(180deg, #15978e, #0b7772); border-color: #0e7d78; }
+    .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-soft); }
+    .btn-quiet:hover { background: #edf3ef; border-color: #dbe5df; }
+    .btn-sm { min-height: 28px; padding: 3px 8px; font-size: 11px; border-radius: 7px; }
+    .icon { width: 15px; height: 15px; flex: 0 0 auto; display: inline-block; vertical-align: -2px; }
+
+    .searchbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 9px clamp(12px, 2vw, 24px);
+      background: rgba(255, 254, 248, .92);
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      z-index: 2;
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: min(510px, 47vw);
+      flex: 0 0 auto;
+    }
+    .search-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .search-field .icon {
+      position: absolute;
+      left: 12px;
+      color: #60807f;
+      pointer-events: none;
+    }
+    #section-search {
+      width: 100%;
+      height: 38px;
+      padding: 7px 80px 7px 35px;
+      border: 1px solid #aebfb9;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: inset 0 1px 2px rgba(11, 42, 52, .04);
+    }
+    #section-search::placeholder { color: #829896; font-weight: 400; }
+    #section-search:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 113, 111, .12); outline: none; }
+    .search-kbd {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 6px;
+      border: 1px solid #d4ddd8;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      color: #768d8a;
+      background: #f7f8f4;
+      font-size: 9px;
+      letter-spacing: .02em;
+      pointer-events: none;
+    }
+    .search-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+    }
+    .search-summary {
+      white-space: nowrap;
+      color: var(--ink-soft);
+      font-size: 11px;
+    }
+    .search-summary strong { color: var(--ink); font-size: 13px; }
+    .resource-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .resource-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid #dfe6e1;
+      background: #f6f8f5;
+      color: #57706e;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .resource-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #38a78f; }
+    .resource-pill.is-warn { border-color: #ebd8ab; background: #fbf4e3; color: #866322; }
+    .resource-pill.is-warn::before { background: #c88d2a; }
+    .resource-pill.is-bad { border-color: #eac5b9; background: #fbebe5; color: #93432f; }
+    .resource-pill.is-bad::before { background: #c75338; }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(232px, 274px) minmax(360px, 1fr) minmax(286px, 334px);
+      gap: 10px;
+      padding: 10px clamp(10px, 1.5vw, 18px);
+      overflow: hidden;
+    }
+    .panel, .map-card, .records-card, .buoy-card, .audit-mini {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 9px rgba(14, 54, 62, .035);
+      min-width: 0;
+      min-height: 0;
+    }
+    .panel-head {
+      min-height: 49px;
+      padding: 10px 13px;
+      border-bottom: 1px solid #e4e9e4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-head h2, .panel-head h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .02em;
+    }
+    .panel-head .eyebrow {
+      display: block;
+      color: #79928e;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      margin-bottom: 1px;
+      text-transform: uppercase;
+    }
+    .head-count {
+      color: #66817e;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .section-panel {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+    .section-filter-note {
+      display: none;
+      padding: 8px 12px;
+      background: #eef7f2;
+      border-bottom: 1px solid #d7e7df;
+      color: #3e6c66;
+      font-size: 11px;
+    }
+    .section-filter-note.is-visible { display: block; }
+    .section-list {
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 5px;
+      scrollbar-width: thin;
+      scrollbar-color: #b8c9c3 transparent;
+    }
+    .section-row {
+      width: 100%;
+      height: 56px;
+      display: grid;
+      grid-template-columns: 25px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .section-row:hover { background: #f3f7f3; border-color: #e1e8e2; }
+    .section-row.is-selected {
+      background: linear-gradient(90deg, #e7f3ed, #f7fbf7);
+      border-color: #b9d9ce;
+      box-shadow: inset 3px 0 0 var(--teal);
+    }
+    .row-index {
+      width: 23px; height: 23px;
+      display: grid; place-items: center;
+      border-radius: 6px;
+      background: #edf2ee;
+      color: #6c827e;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .section-row.is-selected .row-index { color: #fff; background: var(--teal); }
+    .row-main { min-width: 0; }
+    .row-main strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.3;
+      letter-spacing: .02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-main small {
+      display: block;
+      color: #6b827f;
+      font-size: 10px;
+      line-height: 1.35;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .row-meta {
+      text-align: right;
+      color: #748b87;
+      font-size: 9px;
+      line-height: 1.45;
+      white-space: nowrap;
+    }
+    .row-meta b { display: block; color: #3d625e; font-size: 10px; font-weight: 650; }
+    .row-meta .tiny-ok { color: #25816d; }
+    .section-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 11px;
+      border-top: 1px solid #e7ece7;
+      color: #758b87;
+      font-size: 9px;
+      line-height: 1.35;
+    }
+    .section-foot kbd {
+      padding: 1px 4px;
+      border: 1px solid #d3ddd7;
+      border-radius: 4px;
+      background: #f6f7f3;
+      font-family: var(--sans);
+      font-size: 8px;
+    }
+    .empty-state {
+      margin: 9px;
+      padding: 24px 16px;
+      text-align: center;
+      border: 1px dashed #bdd1ca;
+      border-radius: 10px;
+      background: #fbfcf8;
+      color: #5f7774;
+    }
+    .empty-state .empty-mark {
+      width: 35px; height: 35px;
+      margin: 0 auto 9px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: #e8f1ec;
+      color: #4e8980;
+      font-size: 18px;
+    }
+    .empty-state strong { display: block; color: #315653; font-size: 13px; margin-bottom: 3px; }
+    .empty-state p { margin: 0 0 10px; font-size: 11px; line-height: 1.55; }
+
+    .center-column {
+      display: grid;
+      grid-template-rows: minmax(214px, 43%) minmax(230px, 1fr);
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+    .map-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      position: relative;
+    }
+    .map-head { background: #fbfcf8; }
+    .map-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #55736f;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .map-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2f9b83; }
+    .map-status.is-warn::before { background: #c98f32; }
+    .map-status.is-bad::before { background: #c75c43; }
+    .map-stage {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(34, 91, 93, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 91, 93, .055) 1px, transparent 1px),
+        radial-gradient(circle at 72% 38%, rgba(203, 224, 212, .72), transparent 44%),
+        #e9efe9;
+      background-size: 36px 36px, 36px 36px, auto, auto;
+    }
+    #chart-base {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .76;
+      pointer-events: none;
+    }
+    #chart-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .map-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, .66);
+      border-radius: 7px;
+      background: rgba(250, 253, 248, .88);
+      color: #315d58;
+      box-shadow: 0 3px 13px rgba(13, 45, 53, .08);
+      font-size: 10px;
+      font-weight: 650;
+      backdrop-filter: blur(4px);
+    }
+    .map-badge .crosshair {
+      width: 15px; height: 15px;
+      position: relative;
+      border: 1px solid #467b74;
+      border-radius: 50%;
+    }
+    .map-badge .crosshair::before, .map-badge .crosshair::after {
+      content: "";
+      position: absolute;
+      background: #467b74;
+    }
+    .map-badge .crosshair::before { left: 6px; top: -4px; width: 1px; height: 21px; }
+    .map-badge .crosshair::after { top: 6px; left: -4px; height: 1px; width: 21px; }
+    .map-compass {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      width: 34px;
+      color: #50736f;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 9px;
+      pointer-events: none;
+    }
+    .compass-ring {
+      width: 29px; height: 29px;
+      margin: 0 auto 2px;
+      border: 1px solid rgba(62, 102, 98, .48);
+      border-radius: 50%;
+      position: relative;
+      background: rgba(250, 253, 248, .52);
+    }
+    .compass-ring::before {
+      content: "";
+      position: absolute;
+      left: 13px; top: 4px;
+      border-left: 3px solid transparent;
+      border-right: 3px solid transparent;
+      border-bottom: 12px solid #ad6d44;
+    }
+    .compass-ring::after {
+      content: "";
+      position: absolute;
+      left: 13px; bottom: 3px;
+      border-left: 3px solid transparent;
+      border-right: 3px solid transparent;
+      border-top: 9px solid #597c77;
+    }
+    .map-scale {
+      position: absolute;
+      left: 14px; bottom: 9px;
+      color: #466d68;
+      font-family: var(--mono);
+      font-size: 8px;
+      pointer-events: none;
+    }
+    .scale-line {
+      width: 62px;
+      height: 5px;
+      border-left: 1px solid #436c67;
+      border-right: 1px solid #436c67;
+      border-bottom: 2px solid #436c67;
+      margin-bottom: 2px;
+    }
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        repeating-linear-gradient(135deg, rgba(81, 112, 108, .035) 0, rgba(81, 112, 108, .035) 1px, transparent 1px, transparent 12px),
+        #f0f3ed;
+    }
+    .fallback-card {
+      width: min(420px, 94%);
+      padding: 17px 19px;
+      border: 1px solid #c8d4cd;
+      border-left: 3px solid #bd7b44;
+      border-radius: 9px;
+      background: #fffdf7;
+      box-shadow: 0 8px 26px rgba(33, 62, 64, .08);
+    }
+    .fallback-card .fallback-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #9a5c2d;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .fallback-card h3 { margin: 6px 0 4px; font-family: var(--serif); font-size: 18px; color: #253f3d; }
+    .fallback-card p { margin: 0; color: #5e716d; font-size: 11px; line-height: 1.6; }
+    .fallback-route {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #335f59;
+    }
+    .fallback-route b { padding: 2px 6px; border-radius: 4px; background: #e7f2ec; }
+    .fallback-route span { font-family: var(--sans); }
+    .map-foot {
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 10px;
+      border-top: 1px solid #e0e7e0;
+      background: #fbfcf8;
+      color: #607a76;
+      font-size: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .map-foot strong { color: #2d5752; font-family: var(--mono); font-size: 10px; }
+    .map-legend { display: flex; align-items: center; gap: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-line { width: 15px; height: 2px; background: var(--coral); }
+    .legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); }
+    .legend-muted { width: 15px; height: 1px; background: #a9bdb7; }
+
+    .records-card {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .records-head-right { display: flex; align-items: center; gap: 8px; }
+    .records-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      color: #6a817d;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    .records-stat b { color: #2e5e57; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .records-scroll {
+      overflow: auto;
+      min-height: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #b8c9c3 transparent;
+    }
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+    .records-table thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f6f8f4;
+      box-shadow: 0 1px 0 #dfe7e1;
+    }
+    .records-table th {
+      padding: 7px 9px;
+      color: #687f7a;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .records-table th:nth-child(1) { width: 102px; }
+    .records-table th:nth-child(2) { width: 112px; }
+    .records-table th:nth-child(3) { width: 82px; }
+    .records-table th:nth-child(4) { width: 69px; }
+    .records-table td {
+      padding: 7px 9px;
+      border-top: 1px solid #edf0eb;
+      vertical-align: middle;
+      color: #35534f;
+    }
+    .records-table tr:hover td { background: #fbfcf8; }
+    .records-table tbody tr {
+      content-visibility: auto;
+      contain-intrinsic-size: 42px;
+    }
+    .record-id {
+      display: block;
+      color: #275650;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .record-owner { display: block; color: #83938f; font-size: 8px; margin-top: 1px; white-space: nowrap; }
+    .record-time { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 10px; }
+    .record-time small { display: block; color: #7b8f8b; font-size: 8px; }
+    .value-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .value-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #eef5f0;
+      color: #34615a;
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    .value-chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .value-chip em { color: #768b86; font-style: normal; font-size: 7px; }
+    .source-tag {
+      display: inline-block;
+      max-width: 78px;
+      padding: 2px 5px;
+      border: 1px solid #dde6e0;
+      border-radius: 4px;
+      background: #fafbf8;
+      color: #607772;
+      font-size: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .check-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #27745f;
+      font-size: 9px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .check-tag::before {
+      content: "";
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #3ca386;
+    }
+    .check-tag.is-review { color: #94682f; }
+    .check-tag.is-review::before { background: #cf983d; }
+    .record-note {
+      display: block;
+      margin-top: 2px;
+      color: #8a7040;
+      font-size: 8px;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .compact-readings {
+      display: block;
+      color: #496863;
+      font-size: 9px;
+      line-height: 1.45;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .records-table.is-compact tbody tr {
+      contain-intrinsic-size: 30px;
+    }
+    .records-table.is-compact td {
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+    .records-empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      color: #6d827e;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .right-column {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+    .buoy-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .buoy-head { flex: 0 0 auto; }
+    .buoy-identity {
+      flex: 0 0 auto;
+      margin: 9px 11px 0;
+      padding: 10px 11px;
+      border-radius: 9px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(76, 157, 144, .18), transparent 43%),
+        #0b3542;
+      color: #eff9f5;
+    }
+    .buoy-identity-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .buoy-id {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .buoy-id::before {
+      content: "";
+      display: inline-block;
+      width: 7px; height: 7px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: #58c5aa;
+      box-shadow: 0 0 0 3px rgba(88, 197, 170, .13);
+    }
+    .buoy-model {
+      padding: 2px 6px;
+      border: 1px solid rgba(192, 229, 220, .18);
+      border-radius: 4px;
+      color: #a8ceca;
+      font-size: 8px;
+      white-space: nowrap;
+    }
+    .buoy-sub {
+      margin: 4px 0 7px;
+      color: #b4cfcb;
+      font-size: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .buoy-position {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #84b9b4;
+      font-family: var(--sans);
+      font-size: 8px;
+      white-space: nowrap;
+    }
+    .buoy-position span { color: #d7eae6; }
+    .reading-section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px 5px;
+      color: #738985;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+    .reading-section-label span { letter-spacing: 0; font-weight: 400; color: #8e9f9b; }
+    .reading-list {
+      min-height: 0;
+      overflow: auto;
+      padding: 0 11px 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+      gap: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #b8c9c3 transparent;
+    }
+    .reading-item {
+      min-width: 0;
+      padding: 8px 9px;
+      border: 1px solid #e1e8e2;
+      border-radius: 8px;
+      background: linear-gradient(150deg, #fff, #f9fbf7);
+    }
+    .reading-item.is-review { border-color: #ebd8b0; background: #fffdf7; }
+    .reading-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      color: #637c78;
+      font-size: 9px;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .reading-label span { overflow: hidden; text-overflow: ellipsis; }
+    .reading-owner { color: #91a19e; font-family: var(--mono); font-size: 7px; }
+    .reading-value {
+      margin-top: 3px;
+      color: #164b48;
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .reading-value small {
+      margin-left: 2px;
+      color: #78908b;
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .reading-quality {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 2px;
+      color: #65928a;
+      font-size: 7px;
+      white-space: nowrap;
+    }
+    .reading-quality::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #50a98f; }
+    .reading-item.is-review .reading-quality { color: #a17a35; }
+    .reading-item.is-review .reading-quality::before { background: #cc973c; }
+    .buoy-collapsed {
+      margin: 0 11px 11px;
+      padding: 9px 10px;
+      border: 1px dashed #c9d8d1;
+      border-radius: 8px;
+      background: #f8faf6;
+      color: #6d817d;
+      font-size: 10px;
+    }
+    .collapse-icon {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: rotate(45deg) translateY(-2px);
+      transition: transform .16s ease;
+    }
+    .is-collapsed .collapse-icon { transform: rotate(-135deg) translate(-1px, -1px); }
+    .audit-mini {
+      padding: 11px 12px;
+      background: linear-gradient(140deg, #f3f8f2, #fffdf8);
+    }
+    .audit-mini-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .audit-mini-title { color: #57726e; font-size: 9px; font-weight: 700; letter-spacing: .08em; }
+    .audit-mini-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #1e755f;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .audit-mini-status::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #36a285;
+      box-shadow: 0 0 0 3px rgba(54, 162, 133, .11);
+    }
+    .audit-mini-status.is-warn { color: #976c28; }
+    .audit-mini-status.is-warn::before { background: #c99133; }
+    .audit-mini p { margin: 5px 0 8px; color: #6b817d; font-size: 10px; line-height: 1.5; }
+    .audit-mini .btn { width: 100%; background: rgba(255, 255, 255, .68); }
+    .audit-mini-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+    .audit-reason-chip {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #8a6c36;
+      font-size: 9px;
+    }
+
+    .statusbar {
+      min-height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px clamp(12px, 2vw, 24px);
+      border-top: 1px solid #dbe3dd;
+      background: #f8f7f0;
+      color: #778b87;
+      font-size: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .status-left, .status-right { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .status-item { display: inline-flex; align-items: center; gap: 4px; }
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; background: #43a78d; }
+    .status-dot.is-warn { background: #c28d36; }
+    .statusbar strong { color: #4f6b67; font-weight: 650; }
+    .latency-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #3b766c;
+      font-family: var(--mono);
+      font-size: 8px;
+    }
+    .latency-bars { display: flex; align-items: flex-end; gap: 1px; height: 8px; }
+    .latency-bars i { width: 2px; display: block; background: #93bcb2; }
+    .latency-bars i:nth-child(1) { height: 3px; }
+    .latency-bars i:nth-child(2) { height: 5px; }
+    .latency-bars i:nth-child(3) { height: 8px; background: #49a48e; }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(6, 28, 35, .34);
+      backdrop-filter: blur(2px);
+    }
+    .drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      z-index: 21;
+      width: min(470px, 94vw);
+      background: #fbfaf4;
+      box-shadow: -18px 0 50px rgba(3, 24, 31, .2);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      border-left: 1px solid #d5ded7;
+    }
+    .drawer-head {
+      padding: 15px 17px 13px;
+      border-bottom: 1px solid #e0e6df;
+      background: #f7f8f2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .drawer-kicker {
+      display: block;
+      margin-bottom: 2px;
+      color: #7a918c;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .drawer-head h2 { margin: 0; font-family: var(--serif); font-size: 19px; letter-spacing: .03em; }
+    .drawer-close {
+      width: 31px; height: 31px;
+      display: grid; place-items: center;
+      border: 1px solid #d4ded7;
+      border-radius: 8px;
+      background: #fff;
+      color: #526f6b;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .drawer-body {
+      overflow: auto;
+      padding: 13px 15px 24px;
+      scrollbar-width: thin;
+      scrollbar-color: #b8c9c3 transparent;
+    }
+    .drawer-foot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 15px;
+      border-top: 1px solid #e0e6df;
+      background: #f7f8f2;
+    }
+    .drawer-foot .btn:first-child { flex: 1; }
+    .audit-hero {
+      padding: 13px;
+      border: 1px solid #d4e2d8;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #edf6ef, #fffdf7);
+    }
+    .audit-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .audit-section-id { color: #165b53; font-family: var(--mono); font-size: 20px; font-weight: 750; letter-spacing: .03em; }
+    .audit-section-name { margin: 1px 0 0; color: #647b76; font-size: 11px; }
+    .audit-verdict {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #dff1e8;
+      color: #1c705b;
+      font-size: 10px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .audit-verdict.is-warn { background: #faedcb; color: #8a6323; }
+    .audit-verdict.is-bad { background: #f8ded5; color: #97442e; }
+    .audit-reason {
+      margin: 10px 0 0;
+      padding-top: 9px;
+      border-top: 1px solid #dbe7df;
+      color: #4d6864;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+    .audit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .audit-cell {
+      padding: 8px 9px;
+      border: 1px solid #e1e7e0;
+      border-radius: 7px;
+      background: #fffef9;
+    }
+    .audit-cell span { display: block; color: #81948f; font-size: 8px; margin-bottom: 2px; }
+    .audit-cell strong { display: block; color: #315954; font-size: 12px; font-weight: 700; }
+    .audit-cell strong.is-good { color: #1f7b63; }
+    .audit-cell strong.is-warn { color: #9a6d25; }
+    .audit-block { margin-top: 14px; }
+    .audit-block h3 {
+      margin: 0 0 6px;
+      color: #536f6b;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+    }
+    .audit-table th {
+      padding: 5px 7px;
+      border: 1px solid #e1e7e0;
+      background: #f3f6f1;
+      color: #748984;
+      text-align: left;
+      font-size: 8px;
+      font-weight: 650;
+    }
+    .audit-table td {
+      padding: 5px 7px;
+      border: 1px solid #e7ebe6;
+      color: #3f5f5a;
+      vertical-align: top;
+    }
+    .audit-table td strong { color: #28564f; font-size: 10px; }
+    .audit-owner {
+      display: block;
+      margin-top: 1px;
+      color: #8c9b97;
+      font-size: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .audit-note {
+      padding: 8px 9px;
+      border-left: 2px solid #c89a48;
+      background: #fcf7e9;
+      color: #7e652f;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+    .workspace-summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .summary-cell {
+      padding: 8px 6px;
+      border: 1px solid #e1e7e0;
+      border-radius: 7px;
+      background: #fffef9;
+      text-align: center;
+    }
+    .summary-cell b { display: block; color: #295750; font-size: 17px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .summary-cell span { display: block; margin-top: 2px; color: #7e918d; font-size: 8px; white-space: nowrap; }
+    .summary-cell.is-warn b { color: #9a6b25; }
+
+    .dialog-scrim { z-index: 30; }
+    .dialog {
+      position: fixed;
+      z-index: 31;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(600px, calc(100vw - 28px));
+      max-height: min(720px, calc(100dvh - 28px));
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      border: 1px solid #ccd8d1;
+      border-radius: 15px;
+      background: #fbfaf4;
+      box-shadow: 0 30px 80px rgba(4, 29, 37, .32);
+      overflow: hidden;
+    }
+    .dialog-body { padding: 14px 17px 20px; overflow: auto; }
+    .dialog-section { margin-bottom: 16px; }
+    .dialog-section:last-child { margin-bottom: 0; }
+    .dialog-label {
+      display: block;
+      margin-bottom: 6px;
+      color: #607873;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .05em;
+    }
+    .scenario-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .scenario-option {
+      position: relative;
+      display: block;
+      padding: 9px 10px;
+      border: 1px solid #dce4de;
+      border-radius: 8px;
+      background: #fffef9;
+      cursor: pointer;
+    }
+    .scenario-option:has(input:checked) { border-color: #72ad9e; background: #eff8f2; box-shadow: inset 3px 0 0 #1b8a77; }
+    .scenario-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .scenario-option strong { display: block; color: #315b55; font-size: 11px; }
+    .scenario-option small { display: block; color: #7c8f8b; font-size: 9px; margin-top: 1px; }
+    .drop-zone {
+      display: grid;
+      place-items: center;
+      min-height: 105px;
+      padding: 18px;
+      border: 1px dashed #9fbcb3;
+      border-radius: 10px;
+      background: #f6faf6;
+      color: #54716c;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .drop-zone.is-dragover { border-color: var(--teal); background: #eaf6ef; }
+    .drop-zone strong { display: block; color: #2a5e56; font-size: 13px; margin-bottom: 2px; }
+    .drop-zone span { display: block; font-size: 10px; }
+    .drop-zone em { display: block; margin-top: 6px; color: #82928e; font-size: 9px; font-style: normal; }
+    .import-file-state {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: #edf6f0;
+      color: #36665d;
+      font-size: 10px;
+    }
+    .schema-help {
+      margin: 0;
+      padding: 9px 10px;
+      border-radius: 7px;
+      background: #f1f3ee;
+      color: #6b7d78;
+      font-size: 9px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+    .schema-help code { color: #425f5a; font-family: var(--mono); font-size: 9px; }
+    .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 11px 17px; border-top: 1px solid #dfe6df; background: #f6f7f1; }
+    .modal-actions .spacer { flex: 1; }
+    .diagnostics-grid { display: grid; gap: 9px; }
+    .diagnostic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border: 1px solid #e0e7e0;
+      border-radius: 8px;
+      background: #fffef9;
+    }
+    .diagnostic-row strong { display: block; color: #315a54; font-size: 11px; }
+    .diagnostic-row span { display: block; color: #82938f; font-size: 9px; margin-top: 1px; }
+    .switch {
+      position: relative;
+      width: 40px; height: 22px;
+      flex: 0 0 auto;
+      border: 1px solid #b9c8c1;
+      border-radius: 999px;
+      background: #e9eeea;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+      transition: transform .16s ease;
+    }
+    .switch[aria-checked="true"] { background: #238f7c; border-color: #207e6e; }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); }
+    .network-choice { display: flex; gap: 5px; }
+    .network-choice button {
+      padding: 4px 7px;
+      border: 1px solid #d6e0d9;
+      border-radius: 5px;
+      background: #fafbf7;
+      color: #637b76;
+      font-size: 9px;
+    }
+    .network-choice button.is-active { border-color: #6fa798; background: #e8f4ee; color: #216558; font-weight: 700; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .metric-cell {
+      padding: 8px;
+      border: 1px solid #e2e7e1;
+      border-radius: 7px;
+      background: #fffef9;
+    }
+    .metric-cell span { display: block; color: #869692; font-size: 8px; }
+    .metric-cell strong { display: block; color: #37615b; font-size: 13px; font-variant-numeric: tabular-nums; margin-top: 1px; }
+    .toast {
+      position: fixed;
+      z-index: 50;
+      left: 50%;
+      bottom: 35px;
+      transform: translate(-50%, 12px);
+      min-width: 190px;
+      max-width: min(480px, 90vw);
+      padding: 9px 14px;
+      border: 1px solid rgba(202, 238, 227, .22);
+      border-radius: 9px;
+      background: #0a3540;
+      color: #f0fbf7;
+      box-shadow: 0 12px 30px rgba(4, 27, 35, .26);
+      font-size: 11px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast.is-error { background: #6e2f27; border-color: #9e5043; }
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0);
+      white-space: nowrap; border: 0;
+    }
+    .loading-shimmer {
+      background: linear-gradient(90deg, #eef2ed 20%, #f7f9f5 40%, #eef2ed 60%);
+      background-size: 220% 100%;
+      animation: shimmer 1.25s infinite linear;
+    }
+    @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+    @media (max-width: 1180px) {
+      .layout { grid-template-columns: 226px minmax(330px, 1fr) 284px; gap: 8px; }
+      .top-context { gap: 11px; }
+      .context-sub { display: none; }
+      .reading-value { font-size: 16px; }
+      .search-form { width: min(450px, 44vw); }
+    }
+    @media (max-width: 980px) {
+      .brand { min-width: 210px; }
+      .brand-title { font-size: 18px; }
+      .top-context .context-block:nth-child(2) { display: none; }
+      .layout { grid-template-columns: 210px minmax(315px, 1fr) 268px; }
+      .reading-list { grid-template-columns: 1fr; }
+      .reading-item { padding: 6px 8px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; }
+      .reading-value { margin-top: 0; font-size: 15px; grid-row: 1; grid-column: 2; }
+      .reading-label { grid-row: 1; grid-column: 1; }
+      .reading-quality { grid-column: 1 / -1; margin-top: 1px; }
+      .resource-strip { display: none; }
+      .search-meta { justify-content: flex-end; }
+    }
+    @media (max-width: 840px) {
+      .app { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: auto auto auto auto; }
+      .topbar { flex-wrap: wrap; gap: 8px; }
+      .top-context { display: none; }
+      .top-actions { margin-left: auto; }
+      .top-actions .chip { display: none; }
+      .searchbar { flex-wrap: wrap; }
+      .search-form { width: 100%; }
+      .search-meta { order: 2; width: 100%; }
+      .layout {
+        grid-template-columns: 1fr;
+        overflow: visible;
+        padding: 9px;
+      }
+      .section-panel { order: 1; max-height: 185px; }
+      .right-column { order: 2; grid-template-rows: auto auto; }
+      .center-column { order: 3; grid-template-rows: 280px minmax(420px, 55vh); }
+      .reading-list { grid-template-columns: 1fr 1fr; max-height: none; }
+      .reading-item { display: block; }
+      .reading-value { margin-top: 3px; font-size: 18px; }
+      .reading-label { display: flex; }
+      .statusbar { position: sticky; bottom: 0; z-index: 3; }
+    }
+    @media (min-width: 601px) and (max-width: 840px) {
+      .searchbar { flex-wrap: nowrap; }
+      .search-form { width: auto; flex: 1 1 auto; }
+      .search-meta { order: 0; width: auto; flex: 0 0 auto; }
+      .search-summary { font-size: 10px; }
+    }
+    @media (max-width: 520px) {
+      .brand-mark { width: 34px; height: 34px; }
+      .brand-title { font-size: 17px; }
+      .top-actions .btn span { display: none; }
+      .top-actions .btn { padding: 5px 9px; }
+      .search-meta { display: block; }
+      .search-summary { margin-bottom: 5px; }
+      .resource-strip { display: flex; }
+      .scenario-grid { grid-template-columns: 1fr; }
+      .workspace-summary { grid-template-columns: repeat(2, 1fr); }
+      .audit-grid { grid-template-columns: 1fr; }
+      .status-left .status-item:nth-child(2) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app" data-ready="false" data-scenario="default">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M3 10.5c3.2 0 3.2-2.1 6.4-2.1s3.2 2.1 6.4 2.1 3.2-2.1 6.4-2.1 3.2 2.1 6.4 2.1" stroke="#B9E5DA" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M3 16.2c3.2 0 3.2-2.1 6.4-2.1s3.2 2.1 6.4 2.1 3.2-2.1 6.4-2.1 3.2 2.1 6.4 2.1" stroke="#7FD0BE" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M8 23.4V10.9h2.1v12.5M20.9 23.4V10.9h2.1v12.5M6.2 23.4h4.2M18.9 23.4H23M8.5 14h12.4M8.5 17.2h12.4" stroke="#E5CB8C" stroke-width="1.15" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-kicker">Section Readout · 船岸协同</span>
+          <h1 class="brand-title">断面读图工作台</h1>
+        </div>
+      </div>
+      <div class="top-context">
+        <div class="context-block">
+          <span class="context-label">当前工作区</span>
+          <span class="context-value" id="workspace-name">正在装载断面数据…</span>
+        </div>
+        <div class="context-block">
+          <span class="context-label">值守单位</span>
+          <span class="context-value" id="workspace-station">岸基海洋观测中心<span class="context-sub" id="workspace-date"></span></span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="chip" id="link-chip">船岸弱网 · 读数优先</span>
+        <button class="btn btn-dark" id="diagnostics-open" type="button" data-testid="diagnostics-open" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M4 8h8M6 12h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>链路诊断</span>
+        </button>
+        <button class="btn btn-dark" id="import-open" type="button" data-testid="import-open" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M2.8 12.2v1h10.4v-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>导入数据</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="searchbar">
+      <form class="search-form" id="search-form" role="search">
+        <label class="sr-only" for="section-search">按断面编号检索</label>
+        <div class="search-field">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.4"/><path d="m10.2 10.2 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input id="section-search" type="search" autocomplete="off" spellcheck="false" placeholder="输入断面编号或名称，如 SD-017" aria-describedby="search-hint" data-testid="section-search">
+          <span class="search-kbd">ENTER</span>
+        </div>
+        <button class="btn btn-primary" id="search-submit" type="submit" data-testid="search-submit">定位断面</button>
+        <span class="sr-only" id="search-hint">精确编号优先；无编号匹配时按名称检索。检索不依赖图幅与样式资源。</span>
+      </form>
+      <div class="search-meta">
+        <div class="search-summary" id="search-summary">正在读取断面目录…</div>
+        <div class="resource-strip" aria-label="资源状态">
+          <span class="resource-pill" id="resource-map" data-testid="resource-map">图幅底图 · 正常</span>
+          <span class="resource-pill" id="resource-style" data-testid="resource-style">样式资源 · 正常</span>
+          <span class="resource-pill" id="resource-data" data-testid="resource-data">读数数据 · 本地</span>
+        </div>
+      </div>
+    </div>
+
+    <main class="layout">
+      <aside class="panel section-panel" aria-label="断面目录">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">Section index</span>
+            <h2>断面目录</h2>
+          </div>
+          <span class="head-count" id="section-count">0 个断面</span>
+        </div>
+        <div class="section-filter-note" id="section-filter-note"></div>
+        <div class="section-list" id="section-list" role="listbox" aria-label="断面列表" data-testid="section-list">
+          <div class="empty-state">
+            <div class="empty-mark">···</div>
+            <strong>正在装载断面</strong>
+            <p>断面索引就绪后即可按编号检索。</p>
+          </div>
+        </div>
+        <div class="section-foot">
+          <span id="section-foot-note">编号、要素与记录同源</span>
+          <span><kbd>Ctrl</kbd> <kbd>K</kbd> 检索</span>
+        </div>
+      </aside>
+
+      <div class="center-column">
+        <article class="map-card" id="map-card" aria-label="海图断面定位">
+          <div class="panel-head map-head">
+            <div>
+              <span class="eyebrow">Chart track</span>
+              <h2>海图断面定位</h2>
+            </div>
+            <span class="map-status" id="map-status">图幅资源正常</span>
+          </div>
+          <div class="map-stage" id="map-stage">
+            <img id="chart-base" src="./assets/chart-base.svg" alt="" aria-hidden="true" decoding="async">
+            <canvas id="chart-canvas" aria-label="断面几何示意图"></canvas>
+            <div class="map-badge" id="map-badge"><span class="crosshair" aria-hidden="true"></span><span id="map-badge-text">等待断面</span></div>
+            <div class="map-compass" aria-hidden="true"><div class="compass-ring"></div>N</div>
+            <div class="map-scale" aria-hidden="true"><div class="scale-line"></div><span id="map-scale-text">10 NM</span></div>
+            <div class="map-fallback" id="map-fallback" hidden>
+              <div class="fallback-card">
+                <div class="fallback-kicker"><span>⊘</span> 图幅底图不可得</div>
+                <h3>已切换为读数定位</h3>
+                <p>断面几何暂不可绘制，编号检索、浮标要素与观测记录仍完整可读。读数核对可继续完成。</p>
+                <div class="fallback-route">
+                  <span>当前断面</span><b id="fallback-section-id">—</b>
+                  <span>浮标</span><b id="fallback-buoy-id">—</b>
+                  <span>记录</span><b id="fallback-record-count">—</b>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="map-foot">
+            <span id="map-foot-main">尚未选择断面</span>
+            <span class="map-legend" aria-hidden="true">
+              <span class="legend-item"><i class="legend-line"></i>当前断面</span>
+              <span class="legend-item"><i class="legend-dot"></i>浮标</span>
+              <span class="legend-item"><i class="legend-muted"></i>邻近断面</span>
+            </span>
+          </div>
+        </article>
+
+        <article class="records-card" aria-label="观测记录">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">Observation records</span>
+              <h2>观测记录</h2>
+            </div>
+            <div class="records-head-right">
+              <span class="records-stat"><b id="record-count">0</b>条记录</span>
+              <span class="records-stat"><b id="record-checked">0</b>已核对</span>
+            </div>
+          </div>
+          <div class="records-scroll" id="records-scroll">
+            <div class="records-empty" id="records-empty">
+              <div>
+                <strong>等待断面数据</strong>
+                <p>定位断面后显示其浮标观测记录与记录归属。</p>
+              </div>
+            </div>
+            <table class="records-table" id="records-table" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">记录编号</th>
+                  <th scope="col">观测时刻</th>
+                  <th scope="col">读数摘要</th>
+                  <th scope="col">来源</th>
+                  <th scope="col">核对</th>
+                </tr>
+              </thead>
+              <tbody id="records-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <div class="right-column">
+        <article class="buoy-card" id="buoy-card" aria-label="浮标要素">
+          <div class="panel-head buoy-head">
+            <div>
+              <span class="eyebrow">Buoy elements</span>
+              <h2>浮标要素</h2>
+            </div>
+            <button class="btn btn-quiet btn-sm" id="toggle-buoy" type="button" data-testid="toggle-buoy" aria-expanded="true" aria-controls="reading-list">
+              <span id="toggle-buoy-text">收起</span><i class="collapse-icon" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="buoy-identity" id="buoy-identity">
+            <div class="buoy-identity-top">
+              <span class="buoy-id" id="buoy-id">—</span>
+              <span class="buoy-model" id="buoy-model">浮标</span>
+            </div>
+            <p class="buoy-sub" id="buoy-name">定位断面后显示浮标归属</p>
+            <div class="buoy-position">
+              <span><b id="buoy-lat">—</b></span>
+              <span><b id="buoy-lon">—</b></span>
+              <span id="buoy-elements-count">0 项要素</span>
+            </div>
+          </div>
+          <div class="reading-section-label" id="reading-section-label">读数条目 <span id="reading-owner-hint">归属随断面联动</span></div>
+          <div class="reading-list" id="reading-list" data-testid="reading-list"></div>
+          <div class="buoy-collapsed" id="buoy-collapsed" hidden>读数条目已收起；共 <b id="buoy-collapsed-count">0</b> 项，重新展开不会丢失任何条目。</div>
+        </article>
+
+        <article class="audit-mini" aria-label="读数核对回读">
+          <div class="audit-mini-top">
+            <span class="audit-mini-title">读数核对 · 状态回读</span>
+            <span class="audit-mini-status" id="audit-mini-status">可完成</span>
+          </div>
+          <p id="audit-mini-reason">图幅、样式缺失不阻断编号定位与读数核对。</p>
+          <div class="audit-mini-row">
+            <span class="audit-reason-chip" id="audit-mini-chip">断面与记录归属完整</span>
+            <button class="btn btn-sm" id="audit-open" type="button" data-testid="audit-open">判定与原因 →</button>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="statusbar" aria-label="工作台状态">
+      <div class="status-left">
+        <span class="status-item"><i class="status-dot" id="status-dot"></i><span id="status-link">船岸弱网 · 本地读数优先</span></span>
+        <span class="status-item"><strong id="status-sections">0</strong>&nbsp;断面可定位</span>
+        <span class="status-item"><strong id="status-records">0</strong>&nbsp;条记录可回读</span>
+      </div>
+      <div class="status-right">
+        <span class="latency-meter"><span class="latency-bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="latency-label">交互就绪</span></span>
+        <span class="status-item" id="status-build">同一构建 · 单一数据源</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="scrim" id="audit-scrim" hidden></div>
+  <aside class="drawer" id="audit-drawer" role="dialog" aria-modal="true" aria-labelledby="audit-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="drawer-kicker">Readback / traceability</span>
+        <h2 id="audit-title">断面核对回读</h2>
+      </div>
+      <button class="drawer-close" id="audit-close" type="button" aria-label="关闭回读面板" data-testid="audit-close">×</button>
+    </div>
+    <div class="drawer-body" id="audit-body">
+      <div class="audit-hero" id="audit-hero">
+        <div class="audit-hero-top">
+          <div>
+            <div class="audit-section-id" id="audit-section-id">—</div>
+            <p class="audit-section-name" id="audit-section-name">请选择断面</p>
+          </div>
+          <span class="audit-verdict" id="audit-verdict">可完成</span>
+        </div>
+        <p class="audit-reason" id="audit-reason"></p>
+      </div>
+      <div class="audit-grid">
+        <div class="audit-cell"><span>定位状态</span><strong class="is-good" id="audit-located">已定位</strong></div>
+        <div class="audit-cell"><span>图幅状态</span><strong class="is-good" id="audit-geometry">几何可绘制</strong></div>
+        <div class="audit-cell"><span>读数条目</span><strong id="audit-readings">0 项</strong></div>
+        <div class="audit-cell"><span>观测记录</span><strong id="audit-records">0 条</strong></div>
+      </div>
+      <div class="audit-block">
+        <h3>浮标与要素归属</h3>
+        <table class="audit-table" aria-label="浮标要素归属回读">
+          <thead><tr><th>读数条目</th><th>数值</th><th>归属</th></tr></thead>
+          <tbody id="audit-readings-body"></tbody>
+        </table>
+      </div>
+      <div class="audit-block">
+        <h3>观测记录归属</h3>
+        <table class="audit-table" aria-label="观测记录归属回读">
+          <thead><tr><th>记录编号</th><th>观测时刻</th><th>归属断面 / 浮标</th></tr></thead>
+          <tbody id="audit-records-body"></tbody>
+        </table>
+        <p class="audit-note" id="audit-record-note"></p>
+      </div>
+      <div class="audit-block">
+        <h3>工作区核对缺口</h3>
+        <div class="workspace-summary">
+          <div class="summary-cell"><b id="summary-total">0</b><span>断面总数</span></div>
+          <div class="summary-cell"><b id="summary-complete">0</b><span>可完成</span></div>
+          <div class="summary-cell is-warn"><b id="summary-pending">0</b><span>待确认</span></div>
+          <div class="summary-cell is-warn"><b id="summary-unavailable">0</b><span>不可完成</span></div>
+        </div>
+        <p class="audit-note" id="audit-summary-note">失败条件下可定位断面数与读数核对可完成数不变。</p>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-primary" id="copy-audit" type="button">复制缺口说明</button>
+      <button class="btn" id="export-audit" type="button">导出清单</button>
+    </div>
+  </aside>
+
+  <div class="scrim dialog-scrim" id="modal-scrim" hidden></div>
+
+  <section class="dialog" id="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="drawer-kicker">Structured workspace</span>
+        <h2 id="import-title">导入断面数据</h2>
+      </div>
+      <button class="drawer-close" data-close-dialog="import-dialog" type="button" aria-label="关闭导入窗口">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-section">
+        <span class="dialog-label">内置验收工作区</span>
+        <div class="scenario-grid" id="scenario-grid">
+          <label class="scenario-option"><input type="radio" name="scenario" value="default" checked><strong>综合断面 · 40</strong><small>当日常规断面与观测记录</small></label>
+          <label class="scenario-option"><input type="radio" name="scenario" value="scale240"><strong>规模验收 · 240</strong><small>验证检索与渲染规模增幅</small></label>
+          <label class="scenario-option"><input type="radio" name="scenario" value="single"><strong>单断面</strong><small>单条断面边界形态</small></label>
+          <label class="scenario-option"><input type="radio" name="scenario" value="long"><strong>超长记录</strong><small>首断面 3200 条观测记录</small></label>
+          <label class="scenario-option"><input type="radio" name="scenario" value="empty"><strong>零断面</strong><small>空工作区与继续检索入口</small></label>
+        </div>
+      </div>
+      <div class="dialog-section">
+        <span class="dialog-label">使用者结构化描述文件</span>
+        <label class="drop-zone" id="drop-zone" for="workspace-file">
+          <div>
+            <strong>选择或拖入 JSON 描述文件</strong>
+            <span>支持 sections / records / buoy / readings 等常见字段</span>
+            <em>文件仅在本机浏览器内解析，不上传</em>
+          </div>
+        </label>
+        <input class="sr-only" id="workspace-file" type="file" accept=".json,application/json" data-testid="workspace-file">
+        <div class="import-file-state" id="import-file-state" hidden></div>
+      </div>
+      <div class="dialog-section">
+        <span class="dialog-label">描述文件最小结构</span>
+        <p class="schema-help">
+          <code>{ "workspace": { "name": "…" }, "sections": [{ "id": "SD-001", "name": "…", "buoy": { "id": "YB-001", "elements": [ … ] }, "observations": [ … ] }] }</code><br>
+          也接受根数组，以及 <code>sectionId</code>、<code>records</code>、<code>readings</code> 等别名。缺少几何时仍可通过编号完成读数定位。
+        </p>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <a class="btn btn-quiet btn-sm" href="./data/workspace.json" download>下载完整示例</a>
+      <span class="spacer"></span>
+      <button class="btn" data-close-dialog="import-dialog" type="button">取消</button>
+      <button class="btn btn-primary" id="scenario-apply" type="button" data-testid="scenario-apply">载入所选工作区</button>
+    </div>
+  </section>
+
+  <section class="dialog" id="diagnostics-dialog" role="dialog" aria-modal="true" aria-labelledby="diagnostics-title" hidden>
+    <div class="drawer-head">
+      <div>
+        <span class="drawer-kicker">Link & degradation</span>
+        <h2 id="diagnostics-title">链路与资源诊断</h2>
+      </div>
+      <button class="drawer-close" data-close-dialog="diagnostics-dialog" type="button" aria-label="关闭诊断窗口">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="dialog-section">
+        <span class="dialog-label">链路档位</span>
+        <div class="diagnostic-row">
+          <div><strong>船岸链路</strong><span>读数与索引优先，图幅增强延后</span></div>
+          <div class="network-choice" role="group" aria-label="链路档位">
+            <button type="button" data-network="ship" class="is-active">船岸弱网</button>
+            <button type="button" data-network="shore">岸基常规</button>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-section">
+        <span class="dialog-label">失败条件注入</span>
+        <div class="diagnostics-grid">
+          <div class="diagnostic-row">
+            <div><strong>图幅底图不可得</strong><span>切换到不依赖图幅的文本读数定位</span></div>
+            <button class="switch" type="button" id="fail-map-switch" role="switch" aria-checked="false" data-testid="fail-map-switch" aria-label="图幅底图不可得"></button>
+          </div>
+          <div class="diagnostic-row">
+            <div><strong>样式资源不可得</strong><span>保留语义结构与全部读数条目</span></div>
+            <button class="switch" type="button" id="fail-style-switch" role="switch" aria-checked="false" data-testid="fail-style-switch" aria-label="样式资源不可得"></button>
+          </div>
+        </div>
+        <p class="audit-note" id="diagnostic-note">失败注入只影响增强资源，不修改断面、浮标与观测记录数据。</p>
+      </div>
+      <div class="dialog-section">
+        <span class="dialog-label">首屏与交互观测</span>
+        <div class="metric-grid">
+          <div class="metric-cell"><span>首屏可读</span><strong id="metric-ready">—</strong></div>
+          <div class="metric-cell"><span>首屏下载</span><strong id="metric-bytes">—</strong></div>
+          <div class="metric-cell"><span>交互 p95</span><strong id="metric-latency">—</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="diagnostics-reset" type="button">恢复全部资源</button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" data-close-dialog="diagnostics-dialog" type="button">完成</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script defer src="./app.js"></script>
+</body>
+</html>
