@@ -15,3 +15,26 @@
 
 验收：
 真实浏览器中三处语境归属偏差、越界放行、误拒条数与产物来源线索可取得性均达标，可交互时刻与规模扩展保持受控。
+
+---
+
+## 实现与复现
+
+本工作区已按上述题面实现可集成的片段准入组件、三语境排程页面、构建产物收敛和真实 Chromium 验收。详细说明见 [`IMPLEMENTATION.md`](IMPLEMENTATION.md)。
+
+```bash
+npm install
+npm run acceptance
+```
+
+验收结果入口：
+
+- `artifacts/acceptance-report.json`：14 项检查的完整机器可读报告，最新结果为 14/14 通过。
+- `reports/acceptance-summary.md`：指标与检查摘要。
+- `artifacts/build-convergence.json`：内联、CSP 哈希和调试线索扫描结果。
+- `artifacts/admission-report.json`：24 条基础片段的两档裁定与定位。
+- `artifacts/observatory-base-restricted.png`：受限冷缓存首屏截图。
+
+当前基础语料为 18 条合法对照和 6 条可疑片段：合法误拒 0、可疑放行 0、三语境不一致 0、线索命中 0；基础受限冷缓存传输约 70 KiB、ready 约 0.50 s、CLS 约 0.002。三倍档扩展为 72 条片段和 54 个目录条目，边界与零放行保持，ready 约 0.52 s，分位时延比为 1。
+
+核心集成入口为 `src/index.ts`；裁定后只渲染 `result.safeTree`，不要把替换后的原始片段传入 `innerHTML`。
