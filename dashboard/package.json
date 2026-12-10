@@ -1,0 +1,23 @@
+{
+  "name": "elevator-dashboard-bench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:data": "node --import tsx/esm tools/build-data.ts",
+    "build:font-config": "node --import tsx/esm tools/gen-font-config.ts",
+    "build:fonts": "npm run build:font-config && python3 tools/build-fonts.py",
+    "build:app": "tsc -p tsconfig.json && node --import tsx/esm tools/copy-static.ts",
+    "build": "npm run build:data && npm run build:fonts && npm run build:app",
+    "serve": "node --import tsx/esm server/dev-server.ts",
+    "bench": "node --import tsx/esm bench/run-bench.ts",
+    "bench:functional": "node --import tsx/esm bench/functional-check.ts",
+    "bench:all": "npm run bench && npm run bench:functional"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "playwright": "^1.49.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
