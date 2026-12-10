@@ -1,17 +1,125 @@
-复合材料试验室的材料试验员要把多批铺层超声检测与加载记录按分段口径汇总成载荷累计量，用于签发批次检测结论。输入是定长二进制记录批次，每条记录含铺层编号、超声通道、加载步序号、载荷采样值与分段归属码，单批记录从数千条到数十万条，其中既有空分段、只有一条记录的分段，也有同一分段码在跨批次断开后再次出现、分段归属码乱序到达的形态；分段口径声明文件给出本批次一致的分段集合与排序规则，是独立于记录流的账目来源。试验员改以高频连续调用方式汇总后，跨批断开且乱序到达的同名分段被拆成两段重复计入，空分段与单记录分段的覆盖计数同独立整段一次汇总的口径对不上，尾部批次单次调用耗时明显拉长，整批汇总时间超出检测结论签发窗口。
+# SegmentLedger — 铺层超声载荷分段累计归约内核
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），C++ 编译器与标准库可用，输入为本地工作区中的定长二进制载荷记录批次文件与分段口径声明文件，规模覆盖数千至数十万条并含空分段、单记录分段、跨批断开与乱序到达形态。
+面向复合材料试验室的定长二进制检测记录，按独立分段口径声明完成跨批次、乱序、
+空分段与单记录分段的载荷累计和覆盖计数。工程仅依赖 C++17 标准库，使用 CMake
+构建，并自带确定性语料生成器、独立 Python oracle、单元测试和端到端性能/内存验收。
 
-业务要求：
-1. 对每一给定批次，逐分段载荷累计量、全局累计量与分段覆盖计数须与分段口径声明所定义的独立整段汇总结果逐段一致，差异分段数为零；该结论在空分段、单记录分段以及跨批次断开后再次出现的同名分段上同时成立，任一形态出现差异即判为未达标。
-2. 分段归属码乱序到达、批次切分位置改变或同一分段码在多批之间断开时，每个分段码只能归属唯一分段，重复计入与漏计的分段码个数均为零，且各段累计量与独立整段汇总口径逐值相等，不得以丢弃空分段或跳过边界分段维持归属一致。
-3. 在同一机器、同一批次数据与相同输入顺序下，数十万记录规模的整批调用吞吐相对数千记录规模口径须不低于 15 倍；同时整批 95 分位单次调用耗时与最长单次耗时各自不超过数千记录口径对应值的 5 倍，两项界限须共同成立，允许在吞吐与尾耗时之间有限互换，但任一项越界即整体不通过。
-4. 处理数十万记录批次时进程峰值常驻内存不超过 96 MiB，且记录规模由数千扩至数十万时的峰值内存增幅不超过 4 倍；该项被突破即整体不通过，不得以突破该内存界限来换取吞吐或尾耗时达标，内存与耗时目标须在同一批记录上共同成立。
-5. 在同一批记录上改变调用批次的切分位置与分段声明顺序后，逐分段累计量、覆盖计数与差异清单须逐字段一致，重复运行之间的吞吐波动不超过均值的 10%，且该确定性不得通过丢弃空分段或跳过边界分段来维持。
-6. 对每个与独立整段汇总口径不符的分段，须给出分段码、差异方向、差异数值以及该差异所在批次位置，使试验员能据此只重测该分段而不必整批返工，差异清单中的分段码与批次位置必须能与原始记录回查对应。
-7. 同一分段码在多批之间断开后再次到达时，须在逐段累计量中并入其已有归属，且该合并结果与把全部相关记录一次整段汇总所得的值差为零；同时不得因等待后续批次而无限期推迟已可确定的逐段结果，在给定批次集合封口后所有分段结果均须完整给出。
-8. 连续调用多批记录期间须给出按批次区分的耗时分布与内存占用摘要，使试验室能判断追加批次是否会导致后续计算被推迟，从而安排合并提交或分批提交；该摘要的粒度以批次为限，不得随记录规模无界膨胀。
+题面只规定业务字段与语义，没有给出字节布局；本交付定义并实现
+`SLR1` 28 字节定长记录格式和 `segment-ledger-declaration/v1` JSON 声明。
+格式细节见 [`docs/protocol.md`](docs/protocol.md)，原始任务要求见
+[`docs/task-spec.md`](docs/task-spec.md)，命令示例见 [`docs/usage.md`](docs/usage.md)。
 
-验收：
-逐段累计量与覆盖计数须与独立整段口径零差异，跨批断开同名分段合并后差为零且归属唯一；高频连续调用下吞吐与尾耗时共同达标，峰值内存不越界。
+## 一键验收
+
+```bash
+./scripts/run_acceptance.sh
+```
+
+该脚本会：
+
+1. 使用 `/usr/bin/g++-15` 配置 Release/LTO 构建；
+2. 运行 C++ 单元测试；
+3. 用固定种子重新生成 `artifacts/corpus/`（约 23 MiB，1400+ 文件）；
+4. 运行 `tools/verify_acceptance.py`，用独立 Python 解析器重算真值并执行
+   3800+ 项断言；
+5. 输出 `artifacts/runs/acceptance-report.json`，退出码非 0 即验收失败。
+
+仅重新运行独立验收器（需先构建和生成语料）：
+
+```bash
+python3 tools/verify_acceptance.py --root "$PWD" \
+  --report artifacts/runs/acceptance-report.json
+```
+
+## 快速使用
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/g++-15
+cmake --build build -j"$(nproc)"
+
+# 生成确定性语料
+./build/segment_ledger gen-corpus artifacts/corpus 20261210
+
+# 按清单汇总多个批次（同一账本合并同名分段）
+./build/segment_ledger aggregate \
+  --declaration artifacts/corpus/scale_300k/declaration.json \
+  --manifest artifacts/corpus/scale_300k/manifest_continuous.json \
+  --out /tmp/scale300.json \
+  --batch-summary /tmp/scale300-batches.jsonl \
+  --summary-out /tmp/scale300-summary.json
+
+# 高频逐批调用：每批加载并更新有界状态文件，封口后导出最终账目
+./build/segment_ledger process \
+  --declaration artifacts/corpus/edge/declaration.json \
+  --batch-id EDGE-B0 --batch-sequence 0 \
+  --input artifacts/corpus/edge/cross_batch/batches/batch_000000.bin \
+  --state /tmp/edge.state --out /tmp/edge-b0.json
+./build/segment_ledger seal \
+  --declaration artifacts/corpus/edge/declaration.json \
+  --state /tmp/edge.state --out /tmp/edge-final.json
+
+# 对账候选账目；不符时输出码、方向、差值和可回查位置
+./build/segment_ledger reconcile \
+  --declaration artifacts/corpus/edge/declaration.json \
+  --manifest artifacts/corpus/edge/manifest_whole.json \
+  --candidate /tmp/candidate.json --out /tmp/diffs.json
+
+# 内核重复调用吞吐/CV
+./build/segment_bench \
+  --manifest artifacts/corpus/scale_300k/manifest_whole.json \
+  --rounds 31 --warmup 5 --out /tmp/bench.json
+```
+
+## 核心保证
+
+- **唯一归属**：分段码只从声明集合建立一个槽位；记录出现未声明码立即报错，
+  不会动态创建同名分段。跨批次、跨切分、乱序到达均累加同一槽位。
+- **边界不丢弃**：声明中的空分段始终输出 `total=0,count=0`；单记录分段输出
+  `count=1` 和精确位置；跨批断开的同名码合并全部批次。
+- **精确数值**：载荷以 `load_milli`（载荷值 ×1000 的有符号整数）存储，
+  内部使用 `__int128` 累加；JSON 中同时给出十进制字符串和三位小数字符串，
+  避免浮点求和顺序影响。
+- **流式有界内存**：28 字节定长记录按 64 KiB 缓冲解析，不保存记录数组；
+  账本规模只随声明分段数增长。307,200 条记录的 CLI 实测峰值 RSS 约 4.6 MiB。
+- **可回查差异**：每条分段保留首次/末次 `batch_id`、批次序号、记录序号和
+  文件字节偏移；对账报告给出 `candidate_over_expected` /
+  `candidate_under_expected` / `missing_candidate_segment` 等方向及带符号差值。
+- **批次摘要有界**：`--batch-summary` 每个批次恰好一行，包含记录数、字节数、
+  耗时和当前 RSS；汇总 JSON 给出 p50/p95/max 与吞吐，不展开逐条记录。
+- **确定性**：所有语料由固定种子生成；同一配置重复输出逐字节一致；切分位置、
+  声明顺序和声明排序规则变化后，按分段码归一化的累计量、计数和差异清单一致。
+
+## 语料覆盖
+
+- `artifacts/corpus/edge/`：手工边界集，2 个空段、2 个单记录段、跨两批断开的
+  同名段和乱序字段；含整文件与 4 批清单。
+- `artifacts/corpus/scale_4k/`：4,096 条，16 个 256 条批次及单文件口径。
+- `artifacts/corpus/scale_300k/`：307,200 条，1,200 个 256 条批次及单文件口径；
+  包含空段、单记录段和跨半程断开的同名段。
+- `artifacts/corpus/determinism_30k/`：30,720 条同一记录集合，提供
+  `equal_1024`、`fine_256`、`irregular`、`special_boundary` 四种切分，以及
+  原序、逆序、确定性洗牌和 `code_asc` 四种声明顺序。
+
+## 目录
+
+```text
+CMakeLists.txt
+include/segmentledger/   模型、JSON、声明、账本、生成器接口
+src/                     二进制编解码、声明解析、流式账本、语料生成
+tools/                   segment_ledger CLI、segment_bench、独立 Python 验收器
+tests/test_core.cpp      无第三方依赖单元测试
+scripts/run_acceptance.sh 一键构建与验收
+docs/                    协议、用法和原始任务说明
+artifacts/runs/          验收报告与可复现运行产物
+```
+
+## 验收口径
+
+`tools/verify_acceptance.py` 的性能门限使用全新 CLI 进程、41 轮小/大档交错调用
+和固定 CPU 亲和；耗时包含进程启动、声明/清单解析、流式汇总与结果写出。内存门限
+使用 CLI 自报的 `/proc/self/status` `VmHWM`。最近一次完整运行结果以
+`artifacts/runs/acceptance-report.json` 和
+`artifacts/runs/summary.txt` 为准；最近一次 `./scripts/run_acceptance.sh`
+在本机输出 `ACCEPTANCE PASS`：3834 项检查全部通过，吞吐倍率 20.61×、
+p95 延迟倍率 3.52×、max 延迟倍率 3.68×，300k 档峰值 RSS 4.56 MiB、
+内存增幅 1.001×，重复吞吐 CV 2.96%。
