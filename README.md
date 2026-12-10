@@ -16,3 +16,66 @@
 
 验收：
 被采信条目可见内容与引用去向逐条一致、零外联零额外执行，对抗放行零条且合法误退回不超 5%，规模与性能界限同批达标。
+
+---
+
+## 交付实现
+
+本工作区已实现一套可复现的数学题库审核与练习册发布工程：确定性语料生成器、纯 TypeScript 安全裁定/数学层级渲染内核、Vite + 原生 DOM 发布审核台、Node 基准、CLI 台账和真实 Chromium Playwright 验收器。详细标记与裁定口径见 `docs/math-markup-spec.md`。
+
+### 运行命令
+
+```bash
+npm install
+npm run generate       # 生成 60/240 条运行时语料与独立 Oracle
+npm run typecheck      # 严格 TypeScript 检查
+npm test               # 11 个内核/语料/乱序一致性测试
+npm run build          # 生成语料 + tsc + Vite 构建到 dist/
+npm run bench          # 240 条连续裁定 p95/max 与 RSS
+npm run audit -- data/oracle/math-corpus-240.json artifacts/audit-report-240.json
+npm run serve          # http://127.0.0.1:4186/
+npm run acceptance     # build + test + bench + Chromium 矩阵验收
+```
+
+`npm run acceptance` 会自动选择空闲端口启动零依赖静态服务，使用本机缓存的 Playwright Chromium 159，并输出 `artifacts/acceptance-report.json` 与五张矩阵截图。
+
+### 语料与裁定结果
+
+- `public/data/entries-060.json` / `entries-240.json`：页面运行时输入，不含 Oracle。
+- `data/oracle/math-corpus-060.json` / `math-corpus-240.json`：独立期望树、期望结论和对抗标签。
+- 60 条档：42 条合法采信、18 条退回，覆盖空公式段与单字符。
+- 240 条档：176 条合法采信、64 条退回；退回包含 28 条属性名对抗、18 条引用去向、18 条可见内容退化条目（部分条目命中多个具体问题）。
+- 合法条目误退回为 0/176，比例 0%；64 条对抗条目放行 0。
+- 每条退回均有 `code`、中文类别、消息、提供方改写建议、证据片段，以及 `field/path/offset/line/column/token` 定位。
+
+### 最近一次本机验收（Linux WSL + Chromium 159）
+
+完整报告：`artifacts/acceptance-report.json`；最终结果 `pass: true`，14 项检查全部通过。
+
+| 指标 | 实测 | 界限 |
+| --- | ---: | ---: |
+| 240 条 DOM/Oracle 树与链接差异 | 0 | 0 |
+| 矩阵场景对外主机请求 | 0 | 0 |
+| 条目派生脚本/事件属性/动态脚本注入 | 0 | 0 |
+| 对抗条目放行 / 合法误退回 | 0 / 0 | 0 / ≤5% |
+| 桌面常规链路可交互 | 83 ms（页面内 ready 标记；墙钟约 0.4 s） | ≤2400 ms |
+| 平板常规链路可交互 | 76 ms | ≤2400 ms |
+| 桌面/平板 64 KiB/s 限速可交互 | 955.1 / 956.9 ms | ≤4500 ms |
+| 240 条首屏实际传输字节（gzip） | 30,550 B（29.83 KiB） | ≤900 KiB |
+| 60→240 字节比率（三次中位数） | 1.2815× | ≤1.8× |
+| 60→240 可交互比率（三次中位数） | 1.284× | ≤1.4× |
+| 240 条单条裁定 p95 / max | 0.0303 / 0.0823 ms | ≤40 / ≤180 ms |
+| 本次页面渲染进程峰值 RSS（CDP PID 限定） | 219.18 MiB | ≤512 MiB |
+| 浏览器异常、失败请求、CSP 违规 | 0 | 0 |
+
+截图证据：`artifacts/workbook-240-desktop-regular.png`、`artifacts/workbook-240-desktop-slow.png`、`artifacts/workbook-240-tablet-regular.png`、`artifacts/workbook-240-tablet-slow.png`、`artifacts/workbook-060-desktop-regular.png`。
+
+### 架构要点
+
+- `src/core/math-parser.ts`：严格解析受控加粗、数学分隔符、嵌套分式、上下标、根号、命令符号和链接/图片标记，并保留错误区间。
+- `src/core/security-scan.ts`：属性名混淆/前缀/分隔符扫描、URL 协议与白名单、题号/解析/来源去向一致性检查。
+- `src/core/audit.ts`：组合扫描与解析，输出确定性 `EntryAuditResult`、指纹和完整性校验。
+- `src/core/dom-renderer.ts`：只创建白名单 DOM 节点和文本节点，数学层级映射为 `strong/sub/sup/.fraction/.radical` 语义结构。
+- `src/core/dom-inspect.ts`：从真实 DOM 回读结构树，供 Playwright 与 Oracle 深度比较。
+- `src/app.ts` + `src/styles.css`：全量 240 张卡片常驻 DOM，支持规模切换、筛选、搜索、JSON 导入、裁定导出和 `window.__MATH_WORKBOOK__` 调试接口。
+- `scripts/acceptance.mjs`：真实 Chromium 矩阵、网络限速/视口、资源字节、请求与脚本审计、逐条 DOM 比对、CDP 进程内存采样和 JSON 报告。
