@@ -1,19 +1,124 @@
-园林设计院在出图前要对一批场地方案做种植间距与障碍避让核查：设计师把每份方案的地形与硬质设施栅格掩膜批量提交，由本地距离场内核给出每格相对最近障碍的净距以及该障碍的归属坐标，据此调整植株点位、铺装边界，并把净距不足的格提交结构专业复核。掩膜边长从 64 格到 2048 格不等，障碍形态包括全障碍、无障碍、单障碍、沿边界成环的障碍带与零散孤岛，障碍占比在 1% 到 60% 之间。设计院近期把单方案提交改为合并批次提交后，同一掩膜在不同分批与提交次序下孤岛和贴边障碍附近的若干格净距相差 1 至 2 格，最近设施来源被指到相邻的另一处设施，铺装边界反复改动；大批合并后整批核查在交图当日跑不完，大尺寸掩膜上还偶发秒级停顿，设计师无法签认哪些方案可按当前净距出图。现需从新工作区交付一个可由外部进程高频调用的 C++ 距离场内核对账，并附可回看的差异与性能记录。
+# DFK 园林场地距离场内核对账
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），G++ 与 Clang 可用，内核以 C++ 构建，可由外部进程按约定格式高频调用。
-输入为本地可取得的掩膜批次与独立逐格参考数据：每份掩膜含标识、宽度与高度、整数类别网格与障碍格集合，参考给出每格平方距离与最近障碍坐标；不依赖网络或外部服务。
-连续调用负载与批次配置由本地文件声明，性能与内存观测使用系统自带的进程度量，资源条件与本机可用内存相符。
+本工作区交付一个本地、确定性、可高频调用的 C++20 平方欧氏距离场内核，以及独立参考生成、批次对账、顺序/分批不变性、性能与内存记录。不依赖网络或外部服务。
 
-业务要求：
-1. 对给定掩膜批次逐格比对，每格平方欧氏距离与最近障碍格坐标同独立逐格参考完全一致，差异格数为 0；全障碍、无障碍、单障碍、边界成环障碍带与孤岛形态下均须成立，无障碍掩膜须输出显式不可达标记而不是任意大数或最大坐标。
-2. 在至少两处障碍与同一格等距的掩膜上，同一掩膜以不同批次顺序和不同分批边界提交时，逐格距离与最近障碍坐标逐字段一致，等距格翻转数为 0，汇总中的净距最大值与不足格计数也不随提交方式变化。
-3. 在同一机器、同一输入顺序下连续处理整批掩膜时，整批吞吐不低于每秒 400 份 512×512 掩膜；允许单次调用 95 分位耗时由 25 毫秒放宽到 40 毫秒换取吞吐，但此时整批吞吐不得低于每秒 260 份，两项须在同一轮连续运行中同时读出。
-4. 上述连续处理期间进程峰值常驻内存不超过 512 MiB，且掩膜边长由 256 格增至 2048 格时峰值内存增幅不超过 3.0 倍；不得以放宽逐格一致性或等距格翻转数换取内存与吞吐达标，也不得以延迟写出或整体缓存全部结果掩盖内存占用。
-5. 在障碍占比约 1% 的稀疏掩膜批次与约 60% 的稠密掩膜批次上，逐格差异数均为 0；同条件测量下稠密档整批吞吐不得低于稀疏档的 60%，且两档的 95 分位耗时与峰值内存均须落在前面各条界限之内。
-6. 重复提交同一批固定掩膜两次，逐格距离、最近障碍坐标、不可达标记与掩膜级汇总逐字段完全一致，两次整批吞吐相对差不超过 12%。
-7. 对每份掩膜输出距离最大值、净距不足格计数及不足格清单，清单逐格给出平方距离、最近障碍坐标与该格所属地形或设施类别，清单条数与计数必须一致，类别取值限于掩膜网格中出现的类别编码。
-8. 在含大量孤岛障碍、贴边障碍与零面积无障碍集的极端掩膜批次上，逐格差异数仍为 0、等距格翻转数仍为 0，进程不发生未捕获异常退出，整批吞吐不低于每秒 220 份 512×512 掩膜。
+## 构建
 
-验收：
-逐格距离与最近障碍归属在全形态掩膜上零差异，并在同轮连续调用中同时满足吞吐与尾耗时互换界限、峰值内存与尺寸增幅界限。
+```bash
+./scripts/build.sh
+```
+
+脚本优先使用可工作的 `/usr/bin/g++`，也接受 `CXX=/path/to/compiler`。产物：
+
+- `build/dfkctl`：外部进程入口。
+- `build/test_kernel`：暴力逐格对照与等距规则单元测试。
+
+手动构建等价命令见 `Makefile`。当前环境的 `/home/liang/.local/bin/g++` 包装器指向已缺失的工具链路径，因此脚本会自动选择 `/usr/bin/g++`。
+
+## 一键验收与记录
+
+```bash
+python3 tools/generate_fixtures.py --clean
+python3 tools/run_acceptance.py
+```
+
+`run_acceptance.py` 会重建并运行单元测试，生成/读取以下可回看记录：
+
+- `artifacts/records/acceptance_summary.json`：12 项业务验收判定与关键指标。
+- `artifacts/records/acceptance_report.md`：人读汇总表和证据索引。
+- `artifacts/records/verification_*.json`：C++ 内核与 Python/SciPy+KDTree 独立参考的逐格差异。
+- `artifacts/records/order_invariance.json`、`order-runs/`：正向、反向、洗牌、两种分块边界共 8 种提交方式。
+- `artifacts/records/repeat_batch_check.json`、`repeat-run-1/`、`repeat-run-2/`：重复批次文件哈希。
+- `artifacts/records/performance_table.json`、`performance_*.json`、`logs/bench_*.log`：同轮吞吐、P50/P95/P99、峰值 RSS。
+- `artifacts/records/memory_scaling.json`、`performance_memory_stream_*.json`：256→2048 流式探针内存倍率。
+
+夹具默认写入 `workloads/generated/`（约 1.2 GiB，已在 `.gitignore` 中忽略），包含 416 份 64–2048 格掩膜、全障碍/无障碍/单障碍/边界环/孤岛/等距对称/1% 稀疏/60% 稠密/极端批次。
+
+## 命令协议
+
+### 批次核对
+
+```bash
+./build/dfkctl verify \
+  --manifest workloads/generated/correctness.json \
+  --report artifacts/records/verification_correctness.json
+
+./build/dfkctl batch \
+  --manifest workloads/generated/order_forward.json \
+  --output-dir /tmp/dfk-order-forward \
+  --full
+```
+
+`batch` 为每份掩膜写出：
+
+- `<index>_<id>.json`：掩膜级汇总与流式不足格清单；清单逐条包含 `row/col/x/y`、`distance_squared`、`owner.row/col/x/y`、`category`。
+- `<index>_<id>.dfk`（`--full`）：小端 `DFKOUT1` 二进制，依次为 `i32 width/height`、`i32 distance[N]`、`i32 owner_index[N]`。
+- `batch_index.json`：机器可读的输出路径、最大值、不足计数、不可达数和字段校验和。
+- `batch_summary.jsonl`：逐份摘要。
+
+### 同轮性能基准
+
+```bash
+./build/dfkctl bench \
+  --manifest workloads/generated/perf_mixed_512.json \
+  --rounds 2 --threads 12 \
+  --report artifacts/records/performance_main_512.json
+```
+
+每次任务计时范围是工作线程内的“读取掩膜 + 求解 + 汇总”。报告同时给出：
+
+- `throughput_masks_per_s` 与 `latency_ms.p95_nearest_rank`，二者来自同一连续运行。
+- `memory_kb.vm_hwm`：读取 `/proc/self/status` 的进程峰值常驻内存。
+- `strict_400_mps_p95_25ms` 与 `relaxed_260_mps_p95_40ms` 两套互换判据。
+
+### 内存缩放探针
+
+```bash
+./build/dfkctl memory-probe \
+  --manifest workloads/generated/mem_2048.json \
+  --report artifacts/records/performance_memory_stream_2048.json
+```
+
+该模式使用按列增量构造的确定性抛物线下包络，不保留 `N` 格距离/归属数组，只保留行障碍索引和单列包络；用于 256→2048 峰值内存倍率证据。其最大值与不足计数已与全量内核交叉核对。
+
+### 单文件调用
+
+```bash
+./build/dfkctl solve \
+  --mask workloads/generated/correctness/masks/tie_four_corners_121.mask \
+  --json-output /tmp/result.json \
+  --full-output /tmp/result.dfk \
+  --clearance-cells 2
+```
+
+## 格式与确定性规则
+
+掩膜二进制 `DFKMASK1`（小端）：
+
+```text
+char[8] magic = "DFKMASK1"
+u32 version = 1
+u32 id_len; char id[id_len]
+i32 width, height
+u32 category_count = width*height
+i32 category[category_count]
+u32 obstacle_count
+i32 obstacle_row[obstacle_count]
+i32 obstacle_col[obstacle_count]
+```
+
+参考二进制 `DFKREF1\n` 包含 `i32 distance[N]`、`i32 owner_y[N]`、`i32 owner_x[N]`；无障碍时距离和坐标均为 `-1`，JSON 中 `max_distance_squared=null`、`reachable=false`。
+
+等距归属采用唯一、与提交顺序无关的行主序规则：平方距离最小；并列时选择最小障碍行，同行再选择最小列。内核通过整数 crossover 断点实现该规则；`tests/test_kernel.cpp` 用暴力枚举对照固定形态和 300 组随机小掩膜。
+
+## 代码结构
+
+- `include/dfk/types.hpp`：公共数据结构与魔数。
+- `include/dfk/distance_kernel.hpp`、`src/distance_kernel.cpp`：两遍精确 EDT、规范等距、汇总和 JSON/二进制输出。
+- `include/dfk/stream_probe.hpp`、`src/stream_probe.cpp`：低内存缩放探针。
+- `include/dfk/json.hpp`、`include/dfk/manifest.hpp`、`src/io.cpp`、`src/main.cpp`：JSON 清单、二进制契约和 CLI。
+- `tools/dfk_common.py`：夹具格式、SciPy/KDTree 独立参考和规范等距校正。
+- `tools/generate_fixtures.py`：确定性批次生成。
+- `tools/run_acceptance.py`：验收编排和记录生成。
+
+性能数字受共享主机其他任务影响；正式验收记录以 `artifacts/records/acceptance_summary.json` 中最后一次完整 `run_acceptance.py` 运行为准。
