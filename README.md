@@ -17,3 +17,139 @@
 
 验收：
 600条样本上三类准确率下降≤1.5pp、重载差异≤1e-6，参数差异与准确率、复核比例与耗时内存各组合须同时达标。
+
+---
+
+# 本地工作环境实现说明
+
+本仓库已实现一个可复现的 CPU 本地工作环境，包含基座模型、三份低秩适配器、600 条浮标观测样本库、合并器、冲突判定/人工复核清单生成器，以及覆盖上述 1–8 项要求的自动验收报告。
+
+> 说明：当前工作区初始提交中只有任务说明与 `artifacts/workspace.json`，没有平台真实权重/样本文件。因此 `scripts/build_local_env.py` 生成了同规格（4 层、hidden=64、vocab 覆盖数字/单位/状态词、三份不同 rank/alpha/target 清单的适配器、600 条 SQLite 样本）的可复现参考资料。若平台提供真实文件，在任务类别与模块命名一致的前提下，按 `artifacts/base`、`artifacts/adapters/<task>`、`artifacts/data` 的现有格式放入即可，合并与验收代码不需要改动。
+
+## 目录
+
+```text
+buoy_merge/                 核心库（NumPy 推理、SQLite、合并、验收）
+  model_np.py               4 层、hidden=64 的基座前向实现
+  lora.py                   适配器读取、维度校验、对称合并
+  data.py                   SQLite 样本/标注/不一致清单
+  conflicts.py              跨任务冲突、唯一判定、归因与复核清单
+  evaluate.py               推理、准确率、权重/重载校验
+  acceptance.py             第 1–8 项端到端验收与报告
+  cli.py                    命令行入口
+scripts/
+  build_local_env.py        生成基座/适配器/样本（仅此步骤使用 PyTorch）
+  run_acceptance.py         验收入口
+  validate_errors.py        业务错误码演示
+tests/
+  test_workbench.py         单元/回归测试
+artifacts/
+  base/                     基座 config + safetensors
+  adapters/                 sea_state / sensor / repair 三份适配器
+  data/                     vocab.txt、buoy_samples.db、manifest
+  platform/merge_log.json   平台日志中的顺序与缩放系数安排
+  merged/                   合并权重与 merge_stats.json
+  reports/                  验收 JSON/Markdown、复核清单、逐样本判定
+```
+
+## 快速运行
+
+```bash
+# 1) 生成全部本地资料（可重复；固定随机种子）
+python -m buoy_merge.cli build
+
+# 2) 单独合并
+python -m buoy_merge.cli merge --budget 0.0009
+
+# 3) 完整验收（合并 + 600 样本三类评测 + 全部约束）
+python -m buoy_merge.cli acceptance
+# 或
+python scripts/run_acceptance.py
+
+# 4) 单元测试
+python -m unittest discover -s tests -v
+```
+
+验收报告写入 `artifacts/reports/acceptance_report.md` 和 `acceptance_report.json`；逐样本唯一判定、归因标记与复核标记写入 `artifacts/reports/sample_predictions.jsonl`。
+
+### 平台文件格式
+
+若用平台真实文件替换参考资料，保持以下布局即可：
+
+```text
+artifacts/base/config.json                 # vocab_size / hidden_size / num_hidden_layers=4 ...
+artifacts/base/model.safetensors           # 与 config 对应的基座权重
+artifacts/adapters/sea_state/adapter_config.json
+artifacts/adapters/sea_state/adapter_model.safetensors
+artifacts/adapters/sensor/...
+artifacts/adapters/repair/...
+artifacts/data/vocab.txt
+artifacts/data/buoy_samples.db
+```
+
+`adapter_config.json` 至少包含 `adapter_id`、`task`（`sea_state`/`sensor`/`repair`）、`rank`、`alpha`、`target_modules`；`adapter_model.safetensors` 中每个目标模块存 `<target>.lora_A` 与 `<target>.lora_B`。目标可写模块名（如 `blocks.0.q_proj`）或基座权重名（如 `head.sensor.weight`）。
+
+## 合并策略
+
+朴素的 `W + Σ(BᵢAᵢ)` 会让共享模块上的任务向量互相覆盖，且顺序/缩放会改变最终结果。本实现采用以下对称合并：
+
+1. 按每份适配器自己的 `rank`、`alpha`、`target_modules` 读取并校验全部 `lora_A/lora_B`；`alpha/r` 作为声明缩放系数记录在合并统计中。
+2. 对每个适配器计算 `B@A`，再除以其全局最大幅度，得到该适配器内部相对幅度不变的归一化任务向量。
+3. 对同一模块上的多份任务向量求和，并用 `|Σv| / Σ|v|` 作为一致性权重压制符号冲突；该运算对输入顺序可交换。
+4. 合并器内部按 `adapter_id` 规范排序，因此平台日志中的任意合法顺序都得到逐元素相同的权重。
+5. 所有模块共享一个全局幅度因子，把最终基座权重最大逐元素差异校准到 `[1e-6, 1e-3]` 预算内；未覆盖模块保持与基座逐元素相同，单份适配器覆盖的模块按方向如实并入。
+
+因此第 4 项的顺序/缩放跨度在本实现中为 0pp，而第 2 项仍使用每份适配器单独加载时的真实基线。
+
+## 业务错误码
+
+| 错误码 | 含义 |
+|---|---|
+| `E_ADAPTER_CONFIG` | 适配器配置缺失或字段非法 |
+| `E_ADAPTER_RANK` | 声明的 rank 非法 |
+| `E_ADAPTER_SCALE` | 声明的 alpha/缩放系数非法 |
+| `E_ADAPTER_TARGET` | 目标模块不在基座四层/hidden-64 配置中 |
+| `E_ADAPTER_SHAPE` | LoRA A/B 与 rank 或基座模块维度不匹配，错误中带 `adapter_id` |
+| `E_ADAPTER_KEY` | 张量键与 `target_modules` 不一致 |
+| `E_BASE_DIM` | 基座模块维度不符合声明的四层/hidden-64 配置 |
+| `E_LABEL_MISSING` | 样本缺少任务标注；排除该任务统计并写入不一致清单 |
+| `E_BASE_DIFF_BUDGET` | 基座差异预算越界或最终权重越界 |
+| `E_RELOAD_MISMATCH` | 落盘/重载一致性失败 |
+| `E_ACCEPTANCE_FAILED` | 验收失败 |
+
+## 样本与复核
+
+`artifacts/data/buoy_samples.db` 使用三张表：
+
+- `samples(sample_id, source_id, observed_at, text, text_style, split)`
+- `labels(sample_id, task, label)`，缺失标注保留为 `NULL`
+- `adjudication(sample_id, gold_conflict_type, gold_verdict)`
+
+每条样本的 `sample_id` 与 `source_id` 可追溯到具体浮标、日期和日志文件；缺失标注不会进入对应任务的准确率分母，并生成带 `E_LABEL_MISSING` 的静态不一致清单。该清单只依赖样本库，不随合并方案变化。
+
+冲突判定把海况风险（`sea_pred >= 2`）与传感器异常结论比较，输出唯一 `verdict` 和 `attribution`。复核策略提供两种：
+
+- 5% 低比例高产出策略：优先选择海况置信度低且与传感器结论冲突的样本，复核样本中“真冲突”和“判定需改判”比例均不低于 50%，且至少覆盖两个归因任务。
+- 7% 覆盖策略：覆盖 `moderate_sea_sensor_normal`、`rough_sea_sensor_normal`、`calm_sea_sensor_anomaly` 三类冲突，并限制单一归因占比不超过 70%。
+
+复核清单只用于人工流程，不改变第 2 项准确率的分母或判定口径。
+
+## 当前验收结果
+
+当前 `artifacts/reports/acceptance_report.json` 的结论为 **通过**，关键指标：
+
+| 项目 | 结果 |
+|---|---|
+| 海况判读 | 单独基线 0.9368，合并后 0.9368，下降 0.000pp（n=554） |
+| 传感器异常 | 单独基线 1.0000，合并后 1.0000，下降 0.000pp（n=520） |
+| 报文纠错 | 单独基线 0.9977，合并后 0.9977，下降 0.000pp（n=444） |
+| 落盘/重载 | 逐元素最大差异 0.0，三类判定完全一致 |
+| 顺序/缩放回放 | 18 个平台日志场景，三类跨度均为 0.000pp，最差下降 0.000pp |
+| 差异 1e-6 | 实际 1.006e-6，三类下降 0.000pp |
+| 差异 1e-3 | 实际 9.990e-4，三类下降 0.000pp |
+| 预测冲突占比 | 135/600 = 22.50% |
+| 5% 复核策略 | 30 条，真冲突命中率 50%，改判率 50%，最大归因占比 63.3% |
+| 7% 覆盖策略 | 42 条，覆盖全部三类冲突，最大归因占比 69.0% |
+| 端到端资源 | 本次约 49s（随机器负载波动），峰值 RSS 约 150.5 MiB（≤4min / ≤384 MiB 档） |
+
+重新运行验收会按固定种子复现同一批 600 条样本与同一组适配器；若更换种子，报告中的绝对准确率可能变化，但验收脚本会重新检查全部界限。
