@@ -1,0 +1,89 @@
+
+> figure-caption-attribution-desk@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/liang/feedback/uid42a8691e-default-1357
+
+ ❯ tests/core.test.ts (8 tests | 4 failed) 61ms
+   × 数学记号层级与退出边界 > 解析分式、上下标和嵌套分式并保留层级 20ms
+     → expected 'mfrac' to be 'mrow' // Object.is equality
+   × 数学记号层级与退出边界 > 空片段和重复段落有确定边界且不产生相邻合并 6ms
+     → expected 1 to be +0 // Object.is equality
+   × 数学记号层级与退出边界 > 受控 SVG 标记进入 SVG 命名空间且不含外部引用 2ms
+     → Cannot read properties of undefined (reading 'namespace')
+   × 安全扫描与可定位裁定 > 定位脚本、事件属性、外来命名空间和链接写法 23ms
+     → expected '<b>' to be 'b' // Object.is equality
+ ✓ tests/corpus.test.ts (6 tests) 1009ms
+   ✓ 确定性语料规模与裁定 > 全部安全投影树不含活动标签、事件属性或站外/危险 URL 545ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core.test.ts > 数学记号层级与退出边界 > 解析分式、上下标和嵌套分式并保留层级
+AssertionError: expected 'mfrac' to be 'mrow' // Object.is equality
+
+Expected: "mrow"
+Received: "mfrac"
+
+ ❯ tests/core.test.ts:16:24
+     14|   it('解析分式、上下标和嵌套分式并保留层级', () => {
+     15|     const simple = parseMathExpression('\\frac{1}{2}');
+     16|     expect(simple.tag).toBe('mrow');
+       |                        ^
+     17|     const fraction = findElements({ nodeType: 'element', tag: 'root', …
+     18|     expect(fraction).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/core.test.ts > 数学记号层级与退出边界 > 空片段和重复段落有确定边界且不产生相邻合并
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/core.test.ts:59:34
+     57|     expect(empty.root.attrs['data-boundary']).toBe('empty');
+     58|     expect(empty.root.children).toEqual([]);
+     59|     expect(empty.paragraphCount).toBe(0);
+       |                                  ^
+     60| 
+     61|     const repeated = parseCaptionDocument('同一段图注。\n\n同一段图注…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/core.test.ts > 数学记号层级与退出边界 > 受控 SVG 标记进入 SVG 命名空间且不含外部引用
+TypeError: Cannot read properties of undefined (reading 'namespace')
+ ❯ tests/core.test.ts:71:16
+     69|     expect(document.svgRoots).toHaveLength(1);
+     70|     const svg = findElements(document.root, (element) => element.tag =…
+     71|     expect(svg.namespace).toBe('http://www.w3.org/2000/svg');
+       |                ^
+     72|     expect(svg.attrs.xmlns).toBe('http://www.w3.org/2000/svg');
+     73|     expect(findElements(document.root, (element) => element.attrs.href…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/core.test.ts > 安全扫描与可定位裁定 > 定位脚本、事件属性、外来命名空间和链接写法
+AssertionError: expected '<b>' to be 'b' // Object.is equality
+
+Expected: "b"
+Received: "<b>"
+
+ ❯ tests/core.test.ts:105:36
+    103|     const nested = mathIssues.find((issue) => issue.code === 'MATH_NES…
+    104|     expect(nested?.category).toBe('math-nested-markup');
+    105|     expect(nested?.location.token).toBe('b');
+       |                                    ^
+    106| 
+    107|     const linkIssues = scanFragment('[详情](javascript:alert(1))');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 10 passed (14)
+   Start at  10:27:47
+   Duration  1.87s (transform 312ms, setup 0ms, collect 377ms, tests 1.07s, environment 0ms, prepare 413ms)
+

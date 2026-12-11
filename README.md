@@ -18,3 +18,53 @@
 
 验收：
 归属一致、零外联零执行与公式保真同批共达，三档裁定可定位且首屏与时延内存组合达标。
+
+---
+
+## 交付实现
+
+当前工作区初始仅包含本任务说明与 `artifacts/workspace.json`，未发现独立挂载的片段资料包；因此工程按题面给出的字段、可疑形态和规模约束，自建确定性语料工厂与 Oracle，并保留通用 `CaptionFragment` 加载/裁定接口。生成的 200 条基准档与 600 条三倍档就是当前构建基线批次；真实合作机构资料可按 `docs/caption-markup-spec.md` 的 schema 替换 `public/data/fragments-*.json`，无需改动安全内核和验收器。
+
+### 运行命令
+
+```bash
+npm install
+npm run generate      # 生成 public/data 运行时批次与 data/oracle 期望树
+npm run typecheck     # 严格 TypeScript
+npm test              # Vitest：14 个内核/语料契约测试
+npm run build         # generate + tsc + Vite 构建到 dist/（sourcemap 关闭）
+npm run serve         # 本地静态服务，默认 http://127.0.0.1:43157/
+npm run bench         # 200/600 条裁定 p95、max 与 Node RSS
+npm run audit         # 全量台账、定位完整性、乱序/换承载位翻转检查
+npm run acceptance    # build + test + bench + audit + Playwright/Chromium 矩阵
+```
+
+验收器会自动选择空闲端口启动 `scripts/serve.mjs`，使用本机缓存的 Chromium 160（`/home/liang/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`）和 `gsb-browser-libs` 系统库。单独运行 `node scripts/acceptance.mjs` 会复用当前 `dist/` 与已有报告。
+
+### 工程结构
+
+- `scripts/corpus-content.ts`：200 个语义种子与三倍扩展；覆盖空片段、空白、单文本、重复段落、超长嵌套公式、合法分式/上下标/根号、四类承载位和全部可疑组。
+- `scripts/generate-corpus.ts`：生成运行时 JSON、Oracle、SHA-256 清单和生成自检。
+- `src/core/math.ts`：受控数学记号解析为 MathML 形状树，统计 `mfrac/msup/msub`。
+- `src/core/markup.ts`：数学闭合边界、标签/属性扫描辅助、受控 SVG/链接/强调树和安全 `SerializedNode` 文档。
+- `src/core/security.ts`：脚本、事件属性、外来命名空间、链接协议/站外 URL、数学嵌套标记规则；输出三档裁定和行列/偏移定位。
+- `src/core/dom-renderer.ts` 与 `src/core/dom-inspect.ts`：只用 DOM API 创建 HTML/MathML/SVG 节点，并从真实浏览器 DOM 回读结构树。
+- `src/app.ts` + `src/styles.css`：正文说明区、公式记号区、图版与图例位、行内补充说明位、汇总卡、筛选搜索、台账、导出和 `window.__CAPTION_DESK__` 验收 API。
+- `scripts/acceptance.mjs`：桌面/平板 × 常规/受限网络矩阵、全量 Oracle 树比对、五承载位矩阵、乱序翻转、请求/脚本/CSP/异常审计、首屏字节与浏览器时钟、CDP RSS、截图和 13 项检查。
+- `docs/caption-markup-spec.md`：标记语法、裁定政策、定位类别和真实资料替换方法。
+
+### 最终本机验收结果
+
+最新报告：`artifacts/acceptance-report.json`；可读摘要：`artifacts/acceptance-summary.md`；完整日志：`artifacts/acceptance-final.log` 与 `artifacts/acceptance-run-final.log`。
+
+- 13/13 项检查通过；Vitest 14/14 通过；TypeScript 严格检查通过；`dist/` 无 `.map` 或 `sourceMappingURL`。
+- 语料计数：基准 200 条 = 公开 152 + 改写后公开 14 + 退回 34；三倍 600 条 = 456 + 42 + 102；三档计数之和均等于总数。
+- 归属一致：基准 200/200、三倍 600/600 的真实 DOM 树与 Oracle 零差异；五承载位矩阵分别测试 1000、3000 次渲染，不一致为 0；逆序批序裁定/指纹翻转 0。
+- 安全共达：七个桌面/平板/常规/受限矩阵场景的站外请求、非本地请求、外部脚本 URL、片段脚本节点、事件属性、对话框、页面异常、请求失败和 CSP 违规均为 0；渲染区 DOM 扫描也无 `script`/`on*`/外部 URL。
+- 公式保真：基准 107/107、三倍 321/321 个计入分母的合法公式结构完全一致，比例 100%；空片段与重复片段不进入该分母。Chromium 几何检查确认分母在下、指数抬高、下标降低、SVG 为 118×72 且命名空间正确。
+- 首屏性能：最终完整流水线中常规网络浏览器内 `ready/painted` 可读时刻最高 617.9 ms，受限网络最高 1496.0 ms；基准桌面常规场景为 239.5 ms。矩阵传输约 0.028 MiB（基准）和 0.035 MiB（三倍）。三轮中位数传输字节为 29,795 B 与 36,245 B，三倍/基准比率 1.2165（限 1.4）。
+- 裁定时延：`artifacts/core-bench.json` 中基准单条 p95 = 0.1951 ms、max = 5.7264 ms；三倍 p95 = 0.0332 ms、max = 0.9574 ms，远低于 120/180 ms p95 与 400 ms max。
+- 内存：Playwright/CDP 采样的基准页面渲染进程峰值 RSS = 266.49 MiB（同时满足 ≤420 与放宽组合 ≤300）；三倍档 = 406.75 MiB（限 640）。
+- 截图证据：`artifacts/figure-desk-base-desktop-regular.png`、`figure-desk-base-tablet-regular.png`、`figure-desk-base-desktop-slow.png`、`figure-desk-base-tablet-slow.png`、`figure-desk-triple-desktop-regular.png` 等七张矩阵截图。
+
+页面默认地址为 `http://127.0.0.1:43157/`，可通过 `?scale=triple` 直接打开三倍档。对外托管只使用 `dist/`，服务端发送严格 CSP、`nosniff`、`Referrer-Policy`、`X-Frame-Options: DENY` 等响应头，并对文本资源启用 gzip。
