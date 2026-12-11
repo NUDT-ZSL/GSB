@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN" data-app-ready="false" data-scenario="base" data-network="normal" data-viewport="desktop">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#071f29">
+    <meta name="description" content="集装箱堆场闸口值班箱位总览与作业状态核对工作台">
+    <title>箱位总览 · 闸口值班工作台</title>
+    <link rel="preload" href="/assets/gantry-var.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071f29'/%3E%3Cpath d='M6 9h20v14H6zM10 9v14M16 9v14M22 9v14M6 16h20' fill='none' stroke='%235fc5b4' stroke-width='1.4'/%3E%3C/svg%3E">
+    <style>
+      @font-face {
+        font-family: "Gantry Variable";
+        src: url("/assets/gantry-var.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 300 900;
+        font-stretch: 75% 125%;
+        font-display: block;
+      }
+      html, body { margin: 0; width: 100%; height: 100%; background: #071f29; }
+      html[data-app-ready="false"] .app { visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app" data-testid="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect x="3.5" y="5.5" width="25" height="21" rx="3" stroke="#8ed7ca" stroke-width="1.4"/>
+              <path d="M8 9h16M8 13h16M8 17h16M8 21h16M12 9v12M16 9v12M20 9v12" stroke="#d8b66a" stroke-width="1.15" opacity=".92"/>
+              <path d="M6 26h20" stroke="#8ed7ca" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>
+            <span class="brand-kicker">GATE SHIFT CONTROL</span>
+            <h1 class="brand-title">闸口值班工作台</h1>
+          </span>
+        </div>
+        <div class="shift-context">
+          <div class="context-block">
+            <span class="context-label">当班堆场</span>
+            <span class="context-value">东湾集装箱堆场 <small>· 2026-12-11 夜班</small></span>
+          </div>
+          <div class="context-block secondary">
+            <span class="context-label">值班调度</span>
+            <span class="context-value">闸口一组 / 调度席 02</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="chip limited" id="link-chip">受限链路就绪</span>
+          <button class="btn btn-dark" id="groups-open" data-testid="groups-open" type="button">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            状态分组
+          </button>
+        </div>
+      </header>
+
+      <section class="controlbar" aria-label="箱位筛选与字体档位">
+        <div class="control-row">
+          <label class="search-box">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.3" stroke="currentColor" stroke-width="1.3"/>
+              <path d="m10.4 10.4 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <input class="search-input" id="slot-search" data-testid="slot-search" type="search" autocomplete="off" placeholder="搜索箱号、船名航次、箱位或单据号">
+          </label>
+          <div class="zone-tabs" id="zone-tabs" data-testid="zone-tabs" role="group" aria-label="按箱区查看"></div>
+          <span class="spacer"></span>
+          <div class="summary-strip" aria-live="polite">
+            <span>当班箱位</span>
+            <strong id="row-count" data-testid="row-count">0</strong>
+            <span>条目</span>
+            <span aria-hidden="true">·</span>
+            <span id="zone-count">0 个箱区</span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span class="summary-strip">
+            <span id="filter-summary" data-testid="filter-summary">全部箱区 · 全部状态</span>
+          </span>
+          <span class="spacer"></span>
+          <div class="preset-group samples" id="sample-presets" data-testid="sample-presets" role="group" aria-label="样本规模">
+            <span class="preset-label">样本</span>
+            <button class="preset sample-preset" type="button" data-sample="empty" data-testid="sample-empty" aria-pressed="false">空</button>
+            <button class="preset sample-preset" type="button" data-sample="single" data-testid="sample-single" aria-pressed="false">单</button>
+            <button class="preset sample-preset" type="button" data-sample="base" data-testid="sample-base" aria-pressed="true">基准</button>
+            <button class="preset sample-preset" type="button" data-sample="scale3x" data-testid="sample-triple" aria-pressed="false">3×</button>
+          </div>
+          <div class="preset-group" id="weight-presets" data-testid="weight-presets" role="group" aria-label="字重档位">
+            <span class="preset-label">字重</span>
+          </div>
+          <div class="preset-group widths" id="width-presets" data-testid="width-presets" role="group" aria-label="字宽档位">
+            <span class="preset-label">字宽</span>
+          </div>
+          <span class="reflow-badge" id="reflow-badge" data-testid="reflow-badge" data-state="idle">重排 待命</span>
+        </div>
+      </section>
+
+      <main class="table-card">
+        <div class="table-caption">
+          <h2>箱位总览</h2>
+          <span class="caption-sep" aria-hidden="true"></span>
+          <span class="caption-state" id="caption-scope">全部箱区</span>
+          <span class="caption-sep" aria-hidden="true"></span>
+          <span id="caption-shift">当班船名航次 · 按箱区核对作业状态</span>
+          <span class="spacer"></span>
+          <span class="caption-state" id="table-state" data-testid="table-state">等待字体与首屏数据</span>
+        </div>
+        <div class="table-wrap" id="table-scroll" data-testid="table-scroll" role="region" aria-label="箱位表，可横向滚动" tabindex="0">
+          <table class="yard-table" id="slot-table" data-testid="yard-table" aria-rowcount="0" aria-describedby="table-help">
+            <colgroup>
+              <col class="col-index">
+              <col class="col-box">
+              <col class="col-vessel">
+              <col class="col-status">
+              <col class="col-zone">
+              <col class="col-slot">
+              <col class="col-docs">
+            </colgroup>
+            <thead>
+              <tr class="table-header-row" data-testid="table-header-row">
+                <th scope="col">行号</th>
+                <th scope="col">箱号</th>
+                <th scope="col">船名航次</th>
+                <th scope="col">作业状态</th>
+                <th scope="col">箱区</th>
+                <th scope="col">箱位</th>
+                <th scope="col">单据</th>
+              </tr>
+            </thead>
+            <tbody id="slot-body" data-testid="slot-body"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state" data-testid="empty-state" hidden>
+            <div class="empty-inner">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 6h16v12H4zM4 12h16M8 6v12M12 6v12M16 6v12" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+              </div>
+              <h3 id="empty-title">当前箱区暂无箱位</h3>
+              <p id="empty-copy">该箱区在当班样本中为零条目，分组视图同样显示为零。</p>
+            </div>
+          </div>
+        </div>
+        <span id="table-help" hidden>使用键盘 Tab 进入表格容器，方向键可滚动并按行核对；点击行或单据按钮展开单箱详情。</span>
+      </main>
+    </div>
+
+    <aside class="drawer detail-drawer" id="detail-panel" data-testid="detail-panel" aria-hidden="true" aria-labelledby="detail-title">
+      <div class="drawer-head">
+        <button class="drawer-close" id="detail-close" data-testid="detail-close" type="button" aria-label="关闭单箱详情">×</button>
+        <span class="drawer-kicker">SINGLE CONTAINER · 单箱详情</span>
+        <h2 id="detail-title">作业单据核对</h2>
+        <p class="drawer-sub" id="detail-sub">从箱位表选择一行以展开</p>
+      </div>
+      <div class="drawer-body">
+        <div class="detail-hero">
+          <p class="detail-box-no" id="detail-box-no">—</p>
+          <p class="detail-vessel" id="detail-vessel">—</p>
+        </div>
+        <dl class="detail-grid" id="detail-grid">
+          <dt>作业状态</dt><dd id="detail-status">—</dd>
+          <dt>箱区</dt><dd id="detail-zone">—</dd>
+          <dt>具体箱位</dt><dd id="detail-slot">—</dd>
+          <dt>作业单据</dt><dd id="detail-document">—</dd>
+          <dt>闸口</dt><dd id="detail-gate">—</dd>
+          <dt>行位次</dt><dd id="detail-row-no">—</dd>
+        </dl>
+        <div class="doc-note">
+          返回箱位表时保持本次展开前的滚动锚点、行位次与箱号。字体到位或档位切换只更新文字轴值，不重建行节点。
+        </div>
+      </div>
+    </aside>
+
+    <aside class="drawer groups-drawer" id="groups-panel" data-testid="groups-panel" aria-hidden="true" aria-labelledby="groups-title">
+      <div class="drawer-head">
+        <button class="drawer-close" id="groups-close" data-testid="groups-close" type="button" aria-label="关闭状态分组">×</button>
+        <span class="drawer-kicker">STATUS BREAKDOWN · 作业状态视图</span>
+        <h2 id="groups-title">按箱区归类</h2>
+        <p class="drawer-sub" id="groups-sub">覆盖当前箱区全部箱位条目，并列出各状态箱号首尾</p>
+      </div>
+      <div class="drawer-body" id="groups-body" data-testid="groups-body"></div>
+    </aside>
+
+    <noscript>本工作台需要启用 JavaScript 以读取本地箱位样本。</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
