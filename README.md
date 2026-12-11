@@ -1,3 +1,72 @@
+# Glacier Reach — 冰川区段位移传递判定内核
+
+这是一个从空工作区构建的常驻 C++20 判定内核。它一次载入区段清单、位移序列
+与成环登记，随后连续接收任意宽度、任意到达顺序的查询批次，按区段显式上下游
+引用返回逐查询的 `reachable` / `unreachable` / `invalid` 三分类，并同步给出
+可结算、需补测、不合法三份唯一区段对清单及可回指的行号证据。
+
+输入格式、常驻协议、判定语义与输出字段见
+[`docs/PROTOCOL.md`](docs/PROTOCOL.md)。
+
+## 一键验收
+
+```bash
+bash scripts/run_acceptance.sh
+```
+
+脚本会完成 Release 构建、CTest、独立 Python oracle 对账，并生成：
+
+- 基准档：400,450 个区段、200,000 条查询、200 个满批加一个空批；
+- 三倍档：1,201,350 个区段、600,000 条查询、600 个满批加一个空批；
+- 同批查询的乱序与变宽重批版本；
+- 自引用、互引用、零权重、缺测、链、网、空批和单区段边界的独立 oracle 语料。
+
+最近一轮本机结果：
+
+```text
+checks: 54/54 passed
+base:   6,233,294 q/s, p95=0.207 ms, max=0.540 ms, RSS=100.5 MiB
+triple: 6,250,265 q/s, p95=0.265 ms, max=1.095 ms, RSS=211.2 MiB
+triple/base p95 ratio: 1.280
+```
+
+## 核心保证
+
+- 逐条真值对账零差异；阻断或成环节点从未被当作可用中转。
+- 自环与强连通成环分量独立识别，登记声明逐条校验，漏报为零。
+- 路径覆盖区间标签在 DAG 上精确；超出内存预算时退化为带缓存精确 DFS，
+  不裁剪参与判定的区段，也不放宽中转语义。
+- 重复查询、换批宽、换到达顺序后，逐查询结论与结算/补测集合保持不变。
+- 每条账目携带查询行、起终点清单行、首个中断区段及其清单行；环记录携带完整
+  分量成员、方向序列与登记编号。
+
+## 常用命令
+
+```bash
+# 建索引并处理一个目录下的全部批次
+./build/reachctl build \
+  --segments corpus/segments.tsv \
+  --displacements corpus/displacements.tsv \
+  --cycles corpus/cycles.tsv \
+  --query corpus/queries \
+  --artifacts artifacts/run
+
+# 常驻模式，BEGIN/END 之间提交任意批
+./build/reachctl serve --segments corpus/segments.tsv \
+  --displacements corpus/displacements.tsv --cycles corpus/cycles.tsv
+
+# 单查询与区段证据
+./build/reachctl query --segments corpus/segments.tsv --source A --target B
+./build/reachctl evidence --segments corpus/segments.tsv --id B
+
+# 环集合
+./build/reachctl cycles --segments corpus/segments.tsv --cycles corpus/cycles.tsv
+```
+
+---
+
+## 原始业务题面
+
 冰川观测台网的数据处理技术员要在每季度位移速率结算前，把本季各区段的观测记录按上下游引用串成时序依赖图，确认哪些区段对之间还存在可用的位移传递路径，再决定进入结算的区段对与需要派单补测的区段对。观测区段由野外观测组与卫星解算组分别提交，区段清单登记区段编号、观测起止时刻、上下游区段引用、有效样本权重与缺测标记；位移序列按区段编号记录采样时刻、整数缩比位移量与有效采样掩码。随着台网加密布设，区段数已从几万涨到数十万，结算组按批次提交区段对查询，一次结算期内往往要在很短的间隙里连续提交数十上百批。
 
 近期技术员遇到的情况互相牵制：同一批区段对换一种批次宽度或到达顺序提交后，个别区段对的可达结论发生翻转；有效样本权重为零或带缺测标记的区段被当成可用中转，把传递路径算通了；区段清单里出现自引用与互相引用的声明后，同一查询时而可达时而不可达；连续高频提交期间单批查询偶发长停顿，业务进程常驻内存也随区段规模持续上涨。结算组因此无法判断本季度哪些区段对能进入位移速率结算，野外观测组的补测派单也缺少依据。任务需要在新工作区从零建立这套判定内核。
