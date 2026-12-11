@@ -15,3 +15,70 @@
 
 验收：
 逐批次放行判定与独立参照零错配，区间实测覆盖与上下限稳定共同达标，耗时与峰值内存受限互换且不牺牲判定与覆盖。
+
+---
+
+## 实现与使用
+
+本仓库提供一个可直接构建的 C++17 复核内核，只依赖标准库与本地文件。实现要点：
+
+- 台账按批次流式解析；正常按批号连续组织的台账只保留当前批次，三倍规模时按批次范围并行处理。
+- 交叉随机量具 GRR 使用读数级两因素 ANOVA 矩估计，输出重复性、操作者、交互、再现性、工件与 GRR 方差分量。
+- 极端读数先逐条列出，再用同组合剩余读数的中位数替换单条读数；不丢弃整组重复测量。
+- 系统性操作者偏移按“同工件跨操作者对照”定位到操作者×工件组合；命中后该批直接判复测。
+- 单操作者、单工件、全常数重复组合显式写入 `boundary_list`，不参与能力判定且不静默丢弃。
+- 区间为确定性的 Satterthwaite-delta 保守区间；评估配置名和分组次序不会改变逐批字段。
+
+### 构建
+
+```bash
+./build.sh
+# 或
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/g++
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure
+```
+
+构建产物为 `build/gauge-review`，并在同目录提供 `gauge_review`、`gage-review`、
+`gage_review`、`gsb_review`、`review_kernel`、`gauge_rr` 等价入口。
+
+### 命令行
+
+```bash
+build/gauge-review process artifacts/corpus/base/ledger.csv \
+  --reference artifacts/corpus/base/reference.json \
+  --output artifacts/runs/manual/base-report.json
+
+build/gauge-review process artifacts/corpus/triple/ledger.csv \
+  --reference artifacts/corpus/triple/reference.json \
+  --config stable-b --group-order reverse \
+  --output artifacts/runs/manual/triple-report.json
+
+build/gauge-review bench artifacts/corpus/base/ledger.csv \
+  --reference artifacts/corpus/base/reference.json --runs 3
+```
+
+常用选项：
+
+- `--input PATH` / `--ledger PATH`：台账文件；传目录时自动选择 `ledger.csv`。
+- `--reference PATH`：JSON 或 CSV 独立参照；传目录时自动选择 `reference.json`。
+- `--output/--json PATH`、`--csv PATH`：落盘 JSON 与逐批 CSV。
+- `--format json|csv|none`：标准输出格式。
+- `--config canonical|stable-a|stable-b|fast`：评估配置名；区间口径保持稳定。
+- `--group-order canonical|reverse|input`：接受不同分组次序；逐批结果不变。
+- `--confidence P`、`--interval-z Z`、`--threshold T`：覆盖水平、区间乘数与判定阈值。
+- `--threads N`：并行批次范围数；不指定时按批次规模自适应。
+- `--strict-reference`：存在判定错配时返回码 2。
+- `--selftest`：内置冒烟自测。
+
+### 验收
+
+```bash
+bash scripts/run_acceptance.sh
+```
+
+该脚本构建并运行 `gauge_tests`，随后对 `artifacts/corpus/{base,triple}` 逐批复核，
+检查零判定错配、区间覆盖、配置/次序端点上界稳定、偏移定位、离群逐条列出、离群
+配对指标稳定、边界名单完整、确定性、非有限值、300 批耗时/常驻内存和三倍规模
+耗时/内存增幅。报告写入 `artifacts/runs/acceptance/acceptance-report.json`，
+人读摘要写入 `artifacts/runs/acceptance/summary.txt`。
