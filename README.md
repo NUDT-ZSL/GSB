@@ -1,17 +1,209 @@
-野外鸟类环志基地每天汇聚各观测点的重捕观测记录，记录以流式 XML 汇出到本地接入服务。每条记录含记录编号、环志个体、观测努力量与一段自由文本描述，描述里普通文本与 CDATA 段交替出现，还夹着注释、处理指令与内联子元素；鸟种中文名等多字节字符与野外记录的奇异符号混杂其中。技术人员要把同一描述中的 CDATA 段与普通文本片段合并成一条可定稿的自由文本，写入当日观测台账，并据此判断某条记录的描述能否直接定稿、需要观测点补发还是拒绝入账。网关按网络到达节奏把记录切成任意碎块后，值班人员发现整段读出时描述完整，分块接收后部分 CDATA 段被拆成两条独立文本事件，CDATA 之后的普通文本丢掉行首空白并错接到下一元素，含多字节鸟种名的描述在末尾出现残缺字符，同一条记录出现前后矛盾的描述版本而无法定稿。
+# Bird Ringing Stream XML Merger
 
-运行条件：
-运行环境为 Linux（WSL Ubuntu），C++ 编译器与 CMake 可用，GoogleTest 作为测试框架可用，输入来源为工作区内由业务方随班次下发的流式 XML 字节文件及其整段参照文本事件資料。
+面向野外鸟类环志台账的 C++20 流式 XML 合并内核。它把任意网络切块下到达的
+UTF-8 XML 字节流增量解析为逐条环志记录，合并同一 `<description>` 中的普通文本、
+CDATA 与内联元素文本，保留注释、处理指令、来源类型、绝对字节区间和挂起片段，
+并对截断、CDATA 未闭合、结束标签不匹配、非法字符、非法实体和未定稿标记给出
+只作用于当前记录的结论。
 
-业务要求：
-1. 在逐字节、半标签中断、多字节字符中断与突发大块四类切分下，逐条记录合并后的文本内容、所属元素路径、合并来源类型序列与起止字节区间同整段一次读出的参照逐记录一致，差异记录数为零；描述只含一个 CDATA 段、只含普通文本、CDATA 位于描述首尾、同一描述内多次切换 CDATA 与普通文本、描述为空的边界形态同样满足该一致性。
-2. CDATA 段与相邻普通文本片段在同一逻辑文本位置上的合并结果与整段参照逐条一致：CDATA 起始与结束标记本身不计入文本内容，CDATA 内的尖括号与实体字样按原字符保留而不被展开，普通文本侧按 XML 文本语义处理实体与换行；合并后文本与参照不同的记录数为零，且换行、空白与行首缩进的保留结果同参照逐字符相同。
-3. 被注释、处理指令或内联子元素打断的连续文本在同一描述内合并为一条逻辑文本事件，合并后的来源类型序列同参照一致，因打断把同一描述裂成多条文本事件的记录数为零；跨分块被切断的 CDATA 起始结束标记、多字节字符与注释边界在继续送入后给出确定的合并结果，挂起片段清单中的条目与继续送入后的合并结果一一对应，漏列与错列条目合计为零。
-4. 在不少于 8 MiB、不少于 2000 条记录且 CDATA 与普通文本交替密度随分块变小的流式输入下，合并吞吐按输入字节计不低于每秒 6 MiB，单条记录从所属描述元素闭合到给出合并结论的耗时 99 百分位不超过 8 ms；允许以增加常驻缓冲换取吞吐与单条耗时，但不得使第 1 至第 3 条的判定界限放宽。
-5. 上述负载下业务进程峰值常驻内存不超过 192 MiB，且记录条数扩大到三倍、单条描述长度分布相同时峰值常驻内存增幅不超过 1.5 倍；本项与第 4 条构成受限互换：可在本项上限内扩大缓冲以改善吞吐与单条耗时，也可为压内存适度让出吞吐但不得低于第 4 条下限，不得以推迟交付、跳过 CDATA 合并或丢弃长描述换取内存下降。
-6. 描述元素未闭合、CDATA 段缺少结束标记、结束标记与元素不匹配、以及描述内含非法定稿条件时，给出该记录的确定结论（需补发或拒绝入账）与原因类别，且该结论只作用于本条记录：其前后合法记录的合并文本与参照逐字符相同，被牵连丢失或篡改的合法记录数为零。
-7. 同一批流式输入在任意不同的分块长度与到达节奏下送入时，逐记录的合并文本与来源类型序列应可复算且一致，重复处理出现的差异记录数为零；尾部最后一条记录被截断时须给出确定的未收束结论而非静默丢弃，不得以该记录的部分描述冒充完整描述写入台账。
-8. 逐记录合并差异须能定位到具体记录标识与首个差异字节位置，使补发要求只落在对应观测点的对应记录上；该定位信息须随合并结论一同提供，且在四类切分与三倍记录条数的扩展档下保持可读。
+工作区初始只包含题面，没有随班 XML 与参照文件；因此本工程同时提供固定种子
+语料生成器、独立 Python 整段 Oracle、逐条对账器、GoogleTest 用例和一键验收。
+同一个 `brm parse` 也可以直接处理业务方后续下发的真实 XML。原题面归档在
+[`docs/task-statement.md`](docs/task-statement.md)。
 
-验收：
-四类切分下逐记录合并文本、路径与字节区间须与整段参照零差异，并在规定的吞吐、单条耗时与峰值内存互换界限内共同达标。
+## 一键验收
+
+```bash
+./scripts/run_acceptance.sh
+```
+
+脚本会使用 `/usr/bin/g++-15`（可用 `CXX=...` 覆盖）和 CMake 构建，运行 CTest/
+GoogleTest，生成基准、三倍、边界和故障语料，执行独立 Oracle 对账、四类切分、
+挂起片段对应、故障隔离、差异定位探针以及性能/内存门限。完整结果写入：
+
+- `artifacts/acceptance/acceptance_report.json`：87 项检查的机器可读总报告
+- `artifacts/acceptance/summary.txt`：人读摘要
+- `artifacts/acceptance/comparison-*.json` 与 `mismatches-*.jsonl`：逐模式对账
+- `artifacts/acceptance/pending-correspondence.json`：挂起片段一一对应结果
+- `artifacts/acceptance/bench-base.json`、`bench-triple.json`：性能与 `VmHWM`
+- `artifacts/acceptance/logs/`：各命令日志
+
+最近一次本机完整运行结果为 `ACCEPTANCE PASS`。基准语料约 10.0 MiB、2200 条记录、
+7600+ 个 CDATA 段；三倍档约 30.0 MiB、6600 条。实测 burst 合并吞吐约
+90–105 MiB/s（门限 6 MiB/s），描述闭合到结论的 p99 约 0.05–0.07 ms（门限 8 ms），
+业务进程峰值 RSS 约 4.6 MiB，三倍/基准 RSS 比约 1.00（门限 192 MiB、1.5 倍）。
+
+## 构建与测试
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_COMPILER=/usr/bin/g++-15 \
+  -DCMAKE_PREFIX_PATH=/tmp/gtest-local/usr
+cmake --build build --parallel "$(nproc)"
+ctest --test-dir build --output-on-failure
+./build/brm_tests
+```
+
+当前环境的 PATH 中 `g++` shim 指向已不存在的中继工具链，因此脚本默认直接使用
+`/usr/bin/g++-15`。若系统已安装 GoogleTest，不需要 `/tmp/gtest-local` 前缀；
+CMake 会使用标准 `find_package(GTest)`。
+
+## CLI
+
+### 生成确定性语料
+
+```bash
+./build/brm generate --profile base \
+  --out artifacts/corpus/bird-ringing-base.xml \
+  --manifest artifacts/corpus/bird-ringing-base.manifest.json
+./build/brm generate --profile triple \
+  --out artifacts/corpus/bird-ringing-triple.xml
+./build/brm generate --profile edge --out artifacts/corpus/edge-valid.xml
+./build/brm generate --profile faults --out artifacts/corpus/faults.xml
+```
+
+`base` 覆盖纯文本、单 CDATA、CDATA 位于首尾、多次切换、空描述、密集交替、
+注释/PI/内联元素、CRLF、行首缩进、实体、中文鸟种和 `🐦🪶♂♀℃±×→` 等符号。
+`faults` 在合法记录之间插入七类确定性故障，最后一条为真实尾部截断。
+
+### 流式解析与四类切分
+
+```bash
+./build/brm parse \
+  --input artifacts/corpus/bird-ringing-base.xml \
+  --mode byte \
+  --out work/base-byte.jsonl \
+  --summary work/base-byte.summary.json
+
+# mode: whole | byte | tag-mid | utf8 | burst | fixed | probe
+./build/brm parse --input file.xml --mode tag-mid --out result.jsonl
+./build/brm parse --input file.xml --mode utf8    --out result.jsonl
+./build/brm parse --input file.xml --mode burst   --out result.jsonl
+```
+
+- `byte`：逐字节送入。
+- `tag-mid`：在标签/CDATA/注释等词法单元中点切分。
+- `utf8`：在多字节 UTF-8 首字节后切分。
+- `burst`：`1/3/7/.../64KiB` 与大块交替的到达节奏。
+- `probe`：在 CDATA 标记、注释边界、`?>` 和 UTF-8 字符内设置确定性切点，
+  并通过 `--pending-trace` 输出每个到达边界的挂起清单。
+
+故障恢复模式显式开启：
+
+```bash
+./build/brm parse --input artifacts/corpus/faults.xml \
+  --mode byte --recover-malformed --out faults-byte.jsonl
+```
+
+默认解析器严格遵循 XML 词法；`--recover-malformed` 启用面向接入台账的
+断链重同步，用于缺少 `]]>`、描述/记录未闭合等业务故障隔离。该选项不会改变
+合法 XML 的合并口径。
+
+### 性能基准
+
+```bash
+./build/brm bench --input artifacts/corpus/bird-ringing-base.xml \
+  --mode burst --repeat 5 --out artifacts/acceptance/bench-base.json
+```
+
+吞吐分母为送入合并器的输入字节；`p99_finalize_ms` 只统计从 `</description>`
+闭合后构建该记录结论的耗时。RSS 优先读取 `/proc/self/status` 的 `VmHWM`，
+避免重型验收父进程 fork 后 `getrusage` 高水位的计量干扰。
+
+### 独立 Oracle 与对账
+
+```bash
+python3 tools/reference_oracle.py \
+  --input artifacts/corpus/bird-ringing-base.xml \
+  --out work/reference-base.jsonl
+python3 tools/compare_records.py \
+  --reference work/reference-base.jsonl \
+  --actual work/base-burst.jsonl \
+  --mismatches artifacts/acceptance/mismatches-base-burst.jsonl \
+  --report artifacts/acceptance/comparison-base-burst.json
+```
+
+对账器按 `record_id` 对齐，比较路径、文本、来源序列、字节区间和来源明细；
+文本不一致时输出零基 UTF-8 字节偏移 `first_diff_byte`。
+
+## 输出契约
+
+每条记录输出一行 JSONL，主要字段：
+
+- `record_id`、`observation_point`、`ordinal`：业务标识、观测点和流内序号。
+- `path`：业务 XPath，例如 `/bird-ringing-batch/record[12]/description`。
+- `xpath`：始终带同名字段位置，例如
+  `/bird-ringing-batch[1]/record[12]/description[1]`。
+- `record_range`、`description_range`、`content_range`、各来源 `range`/
+  `token_range`：全部为流内绝对左闭右开字节区间。
+- `merged_text`：同一描述的一条定稿逻辑文本。当前口径按文档顺序合并直接
+  普通文本、CDATA 内容和内联子元素自身文本；注释与处理指令只作为来源/中断
+  事件，不贡献文本。
+- `source_sequence`：全部词法来源序列，可取
+  `plain_text`、`cdata`、`comment`、`processing_instruction`、`inline_element`。
+- `merge_source_sequence` 与 `merge_source_ranges`：实际拼入 `merged_text`
+  的来源及其内容区间。
+- `sources`：逐段文本、解码后内容、区间、路径、属性和稳定挂起 ID。
+- `resolved_pending_ids`：该记录已收敛的挂起片段 ID。
+- `status/verdict/reason_code/reason_category/diagnostics/tail_truncated`：
+  入账结论与原因类别。
+- `finalize_ns`：闭合到结论的计时；跨运行对账时忽略该字段。
+
+文本语义：
+
+- CDATA 起止标记不计入内容；CDATA 内的 `<`、`>`、`&amp;`、`&#x...;`
+  等字样按原字符保留，不展开实体、不解析标记。
+- 普通文本按 XML 语义解码五个预定义实体和十进制/十六进制字符引用。
+- 普通文本与 CDATA 均按 XML 行尾规则把 `CRLF`/独立 `CR` 归一为 `LF`；
+  空格、制表符和行首缩进逐字符保留，不做 trim 或空白折叠。
+- UTF-8 多字节字符可以跨任意块边界；解析器保存原始字节段，在记录定稿时
+  整体解码，不会在字符中间截断或产生替换字符。
+
+结论类别：
+
+| 状态 | 原因码 | 含义 |
+|---|---|---|
+| `READY/FINALIZABLE` | 空 | 可写入当日观测台账 |
+| `RESEND/NEED_RESEND` | `E_DESCRIPTION_PENDING_MARKER` | 含 `【待补】`、`TODO`、`{{PENDING}}` 等未定稿标记 |
+| `RESEND/NEED_RESEND` | `E_DESCRIPTION_UNCLOSED` | 描述在记录结束前未闭合 |
+| `RESEND/NEED_RESEND` | `E_CDATA_UNCLOSED` | CDATA 缺少 `]]>`，恢复模式下重同步 |
+| `INCOMPLETE/UNCONVERGED` | `E_DESCRIPTION_UNCLOSED` | 流尾最后一条记录截断 |
+| `REJECT/REJECTED` | `E_END_TAG_MISMATCH` | 结束标记与当前元素不匹配 |
+| `REJECT/REJECTED` | `E_ILLEGAL_XML_CHARACTER` | 含 XML 非法控制字符或非法 UTF-8 |
+| `REJECT/REJECTED` | `E_XML_ENTITY_INVALID` | 实体引用未知或格式错误 |
+| `REJECT/REJECTED` | `E_RECORD_ID_MISSING` | 无法定位记录编号 |
+
+错误结论只附着在对应 `record_id`；状态机在标签栈和记录边界上恢复，前后合法
+记录仍按同一 Oracle 逐字符一致。尾部截断记录输出 `INCOMPLETE`，不会把部分
+文本冒充完整描述。
+
+## 需求对应
+
+- 四类切分与零差异：`tools/verify_acceptance.py` 对 base/edge 运行
+  `whole/byte/tag-mid/utf8/burst/probe`，并用独立 Python Oracle 全字段对账。
+- CDATA/实体/换行/缩进：GoogleTest 精确断言和 edge 语料逐记录比对覆盖。
+- 注释、PI、内联元素与挂起清单：`source_sequence`、`pending-correspondence.json`
+  和 `brm_tests` 的跨标记/多字节/注释切点测试覆盖。
+- 吞吐与 p99：`brm bench` 与报告中的 5 次/3 次重复分布；门限在验收器中强制断言。
+- 内存与三倍扩展：独立流式 bench、`VmHWM` 和三倍 RSS 比例断言。
+- 故障隔离与尾部未收束：`faults.xml` 七类故障在四种切分下检查状态码，
+  七个相邻合法记录与独立合法子集 Oracle 比对。
+- 可复算性：固定种子生成器、确定性 JSONL、重复 burst 运行对账。
+- 差异定位：`compare_records.py` 输出记录 ID、观测点、字段、来源下标和首个
+  UTF-8 差异字节；验收器含故意变异探针。
+
+## 目录
+
+```text
+CMakeLists.txt
+scripts/run_acceptance.sh
+include/brm/          公共模型、XML 文本工具、JSON、流式合并器、生成器接口
+src/                  状态机、实体/UTF-8、JSONL、确定性语料生成器
+tools/brm_main.cpp    generate/parse/bench CLI
+tools/reference_oracle.py   独立整段 Python 参照
+tools/compare_records.py    逐记录对账与首差异字节定位
+tools/verify_acceptance.py  87 项端到端验收
+tests/test_merger.cpp       GoogleTest 用例
+docs/task-statement.md      原题面归档
+artifacts/acceptance/       报告、对账、性能和挂起证据
+```
