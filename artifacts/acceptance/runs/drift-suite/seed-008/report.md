@@ -1,0 +1,213 @@
+# 鱼苗短轨迹活动比例复核报告
+
+- 台账：`/home/liang/feedback/uid42a8691e-default-1356/work/drift-suite/seed-008/ledger.txt`
+- 记录行数：42988；处理耗时：4.72 ms；吞吐：9098153 行/秒；峰值 RSS：22.4 MiB
+
+## 一致性底线
+
+- 与逐池活动个体计数事实的活动数差合计：0；鱼只总数差合计：0；不一致池次：0
+- 两口径最大逐池差值：0.000 个百分点（界限 1.5）
+- 四种口径/处置组合的次序反转：池时段 0、池级 0（均须为 0）
+- 保留的全程零活动池-鱼个体：3691；单轨迹池-鱼个体：0；分母鱼只-池次合计：7310
+- 去重重复行：142；不可采信完整性异常段：246；整段缺测时段：2；不可采信池时段占比：6.94%（上限 20%）
+
+## 漂移归属
+
+- 首现池：`P09`；起始轨迹段序号：10
+- 检出池：P09(seg≥10,Δ=0.715) 
+
+## 逐池逐时段裁定
+
+| 池 | 时段 | 鱼总数 | 活动数 | 规范比例 | fish/mask | fish/strict | pool/mask | pool/strict | 最大口径差pp | 裁定 | 处置 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| P01 | T01 | 54 | 5 | 9.26% | 9.26% | 9.26% | 9.26% | 9.26% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P01 | T02 | 51 | 3 | 5.88% | 5.88% | 5.88% | 5.88% | 5.88% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P01 | T03 | 48 | 6 | 12.50% | 12.50% | 12.50% | 12.50% | 12.50% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P01 | T04 | 53 | 3 | 5.66% | 5.66% | 5.66% | 5.66% | 5.66% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P01 | T05 | 50 | 7 | 14.00% | 14.00% | 14.00% | 14.00% | 14.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P01 | T06 | 55 | 7 | 12.73% | 12.73% | 12.73% | 12.73% | 12.73% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T01 | 55 | 7 | 12.73% | 12.73% | 12.73% | 12.73% | 12.73% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T02 | 52 | 5 | 9.62% | 9.62% | 9.62% | 9.62% | 9.62% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T03 | 49 | 6 | 12.24% | 12.24% | 12.24% | 12.24% | 12.24% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T04 | 54 | 6 | 11.11% | 11.11% | 11.11% | 11.11% | 11.11% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T05 | 51 | 6 | 11.76% | 11.76% | 11.76% | 11.76% | 11.76% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P02 | T06 | 48 | 11 | 22.92% | 22.92% | 22.92% | 22.92% | 22.92% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P03 | T01 | 48 | 8 | 16.67% | 16.67% | 16.67% | 16.67% | 16.67% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P03 | T02 | 53 | 7 | 13.21% | 13.21% | 13.21% | 13.21% | 13.21% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P03 | T03 | 50 | 7 | 14.00% | 14.00% | 14.00% | 14.00% | 14.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P03 | T04 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P03 | T05 | 52 | 5 | 9.62% | 9.62% | 9.62% | 9.62% | 9.62% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P03 | T06 | 49 | 7 | 14.29% | 14.29% | 14.29% | 14.29% | 14.29% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T01 | 49 | 3 | 6.12% | 6.12% | 6.12% | 6.12% | 6.12% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T02 | 54 | 4 | 7.41% | 7.41% | 7.41% | 7.41% | 7.41% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T03 | 51 | 10 | 19.61% | 19.61% | 19.61% | 19.61% | 19.61% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T04 | 48 | 3 | 6.25% | 6.25% | 6.25% | 6.25% | 6.25% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T05 | 53 | 5 | 9.43% | 9.43% | 9.43% | 9.43% | 9.43% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P04 | T06 | 50 | 10 | 20.00% | 20.00% | 20.00% | 20.00% | 20.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T01 | 50 | 4 | 8.00% | 8.00% | 8.00% | 8.00% | 8.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T02 | 55 | 3 | 5.45% | 5.45% | 5.45% | 5.45% | 5.45% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T03 | 52 | 6 | 11.54% | 11.54% | 11.54% | 11.54% | 11.54% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T04 | 49 | 6 | 12.24% | 12.24% | 12.24% | 12.24% | 12.24% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T05 | 54 | 9 | 16.67% | 16.67% | 16.67% | 16.67% | 16.67% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P05 | T06 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T01 | 51 | 5 | 9.80% | 9.80% | 9.80% | 9.80% | 9.80% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T02 | 48 | 8 | 16.67% | 16.67% | 16.67% | 16.67% | 16.67% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T03 | 53 | 2 | 3.77% | 3.77% | 3.77% | 3.77% | 3.77% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T04 | 50 | 6 | 12.00% | 12.00% | 12.00% | 12.00% | 12.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T05 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P06 | T06 | 52 | 7 | 13.46% | 13.46% | 13.46% | 13.46% | 13.46% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T01 | 52 | 4 | 7.69% | 7.69% | 7.69% | 7.69% | 7.69% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T02 | 49 | 8 | 16.33% | 16.33% | 16.33% | 16.33% | 16.33% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T03 | 54 | 7 | 12.96% | 12.96% | 12.96% | 12.96% | 12.96% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T04 | 51 | 5 | 9.80% | 9.80% | 9.80% | 9.80% | 9.80% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T05 | 48 | 6 | 12.50% | 12.50% | 12.50% | 12.50% | 12.50% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P07 | T06 | 53 | 10 | 18.87% | 18.87% | 18.87% | 18.87% | 18.87% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T01 | 53 | 6 | 11.32% | 11.32% | 11.32% | 11.32% | 11.32% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T02 | 50 | 6 | 12.00% | 12.00% | 12.00% | 12.00% | 12.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T03 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T04 | 52 | 9 | 17.31% | 17.31% | 17.31% | 17.31% | 17.31% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T05 | 49 | 5 | 10.20% | 10.20% | 10.20% | 10.20% | 10.20% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P08 | T06 | 54 | 9 | 16.67% | 16.67% | 16.67% | 16.67% | 16.67% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P09 | T01 | 54 | 3 | 5.56% | 5.56% | 5.56% | 5.56% | 5.56% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P09 | T02 | 51 | 6 | 11.76% | 11.76% | 11.76% | 11.76% | 11.76% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P09 | T03 | 48 | 46 | 95.83% | 95.83% | 95.83% | 95.83% | 95.83% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P09 | T04 | 53 | 53 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P09 | T05 | 50 | 49 | 98.00% | 98.00% | 98.00% | 98.00% | 98.00% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P09 | T06 | 55 | 55 | 100.00% | 100.00% | 100.00% | 100.00% | 100.00% | 0.00 | DRIFT_REVIEW | REVIEW_SEGMENTS |
+| P10 | T01 | 55 | 3 | 5.45% | 5.45% | 5.45% | 5.45% | 5.45% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P10 | T02 | 52 | 3 | 5.77% | 5.77% | 5.77% | 5.77% | 5.77% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P10 | T03 | 49 | 7 | 14.29% | 14.29% | 14.29% | 14.29% | 14.29% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P10 | T04 | 54 | 8 | 14.81% | 14.81% | 14.81% | 14.81% | 14.81% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P10 | T05 | 51 | 5 | 9.80% | 9.80% | 9.80% | 9.80% | 9.80% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P10 | T06 | 48 | 4 | 8.33% | 8.33% | 8.33% | 8.33% | 8.33% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P11 | T01 | 48 | 9 | 18.75% | 18.75% | 18.75% | 18.75% | 18.75% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P11 | T02 | 53 | 5 | 9.43% | 9.43% | 9.43% | 9.43% | 9.43% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P11 | T03 | 50 | 10 | 20.00% | 20.00% | 20.00% | 20.00% | 20.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P11 | T04 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P11 | T05 | 52 | 5 | 9.62% | 9.62% | 9.62% | 9.62% | 9.62% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P11 | T06 | 49 | 3 | 6.12% | 6.12% | 6.12% | 6.12% | 6.12% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P12 | T01 | 49 | 4 | 8.16% | 8.16% | 8.16% | 8.16% | 8.16% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P12 | T02 | 54 | 8 | 14.81% | 14.81% | 14.81% | 14.81% | 14.81% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P12 | T03 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P12 | T04 | 48 | 7 | 14.58% | 14.58% | 14.58% | 14.58% | 14.58% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P12 | T05 | 0 | 0 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P12 | T06 | 50 | 4 | 8.00% | 8.00% | 8.00% | 8.00% | 8.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T01 | 50 | 4 | 8.00% | 8.00% | 8.00% | 8.00% | 8.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T02 | 55 | 9 | 16.36% | 16.36% | 16.36% | 16.36% | 16.36% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T03 | 52 | 6 | 11.54% | 11.54% | 11.54% | 11.54% | 11.54% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T04 | 49 | 5 | 10.20% | 10.20% | 10.20% | 10.20% | 10.20% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T05 | 54 | 8 | 14.81% | 14.81% | 14.81% | 14.81% | 14.81% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P13 | T06 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P14 | T01 | 51 | 3 | 5.88% | 5.88% | 5.88% | 5.88% | 5.88% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P14 | T02 | 48 | 6 | 12.50% | 12.50% | 12.50% | 12.50% | 12.50% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P14 | T03 | 53 | 11 | 20.75% | 20.75% | 20.75% | 20.75% | 20.75% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P14 | T04 | 50 | 4 | 8.00% | 8.00% | 8.00% | 8.00% | 8.00% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P14 | T05 | 55 | 4 | 7.27% | 7.27% | 7.27% | 7.27% | 7.27% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P14 | T06 | 52 | 6 | 11.54% | 11.54% | 11.54% | 11.54% | 11.54% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T01 | 52 | 9 | 17.31% | 17.31% | 17.31% | 17.31% | 17.31% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T02 | 49 | 5 | 10.20% | 10.20% | 10.20% | 10.20% | 10.20% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T03 | 54 | 5 | 9.26% | 9.26% | 9.26% | 9.26% | 9.26% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T04 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T05 | 48 | 5 | 10.42% | 10.42% | 10.42% | 10.42% | 10.42% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P15 | T06 | 53 | 8 | 15.09% | 15.09% | 15.09% | 15.09% | 15.09% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T01 | 53 | 6 | 11.32% | 11.32% | 11.32% | 11.32% | 11.32% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T02 | 50 | 5 | 10.00% | 10.00% | 10.00% | 10.00% | 10.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T03 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T04 | 52 | 5 | 9.62% | 9.62% | 9.62% | 9.62% | 9.62% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T05 | 49 | 6 | 12.24% | 12.24% | 12.24% | 12.24% | 12.24% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P16 | T06 | 54 | 5 | 9.26% | 9.26% | 9.26% | 9.26% | 9.26% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P17 | T01 | 54 | 5 | 9.26% | 9.26% | 9.26% | 9.26% | 9.26% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P17 | T02 | 51 | 9 | 17.65% | 17.65% | 17.65% | 17.65% | 17.65% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P17 | T03 | 48 | 5 | 10.42% | 10.42% | 10.42% | 10.42% | 10.42% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P17 | T04 | 53 | 7 | 13.21% | 13.21% | 13.21% | 13.21% | 13.21% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P17 | T05 | 50 | 3 | 6.00% | 6.00% | 6.00% | 6.00% | 6.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P17 | T06 | 55 | 4 | 7.27% | 7.27% | 7.27% | 7.27% | 7.27% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T01 | 55 | 6 | 10.91% | 10.91% | 10.91% | 10.91% | 10.91% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T02 | 52 | 7 | 13.46% | 13.46% | 13.46% | 13.46% | 13.46% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T03 | 49 | 1 | 2.04% | 2.04% | 2.04% | 2.04% | 2.04% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T04 | 54 | 8 | 14.81% | 14.81% | 14.81% | 14.81% | 14.81% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T05 | 51 | 1 | 1.96% | 1.96% | 1.96% | 1.96% | 1.96% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P18 | T06 | 48 | 2 | 4.17% | 4.17% | 4.17% | 4.17% | 4.17% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P19 | T01 | 48 | 5 | 10.42% | 10.42% | 10.42% | 10.42% | 10.42% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P19 | T02 | 0 | 0 | 0.00% | 0.00% | 0.00% | 0.00% | 0.00% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P19 | T03 | 50 | 2 | 4.00% | 4.00% | 4.00% | 4.00% | 4.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P19 | T04 | 55 | 5 | 9.09% | 9.09% | 9.09% | 9.09% | 9.09% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P19 | T05 | 52 | 4 | 7.69% | 7.69% | 7.69% | 7.69% | 7.69% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P19 | T06 | 49 | 4 | 8.16% | 8.16% | 8.16% | 8.16% | 8.16% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P20 | T01 | 49 | 4 | 8.16% | 8.16% | 8.16% | 8.16% | 8.16% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P20 | T02 | 54 | 6 | 11.11% | 11.11% | 11.11% | 11.11% | 11.11% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P20 | T03 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P20 | T04 | 48 | 3 | 6.25% | 6.25% | 6.25% | 6.25% | 6.25% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P20 | T05 | 53 | 2 | 3.77% | 3.77% | 3.77% | 3.77% | 3.77% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P20 | T06 | 50 | 7 | 14.00% | 14.00% | 14.00% | 14.00% | 14.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T01 | 50 | 5 | 10.00% | 10.00% | 10.00% | 10.00% | 10.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T02 | 55 | 4 | 7.27% | 7.27% | 7.27% | 7.27% | 7.27% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T03 | 52 | 5 | 9.62% | 9.62% | 9.62% | 9.62% | 9.62% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T04 | 49 | 5 | 10.20% | 10.20% | 10.20% | 10.20% | 10.20% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T05 | 54 | 3 | 5.56% | 5.56% | 5.56% | 5.56% | 5.56% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P21 | T06 | 51 | 5 | 9.80% | 9.80% | 9.80% | 9.80% | 9.80% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P22 | T01 | 51 | 4 | 7.84% | 7.84% | 7.84% | 7.84% | 7.84% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P22 | T02 | 48 | 3 | 6.25% | 6.25% | 6.25% | 6.25% | 6.25% | 0.00 | INADMISSIBLE | RECOLLECT |
+| P22 | T03 | 53 | 8 | 15.09% | 15.09% | 15.09% | 15.09% | 15.09% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P22 | T04 | 50 | 2 | 4.00% | 4.00% | 4.00% | 4.00% | 4.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P22 | T05 | 55 | 4 | 7.27% | 7.27% | 7.27% | 7.27% | 7.27% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P22 | T06 | 52 | 8 | 15.38% | 15.38% | 15.38% | 15.38% | 15.38% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T01 | 52 | 1 | 1.92% | 1.92% | 1.92% | 1.92% | 1.92% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T02 | 49 | 8 | 16.33% | 16.33% | 16.33% | 16.33% | 16.33% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T03 | 54 | 4 | 7.41% | 7.41% | 7.41% | 7.41% | 7.41% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T04 | 51 | 5 | 9.80% | 9.80% | 9.80% | 9.80% | 9.80% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T05 | 48 | 4 | 8.33% | 8.33% | 8.33% | 8.33% | 8.33% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P23 | T06 | 53 | 3 | 5.66% | 5.66% | 5.66% | 5.66% | 5.66% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T01 | 53 | 2 | 3.77% | 3.77% | 3.77% | 3.77% | 3.77% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T02 | 50 | 3 | 6.00% | 6.00% | 6.00% | 6.00% | 6.00% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T03 | 55 | 2 | 3.64% | 3.64% | 3.64% | 3.64% | 3.64% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T04 | 52 | 7 | 13.46% | 13.46% | 13.46% | 13.46% | 13.46% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T05 | 49 | 8 | 16.33% | 16.33% | 16.33% | 16.33% | 16.33% | 0.00 | ARCHIVE_OK | ARCHIVE |
+| P24 | T06 | 54 | 2 | 3.70% | 3.70% | 3.70% | 3.70% | 3.70% | 0.00 | ARCHIVE_OK | ARCHIVE |
+
+## 重采/复核范围清单
+
+- `P02` / `T06` [INADMISSIBLE] 参与比较比例 22.92%（活动 11/48）；需复核轨迹段序号范围 [21, 925]
+    - 依据：完整性标记缺失/矛盾轨迹段 26 条（池 P02 时段 T06），相关段不进入分子或分母
+    - 异常段：行3361 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行3362 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行3392 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行3401 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行3402 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行3442 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行3458 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行3467 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行3494 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行3497 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行3505 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行3526 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行3537 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行3540 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行3547 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行3555 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行3564 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行3565 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行3566 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行3572 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行3589 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行3618 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行3619 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行3641 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行3643 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行3649 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；
+- `P03` / `T02` [INADMISSIBLE] 参与比较比例 13.21%（活动 7/53）；需复核轨迹段序号范围 [5, 928]
+    - 依据：完整性标记缺失/矛盾轨迹段 29 条（池 P03 时段 T02），相关段不进入分子或分母
+    - 异常段：行3934 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行3962 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行3965 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行3967 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行3974 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行3991 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行4018 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行4023 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行4048 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行4051 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行4060 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行4066 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行4096 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行4104 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行4108 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行4110 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行4115 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行4133 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行4135 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行4147 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行4164 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行4169 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行4179 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行4186 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行4194 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行4201 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行4203 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行4231 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行4260 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；
+- `P08` / `T06` [INADMISSIBLE] 参与比较比例 16.67%（活动 9/54）；需复核轨迹段序号范围 [21, 931]
+    - 依据：完整性标记缺失/矛盾轨迹段 32 条（池 P08 时段 T06），相关段不进入分子或分母
+    - 异常段：行14240 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行14241 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行14244 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行14255 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行14265 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行14266 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行14280 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行14285 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行14286 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行14297 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行14346 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行14355 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行14371 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行14384 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行14386 鱼 F0031 seg=931 标记=`9` completeness_marker_contradictory；行14388 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行14408 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行14433 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行14457 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行14464 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行14469 鱼 F0029 seg=929 标记=`2` completeness_marker_contradictory；行14477 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行14489 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行14490 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行14491 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行14493 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行14504 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行14510 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行14517 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行14533 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行14534 鱼 F0030 seg=930 标记=`NA` completeness_marker_missing；行14550 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；
+- `P09` / `T01` [DRIFT_REVIEW] 参与比较比例 5.56%（活动 3/54）；需复核轨迹段序号范围 [10, 12]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P09` / `T02` [DRIFT_REVIEW] 参与比较比例 11.76%（活动 6/51）；需复核轨迹段序号范围 [10, 24]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P09` / `T03` [DRIFT_REVIEW] 参与比较比例 95.83%（活动 46/48）；需复核轨迹段序号范围 [10, 36]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P09` / `T04` [DRIFT_REVIEW] 参与比较比例 100.00%（活动 53/53）；需复核轨迹段序号范围 [10, 48]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P09` / `T05` [DRIFT_REVIEW] 参与比较比例 98.00%（活动 49/50）；需复核轨迹段序号范围 [10, 60]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P09` / `T06` [DRIFT_REVIEW] 参与比较比例 100.00%（活动 55/55）；需复核轨迹段序号范围 [10, 72]
+    - 依据：活动比例随观测时长漂移：首现池 P09，起始轨迹段序号 10，效应 71.55 个百分点
+- `P11` / `T01` [INADMISSIBLE] 参与比较比例 18.75%（活动 9/48）；需复核轨迹段序号范围 [1, 933]
+    - 依据：完整性标记缺失/矛盾轨迹段 34 条（池 P11 时段 T01），相关段不进入分子或分母
+    - 异常段：行18157 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行18160 鱼 F0031 seg=931 标记=`9` completeness_marker_contradictory；行18174 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行18178 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行18184 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行18186 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行18189 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行18203 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行18226 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行18231 鱼 F0033 seg=933 标记=`NA` completeness_marker_missing；行18243 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行18246 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行18261 鱼 F0029 seg=929 标记=`2` completeness_marker_contradictory；行18266 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行18276 鱼 F0032 seg=932 标记=`2` completeness_marker_contradictory；行18283 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行18294 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行18297 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行18300 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行18308 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行18310 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行18318 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行18327 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行18332 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行18337 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行18340 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行18349 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行18353 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行18372 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行18389 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行18419 鱼 F0030 seg=930 标记=`NA` completeness_marker_missing；行18443 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行18465 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行18469 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；
+- `P12` / `T05` [INADMISSIBLE] 参与比较比例 0.00%（活动 0/0）；需复核轨迹段序号范围 [0, 0]
+    - 依据：整段缺测观测时段（池 P12 时段 T05），无可用轨迹记录
+- `P14` / `T04` [INADMISSIBLE] 参与比较比例 8.00%（活动 4/50）；需复核轨迹段序号范围 [13, 931]
+    - 依据：完整性标记缺失/矛盾轨迹段 32 条（池 P14 时段 T04），相关段不进入分子或分母
+    - 异常段：行24206 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行24212 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行24217 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行24229 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行24232 鱼 F0031 seg=931 标记=`9` completeness_marker_contradictory；行24271 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行24281 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行24297 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行24327 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行24333 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行24335 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行24343 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行24356 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行24358 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行24370 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行24387 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行24404 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行24417 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行24423 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行24438 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行24448 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行24469 鱼 F0030 seg=930 标记=`NA` completeness_marker_missing；行24471 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行24476 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行24485 鱼 F0029 seg=929 标记=`2` completeness_marker_contradictory；行24495 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行24498 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行24505 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行24516 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行24524 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行24533 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行24534 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；
+- `P17` / `T03` [INADMISSIBLE] 参与比较比例 10.42%（活动 5/48）；需复核轨迹段序号范围 [9, 931]
+    - 依据：完整性标记缺失/矛盾轨迹段 32 条（池 P17 时段 T03），相关段不进入分子或分母
+    - 异常段：行29362 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行29372 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行29378 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行29384 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行29385 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行29396 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行29415 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行29428 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行29447 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行29485 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行29490 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行29492 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行29509 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行29511 鱼 F0031 seg=931 标记=`9` completeness_marker_contradictory；行29521 鱼 F0030 seg=930 标记=`NA` completeness_marker_missing；行29531 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行29539 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行29541 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行29546 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行29567 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行29578 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行29609 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行29611 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行29616 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行29617 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行29630 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行29632 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行29638 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行29653 鱼 F0029 seg=929 标记=`2` completeness_marker_contradictory；行29661 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行29662 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行29684 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；
+- `P19` / `T02` [INADMISSIBLE] 参与比较比例 0.00%（活动 0/0）；需复核轨迹段序号范围 [0, 0]
+    - 依据：整段缺测观测时段（池 P19 时段 T02），无可用轨迹记录
+- `P20` / `T05` [INADMISSIBLE] 参与比较比例 3.77%（活动 2/53）；需复核轨迹段序号范围 [17, 926]
+    - 依据：完整性标记缺失/矛盾轨迹段 27 条（池 P20 时段 T05），相关段不进入分子或分母
+    - 异常段：行35113 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行35129 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行35132 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行35140 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行35147 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行35161 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行35174 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行35198 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行35207 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行35214 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行35234 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行35245 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行35283 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；行35286 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行35288 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行35325 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行35333 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行35340 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行35352 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行35361 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行35387 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行35398 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行35401 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行35408 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行35424 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行35434 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行35437 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；
+- `P22` / `T02` [INADMISSIBLE] 参与比较比例 6.25%（活动 3/48）；需复核轨迹段序号范围 [5, 933]
+    - 依据：完整性标记缺失/矛盾轨迹段 34 条（池 P22 时段 T02），相关段不进入分子或分母
+    - 异常段：行37824 鱼 F0019 seg=919 标记=`9` completeness_marker_contradictory；行37825 鱼 F0022 seg=922 标记=`9` completeness_marker_contradictory；行37834 鱼 F0028 seg=928 标记=`9` completeness_marker_contradictory；行37857 鱼 F0008 seg=908 标记=`2` completeness_marker_contradictory；行37858 鱼 F0027 seg=927 标记=`NA` completeness_marker_missing；行37863 鱼 F0007 seg=907 标记=`9` completeness_marker_contradictory；行37864 鱼 F0006 seg=906 标记=`NA` completeness_marker_missing；行37879 鱼 F0005 seg=905 标记=`2` completeness_marker_contradictory；行37889 鱼 F0000 seg=900 标记=`NA` completeness_marker_missing；行37890 鱼 F0013 seg=913 标记=`9` completeness_marker_contradictory；行37923 鱼 F0011 seg=911 标记=`2` completeness_marker_contradictory；行37926 鱼 F0012 seg=912 标记=`NA` completeness_marker_missing；行37929 鱼 F0031 seg=931 标记=`9` completeness_marker_contradictory；行37937 鱼 F0020 seg=920 标记=`2` completeness_marker_contradictory；行37940 鱼 F0003 seg=903 标记=`NA` completeness_marker_missing；行37941 鱼 F0009 seg=909 标记=`NA` completeness_marker_missing；行37957 鱼 F0032 seg=932 标记=`2` completeness_marker_contradictory；行37958 鱼 F0002 seg=902 标记=`2` completeness_marker_contradictory；行37968 鱼 F0026 seg=926 标记=`2` completeness_marker_contradictory；行37971 鱼 F0021 seg=921 标记=`NA` completeness_marker_missing；行37978 鱼 F0025 seg=925 标记=`9` completeness_marker_contradictory；行37990 鱼 F0001 seg=901 标记=`9` completeness_marker_contradictory；行37992 鱼 F0017 seg=917 标记=`2` completeness_marker_contradictory；行37996 鱼 F0018 seg=918 标记=`NA` completeness_marker_missing；行37998 鱼 F0033 seg=933 标记=`NA` completeness_marker_missing；行37999 鱼 F0023 seg=923 标记=`2` completeness_marker_contradictory；行38000 鱼 F0010 seg=910 标记=`9` completeness_marker_contradictory；行38027 鱼 F0024 seg=924 标记=`NA` completeness_marker_missing；行38058 鱼 F0014 seg=914 标记=`2` completeness_marker_contradictory；行38059 鱼 F0004 seg=904 标记=`9` completeness_marker_contradictory；行38092 鱼 F0029 seg=929 标记=`2` completeness_marker_contradictory；行38094 鱼 F0030 seg=930 标记=`NA` completeness_marker_missing；行38111 鱼 F0015 seg=915 标记=`NA` completeness_marker_missing；行38134 鱼 F0016 seg=916 标记=`9` completeness_marker_contradictory；
+
+可入档池：P01 P04 P05 P06 P07 P10 P13 P15 P16 P18 P21 P23 P24 
+
+需重采/复核池：P02 P03 P08 P09 P11 P12 P14 P17 P19 P20 P22 
