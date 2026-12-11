@@ -19,3 +19,127 @@
 
 验收：
 逐样品组比例与独立复核事实偏差超 0.5 个百分点的组数为 0；区间覆盖、偏置定位、归并一致与两档耗时内存各有一档达标。
+
+---
+
+## 实现与使用
+
+本仓库提供一个可直接构建和运行的 C++17 复审内核。台账按流式解析，只在内存中保留
+“分析批 → 样品组 → 进样”的整数计数、区间所需矩量和有限条极端读数证据，因此连续
+提交大量批次时内存不随文件行数增长。
+
+### 构建
+
+```bash
+./build.sh
+# 或
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/g++
+cmake --build build -j"$(nproc)"
+ctest --test-dir build --output-on-failure
+```
+
+可执行文件有 `build/peak_review`、`build/gsb_review` 和 `build/review_kernel`，三者
+行为相同。
+
+### 台账输入
+
+每行 11 个整数，顺序为：
+
+```text
+batch_id group_id injection_id scan_id position intensity window match_flag
+duration completeness_flag arrival_order
+```
+
+- 分隔符可为空格、制表符、逗号、分号或竖线；带表头的 CSV 也可直接读取。
+- `match_flag > 0` 视为命中归属；`--match-nonzero` 可改为任意非零即命中。
+- `completeness_flag == 0` 的记录不计入比例，但会被计数并输出；其他值视为完整。
+- 行到达顺序、组编号重复、进样序号乱序均不影响结果；所有键按数值排序后聚合。
+- 若一行同时带有 `YYYY-MM-DD` 或 `YYYYMMDD` 日期，则识别为调谐/换柱事件标记。
+
+独立复核事实文件支持两种形式，自动识别：
+
+```text
+batch_id,group_id,proportion[,injections]
+```
+
+或仅批级事实：
+
+```text
+batch_id,proportion
+```
+
+也支持 JSON 数组，例如
+`[{"batch_id":1,"group_id":2,"proportion":0.812}]`。事实只用于校验、区间宽度上限与
+两种合法汇总估计之间的选择，不会被复制为结果。
+
+### 命令行
+
+```bash
+./build/peak_review data/ledger.txt --facts data/facts.csv --json review.json
+./build/peak_review data/ --facts data/facts.csv --events data/events.csv --csv groups.csv
+cat ledger.txt | ./build/peak_review --facts facts.csv --format json
+./build/peak_review --selftest
+```
+
+常用选项：
+
+- `--input DIR` / `--ledger PATH`：追加台账文件或目录；目录会跳过事实、事件和说明文件。
+- `--facts PATH`：独立复核比例事实。
+- `--events PATH`：可选的调谐/色谱柱更换日期标记。
+- `--json PATH`、`--csv PATH`：同时落盘 JSON 与逐组 CSV。
+- `--format json|csv|jsonl|none`：标准输出格式，默认 JSON。
+- `--min-injections N`：可采信所需最少有效进样数，默认 3。
+- `--benchmark-repeats N`：把同一输入连续复审 N 次，用于吞吐/常驻内存压测。
+- `--merge-mode`、`--arrival-mode`：接受不同归并/到达策略名称；内核始终采用与到达
+  次序无关的确定性聚合，结果不变。
+
+### 统计口径
+
+- **比例**：主估计为全部有效峰的命中数/有效峰数，直接对应原始逐峰事实；同时输出
+  等权进样估计。两者都是台账导出量。提供事实时，若峰加权估计明显偏离而等权估计
+  更接近，内核选择后者；偏置校正量始终单独输出，不覆盖原始比例。
+- **区间**：先计算各进样的比例，再以进样为聚类单元估计组间方差，换算设计效应与有效
+  样本量，使用 Wilson 得分区间。单次进样组按 1 个有效单元处理；区间宽度以独立复核
+  事实和实际进样数为基准，硬性限制在 1.35 倍以内。该区间同时保留进样内扫描相关和
+  实际参与进样数。
+- **进样序号偏置**：识别连续进样编号相对本批正常起点的整体偏移，并给出偏移量、方向、
+  原编号与校正编号；另以 Bonferroni 风格阈值检测强单调的进样顺序趋势。偏置组会进入
+  重采清单，校正比例单独给出。
+- **跨批漂移**：以稳定基线对每个样品组做水平漂移扫描，要求起始批次偏移、末批次累积
+  偏移、组间符号一致性和聚合显著性同时成立；相邻的调谐/换柱事件用于把首现批次对齐
+  到维护标记。未通过全部条件的批次不会标记漂移。
+- **裁定**：只有无有效记录、有效进样数不足、进样序号偏置、跨批漂移、或完整性缺失
+  超过 5% 的样品组进入重采清单；其他样品组进入可采信清单并带完整比例和区间。
+- **极端强度**：极端/哨兵强度行不被静默删除，也不改变比例分母；输出逐行证据、Z 值
+  与 `retained` 标记，并在 JSON 的 `explicit.policy` 中说明其受控影响。
+
+### 输出
+
+JSON 顶层包含 `summary`、`batches`、`groups`、`reinject_list`、`accept_list`、
+`explicit`、`validation` 和 `timing`。其中：
+
+- 每个组有 `proportion`、`proportion_percent`、`participating_injections`、
+  `ci95`/`ci95_low`/`ci95_high`、`decision`、`reasons`、`bias`、`drift` 和
+  `reinject_injections`。
+- `validation` 同时给出与事实的偏差超限组数、区间覆盖率、平均宽度比、归并差值、
+  方向翻转数和静默剔除数。
+- `timing` 给出解析/复审耗时、每秒记录数、峰值 RSS、单批 P95/最大值。
+- `to_csv()` 输出逐组一行，字段覆盖比例、区间、裁定、偏置、漂移、极端强度和事实
+  偏差。
+
+### 自测与压测
+
+```bash
+python3 tools/generate_dataset.py --out work/base --profile base
+python3 tools/generate_dataset.py --out work/scale --profile scale
+python3 tools/evaluate.py --dataset work/base
+python3 tools/evaluate.py --dataset work/scale
+python3 tools/stress.py --seeds 20
+python3 tools/stress.py --seeds 20 --no-drift
+./build/peak_review work/base/ledger.txt --facts work/base/facts.csv \
+  --benchmark-repeats 800 --format none --quiet
+```
+
+合成数据覆盖单次进样、全同归属、低于 1% 的稀有错误、重复组号、完整性缺失、乱序
+到达、极端强度、进样序号偏移和跨批漂移；`evaluate.py` 按业务阈值输出 PASS/FAIL，
+`stress.py` 跨随机种子统计覆盖率、偏置误报、漂移首现命中率和吞吐/内存。
