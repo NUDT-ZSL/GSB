@@ -1,0 +1,2297 @@
+/* root · 设计令牌与自定义属性回退根 */
+:root {
+  font-size: 16px;
+  --map-font-family: "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --map-serif-family: "Noto Serif SC", "Songti SC", serif;
+  --color-ink: #1f2a37;
+  --color-elevation: #7a4a1e;
+  --color-water: #1d6fa5;
+  --color-road: #b06a2c;
+  --color-village: #334155;
+  --color-rescue: #c0392b;
+  --halo-color: rgba(255, 255, 255, 0.92);
+  --elevation-size: 12px;
+  --label-size: 13px;
+  --dense-size: 11px;
+  --halo: rgba(255, 255, 255, 0.9);
+  --halo-color-chain: var(--halo, rgba(255, 255, 255, 0.85));
+}
+
+/* base-label · 全部地形注记的基础样式 */
+.map-label {
+  position: absolute;
+  font-family: var(--map-font-family);
+  font-size: 13px;
+  color: var(--color-ink);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.2px;
+}
+
+/* elevation · 高程注记：重复声明与 font 简写覆盖导致字号对不上 */
+.label-elevation {
+  color: var(--color-elevation);
+  font: italic 600 15px/1.25 "Noto Serif SC", "Songti SC", serif;
+  border-radius: 3px;
+  text-shadow: 0 1px 3px rgba(60, 30, 5, 0.85);
+  padding: 1px 3px;
+  background: rgba(255, 250, 240, 0.82);
+}
+
+/* case-esc-fontsize · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-fontsize {
+  font\-size: 14px;
+}
+
+/* case-esc-color · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-color {
+  \63 olor: #2b6cb0;
+}
+
+/* case-esc-fontweight · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-fontweight {
+  font\2d weight: 700;
+}
+
+/* case-esc-letter · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-letter {
+  letter\-spacing: 0.5px;
+}
+
+/* case-esc-align · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-align {
+  text\-align: right;
+}
+
+/* case-esc-lineheight · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-lineheight {
+  line\-height: 1.6;
+}
+
+/* case-esc-margin · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-margin {
+  margin\-top: 2px;
+}
+
+/* case-esc-shadow · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-shadow {
+  text\-shadow: 0 0 2px #000;
+}
+
+/* case-esc-custom · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-custom {
+  --map\-accent: #0ea5e9;
+}
+
+/* case-esc-family · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-family {
+  font\-family: "Noto Sans SC", sans-serif;
+}
+
+/* case-escape-bad-1 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-1 {
+  font-size: 12px;
+}
+
+/* case-escape-bad-2 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-2 {
+  font-size: 14px;
+}
+
+/* case-escape-bad-3 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-3 {
+  font-size: 14px;
+}
+
+/* case-escape-bad-4 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-4 {
+  letter-spacing: 1px;
+}
+
+/* case-escape-bad-5 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-5 {
+  z-index: 3;
+}
+
+/* case-unknown-plain · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-unknown-plain {
+  z-index: 2;
+}
+
+/* case-var-defined · 变量已定义，使用定义值 */
+.case-var-defined {
+  font-size: var(--label-size);
+}
+
+/* case-var-fallback-used · 变量未定义，使用回退字体族 */
+.case-var-fallback-used {
+  font-family: var(--case-missing-family, "Noto Sans SC", sans-serif);
+}
+
+/* case-var-fallback-color · 变量未定义，使用回退颜色 */
+.case-var-fallback-color {
+  color: var(--case-missing-color, #2e7d32);
+}
+
+/* case-var-defined-fallback · 变量已定义时回退不生效 */
+.case-var-defined-fallback {
+  font-size: var(--dense-size, 99px);
+}
+
+/* case-var-nested-chain · 自定义属性链式替换 */
+.case-var-nested-chain {
+  text-shadow: 0 1px 2px var(--halo-color-chain);
+}
+
+/* case-var-missing-1 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-1 {
+  font-size: var(--undefined-size, 12px);
+}
+
+/* case-var-missing-2 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-2 {
+  color: var(--missing-ink, #374151);
+}
+
+/* case-var-missing-3 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-3 {
+  font-family: var(--missing-font, "Noto Sans SC", sans-serif);
+}
+
+/* case-var-chain-scope · 同规则内自定义属性链 */
+.case-var-chain-scope {
+  --chain-b: 10px;
+  --chain-a: var(--chain-b);
+  font-size: var(--chain-a);
+}
+
+/* case-var-chain-missing · 链中变量缺失且无回退 */
+.case-var-chain-missing {
+  --chain-c: 10px;
+  font-size: var(--chain-c);
+}
+
+/* case-unit-illegal-1 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-1 {
+  font-size: 14px;
+}
+
+/* case-unit-illegal-2 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-2 {
+  letter-spacing: 1px;
+}
+
+/* case-unit-illegal-3 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-3 {
+  border: 2px solid #334155;
+}
+
+/* case-unit-illegal-4 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-4 {
+  color: #123456;
+}
+
+/* case-range-font-max · 非法单位 / 越界 / 非法取值 */
+.case-range-font-max {
+  font-size: 18px;
+}
+
+/* case-range-font-min · 非法单位 / 越界 / 非法取值 */
+.case-range-font-min {
+  font-size: 7px;
+}
+
+/* case-range-opacity · 非法单位 / 越界 / 非法取值 */
+.case-range-opacity {
+  opacity: 0.9;
+}
+
+/* case-range-letter · 非法单位 / 越界 / 非法取值 */
+.case-range-letter {
+  letter-spacing: 2px;
+}
+
+/* case-range-border · 非法单位 / 越界 / 非法取值 */
+.case-range-border {
+  border: 4px solid #7c3f06;
+}
+
+/* case-range-lineheight · 非法单位 / 越界 / 非法取值 */
+.case-range-lineheight {
+  line-height: 1.5;
+}
+
+/* case-range-margin-neg · 非法单位 / 越界 / 非法取值 */
+.case-range-margin-neg {
+  margin-top: -4px;
+}
+
+/* case-illegal-color-word · 非法单位 / 越界 / 非法取值 */
+.case-illegal-color-word {
+  color: #222222;
+}
+
+/* case-illegal-keyword · 非法单位 / 越界 / 非法取值 */
+.case-illegal-keyword {
+  text-align: center;
+}
+
+/* case-bad-shadow · 非法单位 / 越界 / 非法取值 */
+.case-bad-shadow {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* case-bad-transform · 非法单位 / 越界 / 非法取值 */
+.case-bad-transform {
+  transform: rotate(8deg);
+}
+
+/* case-boundary-font-min · 区间边界合法值，不得误判 */
+.case-boundary-font-min {
+  font-size: 6px;
+}
+
+/* case-boundary-font-max · 区间边界合法值，不得误判 */
+.case-boundary-font-max {
+  font-size: 72px;
+}
+
+/* case-boundary-opacity-0 · 区间边界合法值，不得误判 */
+.case-boundary-opacity-0 {
+  opacity: 0;
+}
+
+/* case-boundary-opacity-1 · 区间边界合法值，不得误判 */
+.case-boundary-opacity-1 {
+  opacity: 1;
+}
+
+/* case-boundary-letter-neg · 区间边界合法值，不得误判 */
+.case-boundary-letter-neg {
+  letter-spacing: -10px;
+}
+
+/* case-boundary-lineheight-max · 区间边界合法值，不得误判 */
+.case-boundary-lineheight-max {
+  line-height: 10;
+}
+
+/* case-empty-1 · 空值声明 */
+.case-empty-1 {
+  color: #0f172a;
+}
+
+/* case-empty-2 · 仅空白取值 */
+.case-empty-2 {
+  font-size: 12px;
+}
+
+/* case-missing-colon · 缺少冒号的残缺声明 */
+.case-missing-colon {
+  font-size: 14px;
+}
+
+/* label-lake · label-lake 专题注记 */
+.label-lake {
+  color: #1565c0;
+  font-style: italic;
+  text-shadow: 0 0 3px rgba(255,255,255,0.9);
+}
+
+/* label-bridge · label-bridge 专题注记 */
+.label-bridge {
+  color: #6d4c41;
+  font-weight: 600;
+  border-bottom: 1px dashed #6d4c41;
+}
+
+/* label-pass · label-pass 专题注记 */
+.label-pass {
+  color: #4e342e;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* label-snow · label-snow 专题注记 */
+.label-snow {
+  color: #0277bd;
+  font-style: italic;
+  text-shadow: 0 1px 2px #ffffff;
+}
+
+/* label-cliff · label-cliff 专题注记 */
+.label-cliff {
+  color: #3e2723;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+}
+
+/* label-forest · label-forest 专题注记 */
+.label-forest {
+  color: #2e7d32;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+/* label-glacier · label-glacier 专题注记 */
+.label-glacier {
+  color: #00838f;
+  font-style: italic;
+  text-shadow: 0 0 4px rgba(255,255,255,0.9);
+}
+
+/* label-boundary · label-boundary 专题注记 */
+.label-boundary {
+  color: #b71c1c;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* label-peak · 山峰注记重复颜色与字号 */
+.label-peak {
+  color: #8b5a2b;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  margin: 0 2px;
+}
+
+/* label-village · 居民点注记 */
+.label-village {
+  font-size: 12.5px;
+  color: var(--color-village);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+/* label-river · 水系注记 */
+.label-river {
+  color: var(--color-water);
+  font-style: italic;
+  text-decoration: underline;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.3px;
+  font-size: 11px;
+}
+
+/* label-road · 道路注记：旋转与非法单位夹在重复链中 */
+.label-road {
+  color: var(--color-road);
+  font-weight: 600;
+  transform: rotate(-12deg);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* label-rescue · 救援点注记 */
+.label-rescue {
+  color: var(--color-rescue);
+  font-weight: 700;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
+  border: 1px solid #c0392b;
+  padding: 2px 5px;
+  border-radius: 3px;
+  opacity: 1;
+}
+
+/* label-contour · 等高线注记 */
+.label-contour {
+  color: #8a6d3b;
+  font-family: var(--map-serif-family);
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 2px #fff;
+  font-size: 10px;
+}
+
+/* label-spot · 高程点注记 */
+.label-spot {
+  color: #111827;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+/* village-major · 重点居民点复合选择器 */
+.label-village.major {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* elevation-major · 地图容器内重点高程注记，ID 级层叠 */
+#map .label-elevation.major {
+  font-size: 16px;
+  font-weight: 700;
+  color: #6b3f16;
+  text-shadow: 0 2px 3px rgba(255, 255, 255, 0.95);
+}
+
+/* rescue-attr · 属性选择器救援注记 */
+[data-kind="rescue"] {
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+/* map-canvas · 地图画布容器 */
+.map-canvas {
+  font-family: var(--map-font-family);
+  font-size: 16px;
+}
+
+/* bulk.rule1 · 批量常规注记声明 */
+.bulk-rule-1 {
+  font-size: 14px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule2 · 批量常规注记声明 */
+.bulk-rule-2 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* bulk.rule3 · 批量常规注记声明 */
+.bulk-rule-3 {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* bulk.rule4 · 批量常规注记声明 */
+.bulk-rule-4 {
+  font-size: 15px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule5 · 批量常规注记声明 */
+.bulk-rule-5 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* bulk.rule6 · 批量常规注记声明 */
+.bulk-rule-6 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* bulk.rule7 · 批量常规注记声明 */
+.bulk-rule-7 {
+  font-size: 17px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule8 · 批量常规注记声明 */
+.bulk-rule-8 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* bulk.rule9 · 批量常规注记声明 */
+.bulk-rule-9 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* bulk.rule10 · 批量常规注记声明 */
+.bulk-rule-10 {
+  font-size: 10px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule11 · 批量常规注记声明 */
+.bulk-rule-11 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* bulk.rule12 · 批量常规注记声明 */
+.bulk-rule-12 {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule13 · 批量常规注记声明 */
+.bulk-rule-13 {
+  font-size: 20px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule14 · 批量常规注记声明 */
+.bulk-rule-14 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* bulk.rule15 · 批量常规注记声明 */
+.bulk-rule-15 {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule16 · 批量常规注记声明 */
+.bulk-rule-16 {
+  font-size: 12px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule17 · 批量常规注记声明 */
+.bulk-rule-17 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* bulk.rule18 · 批量常规注记声明 */
+.bulk-rule-18 {
+  padding: 2px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* bulk.rule19 · 批量常规注记声明 */
+.bulk-rule-19 {
+  font-size: 11px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule20 · 批量常规注记声明 */
+.bulk-rule-20 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* bulk.rule21 · 批量常规注记声明 */
+.bulk-rule-21 {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule22 · 批量常规注记声明 */
+.bulk-rule-22 {
+  font-size: 18px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule23 · 批量常规注记声明 */
+.bulk-rule-23 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* bulk.rule24 · 批量常规注记声明 */
+.bulk-rule-24 {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* bulk.rule25 · 批量常规注记声明 */
+.bulk-rule-25 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule26 · 批量常规注记声明 */
+.bulk-rule-26 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* bulk.rule27 · 批量常规注记声明 */
+.bulk-rule-27 {
+  padding: 3px 6px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* bulk.rule28 · 批量常规注记声明 */
+.bulk-rule-28 {
+  font-size: 16px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule29 · 批量常规注记声明 */
+.bulk-rule-29 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* bulk.rule30 · 批量常规注记声明 */
+.bulk-rule-30 {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule31 · 批量常规注记声明 */
+.bulk-rule-31 {
+  font-size: 19px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule32 · 批量常规注记声明 */
+.bulk-rule-32 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* bulk.rule33 · 批量常规注记声明 */
+.bulk-rule-33 {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/* bulk.rule34 · 批量常规注记声明 */
+.bulk-rule-34 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule35 · 批量常规注记声明 */
+.bulk-rule-35 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* bulk.rule36 · 批量常规注记声明 */
+.bulk-rule-36 {
+  padding: 2px 3px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule37 · 批量常规注记声明 */
+.bulk-rule-37 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule38 · 批量常规注记声明 */
+.bulk-rule-38 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* bulk.rule39 · 批量常规注记声明 */
+.bulk-rule-39 {
+  padding: 3px 5px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 12;
+}
+
+/* bulk.rule40 · 批量常规注记声明 */
+.bulk-rule-40 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule41 · 批量常规注记声明 */
+.bulk-rule-41 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* bulk.rule42 · 批量常规注记声明 */
+.bulk-rule-42 {
+  padding: 3px 3px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule43 · 批量常规注记声明 */
+.bulk-rule-43 {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule44 · 批量常规注记声明 */
+.bulk-rule-44 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* bulk.rule45 · 批量常规注记声明 */
+.bulk-rule-45 {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 11;
+}
+
+/* bulk.rule46 · 批量常规注记声明 */
+.bulk-rule-46 {
+  font-size: 15px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule47 · 批量常规注记声明 */
+.bulk-rule-47 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* bulk.rule48 · 批量常规注记声明 */
+.bulk-rule-48 {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule49 · 批量常规注记声明 */
+.bulk-rule-49 {
+  font-size: 14px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule50 · 批量常规注记声明 */
+.bulk-rule-50 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* bulk.rule51 · 批量常规注记声明 */
+.bulk-rule-51 {
+  padding: 3px 4px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* bulk.rule52 · 批量常规注记声明 */
+.bulk-rule-52 {
+  font-size: 16px;
+  color: #475569;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* bulk.rule53 · 批量常规注记声明 */
+.bulk-rule-53 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* bulk.rule54 · 批量常规注记声明 */
+.bulk-rule-54 {
+  padding: 2px 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule55 · 批量常规注记声明 */
+.bulk-rule-55 {
+  font-size: 14px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule56 · 批量常规注记声明 */
+.bulk-rule-56 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 8px;
+}
+
+/* bulk.rule57 · 批量常规注记声明 */
+.bulk-rule-57 {
+  padding: 3px 2px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* bulk.rule58 · 批量常规注记声明 */
+.bulk-rule-58 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule59 · 批量常规注记声明 */
+.bulk-rule-59 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* bulk.rule60 · 批量常规注记声明 */
+.bulk-rule-60 {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* bulk.rule61 · 批量常规注记声明 */
+.bulk-rule-61 {
+  font-size: 15px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule62 · 批量常规注记声明 */
+.bulk-rule-62 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 0px;
+}
+
+/* bulk.rule63 · 批量常规注记声明 */
+.bulk-rule-63 {
+  padding: 3px 3px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 14;
+}
+
+/* bulk.rule64 · 批量常规注记声明 */
+.bulk-rule-64 {
+  font-size: 12px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule65 · 批量常规注记声明 */
+.bulk-rule-65 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 7px;
+}
+
+/* bulk.rule66 · 批量常规注记声明 */
+.bulk-rule-66 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* bulk.rule67 · 批量常规注记声明 */
+.bulk-rule-67 {
+  font-size: 18px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule68 · 批量常规注记声明 */
+.bulk-rule-68 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* bulk.rule69 · 批量常规注记声明 */
+.bulk-rule-69 {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* bulk.rule70 · 批量常规注记声明 */
+.bulk-rule-70 {
+  font-size: 16px;
+  color: #475569;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule71 · 批量常规注记声明 */
+.bulk-rule-71 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* bulk.rule72 · 批量常规注记声明 */
+.bulk-rule-72 {
+  padding: 2px 2px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule73 · 批量常规注记声明 */
+.bulk-rule-73 {
+  font-size: 16px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule74 · 批量常规注记声明 */
+.bulk-rule-74 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* bulk.rule75 · 批量常规注记声明 */
+.bulk-rule-75 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* bulk.rule76 · 批量常规注记声明 */
+.bulk-rule-76 {
+  font-size: 20px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule77 · 批量常规注记声明 */
+.bulk-rule-77 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* bulk.rule78 · 批量常规注记声明 */
+.bulk-rule-78 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule79 · 批量常规注记声明 */
+.bulk-rule-79 {
+  font-size: 11px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule80 · 批量常规注记声明 */
+.bulk-rule-80 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* bulk.rule81 · 批量常规注记声明 */
+.bulk-rule-81 {
+  padding: 3px 2px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule82 · 批量常规注记声明 */
+.bulk-rule-82 {
+  font-size: 9px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule83 · 批量常规注记声明 */
+.bulk-rule-83 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* bulk.rule84 · 批量常规注记声明 */
+.bulk-rule-84 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule85 · 批量常规注记声明 */
+.bulk-rule-85 {
+  font-size: 15px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* bulk.rule86 · 批量常规注记声明 */
+.bulk-rule-86 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+
+/* bulk.rule87 · 批量常规注记声明 */
+.bulk-rule-87 {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule88 · 批量常规注记声明 */
+.bulk-rule-88 {
+  font-size: 16px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule89 · 批量常规注记声明 */
+.bulk-rule-89 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* bulk.rule90 · 批量常规注记声明 */
+.bulk-rule-90 {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* bulk.rule91 · 批量常规注记声明 */
+.bulk-rule-91 {
+  font-size: 9px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* bulk.rule92 · 批量常规注记声明 */
+.bulk-rule-92 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* bulk.rule93 · 批量常规注记声明 */
+.bulk-rule-93 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* bulk.rule94 · 批量常规注记声明 */
+.bulk-rule-94 {
+  font-size: 20px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* bulk.rule95 · 批量常规注记声明 */
+.bulk-rule-95 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* bulk.rule96 · 批量常规注记声明 */
+.bulk-rule-96 {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* bulk.rule97 · 批量常规注记声明 */
+.bulk-rule-97 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule98 · 批量常规注记声明 */
+.bulk-rule-98 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* bulk.rule99 · 批量常规注记声明 */
+.bulk-rule-99 {
+  padding: 2px 3px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule100 · 批量常规注记声明 */
+.bulk-rule-100 {
+  font-size: 15px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule101 · 批量常规注记声明 */
+.bulk-rule-101 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* bulk.rule102 · 批量常规注记声明 */
+.bulk-rule-102 {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+/* bulk.rule103 · 批量常规注记声明 */
+.bulk-rule-103 {
+  font-size: 14px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule104 · 批量常规注记声明 */
+.bulk-rule-104 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 5px;
+}
+
+/* bulk.rule105 · 批量常规注记声明 */
+.bulk-rule-105 {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* bulk.rule106 · 批量常规注记声明 */
+.bulk-rule-106 {
+  font-size: 9px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule107 · 批量常规注记声明 */
+.bulk-rule-107 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* bulk.rule108 · 批量常规注记声明 */
+.bulk-rule-108 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* bulk.rule109 · 批量常规注记声明 */
+.bulk-rule-109 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule110 · 批量常规注记声明 */
+.bulk-rule-110 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* bulk.rule111 · 批量常规注记声明 */
+.bulk-rule-111 {
+  padding: 3px 5px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule112 · 批量常规注记声明 */
+.bulk-rule-112 {
+  font-size: 8px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule113 · 批量常规注记声明 */
+.bulk-rule-113 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* bulk.rule114 · 批量常规注记声明 */
+.bulk-rule-114 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* bulk.rule115 · 批量常规注记声明 */
+.bulk-rule-115 {
+  font-size: 20px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule116 · 批量常规注记声明 */
+.bulk-rule-116 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* bulk.rule117 · 批量常规注记声明 */
+.bulk-rule-117 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* bulk.rule118 · 批量常规注记声明 */
+.bulk-rule-118 {
+  font-size: 19px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule119 · 批量常规注记声明 */
+.bulk-rule-119 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* bulk.rule120 · 批量常规注记声明 */
+.bulk-rule-120 {
+  padding: 1px 3px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule121 · 批量常规注记声明 */
+.bulk-rule-121 {
+  font-size: 19px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule122 · 批量常规注记声明 */
+.bulk-rule-122 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* bulk.rule123 · 批量常规注记声明 */
+.bulk-rule-123 {
+  padding: 3px 5px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* bulk.rule124 · 批量常规注记声明 */
+.bulk-rule-124 {
+  font-size: 9px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule125 · 批量常规注记声明 */
+.bulk-rule-125 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* bulk.rule126 · 批量常规注记声明 */
+.bulk-rule-126 {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* bulk.rule127 · 批量常规注记声明 */
+.bulk-rule-127 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule128 · 批量常规注记声明 */
+.bulk-rule-128 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* bulk.rule129 · 批量常规注记声明 */
+.bulk-rule-129 {
+  padding: 3px 5px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* bulk.rule130 · 批量常规注记声明 */
+.bulk-rule-130 {
+  font-size: 8px;
+  color: #9a3412;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule131 · 批量常规注记声明 */
+.bulk-rule-131 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* bulk.rule132 · 批量常规注记声明 */
+.bulk-rule-132 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* bulk.rule133 · 批量常规注记声明 */
+.bulk-rule-133 {
+  font-size: 18px;
+  color: #475569;
+  font-weight: 500;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule134 · 批量常规注记声明 */
+.bulk-rule-134 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* bulk.rule135 · 批量常规注记声明 */
+.bulk-rule-135 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule136 · 批量常规注记声明 */
+.bulk-rule-136 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule137 · 批量常规注记声明 */
+.bulk-rule-137 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* bulk.rule138 · 批量常规注记声明 */
+.bulk-rule-138 {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* bulk.rule139 · 批量常规注记声明 */
+.bulk-rule-139 {
+  font-size: 13px;
+  color: #b06a2c;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule140 · 批量常规注记声明 */
+.bulk-rule-140 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* bulk.rule141 · 批量常规注记声明 */
+.bulk-rule-141 {
+  padding: 3px 2px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* bulk.rule142 · 批量常规注记声明 */
+.bulk-rule-142 {
+  font-size: 10px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule143 · 批量常规注记声明 */
+.bulk-rule-143 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* bulk.rule144 · 批量常规注记声明 */
+.bulk-rule-144 {
+  padding: 3px 3px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* bulk.rule145 · 批量常规注记声明 */
+.bulk-rule-145 {
+  font-size: 15px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule146 · 批量常规注记声明 */
+.bulk-rule-146 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 5px;
+}
+
+/* bulk.rule147 · 批量常规注记声明 */
+.bulk-rule-147 {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* bulk.rule148 · 批量常规注记声明 */
+.bulk-rule-148 {
+  font-size: 20px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule149 · 批量常规注记声明 */
+.bulk-rule-149 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+
+/* bulk.rule150 · 批量常规注记声明 */
+.bulk-rule-150 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 7;
+}
+
+/* bulk.rule151 · 批量常规注记声明 */
+.bulk-rule-151 {
+  font-size: 18px;
+  color: #334155;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule152 · 批量常规注记声明 */
+.bulk-rule-152 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* bulk.rule153 · 批量常规注记声明 */
+.bulk-rule-153 {
+  padding: 3px 5px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* bulk.rule154 · 批量常规注记声明 */
+.bulk-rule-154 {
+  font-size: 11px;
+  color: #1f2a37;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* bulk.rule155 · 批量常规注记声明 */
+.bulk-rule-155 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* bulk.rule156 · 批量常规注记声明 */
+.bulk-rule-156 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule157 · 批量常规注记声明 */
+.bulk-rule-157 {
+  font-size: 14px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule158 · 批量常规注记声明 */
+.bulk-rule-158 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* bulk.rule159 · 批量常规注记声明 */
+.bulk-rule-159 {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* bulk.rule160 · 批量常规注记声明 */
+.bulk-rule-160 {
+  font-size: 14px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule161 · 批量常规注记声明 */
+.bulk-rule-161 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* bulk.rule162 · 批量常规注记声明 */
+.bulk-rule-162 {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* bulk.rule163 · 批量常规注记声明 */
+.bulk-rule-163 {
+  font-size: 10px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule164 · 批量常规注记声明 */
+.bulk-rule-164 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* bulk.rule165 · 批量常规注记声明 */
+.bulk-rule-165 {
+  padding: 1px 2px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* bulk.rule166 · 批量常规注记声明 */
+.bulk-rule-166 {
+  font-size: 18px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* bulk.rule167 · 批量常规注记声明 */
+.bulk-rule-167 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* bulk.rule168 · 批量常规注记声明 */
+.bulk-rule-168 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* bulk.rule169 · 批量常规注记声明 */
+.bulk-rule-169 {
+  font-size: 8px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule170 · 批量常规注记声明 */
+.bulk-rule-170 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* bulk.rule171 · 批量常规注记声明 */
+.bulk-rule-171 {
+  padding: 1px 3px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* bulk.rule172 · 批量常规注记声明 */
+.bulk-rule-172 {
+  font-size: 8px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule173 · 批量常规注记声明 */
+.bulk-rule-173 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* bulk.rule174 · 批量常规注记声明 */
+.bulk-rule-174 {
+  padding: 3px 5px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* bulk.rule175 · 批量常规注记声明 */
+.bulk-rule-175 {
+  font-size: 20px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule176 · 批量常规注记声明 */
+.bulk-rule-176 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* bulk.rule177 · 批量常规注记声明 */
+.bulk-rule-177 {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 18;
+}
+
+/* bulk.rule178 · 批量常规注记声明 */
+.bulk-rule-178 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule179 · 批量常规注记声明 */
+.bulk-rule-179 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+
+/* bulk.rule180 · 批量常规注记声明 */
+.bulk-rule-180 {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* bulk.rule181 · 批量常规注记声明 */
+.bulk-rule-181 {
+  font-size: 17px;
+  color: #475569;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule182 · 批量常规注记声明 */
+.bulk-rule-182 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* bulk.rule183 · 批量常规注记声明 */
+.bulk-rule-183 {
+  padding: 2px 2px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* bulk.rule184 · 批量常规注记声明 */
+.bulk-rule-184 {
+  font-size: 15px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* bulk.rule185 · 批量常规注记声明 */
+.bulk-rule-185 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+
+/* bulk.rule186 · 批量常规注记声明 */
+.bulk-rule-186 {
+  padding: 1px 6px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* bulk.rule187 · 批量常规注记声明 */
+.bulk-rule-187 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 700;
+  font-style: italic;
+  text-align: right;
+}
+
+/* bulk.rule188 · 批量常规注记声明 */
+.bulk-rule-188 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* bulk.rule189 · 批量常规注记声明 */
+.bulk-rule-189 {
+  padding: 3px 3px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* bulk.rule190 · 批量常规注记声明 */
+.bulk-rule-190 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* bulk.rule191 · 批量常规注记声明 */
+.bulk-rule-191 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 0px;
+}
+
+/* bulk.rule192 · 批量常规注记声明 */
+.bulk-rule-192 {
+  padding: 3px 2px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* bulk.rule193 · 批量常规注记声明 */
+.bulk-rule-193 {
+  font-size: 10px;
+  color: #b06a2c;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* bulk.rule194 · 批量常规注记声明 */
+.bulk-rule-194 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* bulk.rule195 · 批量常规注记声明 */
+.bulk-rule-195 {
+  padding: 2px 3px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* bulk.rule196 · 批量常规注记声明 */
+.bulk-rule-196 {
+  font-size: 15px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* bulk.rule197 · 批量常规注记声明 */
+.bulk-rule-197 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* bulk.rule198 · 批量常规注记声明 */
+.bulk-rule-198 {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule199 · 批量常规注记声明 */
+.bulk-rule-199 {
+  font-size: 11px;
+  color: #334155;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule200 · 批量常规注记声明 */
+.bulk-rule-200 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* bulk.rule201 · 批量常规注记声明 */
+.bulk-rule-201 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* bulk.rule202 · 批量常规注记声明 */
+.bulk-rule-202 {
+  font-size: 10px;
+  color: #1f2a37;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* bulk.rule203 · 批量常规注记声明 */
+.bulk-rule-203 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* bulk.rule204 · 批量常规注记声明 */
+.bulk-rule-204 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* bulk.rule205 · 批量常规注记声明 */
+.bulk-rule-205 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* bulk.rule206 · 批量常规注记声明 */
+.bulk-rule-206 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+}

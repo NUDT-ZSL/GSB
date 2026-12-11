@@ -1,0 +1,6631 @@
+/* root · 设计令牌与自定义属性回退根 */
+:root {
+  font-size: 16px;
+  --map-font-family: "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --map-serif-family: "Noto Serif SC", "Songti SC", serif;
+  --color-ink: #1f2a37;
+  --color-elevation: #7a4a1e;
+  --color-water: #1d6fa5;
+  --color-road: #b06a2c;
+  --color-village: #334155;
+  --color-rescue: #c0392b;
+  --halo-color: rgba(255, 255, 255, 0.92);
+  --elevation-size: 12px;
+  --label-size: 13px;
+  --dense-size: 11px;
+  --halo: rgba(255, 255, 255, 0.9);
+  --halo-color-chain: var(--halo, rgba(255, 255, 255, 0.85));
+}
+
+/* base-label · 全部地形注记的基础样式 */
+.map-label {
+  position: absolute;
+  font-family: var(--map-font-family);
+  font-size: 13px;
+  color: var(--color-ink);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.2px;
+}
+
+/* elevation · 高程注记：重复声明与 font 简写覆盖导致字号对不上 */
+.label-elevation {
+  font-family: var(--map-serif-family);
+  color: var(--color-elevation);
+  font-size: 12px;
+  font-size: var(--elevation-size);
+  font-weight: 600;
+  font: italic 600 15px/1.25 "Noto Serif SC", "Songti SC", serif;
+  border-radius: 3px;
+  text-shadow: 0 1px 3px rgba(60, 30, 5, 0.85);
+  padding: 1px 3px;
+  background: rgba(255, 250, 240, 0.82);
+}
+
+/* case-esc-fontsize · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-fontsize {
+  font\-size: 14px;
+}
+
+/* case-esc-color · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-color {
+  \63 olor: #2b6cb0;
+}
+
+/* case-esc-fontweight · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-fontweight {
+  font\2d weight: 700;
+}
+
+/* case-esc-letter · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-letter {
+  letter\-spacing: 0.5px;
+}
+
+/* case-esc-align · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-align {
+  text\-align: right;
+}
+
+/* case-esc-lineheight · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-lineheight {
+  line\-height: 1.6;
+}
+
+/* case-esc-margin · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-margin {
+  margin\-top: 2px;
+}
+
+/* case-esc-shadow · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-shadow {
+  text\-shadow: 0 0 2px #000;
+}
+
+/* case-esc-custom · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-custom {
+  --map\-accent: #0ea5e9;
+}
+
+/* case-esc-family · 合法 CSS 转义属性名，必须还原后正常裁定 */
+.case-esc-family {
+  font\-family: "Noto Sans SC", sans-serif;
+}
+
+/* case-escape-bad-1 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-1 {
+  font\-zoom: 12px;
+}
+
+/* case-escape-bad-2 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-2 {
+  font-siz\65x: 14px;
+}
+
+/* case-escape-bad-3 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-3 {
+  font-size\ : 14px;
+}
+
+/* case-escape-bad-4 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-4 {
+  \66 ont\-track: 1px;
+}
+
+/* case-escape-bad-5 · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-escape-bad-5 {
+  map\-label\-priority: 3;
+}
+
+/* case-unknown-plain · 转义后仍无法归并到契约属性（或普通未知属性） */
+.case-unknown-plain {
+  map-label-priority: 2;
+}
+
+/* case-var-defined · 变量已定义，使用定义值 */
+.case-var-defined {
+  font-size: var(--label-size);
+}
+
+/* case-var-fallback-used · 变量未定义，使用回退字体族 */
+.case-var-fallback-used {
+  font-family: var(--case-missing-family, "Noto Sans SC", sans-serif);
+}
+
+/* case-var-fallback-color · 变量未定义，使用回退颜色 */
+.case-var-fallback-color {
+  color: var(--case-missing-color, #2e7d32);
+}
+
+/* case-var-defined-fallback · 变量已定义时回退不生效 */
+.case-var-defined-fallback {
+  font-size: var(--dense-size, 99px);
+}
+
+/* case-var-nested-chain · 自定义属性链式替换 */
+.case-var-nested-chain {
+  text-shadow: 0 1px 2px var(--halo-color-chain);
+}
+
+/* case-var-missing-1 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-1 {
+  font-size: var(--undefined-size);
+}
+
+/* case-var-missing-2 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-2 {
+  color: var(--missing-ink);
+}
+
+/* case-var-missing-3 · 变量无定义且无回退：变量回退缺失 */
+.case-var-missing-3 {
+  font-family: var(--missing-font);
+}
+
+/* case-var-chain-scope · 同规则内自定义属性链 */
+.case-var-chain-scope {
+  --chain-b: 10px;
+  --chain-a: var(--chain-b);
+  font-size: var(--chain-a);
+}
+
+/* case-var-chain-missing · 链中变量缺失且无回退 */
+.case-var-chain-missing {
+  --chain-c: var(--chain-d);
+  font-size: var(--chain-c);
+}
+
+/* case-unit-illegal-1 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-1 {
+  font-size: 14ptx;
+}
+
+/* case-unit-illegal-2 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-2 {
+  letter-spacing: 10m;
+}
+
+/* case-unit-illegal-3 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-3 {
+  border-width: 2pxx;
+}
+
+/* case-unit-illegal-4 · 非法单位 / 越界 / 非法取值 */
+.case-unit-illegal-4 {
+  color: #gg0011;
+}
+
+/* case-range-font-max · 非法单位 / 越界 / 非法取值 */
+.case-range-font-max {
+  font-size: 200px;
+}
+
+/* case-range-font-min · 非法单位 / 越界 / 非法取值 */
+.case-range-font-min {
+  font-size: 2px;
+}
+
+/* case-range-opacity · 非法单位 / 越界 / 非法取值 */
+.case-range-opacity {
+  opacity: 1.6;
+}
+
+/* case-range-letter · 非法单位 / 越界 / 非法取值 */
+.case-range-letter {
+  letter-spacing: 50px;
+}
+
+/* case-range-border · 非法单位 / 越界 / 非法取值 */
+.case-range-border {
+  border-width: 99px;
+}
+
+/* case-range-lineheight · 非法单位 / 越界 / 非法取值 */
+.case-range-lineheight {
+  line-height: 20;
+}
+
+/* case-range-margin-neg · 非法单位 / 越界 / 非法取值 */
+.case-range-margin-neg {
+  margin-top: -200px;
+}
+
+/* case-illegal-color-word · 非法单位 / 越界 / 非法取值 */
+.case-illegal-color-word {
+  color: not-a-color;
+}
+
+/* case-illegal-keyword · 非法单位 / 越界 / 非法取值 */
+.case-illegal-keyword {
+  text-align: middle;
+}
+
+/* case-bad-shadow · 非法单位 / 越界 / 非法取值 */
+.case-bad-shadow {
+  text-shadow: red;
+}
+
+/* case-bad-transform · 非法单位 / 越界 / 非法取值 */
+.case-bad-transform {
+  transform: frobnicate(10px);
+}
+
+/* case-boundary-font-min · 区间边界合法值，不得误判 */
+.case-boundary-font-min {
+  font-size: 6px;
+}
+
+/* case-boundary-font-max · 区间边界合法值，不得误判 */
+.case-boundary-font-max {
+  font-size: 72px;
+}
+
+/* case-boundary-opacity-0 · 区间边界合法值，不得误判 */
+.case-boundary-opacity-0 {
+  opacity: 0;
+}
+
+/* case-boundary-opacity-1 · 区间边界合法值，不得误判 */
+.case-boundary-opacity-1 {
+  opacity: 1;
+}
+
+/* case-boundary-letter-neg · 区间边界合法值，不得误判 */
+.case-boundary-letter-neg {
+  letter-spacing: -10px;
+}
+
+/* case-boundary-lineheight-max · 区间边界合法值，不得误判 */
+.case-boundary-lineheight-max {
+  line-height: 10;
+}
+
+/* case-empty-1 · 空值声明 */
+.case-empty-1 {
+  color:;
+}
+
+/* case-empty-2 · 仅空白取值 */
+.case-empty-2 {
+  font-size:   ;
+}
+
+/* case-missing-colon · 缺少冒号的残缺声明 */
+.case-missing-colon {
+  font-size 14px;
+}
+
+/* label-lake · label-lake 专题注记 */
+.label-lake {
+  color: #1565c0;
+  font-style: italic;
+  text-shadow: 0 0 3px rgba(255,255,255,0.9);
+}
+
+/* label-bridge · label-bridge 专题注记 */
+.label-bridge {
+  color: #6d4c41;
+  font-weight: 600;
+  border-bottom: 1px dashed #6d4c41;
+}
+
+/* label-pass · label-pass 专题注记 */
+.label-pass {
+  color: #4e342e;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* label-snow · label-snow 专题注记 */
+.label-snow {
+  color: #0277bd;
+  font-style: italic;
+  text-shadow: 0 1px 2px #ffffff;
+}
+
+/* label-cliff · label-cliff 专题注记 */
+.label-cliff {
+  color: #3e2723;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+}
+
+/* label-forest · label-forest 专题注记 */
+.label-forest {
+  color: #2e7d32;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+/* label-glacier · label-glacier 专题注记 */
+.label-glacier {
+  color: #00838f;
+  font-style: italic;
+  text-shadow: 0 0 4px rgba(255,255,255,0.9);
+}
+
+/* label-boundary · label-boundary 专题注记 */
+.label-boundary {
+  color: #b71c1c;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* label-peak · 山峰注记重复颜色与字号 */
+.label-peak {
+  color: #5b3a1e;
+  color: var(--color-elevation);
+  color: #8b5a2b;
+  font-size: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  margin: 0 2px;
+}
+
+/* label-village · 居民点注记 */
+.label-village {
+  font-size: 12px;
+  font-size: 12.5px;
+  color: var(--color-village);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
+/* label-river · 水系注记 */
+.label-river {
+  color: var(--color-water);
+  font-style: italic;
+  text-decoration: underline;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.3px;
+  font-size: 11px;
+  font-size: 11px;
+}
+
+/* label-road · 道路注记：旋转与非法单位夹在重复链中 */
+.label-road {
+  color: var(--color-road);
+  font-weight: 600;
+  transform: rotate(-12deg);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  font-size: 12px;
+  font-size: 12bad;
+  font-size: 13px;
+}
+
+/* label-rescue · 救援点注记 */
+.label-rescue {
+  color: var(--color-rescue);
+  font-weight: 700;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.95);
+  border: 1px solid #c0392b;
+  padding: 2px 5px;
+  border-radius: 3px;
+  opacity: 0.9;
+  opacity: 1;
+}
+
+/* label-contour · 等高线注记 */
+.label-contour {
+  color: #8a6d3b;
+  font-size: 10px;
+  font-family: var(--map-serif-family);
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 2px #fff;
+  font-size: 10px;
+  font-size: 10px;
+}
+
+/* label-spot · 高程点注记 */
+.label-spot {
+  color: #111827;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+/* village-major · 重点居民点复合选择器 */
+.label-village.major {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* elevation-major · 地图容器内重点高程注记，ID 级层叠 */
+#map .label-elevation.major {
+  font-size: 16px;
+  font-weight: 700;
+  color: #6b3f16;
+  text-shadow: 0 2px 3px rgba(255, 255, 255, 0.95);
+}
+
+/* rescue-attr · 属性选择器救援注记 */
+[data-kind="rescue"] {
+  color: #e74c3c;
+  font-weight: 700;
+}
+
+/* map-canvas · 地图画布容器 */
+.map-canvas {
+  font-family: var(--map-font-family);
+  font-size: 16px;
+}
+
+/* triple-bulk.rule1 · 批量常规注记声明 */
+.triple-bulk-rule-1 {
+  font-size: 9px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule2 · 批量常规注记声明 */
+.triple-bulk-rule-2 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule3 · 批量常规注记声明 */
+.triple-bulk-rule-3 {
+  padding: 3px 2px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule4 · 批量常规注记声明 */
+.triple-bulk-rule-4 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule5 · 批量常规注记声明 */
+.triple-bulk-rule-5 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule6 · 批量常规注记声明 */
+.triple-bulk-rule-6 {
+  padding: 1px 4px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule7 · 批量常规注记声明 */
+.triple-bulk-rule-7 {
+  font-size: 17px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule8 · 批量常规注记声明 */
+.triple-bulk-rule-8 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule9 · 批量常规注记声明 */
+.triple-bulk-rule-9 {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule10 · 批量常规注记声明 */
+.triple-bulk-rule-10 {
+  font-size: 11px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule11 · 批量常规注记声明 */
+.triple-bulk-rule-11 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule12 · 批量常规注记声明 */
+.triple-bulk-rule-12 {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule13 · 批量常规注记声明 */
+.triple-bulk-rule-13 {
+  font-size: 10px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule14 · 批量常规注记声明 */
+.triple-bulk-rule-14 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule15 · 批量常规注记声明 */
+.triple-bulk-rule-15 {
+  padding: 1px 3px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule16 · 批量常规注记声明 */
+.triple-bulk-rule-16 {
+  font-size: 14px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule17 · 批量常规注记声明 */
+.triple-bulk-rule-17 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule18 · 批量常规注记声明 */
+.triple-bulk-rule-18 {
+  padding: 1px 3px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule19 · 批量常规注记声明 */
+.triple-bulk-rule-19 {
+  font-size: 19px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule20 · 批量常规注记声明 */
+.triple-bulk-rule-20 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule21 · 批量常规注记声明 */
+.triple-bulk-rule-21 {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule22 · 批量常规注记声明 */
+.triple-bulk-rule-22 {
+  font-size: 15px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule23 · 批量常规注记声明 */
+.triple-bulk-rule-23 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule24 · 批量常规注记声明 */
+.triple-bulk-rule-24 {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule25 · 批量常规注记声明 */
+.triple-bulk-rule-25 {
+  font-size: 11px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule26 · 批量常规注记声明 */
+.triple-bulk-rule-26 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule27 · 批量常规注记声明 */
+.triple-bulk-rule-27 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 0;
+}
+
+/* triple-bulk.rule28 · 批量常规注记声明 */
+.triple-bulk-rule-28 {
+  font-size: 19px;
+  color: #334155;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule29 · 批量常规注记声明 */
+.triple-bulk-rule-29 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule30 · 批量常规注记声明 */
+.triple-bulk-rule-30 {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule31 · 批量常规注记声明 */
+.triple-bulk-rule-31 {
+  font-size: 12px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule32 · 批量常规注记声明 */
+.triple-bulk-rule-32 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule33 · 批量常规注记声明 */
+.triple-bulk-rule-33 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule34 · 批量常规注记声明 */
+.triple-bulk-rule-34 {
+  font-size: 16px;
+  color: #1f2a37;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule35 · 批量常规注记声明 */
+.triple-bulk-rule-35 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule36 · 批量常规注记声明 */
+.triple-bulk-rule-36 {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule37 · 批量常规注记声明 */
+.triple-bulk-rule-37 {
+  font-size: 12px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule38 · 批量常规注记声明 */
+.triple-bulk-rule-38 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule39 · 批量常规注记声明 */
+.triple-bulk-rule-39 {
+  padding: 1px 4px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule40 · 批量常规注记声明 */
+.triple-bulk-rule-40 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 500;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule41 · 批量常规注记声明 */
+.triple-bulk-rule-41 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule42 · 批量常规注记声明 */
+.triple-bulk-rule-42 {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule43 · 批量常规注记声明 */
+.triple-bulk-rule-43 {
+  font-size: 11px;
+  color: #475569;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule44 · 批量常规注记声明 */
+.triple-bulk-rule-44 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule45 · 批量常规注记声明 */
+.triple-bulk-rule-45 {
+  padding: 1px 4px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule46 · 批量常规注记声明 */
+.triple-bulk-rule-46 {
+  font-size: 12px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule47 · 批量常规注记声明 */
+.triple-bulk-rule-47 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule48 · 批量常规注记声明 */
+.triple-bulk-rule-48 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule49 · 批量常规注记声明 */
+.triple-bulk-rule-49 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule50 · 批量常规注记声明 */
+.triple-bulk-rule-50 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule51 · 批量常规注记声明 */
+.triple-bulk-rule-51 {
+  padding: 2px 3px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule52 · 批量常规注记声明 */
+.triple-bulk-rule-52 {
+  font-size: 8px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule53 · 批量常规注记声明 */
+.triple-bulk-rule-53 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule54 · 批量常规注记声明 */
+.triple-bulk-rule-54 {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule55 · 批量常规注记声明 */
+.triple-bulk-rule-55 {
+  font-size: 18px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule56 · 批量常规注记声明 */
+.triple-bulk-rule-56 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule57 · 批量常规注记声明 */
+.triple-bulk-rule-57 {
+  padding: 2px 2px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/* triple-bulk.rule58 · 批量常规注记声明 */
+.triple-bulk-rule-58 {
+  font-size: 19px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule59 · 批量常规注记声明 */
+.triple-bulk-rule-59 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule60 · 批量常规注记声明 */
+.triple-bulk-rule-60 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule61 · 批量常规注记声明 */
+.triple-bulk-rule-61 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule62 · 批量常规注记声明 */
+.triple-bulk-rule-62 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule63 · 批量常规注记声明 */
+.triple-bulk-rule-63 {
+  padding: 2px 6px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule64 · 批量常规注记声明 */
+.triple-bulk-rule-64 {
+  font-size: 14px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule65 · 批量常规注记声明 */
+.triple-bulk-rule-65 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule66 · 批量常规注记声明 */
+.triple-bulk-rule-66 {
+  padding: 2px 2px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule67 · 批量常规注记声明 */
+.triple-bulk-rule-67 {
+  font-size: 20px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule68 · 批量常规注记声明 */
+.triple-bulk-rule-68 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule69 · 批量常规注记声明 */
+.triple-bulk-rule-69 {
+  padding: 1px 3px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule70 · 批量常规注记声明 */
+.triple-bulk-rule-70 {
+  font-size: 20px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule71 · 批量常规注记声明 */
+.triple-bulk-rule-71 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule72 · 批量常规注记声明 */
+.triple-bulk-rule-72 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule73 · 批量常规注记声明 */
+.triple-bulk-rule-73 {
+  font-size: 9px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule74 · 批量常规注记声明 */
+.triple-bulk-rule-74 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule75 · 批量常规注记声明 */
+.triple-bulk-rule-75 {
+  padding: 2px 2px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* triple-bulk.rule76 · 批量常规注记声明 */
+.triple-bulk-rule-76 {
+  font-size: 13px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule77 · 批量常规注记声明 */
+.triple-bulk-rule-77 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule78 · 批量常规注记声明 */
+.triple-bulk-rule-78 {
+  padding: 3px 6px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* triple-bulk.rule79 · 批量常规注记声明 */
+.triple-bulk-rule-79 {
+  font-size: 18px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule80 · 批量常规注记声明 */
+.triple-bulk-rule-80 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule81 · 批量常规注记声明 */
+.triple-bulk-rule-81 {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule82 · 批量常规注记声明 */
+.triple-bulk-rule-82 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule83 · 批量常规注记声明 */
+.triple-bulk-rule-83 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule84 · 批量常规注记声明 */
+.triple-bulk-rule-84 {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+/* triple-bulk.rule85 · 批量常规注记声明 */
+.triple-bulk-rule-85 {
+  font-size: 13px;
+  color: #9a3412;
+  font-weight: 500;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule86 · 批量常规注记声明 */
+.triple-bulk-rule-86 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule87 · 批量常规注记声明 */
+.triple-bulk-rule-87 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule88 · 批量常规注记声明 */
+.triple-bulk-rule-88 {
+  font-size: 15px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule89 · 批量常规注记声明 */
+.triple-bulk-rule-89 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule90 · 批量常规注记声明 */
+.triple-bulk-rule-90 {
+  padding: 1px 6px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule91 · 批量常规注记声明 */
+.triple-bulk-rule-91 {
+  font-size: 19px;
+  color: #1f2a37;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule92 · 批量常规注记声明 */
+.triple-bulk-rule-92 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule93 · 批量常规注记声明 */
+.triple-bulk-rule-93 {
+  padding: 3px 3px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule94 · 批量常规注记声明 */
+.triple-bulk-rule-94 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule95 · 批量常规注记声明 */
+.triple-bulk-rule-95 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule96 · 批量常规注记声明 */
+.triple-bulk-rule-96 {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule97 · 批量常规注记声明 */
+.triple-bulk-rule-97 {
+  font-size: 13px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule98 · 批量常规注记声明 */
+.triple-bulk-rule-98 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule99 · 批量常规注记声明 */
+.triple-bulk-rule-99 {
+  padding: 1px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule100 · 批量常规注记声明 */
+.triple-bulk-rule-100 {
+  font-size: 12px;
+  color: #9a3412;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule101 · 批量常规注记声明 */
+.triple-bulk-rule-101 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule102 · 批量常规注记声明 */
+.triple-bulk-rule-102 {
+  padding: 1px 2px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule103 · 批量常规注记声明 */
+.triple-bulk-rule-103 {
+  font-size: 10px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule104 · 批量常规注记声明 */
+.triple-bulk-rule-104 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule105 · 批量常规注记声明 */
+.triple-bulk-rule-105 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule106 · 批量常规注记声明 */
+.triple-bulk-rule-106 {
+  font-size: 14px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule107 · 批量常规注记声明 */
+.triple-bulk-rule-107 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule108 · 批量常规注记声明 */
+.triple-bulk-rule-108 {
+  padding: 3px 5px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule109 · 批量常规注记声明 */
+.triple-bulk-rule-109 {
+  font-size: 11px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule110 · 批量常规注记声明 */
+.triple-bulk-rule-110 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule111 · 批量常规注记声明 */
+.triple-bulk-rule-111 {
+  padding: 2px 4px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule112 · 批量常规注记声明 */
+.triple-bulk-rule-112 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule113 · 批量常规注记声明 */
+.triple-bulk-rule-113 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule114 · 批量常规注记声明 */
+.triple-bulk-rule-114 {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule115 · 批量常规注记声明 */
+.triple-bulk-rule-115 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule116 · 批量常规注记声明 */
+.triple-bulk-rule-116 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule117 · 批量常规注记声明 */
+.triple-bulk-rule-117 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule118 · 批量常规注记声明 */
+.triple-bulk-rule-118 {
+  font-size: 10px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule119 · 批量常规注记声明 */
+.triple-bulk-rule-119 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule120 · 批量常规注记声明 */
+.triple-bulk-rule-120 {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule121 · 批量常规注记声明 */
+.triple-bulk-rule-121 {
+  font-size: 16px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule122 · 批量常规注记声明 */
+.triple-bulk-rule-122 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule123 · 批量常规注记声明 */
+.triple-bulk-rule-123 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+/* triple-bulk.rule124 · 批量常规注记声明 */
+.triple-bulk-rule-124 {
+  font-size: 20px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule125 · 批量常规注记声明 */
+.triple-bulk-rule-125 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule126 · 批量常规注记声明 */
+.triple-bulk-rule-126 {
+  padding: 3px 2px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule127 · 批量常规注记声明 */
+.triple-bulk-rule-127 {
+  font-size: 18px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule128 · 批量常规注记声明 */
+.triple-bulk-rule-128 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule129 · 批量常规注记声明 */
+.triple-bulk-rule-129 {
+  padding: 2px 3px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule130 · 批量常规注记声明 */
+.triple-bulk-rule-130 {
+  font-size: 10px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule131 · 批量常规注记声明 */
+.triple-bulk-rule-131 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule132 · 批量常规注记声明 */
+.triple-bulk-rule-132 {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule133 · 批量常规注记声明 */
+.triple-bulk-rule-133 {
+  font-size: 16px;
+  color: #b06a2c;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule134 · 批量常规注记声明 */
+.triple-bulk-rule-134 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule135 · 批量常规注记声明 */
+.triple-bulk-rule-135 {
+  padding: 3px 5px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule136 · 批量常规注记声明 */
+.triple-bulk-rule-136 {
+  font-size: 9px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule137 · 批量常规注记声明 */
+.triple-bulk-rule-137 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule138 · 批量常规注记声明 */
+.triple-bulk-rule-138 {
+  padding: 1px 2px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule139 · 批量常规注记声明 */
+.triple-bulk-rule-139 {
+  font-size: 15px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule140 · 批量常规注记声明 */
+.triple-bulk-rule-140 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule141 · 批量常规注记声明 */
+.triple-bulk-rule-141 {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule142 · 批量常规注记声明 */
+.triple-bulk-rule-142 {
+  font-size: 11px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule143 · 批量常规注记声明 */
+.triple-bulk-rule-143 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule144 · 批量常规注记声明 */
+.triple-bulk-rule-144 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule145 · 批量常规注记声明 */
+.triple-bulk-rule-145 {
+  font-size: 19px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule146 · 批量常规注记声明 */
+.triple-bulk-rule-146 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule147 · 批量常规注记声明 */
+.triple-bulk-rule-147 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule148 · 批量常规注记声明 */
+.triple-bulk-rule-148 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule149 · 批量常规注记声明 */
+.triple-bulk-rule-149 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule150 · 批量常规注记声明 */
+.triple-bulk-rule-150 {
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule151 · 批量常规注记声明 */
+.triple-bulk-rule-151 {
+  font-size: 17px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule152 · 批量常规注记声明 */
+.triple-bulk-rule-152 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule153 · 批量常规注记声明 */
+.triple-bulk-rule-153 {
+  padding: 3px 5px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule154 · 批量常规注记声明 */
+.triple-bulk-rule-154 {
+  font-size: 10px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule155 · 批量常规注记声明 */
+.triple-bulk-rule-155 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule156 · 批量常规注记声明 */
+.triple-bulk-rule-156 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule157 · 批量常规注记声明 */
+.triple-bulk-rule-157 {
+  font-size: 18px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule158 · 批量常规注记声明 */
+.triple-bulk-rule-158 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule159 · 批量常规注记声明 */
+.triple-bulk-rule-159 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule160 · 批量常规注记声明 */
+.triple-bulk-rule-160 {
+  font-size: 18px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule161 · 批量常规注记声明 */
+.triple-bulk-rule-161 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule162 · 批量常规注记声明 */
+.triple-bulk-rule-162 {
+  padding: 2px 6px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule163 · 批量常规注记声明 */
+.triple-bulk-rule-163 {
+  font-size: 8px;
+  color: #334155;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule164 · 批量常规注记声明 */
+.triple-bulk-rule-164 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule165 · 批量常规注记声明 */
+.triple-bulk-rule-165 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule166 · 批量常规注记声明 */
+.triple-bulk-rule-166 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule167 · 批量常规注记声明 */
+.triple-bulk-rule-167 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule168 · 批量常规注记声明 */
+.triple-bulk-rule-168 {
+  padding: 2px 2px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 17;
+}
+
+/* triple-bulk.rule169 · 批量常规注记声明 */
+.triple-bulk-rule-169 {
+  font-size: 9px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule170 · 批量常规注记声明 */
+.triple-bulk-rule-170 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule171 · 批量常规注记声明 */
+.triple-bulk-rule-171 {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule172 · 批量常规注记声明 */
+.triple-bulk-rule-172 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule173 · 批量常规注记声明 */
+.triple-bulk-rule-173 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule174 · 批量常规注记声明 */
+.triple-bulk-rule-174 {
+  padding: 3px 2px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule175 · 批量常规注记声明 */
+.triple-bulk-rule-175 {
+  font-size: 10px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule176 · 批量常规注记声明 */
+.triple-bulk-rule-176 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule177 · 批量常规注记声明 */
+.triple-bulk-rule-177 {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule178 · 批量常规注记声明 */
+.triple-bulk-rule-178 {
+  font-size: 13px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule179 · 批量常规注记声明 */
+.triple-bulk-rule-179 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule180 · 批量常规注记声明 */
+.triple-bulk-rule-180 {
+  padding: 3px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule181 · 批量常规注记声明 */
+.triple-bulk-rule-181 {
+  font-size: 12px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule182 · 批量常规注记声明 */
+.triple-bulk-rule-182 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule183 · 批量常规注记声明 */
+.triple-bulk-rule-183 {
+  padding: 3px 4px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule184 · 批量常规注记声明 */
+.triple-bulk-rule-184 {
+  font-size: 13px;
+  color: #7a4a1e;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule185 · 批量常规注记声明 */
+.triple-bulk-rule-185 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule186 · 批量常规注记声明 */
+.triple-bulk-rule-186 {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule187 · 批量常规注记声明 */
+.triple-bulk-rule-187 {
+  font-size: 20px;
+  color: #1f2a37;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule188 · 批量常规注记声明 */
+.triple-bulk-rule-188 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule189 · 批量常规注记声明 */
+.triple-bulk-rule-189 {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule190 · 批量常规注记声明 */
+.triple-bulk-rule-190 {
+  font-size: 9px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule191 · 批量常规注记声明 */
+.triple-bulk-rule-191 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule192 · 批量常规注记声明 */
+.triple-bulk-rule-192 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule193 · 批量常规注记声明 */
+.triple-bulk-rule-193 {
+  font-size: 19px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule194 · 批量常规注记声明 */
+.triple-bulk-rule-194 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule195 · 批量常规注记声明 */
+.triple-bulk-rule-195 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule196 · 批量常规注记声明 */
+.triple-bulk-rule-196 {
+  font-size: 17px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule197 · 批量常规注记声明 */
+.triple-bulk-rule-197 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule198 · 批量常规注记声明 */
+.triple-bulk-rule-198 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 14;
+}
+
+/* triple-bulk.rule199 · 批量常规注记声明 */
+.triple-bulk-rule-199 {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule200 · 批量常规注记声明 */
+.triple-bulk-rule-200 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule201 · 批量常规注记声明 */
+.triple-bulk-rule-201 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule202 · 批量常规注记声明 */
+.triple-bulk-rule-202 {
+  font-size: 17px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule203 · 批量常规注记声明 */
+.triple-bulk-rule-203 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule204 · 批量常规注记声明 */
+.triple-bulk-rule-204 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/* triple-bulk.rule205 · 批量常规注记声明 */
+.triple-bulk-rule-205 {
+  font-size: 11px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule206 · 批量常规注记声明 */
+.triple-bulk-rule-206 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule207 · 批量常规注记声明 */
+.triple-bulk-rule-207 {
+  padding: 3px 3px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule208 · 批量常规注记声明 */
+.triple-bulk-rule-208 {
+  font-size: 8px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule209 · 批量常规注记声明 */
+.triple-bulk-rule-209 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule210 · 批量常规注记声明 */
+.triple-bulk-rule-210 {
+  padding: 2px 2px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule211 · 批量常规注记声明 */
+.triple-bulk-rule-211 {
+  font-size: 14px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule212 · 批量常规注记声明 */
+.triple-bulk-rule-212 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule213 · 批量常规注记声明 */
+.triple-bulk-rule-213 {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule214 · 批量常规注记声明 */
+.triple-bulk-rule-214 {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule215 · 批量常规注记声明 */
+.triple-bulk-rule-215 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule216 · 批量常规注记声明 */
+.triple-bulk-rule-216 {
+  padding: 2px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule217 · 批量常规注记声明 */
+.triple-bulk-rule-217 {
+  font-size: 18px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule218 · 批量常规注记声明 */
+.triple-bulk-rule-218 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule219 · 批量常规注记声明 */
+.triple-bulk-rule-219 {
+  padding: 2px 6px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule220 · 批量常规注记声明 */
+.triple-bulk-rule-220 {
+  font-size: 15px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule221 · 批量常规注记声明 */
+.triple-bulk-rule-221 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule222 · 批量常规注记声明 */
+.triple-bulk-rule-222 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule223 · 批量常规注记声明 */
+.triple-bulk-rule-223 {
+  font-size: 20px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule224 · 批量常规注记声明 */
+.triple-bulk-rule-224 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule225 · 批量常规注记声明 */
+.triple-bulk-rule-225 {
+  padding: 3px 2px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule226 · 批量常规注记声明 */
+.triple-bulk-rule-226 {
+  font-size: 17px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule227 · 批量常规注记声明 */
+.triple-bulk-rule-227 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule228 · 批量常规注记声明 */
+.triple-bulk-rule-228 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule229 · 批量常规注记声明 */
+.triple-bulk-rule-229 {
+  font-size: 16px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule230 · 批量常规注记声明 */
+.triple-bulk-rule-230 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule231 · 批量常规注记声明 */
+.triple-bulk-rule-231 {
+  padding: 1px 3px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule232 · 批量常规注记声明 */
+.triple-bulk-rule-232 {
+  font-size: 11px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule233 · 批量常规注记声明 */
+.triple-bulk-rule-233 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule234 · 批量常规注记声明 */
+.triple-bulk-rule-234 {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule235 · 批量常规注记声明 */
+.triple-bulk-rule-235 {
+  font-size: 16px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule236 · 批量常规注记声明 */
+.triple-bulk-rule-236 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule237 · 批量常规注记声明 */
+.triple-bulk-rule-237 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+/* triple-bulk.rule238 · 批量常规注记声明 */
+.triple-bulk-rule-238 {
+  font-size: 8px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule239 · 批量常规注记声明 */
+.triple-bulk-rule-239 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule240 · 批量常规注记声明 */
+.triple-bulk-rule-240 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+/* triple-bulk.rule241 · 批量常规注记声明 */
+.triple-bulk-rule-241 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule242 · 批量常规注记声明 */
+.triple-bulk-rule-242 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule243 · 批量常规注记声明 */
+.triple-bulk-rule-243 {
+  padding: 3px 5px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule244 · 批量常规注记声明 */
+.triple-bulk-rule-244 {
+  font-size: 13px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule245 · 批量常规注记声明 */
+.triple-bulk-rule-245 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule246 · 批量常规注记声明 */
+.triple-bulk-rule-246 {
+  padding: 2px 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule247 · 批量常规注记声明 */
+.triple-bulk-rule-247 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule248 · 批量常规注记声明 */
+.triple-bulk-rule-248 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule249 · 批量常规注记声明 */
+.triple-bulk-rule-249 {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* triple-bulk.rule250 · 批量常规注记声明 */
+.triple-bulk-rule-250 {
+  font-size: 17px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule251 · 批量常规注记声明 */
+.triple-bulk-rule-251 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule252 · 批量常规注记声明 */
+.triple-bulk-rule-252 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule253 · 批量常规注记声明 */
+.triple-bulk-rule-253 {
+  font-size: 9px;
+  color: #7a4a1e;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule254 · 批量常规注记声明 */
+.triple-bulk-rule-254 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule255 · 批量常规注记声明 */
+.triple-bulk-rule-255 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule256 · 批量常规注记声明 */
+.triple-bulk-rule-256 {
+  font-size: 18px;
+  color: #2e7d32;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule257 · 批量常规注记声明 */
+.triple-bulk-rule-257 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule258 · 批量常规注记声明 */
+.triple-bulk-rule-258 {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule259 · 批量常规注记声明 */
+.triple-bulk-rule-259 {
+  font-size: 20px;
+  color: #334155;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule260 · 批量常规注记声明 */
+.triple-bulk-rule-260 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule261 · 批量常规注记声明 */
+.triple-bulk-rule-261 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule262 · 批量常规注记声明 */
+.triple-bulk-rule-262 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule263 · 批量常规注记声明 */
+.triple-bulk-rule-263 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule264 · 批量常规注记声明 */
+.triple-bulk-rule-264 {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule265 · 批量常规注记声明 */
+.triple-bulk-rule-265 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule266 · 批量常规注记声明 */
+.triple-bulk-rule-266 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule267 · 批量常规注记声明 */
+.triple-bulk-rule-267 {
+  padding: 1px 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule268 · 批量常规注记声明 */
+.triple-bulk-rule-268 {
+  font-size: 8px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule269 · 批量常规注记声明 */
+.triple-bulk-rule-269 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule270 · 批量常规注记声明 */
+.triple-bulk-rule-270 {
+  padding: 1px 2px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule271 · 批量常规注记声明 */
+.triple-bulk-rule-271 {
+  font-size: 8px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule272 · 批量常规注记声明 */
+.triple-bulk-rule-272 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule273 · 批量常规注记声明 */
+.triple-bulk-rule-273 {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule274 · 批量常规注记声明 */
+.triple-bulk-rule-274 {
+  font-size: 16px;
+  color: #9a3412;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule275 · 批量常规注记声明 */
+.triple-bulk-rule-275 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule276 · 批量常规注记声明 */
+.triple-bulk-rule-276 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule277 · 批量常规注记声明 */
+.triple-bulk-rule-277 {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule278 · 批量常规注记声明 */
+.triple-bulk-rule-278 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule279 · 批量常规注记声明 */
+.triple-bulk-rule-279 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule280 · 批量常规注记声明 */
+.triple-bulk-rule-280 {
+  font-size: 11px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule281 · 批量常规注记声明 */
+.triple-bulk-rule-281 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule282 · 批量常规注记声明 */
+.triple-bulk-rule-282 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule283 · 批量常规注记声明 */
+.triple-bulk-rule-283 {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule284 · 批量常规注记声明 */
+.triple-bulk-rule-284 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule285 · 批量常规注记声明 */
+.triple-bulk-rule-285 {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule286 · 批量常规注记声明 */
+.triple-bulk-rule-286 {
+  font-size: 20px;
+  color: #475569;
+  font-weight: 700;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule287 · 批量常规注记声明 */
+.triple-bulk-rule-287 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule288 · 批量常规注记声明 */
+.triple-bulk-rule-288 {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+/* triple-bulk.rule289 · 批量常规注记声明 */
+.triple-bulk-rule-289 {
+  font-size: 15px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule290 · 批量常规注记声明 */
+.triple-bulk-rule-290 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule291 · 批量常规注记声明 */
+.triple-bulk-rule-291 {
+  padding: 2px 4px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 17;
+}
+
+/* triple-bulk.rule292 · 批量常规注记声明 */
+.triple-bulk-rule-292 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule293 · 批量常规注记声明 */
+.triple-bulk-rule-293 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule294 · 批量常规注记声明 */
+.triple-bulk-rule-294 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule295 · 批量常规注记声明 */
+.triple-bulk-rule-295 {
+  font-size: 16px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule296 · 批量常规注记声明 */
+.triple-bulk-rule-296 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule297 · 批量常规注记声明 */
+.triple-bulk-rule-297 {
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule298 · 批量常规注记声明 */
+.triple-bulk-rule-298 {
+  font-size: 8px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule299 · 批量常规注记声明 */
+.triple-bulk-rule-299 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule300 · 批量常规注记声明 */
+.triple-bulk-rule-300 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule301 · 批量常规注记声明 */
+.triple-bulk-rule-301 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule302 · 批量常规注记声明 */
+.triple-bulk-rule-302 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule303 · 批量常规注记声明 */
+.triple-bulk-rule-303 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule304 · 批量常规注记声明 */
+.triple-bulk-rule-304 {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule305 · 批量常规注记声明 */
+.triple-bulk-rule-305 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule306 · 批量常规注记声明 */
+.triple-bulk-rule-306 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule307 · 批量常规注记声明 */
+.triple-bulk-rule-307 {
+  font-size: 14px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule308 · 批量常规注记声明 */
+.triple-bulk-rule-308 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule309 · 批量常规注记声明 */
+.triple-bulk-rule-309 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 8;
+}
+
+/* triple-bulk.rule310 · 批量常规注记声明 */
+.triple-bulk-rule-310 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule311 · 批量常规注记声明 */
+.triple-bulk-rule-311 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule312 · 批量常规注记声明 */
+.triple-bulk-rule-312 {
+  padding: 2px 2px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule313 · 批量常规注记声明 */
+.triple-bulk-rule-313 {
+  font-size: 20px;
+  color: #2e7d32;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule314 · 批量常规注记声明 */
+.triple-bulk-rule-314 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule315 · 批量常规注记声明 */
+.triple-bulk-rule-315 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule316 · 批量常规注记声明 */
+.triple-bulk-rule-316 {
+  font-size: 14px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule317 · 批量常规注记声明 */
+.triple-bulk-rule-317 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule318 · 批量常规注记声明 */
+.triple-bulk-rule-318 {
+  padding: 1px 3px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 11;
+}
+
+/* triple-bulk.rule319 · 批量常规注记声明 */
+.triple-bulk-rule-319 {
+  font-size: 11px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule320 · 批量常规注记声明 */
+.triple-bulk-rule-320 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule321 · 批量常规注记声明 */
+.triple-bulk-rule-321 {
+  padding: 3px 4px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule322 · 批量常规注记声明 */
+.triple-bulk-rule-322 {
+  font-size: 19px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule323 · 批量常规注记声明 */
+.triple-bulk-rule-323 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule324 · 批量常规注记声明 */
+.triple-bulk-rule-324 {
+  padding: 3px 3px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule325 · 批量常规注记声明 */
+.triple-bulk-rule-325 {
+  font-size: 14px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule326 · 批量常规注记声明 */
+.triple-bulk-rule-326 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule327 · 批量常规注记声明 */
+.triple-bulk-rule-327 {
+  padding: 2px 2px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule328 · 批量常规注记声明 */
+.triple-bulk-rule-328 {
+  font-size: 15px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule329 · 批量常规注记声明 */
+.triple-bulk-rule-329 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule330 · 批量常规注记声明 */
+.triple-bulk-rule-330 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule331 · 批量常规注记声明 */
+.triple-bulk-rule-331 {
+  font-size: 9px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule332 · 批量常规注记声明 */
+.triple-bulk-rule-332 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule333 · 批量常规注记声明 */
+.triple-bulk-rule-333 {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule334 · 批量常规注记声明 */
+.triple-bulk-rule-334 {
+  font-size: 16px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule335 · 批量常规注记声明 */
+.triple-bulk-rule-335 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule336 · 批量常规注记声明 */
+.triple-bulk-rule-336 {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule337 · 批量常规注记声明 */
+.triple-bulk-rule-337 {
+  font-size: 18px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule338 · 批量常规注记声明 */
+.triple-bulk-rule-338 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule339 · 批量常规注记声明 */
+.triple-bulk-rule-339 {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule340 · 批量常规注记声明 */
+.triple-bulk-rule-340 {
+  font-size: 19px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule341 · 批量常规注记声明 */
+.triple-bulk-rule-341 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule342 · 批量常规注记声明 */
+.triple-bulk-rule-342 {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* triple-bulk.rule343 · 批量常规注记声明 */
+.triple-bulk-rule-343 {
+  font-size: 9px;
+  color: #475569;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule344 · 批量常规注记声明 */
+.triple-bulk-rule-344 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule345 · 批量常规注记声明 */
+.triple-bulk-rule-345 {
+  padding: 2px 6px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule346 · 批量常规注记声明 */
+.triple-bulk-rule-346 {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule347 · 批量常规注记声明 */
+.triple-bulk-rule-347 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule348 · 批量常规注记声明 */
+.triple-bulk-rule-348 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 16;
+}
+
+/* triple-bulk.rule349 · 批量常规注记声明 */
+.triple-bulk-rule-349 {
+  font-size: 13px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule350 · 批量常规注记声明 */
+.triple-bulk-rule-350 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule351 · 批量常规注记声明 */
+.triple-bulk-rule-351 {
+  padding: 2px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule352 · 批量常规注记声明 */
+.triple-bulk-rule-352 {
+  font-size: 12px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule353 · 批量常规注记声明 */
+.triple-bulk-rule-353 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule354 · 批量常规注记声明 */
+.triple-bulk-rule-354 {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule355 · 批量常规注记声明 */
+.triple-bulk-rule-355 {
+  font-size: 17px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule356 · 批量常规注记声明 */
+.triple-bulk-rule-356 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule357 · 批量常规注记声明 */
+.triple-bulk-rule-357 {
+  padding: 1px 2px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule358 · 批量常规注记声明 */
+.triple-bulk-rule-358 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule359 · 批量常规注记声明 */
+.triple-bulk-rule-359 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule360 · 批量常规注记声明 */
+.triple-bulk-rule-360 {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 14;
+}
+
+/* triple-bulk.rule361 · 批量常规注记声明 */
+.triple-bulk-rule-361 {
+  font-size: 20px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule362 · 批量常规注记声明 */
+.triple-bulk-rule-362 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule363 · 批量常规注记声明 */
+.triple-bulk-rule-363 {
+  padding: 2px 3px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/* triple-bulk.rule364 · 批量常规注记声明 */
+.triple-bulk-rule-364 {
+  font-size: 19px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule365 · 批量常规注记声明 */
+.triple-bulk-rule-365 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule366 · 批量常规注记声明 */
+.triple-bulk-rule-366 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule367 · 批量常规注记声明 */
+.triple-bulk-rule-367 {
+  font-size: 9px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule368 · 批量常规注记声明 */
+.triple-bulk-rule-368 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule369 · 批量常规注记声明 */
+.triple-bulk-rule-369 {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule370 · 批量常规注记声明 */
+.triple-bulk-rule-370 {
+  font-size: 17px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule371 · 批量常规注记声明 */
+.triple-bulk-rule-371 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule372 · 批量常规注记声明 */
+.triple-bulk-rule-372 {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule373 · 批量常规注记声明 */
+.triple-bulk-rule-373 {
+  font-size: 13px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule374 · 批量常规注记声明 */
+.triple-bulk-rule-374 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule375 · 批量常规注记声明 */
+.triple-bulk-rule-375 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule376 · 批量常规注记声明 */
+.triple-bulk-rule-376 {
+  font-size: 10px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule377 · 批量常规注记声明 */
+.triple-bulk-rule-377 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule378 · 批量常规注记声明 */
+.triple-bulk-rule-378 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule379 · 批量常规注记声明 */
+.triple-bulk-rule-379 {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule380 · 批量常规注记声明 */
+.triple-bulk-rule-380 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule381 · 批量常规注记声明 */
+.triple-bulk-rule-381 {
+  padding: 3px 3px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule382 · 批量常规注记声明 */
+.triple-bulk-rule-382 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule383 · 批量常规注记声明 */
+.triple-bulk-rule-383 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule384 · 批量常规注记声明 */
+.triple-bulk-rule-384 {
+  padding: 3px 3px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule385 · 批量常规注记声明 */
+.triple-bulk-rule-385 {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule386 · 批量常规注记声明 */
+.triple-bulk-rule-386 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule387 · 批量常规注记声明 */
+.triple-bulk-rule-387 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule388 · 批量常规注记声明 */
+.triple-bulk-rule-388 {
+  font-size: 9px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule389 · 批量常规注记声明 */
+.triple-bulk-rule-389 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule390 · 批量常规注记声明 */
+.triple-bulk-rule-390 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule391 · 批量常规注记声明 */
+.triple-bulk-rule-391 {
+  font-size: 8px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule392 · 批量常规注记声明 */
+.triple-bulk-rule-392 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule393 · 批量常规注记声明 */
+.triple-bulk-rule-393 {
+  padding: 1px 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+/* triple-bulk.rule394 · 批量常规注记声明 */
+.triple-bulk-rule-394 {
+  font-size: 12px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule395 · 批量常规注记声明 */
+.triple-bulk-rule-395 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule396 · 批量常规注记声明 */
+.triple-bulk-rule-396 {
+  padding: 2px 2px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule397 · 批量常规注记声明 */
+.triple-bulk-rule-397 {
+  font-size: 15px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule398 · 批量常规注记声明 */
+.triple-bulk-rule-398 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule399 · 批量常规注记声明 */
+.triple-bulk-rule-399 {
+  padding: 2px 5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule400 · 批量常规注记声明 */
+.triple-bulk-rule-400 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule401 · 批量常规注记声明 */
+.triple-bulk-rule-401 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule402 · 批量常规注记声明 */
+.triple-bulk-rule-402 {
+  padding: 2px 3px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule403 · 批量常规注记声明 */
+.triple-bulk-rule-403 {
+  font-size: 20px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule404 · 批量常规注记声明 */
+.triple-bulk-rule-404 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule405 · 批量常规注记声明 */
+.triple-bulk-rule-405 {
+  padding: 3px 3px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule406 · 批量常规注记声明 */
+.triple-bulk-rule-406 {
+  font-size: 17px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule407 · 批量常规注记声明 */
+.triple-bulk-rule-407 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule408 · 批量常规注记声明 */
+.triple-bulk-rule-408 {
+  padding: 3px 2px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule409 · 批量常规注记声明 */
+.triple-bulk-rule-409 {
+  font-size: 11px;
+  color: #1f2a37;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule410 · 批量常规注记声明 */
+.triple-bulk-rule-410 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule411 · 批量常规注记声明 */
+.triple-bulk-rule-411 {
+  padding: 2px 4px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule412 · 批量常规注记声明 */
+.triple-bulk-rule-412 {
+  font-size: 15px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule413 · 批量常规注记声明 */
+.triple-bulk-rule-413 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule414 · 批量常规注记声明 */
+.triple-bulk-rule-414 {
+  padding: 2px 4px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule415 · 批量常规注记声明 */
+.triple-bulk-rule-415 {
+  font-size: 11px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule416 · 批量常规注记声明 */
+.triple-bulk-rule-416 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule417 · 批量常规注记声明 */
+.triple-bulk-rule-417 {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 9;
+}
+
+/* triple-bulk.rule418 · 批量常规注记声明 */
+.triple-bulk-rule-418 {
+  font-size: 16px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule419 · 批量常规注记声明 */
+.triple-bulk-rule-419 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule420 · 批量常规注记声明 */
+.triple-bulk-rule-420 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule421 · 批量常规注记声明 */
+.triple-bulk-rule-421 {
+  font-size: 17px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule422 · 批量常规注记声明 */
+.triple-bulk-rule-422 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule423 · 批量常规注记声明 */
+.triple-bulk-rule-423 {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule424 · 批量常规注记声明 */
+.triple-bulk-rule-424 {
+  font-size: 14px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule425 · 批量常规注记声明 */
+.triple-bulk-rule-425 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule426 · 批量常规注记声明 */
+.triple-bulk-rule-426 {
+  padding: 2px 3px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule427 · 批量常规注记声明 */
+.triple-bulk-rule-427 {
+  font-size: 14px;
+  color: #475569;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule428 · 批量常规注记声明 */
+.triple-bulk-rule-428 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule429 · 批量常规注记声明 */
+.triple-bulk-rule-429 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule430 · 批量常规注记声明 */
+.triple-bulk-rule-430 {
+  font-size: 20px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule431 · 批量常规注记声明 */
+.triple-bulk-rule-431 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule432 · 批量常规注记声明 */
+.triple-bulk-rule-432 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule433 · 批量常规注记声明 */
+.triple-bulk-rule-433 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule434 · 批量常规注记声明 */
+.triple-bulk-rule-434 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule435 · 批量常规注记声明 */
+.triple-bulk-rule-435 {
+  padding: 3px 5px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule436 · 批量常规注记声明 */
+.triple-bulk-rule-436 {
+  font-size: 19px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule437 · 批量常规注记声明 */
+.triple-bulk-rule-437 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule438 · 批量常规注记声明 */
+.triple-bulk-rule-438 {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule439 · 批量常规注记声明 */
+.triple-bulk-rule-439 {
+  font-size: 18px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule440 · 批量常规注记声明 */
+.triple-bulk-rule-440 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule441 · 批量常规注记声明 */
+.triple-bulk-rule-441 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule442 · 批量常规注记声明 */
+.triple-bulk-rule-442 {
+  font-size: 9px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule443 · 批量常规注记声明 */
+.triple-bulk-rule-443 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule444 · 批量常规注记声明 */
+.triple-bulk-rule-444 {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule445 · 批量常规注记声明 */
+.triple-bulk-rule-445 {
+  font-size: 8px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule446 · 批量常规注记声明 */
+.triple-bulk-rule-446 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule447 · 批量常规注记声明 */
+.triple-bulk-rule-447 {
+  padding: 2px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule448 · 批量常规注记声明 */
+.triple-bulk-rule-448 {
+  font-size: 13px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule449 · 批量常规注记声明 */
+.triple-bulk-rule-449 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule450 · 批量常规注记声明 */
+.triple-bulk-rule-450 {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule451 · 批量常规注记声明 */
+.triple-bulk-rule-451 {
+  font-size: 9px;
+  color: #475569;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule452 · 批量常规注记声明 */
+.triple-bulk-rule-452 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule453 · 批量常规注记声明 */
+.triple-bulk-rule-453 {
+  padding: 2px 3px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule454 · 批量常规注记声明 */
+.triple-bulk-rule-454 {
+  font-size: 16px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule455 · 批量常规注记声明 */
+.triple-bulk-rule-455 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule456 · 批量常规注记声明 */
+.triple-bulk-rule-456 {
+  padding: 1px 3px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule457 · 批量常规注记声明 */
+.triple-bulk-rule-457 {
+  font-size: 8px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule458 · 批量常规注记声明 */
+.triple-bulk-rule-458 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule459 · 批量常规注记声明 */
+.triple-bulk-rule-459 {
+  padding: 3px 2px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule460 · 批量常规注记声明 */
+.triple-bulk-rule-460 {
+  font-size: 11px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule461 · 批量常规注记声明 */
+.triple-bulk-rule-461 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule462 · 批量常规注记声明 */
+.triple-bulk-rule-462 {
+  padding: 3px 2px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* triple-bulk.rule463 · 批量常规注记声明 */
+.triple-bulk-rule-463 {
+  font-size: 16px;
+  color: #475569;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule464 · 批量常规注记声明 */
+.triple-bulk-rule-464 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule465 · 批量常规注记声明 */
+.triple-bulk-rule-465 {
+  padding: 2px 2px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule466 · 批量常规注记声明 */
+.triple-bulk-rule-466 {
+  font-size: 20px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule467 · 批量常规注记声明 */
+.triple-bulk-rule-467 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule468 · 批量常规注记声明 */
+.triple-bulk-rule-468 {
+  padding: 3px 3px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule469 · 批量常规注记声明 */
+.triple-bulk-rule-469 {
+  font-size: 16px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule470 · 批量常规注记声明 */
+.triple-bulk-rule-470 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule471 · 批量常规注记声明 */
+.triple-bulk-rule-471 {
+  padding: 2px 3px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule472 · 批量常规注记声明 */
+.triple-bulk-rule-472 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule473 · 批量常规注记声明 */
+.triple-bulk-rule-473 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule474 · 批量常规注记声明 */
+.triple-bulk-rule-474 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule475 · 批量常规注记声明 */
+.triple-bulk-rule-475 {
+  font-size: 13px;
+  color: #475569;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule476 · 批量常规注记声明 */
+.triple-bulk-rule-476 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule477 · 批量常规注记声明 */
+.triple-bulk-rule-477 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule478 · 批量常规注记声明 */
+.triple-bulk-rule-478 {
+  font-size: 15px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule479 · 批量常规注记声明 */
+.triple-bulk-rule-479 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule480 · 批量常规注记声明 */
+.triple-bulk-rule-480 {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule481 · 批量常规注记声明 */
+.triple-bulk-rule-481 {
+  font-size: 8px;
+  color: #1f2a37;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule482 · 批量常规注记声明 */
+.triple-bulk-rule-482 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule483 · 批量常规注记声明 */
+.triple-bulk-rule-483 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 17;
+}
+
+/* triple-bulk.rule484 · 批量常规注记声明 */
+.triple-bulk-rule-484 {
+  font-size: 8px;
+  color: #334155;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule485 · 批量常规注记声明 */
+.triple-bulk-rule-485 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule486 · 批量常规注记声明 */
+.triple-bulk-rule-486 {
+  padding: 1px 6px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule487 · 批量常规注记声明 */
+.triple-bulk-rule-487 {
+  font-size: 19px;
+  color: #1f2a37;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule488 · 批量常规注记声明 */
+.triple-bulk-rule-488 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule489 · 批量常规注记声明 */
+.triple-bulk-rule-489 {
+  padding: 2px 2px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule490 · 批量常规注记声明 */
+.triple-bulk-rule-490 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule491 · 批量常规注记声明 */
+.triple-bulk-rule-491 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule492 · 批量常规注记声明 */
+.triple-bulk-rule-492 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule493 · 批量常规注记声明 */
+.triple-bulk-rule-493 {
+  font-size: 16px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule494 · 批量常规注记声明 */
+.triple-bulk-rule-494 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule495 · 批量常规注记声明 */
+.triple-bulk-rule-495 {
+  padding: 1px 5px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule496 · 批量常规注记声明 */
+.triple-bulk-rule-496 {
+  font-size: 12px;
+  color: #7a4a1e;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule497 · 批量常规注记声明 */
+.triple-bulk-rule-497 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule498 · 批量常规注记声明 */
+.triple-bulk-rule-498 {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule499 · 批量常规注记声明 */
+.triple-bulk-rule-499 {
+  font-size: 12px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule500 · 批量常规注记声明 */
+.triple-bulk-rule-500 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule501 · 批量常规注记声明 */
+.triple-bulk-rule-501 {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule502 · 批量常规注记声明 */
+.triple-bulk-rule-502 {
+  font-size: 14px;
+  color: #334155;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule503 · 批量常规注记声明 */
+.triple-bulk-rule-503 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule504 · 批量常规注记声明 */
+.triple-bulk-rule-504 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule505 · 批量常规注记声明 */
+.triple-bulk-rule-505 {
+  font-size: 14px;
+  color: #1f2a37;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule506 · 批量常规注记声明 */
+.triple-bulk-rule-506 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule507 · 批量常规注记声明 */
+.triple-bulk-rule-507 {
+  padding: 2px 4px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule508 · 批量常规注记声明 */
+.triple-bulk-rule-508 {
+  font-size: 13px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule509 · 批量常规注记声明 */
+.triple-bulk-rule-509 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule510 · 批量常规注记声明 */
+.triple-bulk-rule-510 {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule511 · 批量常规注记声明 */
+.triple-bulk-rule-511 {
+  font-size: 14px;
+  color: #7a4a1e;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule512 · 批量常规注记声明 */
+.triple-bulk-rule-512 {
+  white-space: normal;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule513 · 批量常规注记声明 */
+.triple-bulk-rule-513 {
+  padding: 3px 3px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule514 · 批量常规注记声明 */
+.triple-bulk-rule-514 {
+  font-size: 8px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule515 · 批量常规注记声明 */
+.triple-bulk-rule-515 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule516 · 批量常规注记声明 */
+.triple-bulk-rule-516 {
+  padding: 3px 2px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 17;
+}
+
+/* triple-bulk.rule517 · 批量常规注记声明 */
+.triple-bulk-rule-517 {
+  font-size: 9px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule518 · 批量常规注记声明 */
+.triple-bulk-rule-518 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule519 · 批量常规注记声明 */
+.triple-bulk-rule-519 {
+  padding: 3px 5px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule520 · 批量常规注记声明 */
+.triple-bulk-rule-520 {
+  font-size: 18px;
+  color: #334155;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule521 · 批量常规注记声明 */
+.triple-bulk-rule-521 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule522 · 批量常规注记声明 */
+.triple-bulk-rule-522 {
+  padding: 3px 4px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule523 · 批量常规注记声明 */
+.triple-bulk-rule-523 {
+  font-size: 17px;
+  color: #2e7d32;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule524 · 批量常规注记声明 */
+.triple-bulk-rule-524 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule525 · 批量常规注记声明 */
+.triple-bulk-rule-525 {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule526 · 批量常规注记声明 */
+.triple-bulk-rule-526 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule527 · 批量常规注记声明 */
+.triple-bulk-rule-527 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule528 · 批量常规注记声明 */
+.triple-bulk-rule-528 {
+  padding: 3px 2px;
+  border-radius: 3px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule529 · 批量常规注记声明 */
+.triple-bulk-rule-529 {
+  font-size: 9px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule530 · 批量常规注记声明 */
+.triple-bulk-rule-530 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule531 · 批量常规注记声明 */
+.triple-bulk-rule-531 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule532 · 批量常规注记声明 */
+.triple-bulk-rule-532 {
+  font-size: 10px;
+  color: #1f2a37;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule533 · 批量常规注记声明 */
+.triple-bulk-rule-533 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule534 · 批量常规注记声明 */
+.triple-bulk-rule-534 {
+  padding: 1px 4px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule535 · 批量常规注记声明 */
+.triple-bulk-rule-535 {
+  font-size: 13px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule536 · 批量常规注记声明 */
+.triple-bulk-rule-536 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule537 · 批量常规注记声明 */
+.triple-bulk-rule-537 {
+  padding: 3px 3px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule538 · 批量常规注记声明 */
+.triple-bulk-rule-538 {
+  font-size: 17px;
+  color: #b06a2c;
+  font-weight: 600;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule539 · 批量常规注记声明 */
+.triple-bulk-rule-539 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule540 · 批量常规注记声明 */
+.triple-bulk-rule-540 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule541 · 批量常规注记声明 */
+.triple-bulk-rule-541 {
+  font-size: 18px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule542 · 批量常规注记声明 */
+.triple-bulk-rule-542 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule543 · 批量常规注记声明 */
+.triple-bulk-rule-543 {
+  padding: 2px 4px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule544 · 批量常规注记声明 */
+.triple-bulk-rule-544 {
+  font-size: 11px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule545 · 批量常规注记声明 */
+.triple-bulk-rule-545 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule546 · 批量常规注记声明 */
+.triple-bulk-rule-546 {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule547 · 批量常规注记声明 */
+.triple-bulk-rule-547 {
+  font-size: 12px;
+  color: #334155;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule548 · 批量常规注记声明 */
+.triple-bulk-rule-548 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule549 · 批量常规注记声明 */
+.triple-bulk-rule-549 {
+  padding: 3px 4px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule550 · 批量常规注记声明 */
+.triple-bulk-rule-550 {
+  font-size: 17px;
+  color: #1d6fa5;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule551 · 批量常规注记声明 */
+.triple-bulk-rule-551 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule552 · 批量常规注记声明 */
+.triple-bulk-rule-552 {
+  padding: 2px 2px;
+  border-radius: 2px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule553 · 批量常规注记声明 */
+.triple-bulk-rule-553 {
+  font-size: 20px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule554 · 批量常规注记声明 */
+.triple-bulk-rule-554 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule555 · 批量常规注记声明 */
+.triple-bulk-rule-555 {
+  padding: 3px 5px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule556 · 批量常规注记声明 */
+.triple-bulk-rule-556 {
+  font-size: 18px;
+  color: #7a4a1e;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule557 · 批量常规注记声明 */
+.triple-bulk-rule-557 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule558 · 批量常规注记声明 */
+.triple-bulk-rule-558 {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule559 · 批量常规注记声明 */
+.triple-bulk-rule-559 {
+  font-size: 13px;
+  color: #9a3412;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule560 · 批量常规注记声明 */
+.triple-bulk-rule-560 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule561 · 批量常规注记声明 */
+.triple-bulk-rule-561 {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule562 · 批量常规注记声明 */
+.triple-bulk-rule-562 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule563 · 批量常规注记声明 */
+.triple-bulk-rule-563 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule564 · 批量常规注记声明 */
+.triple-bulk-rule-564 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 6;
+}
+
+/* triple-bulk.rule565 · 批量常规注记声明 */
+.triple-bulk-rule-565 {
+  font-size: 14px;
+  color: #2e7d32;
+  font-weight: 500;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule566 · 批量常规注记声明 */
+.triple-bulk-rule-566 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule567 · 批量常规注记声明 */
+.triple-bulk-rule-567 {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule568 · 批量常规注记声明 */
+.triple-bulk-rule-568 {
+  font-size: 13px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule569 · 批量常规注记声明 */
+.triple-bulk-rule-569 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  opacity: 1;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule570 · 批量常规注记声明 */
+.triple-bulk-rule-570 {
+  padding: 1px 6px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* triple-bulk.rule571 · 批量常规注记声明 */
+.triple-bulk-rule-571 {
+  font-size: 11px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule572 · 批量常规注记声明 */
+.triple-bulk-rule-572 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule573 · 批量常规注记声明 */
+.triple-bulk-rule-573 {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule574 · 批量常规注记声明 */
+.triple-bulk-rule-574 {
+  font-size: 10px;
+  color: #7a4a1e;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule575 · 批量常规注记声明 */
+.triple-bulk-rule-575 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule576 · 批量常规注记声明 */
+.triple-bulk-rule-576 {
+  padding: 1px 5px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule577 · 批量常规注记声明 */
+.triple-bulk-rule-577 {
+  font-size: 19px;
+  color: #334155;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule578 · 批量常规注记声明 */
+.triple-bulk-rule-578 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule579 · 批量常规注记声明 */
+.triple-bulk-rule-579 {
+  padding: 1px 5px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule580 · 批量常规注记声明 */
+.triple-bulk-rule-580 {
+  font-size: 11px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule581 · 批量常规注记声明 */
+.triple-bulk-rule-581 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule582 · 批量常规注记声明 */
+.triple-bulk-rule-582 {
+  padding: 3px 2px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule583 · 批量常规注记声明 */
+.triple-bulk-rule-583 {
+  font-size: 14px;
+  color: #9a3412;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule584 · 批量常规注记声明 */
+.triple-bulk-rule-584 {
+  white-space: normal;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.85;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule585 · 批量常规注记声明 */
+.triple-bulk-rule-585 {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule586 · 批量常规注记声明 */
+.triple-bulk-rule-586 {
+  font-size: 14px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule587 · 批量常规注记声明 */
+.triple-bulk-rule-587 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule588 · 批量常规注记声明 */
+.triple-bulk-rule-588 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 4;
+}
+
+/* triple-bulk.rule589 · 批量常规注记声明 */
+.triple-bulk-rule-589 {
+  font-size: 19px;
+  color: #475569;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule590 · 批量常规注记声明 */
+.triple-bulk-rule-590 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule591 · 批量常规注记声明 */
+.triple-bulk-rule-591 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* triple-bulk.rule592 · 批量常规注记声明 */
+.triple-bulk-rule-592 {
+  font-size: 17px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule593 · 批量常规注记声明 */
+.triple-bulk-rule-593 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule594 · 批量常规注记声明 */
+.triple-bulk-rule-594 {
+  padding: 3px 2px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule595 · 批量常规注记声明 */
+.triple-bulk-rule-595 {
+  font-size: 8px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule596 · 批量常规注记声明 */
+.triple-bulk-rule-596 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule597 · 批量常规注记声明 */
+.triple-bulk-rule-597 {
+  padding: 1px 5px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule598 · 批量常规注记声明 */
+.triple-bulk-rule-598 {
+  font-size: 8px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule599 · 批量常规注记声明 */
+.triple-bulk-rule-599 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule600 · 批量常规注记声明 */
+.triple-bulk-rule-600 {
+  padding: 3px 6px;
+  border-radius: 2px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* triple-bulk.rule601 · 批量常规注记声明 */
+.triple-bulk-rule-601 {
+  font-size: 16px;
+  color: #b06a2c;
+  font-weight: 500;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule602 · 批量常规注记声明 */
+.triple-bulk-rule-602 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 1;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule603 · 批量常规注记声明 */
+.triple-bulk-rule-603 {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+/* triple-bulk.rule604 · 批量常规注记声明 */
+.triple-bulk-rule-604 {
+  font-size: 11px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule605 · 批量常规注记声明 */
+.triple-bulk-rule-605 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule606 · 批量常规注记声明 */
+.triple-bulk-rule-606 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule607 · 批量常规注记声明 */
+.triple-bulk-rule-607 {
+  font-size: 13px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule608 · 批量常规注记声明 */
+.triple-bulk-rule-608 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule609 · 批量常规注记声明 */
+.triple-bulk-rule-609 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* triple-bulk.rule610 · 批量常规注记声明 */
+.triple-bulk-rule-610 {
+  font-size: 18px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule611 · 批量常规注记声明 */
+.triple-bulk-rule-611 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 0.75;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule612 · 批量常规注记声明 */
+.triple-bulk-rule-612 {
+  padding: 1px 3px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* triple-bulk.rule613 · 批量常规注记声明 */
+.triple-bulk-rule-613 {
+  font-size: 9px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule614 · 批量常规注记声明 */
+.triple-bulk-rule-614 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule615 · 批量常规注记声明 */
+.triple-bulk-rule-615 {
+  padding: 3px 5px;
+  border-radius: 2px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* triple-bulk.rule616 · 批量常规注记声明 */
+.triple-bulk-rule-616 {
+  font-size: 19px;
+  color: #7a4a1e;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule617 · 批量常规注记声明 */
+.triple-bulk-rule-617 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule618 · 批量常规注记声明 */
+.triple-bulk-rule-618 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule619 · 批量常规注记声明 */
+.triple-bulk-rule-619 {
+  font-size: 10px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule620 · 批量常规注记声明 */
+.triple-bulk-rule-620 {
+  white-space: normal;
+  letter-spacing: -1px;
+  line-height: 1.6;
+  opacity: 0.95;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule621 · 批量常规注记声明 */
+.triple-bulk-rule-621 {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 13;
+}
+
+/* triple-bulk.rule622 · 批量常规注记声明 */
+.triple-bulk-rule-622 {
+  font-size: 11px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule623 · 批量常规注记声明 */
+.triple-bulk-rule-623 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule624 · 批量常规注记声明 */
+.triple-bulk-rule-624 {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: auto;
+  z-index: 19;
+}
+
+/* triple-bulk.rule625 · 批量常规注记声明 */
+.triple-bulk-rule-625 {
+  font-size: 19px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule626 · 批量常规注记声明 */
+.triple-bulk-rule-626 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule627 · 批量常规注记声明 */
+.triple-bulk-rule-627 {
+  padding: 1px 2px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: auto;
+  z-index: 0;
+}
+
+/* triple-bulk.rule628 · 批量常规注记声明 */
+.triple-bulk-rule-628 {
+  font-size: 20px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule629 · 批量常规注记声明 */
+.triple-bulk-rule-629 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule630 · 批量常规注记声明 */
+.triple-bulk-rule-630 {
+  padding: 3px 5px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule631 · 批量常规注记声明 */
+.triple-bulk-rule-631 {
+  font-size: 18px;
+  color: #334155;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule632 · 批量常规注记声明 */
+.triple-bulk-rule-632 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 5px;
+}
+
+/* triple-bulk.rule633 · 批量常规注记声明 */
+.triple-bulk-rule-633 {
+  padding: 1px 2px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: auto;
+  z-index: 11;
+}
+
+/* triple-bulk.rule634 · 批量常规注记声明 */
+.triple-bulk-rule-634 {
+  font-size: 19px;
+  color: #334155;
+  font-weight: 700;
+  font-style: italic;
+  text-align: left;
+}
+
+/* triple-bulk.rule635 · 批量常规注记声明 */
+.triple-bulk-rule-635 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.5;
+  opacity: 0.95;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule636 · 批量常规注记声明 */
+.triple-bulk-rule-636 {
+  padding: 3px 4px;
+  border-radius: 5px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule637 · 批量常规注记声明 */
+.triple-bulk-rule-637 {
+  font-size: 9px;
+  color: #334155;
+  font-weight: 600;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule638 · 批量常规注记声明 */
+.triple-bulk-rule-638 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 7px;
+}
+
+/* triple-bulk.rule639 · 批量常规注记声明 */
+.triple-bulk-rule-639 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* triple-bulk.rule640 · 批量常规注记声明 */
+.triple-bulk-rule-640 {
+  font-size: 19px;
+  color: #9a3412;
+  font-weight: 400;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule641 · 批量常规注记声明 */
+.triple-bulk-rule-641 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule642 · 批量常规注记声明 */
+.triple-bulk-rule-642 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule643 · 批量常规注记声明 */
+.triple-bulk-rule-643 {
+  font-size: 17px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule644 · 批量常规注记声明 */
+.triple-bulk-rule-644 {
+  white-space: nowrap;
+  letter-spacing: -1px;
+  line-height: 1.4;
+  opacity: 1;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule645 · 批量常规注记声明 */
+.triple-bulk-rule-645 {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule646 · 批量常规注记声明 */
+.triple-bulk-rule-646 {
+  font-size: 19px;
+  color: #334155;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule647 · 批量常规注记声明 */
+.triple-bulk-rule-647 {
+  white-space: normal;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.9;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule648 · 批量常规注记声明 */
+.triple-bulk-rule-648 {
+  padding: 2px 5px;
+  border-radius: 1px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 17;
+}
+
+/* triple-bulk.rule649 · 批量常规注记声明 */
+.triple-bulk-rule-649 {
+  font-size: 12px;
+  color: #1d6fa5;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule650 · 批量常规注记声明 */
+.triple-bulk-rule-650 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule651 · 批量常规注记声明 */
+.triple-bulk-rule-651 {
+  padding: 1px 2px;
+  border-radius: 4px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule652 · 批量常规注记声明 */
+.triple-bulk-rule-652 {
+  font-size: 8px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+}
+
+/* triple-bulk.rule653 · 批量常规注记声明 */
+.triple-bulk-rule-653 {
+  white-space: normal;
+  letter-spacing: 1px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule654 · 批量常规注记声明 */
+.triple-bulk-rule-654 {
+  padding: 2px 4px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* triple-bulk.rule655 · 批量常规注记声明 */
+.triple-bulk-rule-655 {
+  font-size: 12px;
+  color: #1d6fa5;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule656 · 批量常规注记声明 */
+.triple-bulk-rule-656 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.3;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+
+/* triple-bulk.rule657 · 批量常规注记声明 */
+.triple-bulk-rule-657 {
+  padding: 3px 4px;
+  border-radius: 4px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 15;
+}
+
+/* triple-bulk.rule658 · 批量常规注记声明 */
+.triple-bulk-rule-658 {
+  font-size: 12px;
+  color: #1f2a37;
+  font-weight: 700;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule659 · 批量常规注记声明 */
+.triple-bulk-rule-659 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule660 · 批量常规注记声明 */
+.triple-bulk-rule-660 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* triple-bulk.rule661 · 批量常规注记声明 */
+.triple-bulk-rule-661 {
+  font-size: 12px;
+  color: #1d6fa5;
+  font-weight: 500;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule662 · 批量常规注记声明 */
+.triple-bulk-rule-662 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule663 · 批量常规注记声明 */
+.triple-bulk-rule-663 {
+  padding: 3px 3px;
+  border-radius: 1px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* triple-bulk.rule664 · 批量常规注记声明 */
+.triple-bulk-rule-664 {
+  font-size: 10px;
+  color: #1f2a37;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
+
+/* triple-bulk.rule665 · 批量常规注记声明 */
+.triple-bulk-rule-665 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  opacity: 0.75;
+  margin-top: 3px;
+}
+
+/* triple-bulk.rule666 · 批量常规注记声明 */
+.triple-bulk-rule-666 {
+  padding: 3px 3px;
+  border-radius: 5px;
+  background-color: #fdf6e3;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* triple-bulk.rule667 · 批量常规注记声明 */
+.triple-bulk-rule-667 {
+  font-size: 10px;
+  color: #2e7d32;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule668 · 批量常规注记声明 */
+.triple-bulk-rule-668 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.2;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* triple-bulk.rule669 · 批量常规注记声明 */
+.triple-bulk-rule-669 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background-color: #ffffff;
+  pointer-events: none;
+  z-index: 19;
+}
+
+/* triple-bulk.rule670 · 批量常规注记声明 */
+.triple-bulk-rule-670 {
+  font-size: 19px;
+  color: #475569;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule671 · 批量常规注记声明 */
+.triple-bulk-rule-671 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.75;
+  margin-top: 1px;
+}
+
+/* triple-bulk.rule672 · 批量常规注记声明 */
+.triple-bulk-rule-672 {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* triple-bulk.rule673 · 批量常规注记声明 */
+.triple-bulk-rule-673 {
+  font-size: 11px;
+  color: #7a4a1e;
+  font-weight: 500;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule674 · 批量常规注记声明 */
+.triple-bulk-rule-674 {
+  white-space: nowrap;
+  letter-spacing: 2px;
+  line-height: 1.6;
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule675 · 批量常规注记声明 */
+.triple-bulk-rule-675 {
+  padding: 3px 4px;
+  border-radius: 1px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* triple-bulk.rule676 · 批量常规注记声明 */
+.triple-bulk-rule-676 {
+  font-size: 14px;
+  color: #475569;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule677 · 批量常规注记声明 */
+.triple-bulk-rule-677 {
+  white-space: nowrap;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+/* triple-bulk.rule678 · 批量常规注记声明 */
+.triple-bulk-rule-678 {
+  padding: 1px 2px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 16;
+}
+
+/* triple-bulk.rule679 · 批量常规注记声明 */
+.triple-bulk-rule-679 {
+  font-size: 11px;
+  color: #9a3412;
+  font-weight: 600;
+  font-style: normal;
+  text-align: right;
+}
+
+/* triple-bulk.rule680 · 批量常规注记声明 */
+.triple-bulk-rule-680 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+/* triple-bulk.rule681 · 批量常规注记声明 */
+.triple-bulk-rule-681 {
+  padding: 3px 6px;
+  border-radius: 3px;
+  background-color: #f8fafc;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* triple-bulk.rule682 · 批量常规注记声明 */
+.triple-bulk-rule-682 {
+  font-size: 10px;
+  color: #475569;
+  font-weight: 400;
+  font-style: normal;
+  text-align: left;
+}
+
+/* triple-bulk.rule683 · 批量常规注记声明 */
+.triple-bulk-rule-683 {
+  white-space: nowrap;
+  letter-spacing: 0px;
+  line-height: 1.3;
+  opacity: 0.75;
+  margin-top: 0px;
+}
+
+/* triple-bulk.rule684 · 批量常规注记声明 */
+.triple-bulk-rule-684 {
+  padding: 3px 3px;
+  border-radius: 3px;
+  background-color: #eef2f7;
+  pointer-events: none;
+  z-index: 11;
+}
+
+/* triple-bulk.rule685 · 批量常规注记声明 */
+.triple-bulk-rule-685 {
+  font-size: 19px;
+  color: #b06a2c;
+  font-weight: 700;
+  font-style: italic;
+  text-align: right;
+}
+
+/* triple-bulk.rule686 · 批量常规注记声明 */
+.triple-bulk-rule-686 {
+  white-space: nowrap;
+  letter-spacing: 3px;
+  line-height: 1.3;
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>山岳地形图注记样式裁定台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 L28 26 H4 Z' fill='%23b45309'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">▲</div>
+      <div class="brand-text">
+        <h1>山岳救援队 · 地形图注记样式裁定台</h1>
+        <p class="subtitle">本地逐条归一 · 未生效归因 · 简写展开与变量追溯 · 层叠来源归属 · Chromium 预览对账</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="btn" id="open-preview-dense" href="preview.html?sheet=base&amp;density=dense" target="_blank" rel="noopener">密集预览</a>
+      <a class="btn ghost" id="open-preview-sparse" href="preview.html?sheet=base&amp;density=sparse" target="_blank" rel="noopener">稀疏预览</a>
+      <a class="btn ghost" href="/artifacts/acceptance-report.json" target="_blank" rel="noopener">验收报告</a>
+    </div>
+  </header>
+
+  <section class="batch-bar">
+    <label class="batch-label">声明批次
+      <select id="batch-select">
+        <option value="base">base · 野外平板待下发版（1200 条，含全部边界）</option>
+        <option value="release">release · 按条目修订后的下发版（1186 条）</option>
+        <option value="edge-whitespace">edge · 仅空白批次（0 条）</option>
+        <option value="edge-single-valid">edge · 单条合法声明</option>
+        <option value="edge-single-bad">edge · 单条越界声明</option>
+      </select>
+    </label>
+    <button id="run-btn" class="btn primary" type="button">运行裁定</button>
+    <span id="load-status" class="load-status" role="status"></span>
+    <button id="paste-toggle-btn" class="btn ghost" type="button">粘贴样式文本裁定</button>
+  </section>
+
+  <section id="paste-panel" class="paste-panel hidden">
+    <textarea id="paste-text" spellcheck="false" placeholder="粘贴一段注记样式声明文本（可含多条规则），例如：&#10;.label-elevation {&#10;  font-size: 14px;&#10;  color: var(--elevation-color, #7a4a1e);&#10;}"></textarea>
+    <div class="paste-actions">
+      <button id="paste-run" class="btn primary" type="button">裁定粘贴文本</button>
+      <button id="paste-close" class="btn ghost" type="button">返回批次台账</button>
+      <span class="hint">粘贴文本仅在本机内存中裁定，不会写入语料；与预览的同源对账请使用固定批次。</span>
+    </div>
+  </section>
+
+  <section id="verdict-card" class="verdict-card" data-verdict="loading">
+    <div class="verdict-main">
+      <div class="verdict-badge" id="verdict-badge">等待裁定</div>
+      <div class="verdict-meta">
+        <h2 id="verdict-title">尚未加载批次</h2>
+        <p id="verdict-sheet" class="mono"></p>
+        <ul id="verdict-reasons" class="verdict-reasons"></ul>
+      </div>
+    </div>
+    <div class="stat-grid" id="stat-grid"></div>
+    <div class="gate-row" id="gate-row"></div>
+  </section>
+
+  <section class="filters">
+    <input id="search" type="search" placeholder="搜索编号 / 属性名 / 原文 / 原因类别…" autocomplete="off">
+    <div class="seg" id="status-seg" role="group" aria-label="按裁定状态筛选">
+      <button type="button" data-status="all" class="active">全部</button>
+      <button type="button" data-status="effective">生效</button>
+      <button type="button" data-status="ineffective">未生效</button>
+    </div>
+    <div id="reason-chips" class="chips"></div>
+  </section>
+
+  <main class="table-wrap">
+    <table id="decision-table">
+      <thead>
+        <tr>
+          <th class="col-id">编号</th>
+          <th class="col-pos">位置</th>
+          <th class="col-selector">选择器</th>
+          <th class="col-raw">声明原文</th>
+          <th class="col-name">归一属性名</th>
+          <th class="col-value">归一取值 / 展开</th>
+          <th class="col-status">裁定</th>
+          <th class="col-reason">未生效原因</th>
+          <th class="col-trace">追溯与层叠来源</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty-hint" class="empty-hint hidden">没有符合当前筛选条件的声明</div>
+    <div class="table-foot"><span id="row-count"></span><span>点击任意行查看归一过程、替换链与修订建议</span></div>
+  </main>
+
+  <aside id="drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-mask" id="drawer-mask"></div>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer-header">
+        <h2 id="drawer-title">声明详情</h2>
+        <button id="drawer-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </header>
+      <div id="drawer-body" class="drawer-body"></div>
+    </div>
+  </aside>
+
+  <footer class="footer">
+    裁定台完全本地运行（Node.js + TypeScript 引擎 + 真实 Chromium 对账）；批次声明与预览样式使用同一份样式表，SHA-256 见结论卡。
+  </footer>
+  <script type="module" src="console.js"></script>
+</body>
+</html>
