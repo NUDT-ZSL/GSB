@@ -20,3 +20,30 @@ Chromium 可用，本地静态托管服务可为构建产物提供访问入口�
 
 验收：
 两档容器下卡片排布与切换一致性达标，首屏字节与可辨认时刻按允许组合成立，受限链路响应与三倍规模内存时刻同时满足。
+
+## 运行
+
+```bash
+npm install
+npm run build
+npm run preview -- --port 4173
+```
+
+访问 `http://127.0.0.1:4173/`。三倍样地规模使用 `?scale=3`（也兼容
+`?dataset=triple`、`?cards=648`、`?size=648` 和 `#triple`）。
+
+## 实现说明
+
+- `src/data.ts` 提供 216 条唯一在册样地，覆盖 14 个作业区域，并保留超长说明、缺失实拍图、完全重复、单卡区域和作废/替代五类边界。数据先过滤非在册记录，再按完整可见内容去重。
+- 卡片使用 CSS Grid 的 `auto-fill` 与 `minmax(0, 1fr)` 排布；不依赖 JavaScript 测量宽度，因此横竖屏切换时由同一次布局完成，不经过空白占位或延迟回填。
+- 长说明不截断、不设最大高度；图片与缺失图占位共用固定纵横比，非首屏图片延迟加载，失败或未返回时图片位不塌陷。
+- 展开内容由本地数据同步生成，不发起补充资料请求。三倍规模首绘只放首屏卡片，随后按区域分批补齐全部 648 张卡片，避免一次性解析造成长任务。
+- 中文使用按页面字符集裁剪的本地 WOFF2，站内与访客受限链路都不依赖外网字体。
+
+本地验证脚本需先启动 `preview`，并通过 `CHROMIUM_PATH` 指向 Chromium 可执行文件：
+
+```bash
+CHROMIUM_PATH=/path/to/chrome npm run verify:layout
+CHROMIUM_PATH=/path/to/chrome npm run verify:perf
+CHROMIUM_PATH=/path/to/chrome npm run verify:memory
+```
