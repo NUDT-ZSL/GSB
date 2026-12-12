@@ -1,0 +1,156 @@
+[
+  {
+    "scenario": "kernel_masked_leak",
+    "missing_geometry_samples": 1,
+    "missing_material_tokens": 0,
+    "anomalies": [
+      {
+        "parameter": "grad_token_u.masked_views",
+        "node": "masked_view_mean",
+        "shape": [],
+        "location": "masked",
+        "attribution_evidence": {
+          "masked_leak_norm": 0.001,
+          "missing_geometry_samples": 1
+        },
+        "cause": "kernel_mask_boundary_leak",
+        "gradient_norm": 0.001,
+        "finite": true,
+        "spike_limit": 1e-09
+      },
+      {
+        "parameter": "W_in",
+        "node": "linear_broadcast",
+        "shape": [
+          12,
+          32
+        ],
+        "location": "masked",
+        "attribution_evidence": {
+          "masked_leak_norm": 0.001,
+          "repeated_routes": [
+            0
+          ],
+          "absent_routes": [],
+          "missing_material_tokens": 0,
+          "missing_geometry_samples": 1,
+          "masked_boundary": "non-zero gradient propagated through a masked view"
+        },
+        "cause": "kernel_mask_boundary_leak",
+        "gradient_norm": 195959.171875,
+        "finite": true,
+        "spike_limit": 1.0
+      }
+    ]
+  },
+  {
+    "scenario": "data_missing_geometry",
+    "missing_geometry_samples": 1,
+    "missing_material_tokens": 0,
+    "anomalies": [
+      {
+        "parameter": "W_in",
+        "node": "linear_broadcast",
+        "shape": [
+          12,
+          32
+        ],
+        "location": "repeated_index",
+        "attribution_evidence": {
+          "masked_leak_norm": 0.0,
+          "repeated_routes": [
+            0
+          ],
+          "absent_routes": [],
+          "missing_material_tokens": 0,
+          "missing_geometry_samples": 1,
+          "location_reason": "parameter receives contributions from repeated material route rows"
+        },
+        "cause": "data_missing_geometry_view",
+        "gradient_norm": 195959.171875,
+        "finite": true,
+        "spike_limit": 1.0
+      }
+    ]
+  },
+  {
+    "scenario": "data_missing_material",
+    "missing_geometry_samples": 0,
+    "missing_material_tokens": 1,
+    "anomalies": [
+      {
+        "parameter": "W_cls",
+        "node": "classifier",
+        "shape": [
+          256,
+          8
+        ],
+        "location": "repeated_index",
+        "attribution_evidence": {
+          "masked_leak_norm": 0.0,
+          "repeated_routes": [
+            0
+          ],
+          "absent_routes": [],
+          "missing_material_tokens": 1,
+          "missing_geometry_samples": 0,
+          "classifier_gradient_norm_by_route": [
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0
+          ],
+          "dominant_route": 0,
+          "location_reason": "dominant classifier block belongs to a repeated route"
+        },
+        "cause": "data_missing_material_index",
+        "gradient_norm": 452548.15625,
+        "finite": true,
+        "spike_limit": 1.0
+      }
+    ]
+  },
+  {
+    "scenario": "kernel_ordinary_spike",
+    "missing_geometry_samples": 0,
+    "missing_material_tokens": 0,
+    "anomalies": [
+      {
+        "parameter": "W_cls",
+        "node": "classifier",
+        "shape": [
+          256,
+          8
+        ],
+        "location": "ordinary",
+        "attribution_evidence": {
+          "masked_leak_norm": 0.0,
+          "repeated_routes": [],
+          "absent_routes": [],
+          "missing_material_tokens": 0,
+          "missing_geometry_samples": 0,
+          "classifier_gradient_norm_by_route": [
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0,
+            160000.0
+          ],
+          "dominant_route": 0,
+          "location_reason": "no masked leak and no repeated route dominance"
+        },
+        "cause": "kernel_gradient_spike",
+        "gradient_norm": 452548.15625,
+        "finite": true,
+        "spike_limit": 1.0
+      }
+    ]
+  }
+]
