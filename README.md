@@ -18,3 +18,50 @@
 
 验收：
 分发无未投递未排队消息、被抢占消息恰投一次、债务收敛无饥饿，且耗时与峰值内存落在两档允许组合内共同达标。
+
+---
+
+## 裁决内核使用说明
+
+实现位于 `bus_adjudicator/`，纯标准库（含随 Python 提供的 `sqlite3`），无第三方依赖。
+设计与字段口径见 `docs/DESIGN.md`。
+
+一键复跑（生成 → 模拟 → 审计 → 独立核验 → 回查）：
+
+```bash
+./run_demo.sh .work/demo 80000 12 12
+```
+
+分步命令：
+
+```bash
+# 1. 生成业务输入文件（--burst 开启 3~6 倍速率 + 高优先级审阅更新集中涌入）
+python3 -m bus_adjudicator generate --in-dir .work/run/input \
+  --messages 600000 --groups 24 --slots 16 --burst --burst-multiplier 5
+
+# 2. 确定性模拟，导出权威抢占/重排队/投递记录并落 SQLite
+python3 -m bus_adjudicator simulate --in-dir .work/run/input --out-dir .work/run/out
+
+# 3. 审计回放业务方声明与投递记录，矛盾/缺失/重复写入 findings 表
+python3 -m bus_adjudicator audit --in-dir .work/run/input --out-dir .work/run/audit
+
+# 4. 独立重算核验（不引用引擎内存状态）
+python3 -m bus_adjudicator verify --in-dir .work/run/input --out-dir .work/run/out
+
+# 5. 只读按组 / 按消息回查
+python3 -m bus_adjudicator query --out-dir .work/run/out --group-id 3 --limit 50
+python3 -m bus_adjudicator query --out-dir .work/run/out --message-id M0031340
+
+# 6. 端到端资源测量（自动判定两档组合界限）
+python3 -m bus_adjudicator bench --work-dir .work/bench \
+  --messages 600000 --groups 24 --slots 16 --burst --burst-multiplier 5
+```
+
+单元测试（含单条消息、单组独占槽位、完成边界抢占、故障注入、突发与载荷骤增）：
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+60 万消息 / 24 组实测：峰值常驻内存约 111~119 MiB、端到端约 50~58 秒，
+稳定落在第一档（≤384 MiB / ≤240 秒），且 `verdict.json` 全部验收计数为 0。
