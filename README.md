@@ -17,3 +17,20 @@
 
 验收：
 分片结果、续取水位与补发须与业务定义逐条吻合，且在两种耗时与内存组合下均满足各自界限。
+
+---
+
+## 本机内核交付说明
+
+本工作区已实现纯 Python 标准库的分页快照取用内核，入口为 `main.py`，详细输入契约、状态机、账目和输出文件见 `KERNEL_README.md`，满载实测证据见 `ACCEPTANCE_REPORT.md`。
+
+```bash
+python3 -m unittest tests.test_kernel
+python3 main.py generate --scale smoke --out data/smoke
+python3 main.py run --input data/smoke --output output/smoke --profile standard
+python3 main.py verify --run output/smoke --input data/smoke
+python3 main.py trace --run output/smoke --request R0001 --verify-digests
+SCALE=max bash scripts/run_acceptance.sh
+```
+
+已在题面上限数据（200 万记录、80 请求、40 站点、30 天）完成 standard/compact 两档独立验收：5,957,011 条跨请求命中记录与 15,374 片全部逐条一致；13 组断连补发、34 次丢弃裁决、4 个放弃请求和 trace 账目零差异；标准档峰值 RSS 206 MiB、分片拉取 P95 18.7 ms/P99 26.8 ms，紧凑档峰值 RSS 155 MiB、保留比例 0、分片 P95 11.8 ms/P99 17.2 ms。
