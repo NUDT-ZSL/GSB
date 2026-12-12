@@ -1,0 +1,2223 @@
+{
+  "protocol_version": "air-migration-2026-12-v1",
+  "package_version": "1.0.0",
+  "run_id": "20261212T040448Z",
+  "started_at_utc": "2026-12-12T04:04:48+00:00",
+  "finished_at_utc": "2026-12-12T04:04:56+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "numpy": "2.5.5",
+    "machine": "x86_64"
+  },
+  "paths": {
+    "data_dir": "/home/liang/feedback/uid42a8691e-default-1475/data",
+    "output_dir": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run",
+    "model_dir": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/models",
+    "registry": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/models/model_registry.sqlite3"
+  },
+  "data_loading": {
+    "load_seconds": 1.511,
+    "manifest": {
+      "protocol_version": "air-migration-2026-12-v1",
+      "generated_at_utc": "2026-12-12T04:04:11.199135+00:00",
+      "seed": 20261212,
+      "generator": "air_migration.generator.generate_dataset",
+      "sqlite_path": "data/air_monitoring.sqlite3",
+      "tables": [
+        "source_labeled",
+        "target_labeled",
+        "target_unlabeled",
+        "schema_metadata"
+      ],
+      "columns": {
+        "all": [
+          "pm25",
+          "pm10",
+          "so2",
+          "no2",
+          "co",
+          "o3",
+          "nox",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "wind_direction",
+          "pressure",
+          "precipitation",
+          "visibility",
+          "rain_flag",
+          "calib_gain",
+          "calib_offset",
+          "calib_drift",
+          "calib_residual",
+          "indb_zero_adj",
+          "indb_span_gain",
+          "indb_linearity",
+          "indb_temp_coef",
+          "indc_zero_adj",
+          "indc_span_gain",
+          "indc_linearity",
+          "indc_humidity_coef"
+        ],
+        "common": [
+          "pm25",
+          "pm10",
+          "so2",
+          "no2",
+          "co",
+          "o3",
+          "nox",
+          "temperature",
+          "humidity",
+          "wind_speed",
+          "wind_direction",
+          "pressure",
+          "precipitation",
+          "visibility",
+          "rain_flag",
+          "calib_gain",
+          "calib_offset",
+          "calib_drift",
+          "calib_residual"
+        ],
+        "station_specific": {
+          "URB-A": [],
+          "IND-B": [
+            "indb_zero_adj",
+            "indb_span_gain",
+            "indb_linearity",
+            "indb_temp_coef"
+          ],
+          "IND-C": [
+            "indc_zero_adj",
+            "indc_span_gain",
+            "indc_linearity",
+            "indc_humidity_coef"
+          ]
+        }
+      },
+      "source_stations": [
+        {
+          "station_id": "SRC-CITY-01",
+          "station_type": "city",
+          "profile": "source_city",
+          "n_total": 34000,
+          "n_train": 27200,
+          "n_holdout": 6800
+        },
+        {
+          "station_id": "SRC-CITY-02",
+          "station_type": "city",
+          "profile": "source_city",
+          "n_total": 28000,
+          "n_train": 22400,
+          "n_holdout": 5600
+        },
+        {
+          "station_id": "SRC-IND-01",
+          "station_type": "industrial",
+          "profile": "source_industrial_mild",
+          "n_total": 26000,
+          "n_train": 20800,
+          "n_holdout": 5200
+        },
+        {
+          "station_id": "SRC-IND-02",
+          "station_type": "industrial",
+          "profile": "source_industrial_mild",
+          "n_total": 20000,
+          "n_train": 16000,
+          "n_holdout": 4000
+        },
+        {
+          "station_id": "SRC-MIX-03",
+          "station_type": "mixed",
+          "profile": "source_mixed",
+          "n_total": 12000,
+          "n_train": 9600,
+          "n_holdout": 2400
+        }
+      ],
+      "target_stations": [
+        {
+          "station_id": "URB-A",
+          "station_type": "city",
+          "profile": "city_stable",
+          "n_labeled_total": 760,
+          "n_train": 570,
+          "n_holdout": 190,
+          "n_unlabeled": 42000,
+          "extra_columns": [],
+          "seed": 17501
+        },
+        {
+          "station_id": "IND-B",
+          "station_type": "industrial",
+          "profile": "industrial_moderate_calibration",
+          "n_labeled_total": 680,
+          "n_train": 510,
+          "n_holdout": 170,
+          "n_unlabeled": 36000,
+          "extra_columns": [
+            "indb_zero_adj",
+            "indb_span_gain",
+            "indb_linearity",
+            "indb_temp_coef"
+          ],
+          "seed": 17502
+        },
+        {
+          "station_id": "IND-C",
+          "station_type": "industrial",
+          "profile": "industrial_severe_calibration",
+          "n_labeled_total": 280,
+          "n_train": 210,
+          "n_holdout": 70,
+          "n_unlabeled": 24000,
+          "extra_columns": [
+            "indc_zero_adj",
+            "indc_span_gain",
+            "indc_linearity",
+            "indc_humidity_coef"
+          ],
+          "seed": 17503
+        }
+      ],
+      "label_order": [
+        "good",
+        "light",
+        "heavy"
+      ],
+      "missing_design": {
+        "clustered_common_missing": true,
+        "humidity_missing_in_rain": 0.2,
+        "station_specific_structural_missing": true
+      }
+    }
+  },
+  "resource": {
+    "elapsed_seconds": 7.943,
+    "peak_rss_mib": 218.53,
+    "peak_rss_source": "resource.getrusage(RUSAGE_SELF).ru_maxrss"
+  },
+  "source": {
+    "model_version": "source-baseline-v1",
+    "model_family": "numpy_weighted_softmax_logistic",
+    "model_path": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/models/source-baseline-v1",
+    "created_at_utc": "2026-12-12T04:04:53+00:00",
+    "run_id": "20261212T040448Z",
+    "feature_columns": [
+      "pm25",
+      "pm10",
+      "so2",
+      "no2",
+      "co",
+      "o3",
+      "nox",
+      "temperature",
+      "humidity",
+      "wind_speed",
+      "wind_direction",
+      "pressure",
+      "precipitation",
+      "visibility",
+      "rain_flag",
+      "calib_gain",
+      "calib_offset",
+      "calib_drift",
+      "calib_residual"
+    ],
+    "heavy_threshold": 0.495,
+    "evaluation": "source_holdout",
+    "metrics": {
+      "n": 24000,
+      "accuracy": 0.928958,
+      "macro_f1": 0.917373,
+      "macro_recall": 0.923114,
+      "min_class_recall": 0.901012,
+      "heavy_recall": 0.922022,
+      "heavy_false_negative_count": 216,
+      "heavy_to_good_count": 33,
+      "heavy_to_light_count": 183,
+      "per_class": {
+        "good": {
+          "label_cn": "优良",
+          "support": 13522,
+          "precision": 0.9637719364314228,
+          "recall": 0.9463097174974117,
+          "f1": 0.9549610060076867,
+          "true_positive": 12796,
+          "false_negative": 726,
+          "false_positive": 481
+        },
+        "light": {
+          "label_cn": "轻度",
+          "support": 7708,
+          "precision": 0.8856159143075746,
+          "recall": 0.9010119356512714,
+          "f1": 0.8932475884244373,
+          "true_positive": 6945,
+          "false_negative": 763,
+          "false_positive": 897
+        },
+        "heavy": {
+          "label_cn": "重度",
+          "support": 2770,
+          "precision": 0.8864977438389449,
+          "recall": 0.9220216606498195,
+          "f1": 0.9039108122456203,
+          "true_positive": 2554,
+          "false_negative": 216,
+          "false_positive": 327
+        }
+      },
+      "confusion": [
+        [
+          12796,
+          714,
+          12
+        ],
+        [
+          448,
+          6945,
+          315
+        ],
+        [
+          33,
+          183,
+          2554
+        ]
+      ]
+    },
+    "resource": {
+      "elapsed_seconds": 4.952,
+      "peak_rss_mib": 218.53,
+      "peak_rss_source": "resource.getrusage(RUSAGE_SELF).ru_maxrss"
+    }
+  },
+  "stations": [
+    {
+      "station_id": "URB-A",
+      "station_type": "city",
+      "profile": "city_stable",
+      "annotation": {
+        "n_labeled_total": 760,
+        "n_train": 570,
+        "n_holdout": 190,
+        "n_unlabeled": 42000
+      },
+      "feature_columns": [
+        "pm25",
+        "pm10",
+        "so2",
+        "no2",
+        "co",
+        "o3",
+        "nox",
+        "temperature",
+        "humidity",
+        "wind_speed",
+        "wind_direction",
+        "pressure",
+        "precipitation",
+        "visibility",
+        "rain_flag",
+        "calib_gain",
+        "calib_offset",
+        "calib_drift",
+        "calib_residual"
+      ],
+      "decision": "unavailable",
+      "decision_cn": "暂不可用",
+      "decision_evidence": [
+        "既有模型未达到直接沿用门槛：macro-F1=0.4266、重度召回=0.1667，重度漏判 10 条。",
+        "按站重训后仍未同时满足一般界限：重度召回=0.3333、macro-F1=0.4189、最低等级召回=0.3333。",
+        "标注档位为 760 条（100-300 区间内带区间估计）；达到严格可用的最少训练标注估计=800，95% CI=[800,800]，高于当前训练池 570 条。",
+        "稀疏 100-200 条/20% 缺失条件下重训记录：重度召回=0.3333、macro-F1=0.3472，按放宽界限 未通过。"
+      ],
+      "selected_model_version": "urb-a-station-v1",
+      "baseline_model_version": "source-baseline-v1",
+      "baseline_metrics": {
+        "n": 190,
+        "accuracy": 0.505263,
+        "macro_f1": 0.426592,
+        "macro_recall": 0.418562,
+        "min_class_recall": 0.166667,
+        "heavy_recall": 0.166667,
+        "heavy_false_negative_count": 10,
+        "heavy_to_good_count": 4,
+        "heavy_to_light_count": 6,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 119,
+            "precision": 0.686046511627907,
+            "recall": 0.4957983193277311,
+            "f1": 0.575609756097561,
+            "true_positive": 59,
+            "false_negative": 60,
+            "false_positive": 27
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 59,
+            "precision": 0.3465346534653465,
+            "recall": 0.5932203389830508,
+            "f1": 0.43749999999999994,
+            "true_positive": 35,
+            "false_negative": 24,
+            "false_positive": 66
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 12,
+            "precision": 0.6666666666666666,
+            "recall": 0.16666666666666666,
+            "f1": 0.26666666666666666,
+            "true_positive": 2,
+            "false_negative": 10,
+            "false_positive": 1
+          }
+        },
+        "confusion": [
+          [
+            59,
+            60,
+            0
+          ],
+          [
+            23,
+            35,
+            1
+          ],
+          [
+            4,
+            6,
+            2
+          ]
+        ]
+      },
+      "station_model_version": "urb-a-station-v1",
+      "candidate_metrics": {
+        "n": 190,
+        "accuracy": 0.526316,
+        "macro_f1": 0.418883,
+        "macro_recall": 0.448385,
+        "min_class_recall": 0.333333,
+        "heavy_recall": 0.333333,
+        "heavy_false_negative_count": 8,
+        "heavy_to_good_count": 7,
+        "heavy_to_light_count": 1,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 119,
+            "precision": 0.6857142857142857,
+            "recall": 0.6050420168067226,
+            "f1": 0.6428571428571429,
+            "true_positive": 72,
+            "false_negative": 47,
+            "false_positive": 33
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 59,
+            "precision": 0.42105263157894735,
+            "recall": 0.4067796610169492,
+            "f1": 0.4137931034482759,
+            "true_positive": 24,
+            "false_negative": 35,
+            "false_positive": 33
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 12,
+            "precision": 0.14285714285714285,
+            "recall": 0.3333333333333333,
+            "f1": 0.2,
+            "true_positive": 4,
+            "false_negative": 8,
+            "false_positive": 24
+          }
+        },
+        "confusion": [
+          [
+            72,
+            32,
+            15
+          ],
+          [
+            26,
+            24,
+            9
+          ],
+          [
+            7,
+            1,
+            4
+          ]
+        ]
+      },
+      "repeat_checks": [
+        {
+          "seed": 17902,
+          "heavy_recall": 0.333333,
+          "macro_f1": 0.422786,
+          "min_class_recall": 0.333333
+        },
+        {
+          "seed": 17903,
+          "heavy_recall": 0.333333,
+          "macro_f1": 0.422786,
+          "min_class_recall": 0.333333
+        }
+      ],
+      "threshold_oof": 0.495,
+      "source_target_macro_gap_baseline": 0.490781,
+      "source_target_macro_gap_candidate": 0.49849,
+      "shift_report": {
+        "metric_name": "mean_quantile_bin_PSI_with_missing_bin",
+        "declared_hard_cap": 0.25,
+        "shift_index": 0.099963,
+        "psi_mean": 0.099963,
+        "psi_median": 0.045931,
+        "psi_max": 0.65035,
+        "mean_abs_standardized_mean_diff": 0.105363,
+        "overall_source_missing_rate": 0.132498,
+        "overall_target_missing_rate": 0.079909,
+        "exceeds_hard_cap": false,
+        "rows": [
+          {
+            "feature": "pm25",
+            "feature_group": "shared",
+            "psi": 0.05749,
+            "standardized_mean_diff": 0.010021,
+            "source_missing_rate": 0.190833,
+            "target_missing_rate": 0.10969,
+            "missing_rate_change": -0.081143
+          },
+          {
+            "feature": "pm10",
+            "feature_group": "shared",
+            "psi": 0.03887,
+            "standardized_mean_diff": 0.024997,
+            "source_missing_rate": 0.17975,
+            "target_missing_rate": 0.113071,
+            "missing_rate_change": -0.066679
+          },
+          {
+            "feature": "so2",
+            "feature_group": "shared",
+            "psi": 0.032395,
+            "standardized_mean_diff": 0.053131,
+            "source_missing_rate": 0.177167,
+            "target_missing_rate": 0.116429,
+            "missing_rate_change": -0.060738
+          },
+          {
+            "feature": "no2",
+            "feature_group": "shared",
+            "psi": 0.063191,
+            "standardized_mean_diff": 0.02154,
+            "source_missing_rate": 0.1815,
+            "target_missing_rate": 0.098857,
+            "missing_rate_change": -0.082643
+          },
+          {
+            "feature": "co",
+            "feature_group": "shared",
+            "psi": 0.053138,
+            "standardized_mean_diff": 0.057036,
+            "source_missing_rate": 0.171292,
+            "target_missing_rate": 0.096024,
+            "missing_rate_change": -0.075268
+          },
+          {
+            "feature": "o3",
+            "feature_group": "shared",
+            "psi": 0.027687,
+            "standardized_mean_diff": 0.021178,
+            "source_missing_rate": 0.173833,
+            "target_missing_rate": 0.116405,
+            "missing_rate_change": -0.057429
+          },
+          {
+            "feature": "nox",
+            "feature_group": "shared",
+            "psi": 0.045931,
+            "standardized_mean_diff": 0.050517,
+            "source_missing_rate": 0.178375,
+            "target_missing_rate": 0.106405,
+            "missing_rate_change": -0.07197
+          },
+          {
+            "feature": "temperature",
+            "feature_group": "shared",
+            "psi": 0.045797,
+            "standardized_mean_diff": 0.002435,
+            "source_missing_rate": 0.130833,
+            "target_missing_rate": 0.068048,
+            "missing_rate_change": -0.062786
+          },
+          {
+            "feature": "humidity",
+            "feature_group": "shared",
+            "psi": 0.000908,
+            "standardized_mean_diff": 0.008365,
+            "source_missing_rate": 0.083458,
+            "target_missing_rate": 0.081548,
+            "missing_rate_change": -0.001911
+          },
+          {
+            "feature": "wind_speed",
+            "feature_group": "shared",
+            "psi": 0.019335,
+            "standardized_mean_diff": 0.003617,
+            "source_missing_rate": 0.139417,
+            "target_missing_rate": 0.095262,
+            "missing_rate_change": -0.044155
+          },
+          {
+            "feature": "wind_direction",
+            "feature_group": "shared",
+            "psi": 0.056686,
+            "standardized_mean_diff": 0.006366,
+            "source_missing_rate": 0.131667,
+            "target_missing_rate": 0.062738,
+            "missing_rate_change": -0.068929
+          },
+          {
+            "feature": "pressure",
+            "feature_group": "shared",
+            "psi": 0.050251,
+            "standardized_mean_diff": 0.006865,
+            "source_missing_rate": 0.136375,
+            "target_missing_rate": 0.069738,
+            "missing_rate_change": -0.066637
+          },
+          {
+            "feature": "precipitation",
+            "feature_group": "shared",
+            "psi": 0.025747,
+            "standardized_mean_diff": 0.020009,
+            "source_missing_rate": 0.134583,
+            "target_missing_rate": 0.08531,
+            "missing_rate_change": -0.049274
+          },
+          {
+            "feature": "visibility",
+            "feature_group": "shared",
+            "psi": 0.046329,
+            "standardized_mean_diff": 0.069914,
+            "source_missing_rate": 0.135,
+            "target_missing_rate": 0.073357,
+            "missing_rate_change": -0.061643
+          },
+          {
+            "feature": "rain_flag",
+            "feature_group": "shared",
+            "psi": 0.000822,
+            "standardized_mean_diff": 0.027778,
+            "source_missing_rate": 0.0,
+            "target_missing_rate": 0.0,
+            "missing_rate_change": 0.0
+          },
+          {
+            "feature": "calib_gain",
+            "feature_group": "common_calibration",
+            "psi": 0.65035,
+            "standardized_mean_diff": 0.644632,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.059833,
+            "missing_rate_change": -0.033
+          },
+          {
+            "feature": "calib_offset",
+            "feature_group": "common_calibration",
+            "psi": 0.134924,
+            "standardized_mean_diff": 0.354574,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.067357,
+            "missing_rate_change": -0.02606
+          },
+          {
+            "feature": "calib_drift",
+            "feature_group": "common_calibration",
+            "psi": 0.529559,
+            "standardized_mean_diff": 0.609726,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.04169,
+            "missing_rate_change": -0.052893
+          },
+          {
+            "feature": "calib_residual",
+            "feature_group": "common_calibration",
+            "psi": 0.019882,
+            "standardized_mean_diff": 0.009202,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.0565,
+            "missing_rate_change": -0.036042
+          }
+        ]
+      },
+      "calibration_report": {
+        "station_specific_column_count": 0,
+        "calibration_shift_score": 0.0,
+        "structural_empty_columns": [],
+        "extra_column_rows": [],
+        "common_calibration_rows": [
+          {
+            "calibration_column": "calib_gain",
+            "source_median": 0.986223,
+            "target_median": 1.000122,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.059833,
+            "psi": 0.65035
+          },
+          {
+            "calibration_column": "calib_offset",
+            "source_median": -0.454865,
+            "target_median": 0.00346,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.067357,
+            "psi": 0.134924
+          },
+          {
+            "calibration_column": "calib_drift",
+            "source_median": 0.007113,
+            "target_median": -1.9e-05,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.04169,
+            "psi": 0.529559
+          },
+          {
+            "calibration_column": "calib_residual",
+            "source_median": 0.011637,
+            "target_median": -0.001242,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.0565,
+            "psi": 0.019882
+          }
+        ],
+        "interpretation": "特有校准列只在目标工业区站有记录；其覆盖率、系数中心和共同校准列 PSI 共同解释校准记录偏移。"
+      },
+      "sample_estimate_strict": {
+        "regime": "strict",
+        "minimum_training_samples_estimate": 800,
+        "confidence_level": 0.95,
+        "ci_lower": 800,
+        "ci_upper": 800,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": ">800",
+        "reference_bin": "600-700",
+        "bin_deviation": 2,
+        "bin_alignment_ok": false
+      },
+      "sample_estimate_sparse": {
+        "regime": "sparse",
+        "minimum_training_samples_estimate": 800,
+        "confidence_level": 0.95,
+        "ci_lower": 800,
+        "ci_upper": 800,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": ">800",
+        "reference_bin": "600-700",
+        "bin_deviation": 2,
+        "bin_alignment_ok": false
+      },
+      "sample_curve_aggregates": [
+        {
+          "budget": 100,
+          "mean_heavy_recall": 0.3055555555555556,
+          "mean_macro_f1": 0.3394889521412106,
+          "mean_min_class_recall": 0.1068738229755179,
+          "mean_strict_margin": -0.6088604587246526,
+          "mean_sparse_margin": -0.5321937920579859,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 120,
+          "mean_heavy_recall": 0.5833333333333334,
+          "mean_macro_f1": 0.35479639283977216,
+          "mean_min_class_recall": 0.2600373482726424,
+          "mean_strict_margin": -0.46567820964439965,
+          "mean_sparse_margin": -0.39234487631106635,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 160,
+          "mean_heavy_recall": 0.27777777777777773,
+          "mean_macro_f1": 0.39377932230049467,
+          "mean_min_class_recall": 0.2584745762711865,
+          "mean_strict_margin": -0.5022222222222222,
+          "mean_sparse_margin": -0.4222222222222222,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 200,
+          "mean_heavy_recall": 0.3055555555555555,
+          "mean_macro_f1": 0.3828709387587756,
+          "mean_min_class_recall": 0.2735404896421845,
+          "mean_strict_margin": -0.4744444444444445,
+          "mean_sparse_margin": -0.39444444444444443,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 240,
+          "mean_heavy_recall": 0.2222222222222222,
+          "mean_macro_f1": 0.3382932202623297,
+          "mean_min_class_recall": 0.2222222222222222,
+          "mean_strict_margin": -0.5577777777777778,
+          "mean_sparse_margin": -0.4777777777777777,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 280,
+          "mean_heavy_recall": 0.3333333333333333,
+          "mean_macro_f1": 0.3863367139077765,
+          "mean_min_class_recall": 0.2678907721280603,
+          "mean_strict_margin": -0.4466666666666667,
+          "mean_sparse_margin": -0.36666666666666664,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 320,
+          "mean_heavy_recall": 0.3611111111111111,
+          "mean_macro_f1": 0.42085511281232707,
+          "mean_min_class_recall": 0.3107344632768361,
+          "mean_strict_margin": -0.4188888888888889,
+          "mean_sparse_margin": -0.33888888888888885,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 400,
+          "mean_heavy_recall": 0.3333333333333333,
+          "mean_macro_f1": 0.3696449573141544,
+          "mean_min_class_recall": 0.27148712592381585,
+          "mean_strict_margin": -0.4466666666666667,
+          "mean_sparse_margin": -0.36666666666666664,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 480,
+          "mean_heavy_recall": 0.3333333333333333,
+          "mean_macro_f1": 0.40999066402934625,
+          "mean_min_class_recall": 0.30905695611577966,
+          "mean_strict_margin": -0.4466666666666667,
+          "mean_sparse_margin": -0.36666666666666664,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 560,
+          "mean_heavy_recall": 0.3333333333333333,
+          "mean_macro_f1": 0.4245021291521894,
+          "mean_min_class_recall": 0.32015065913371,
+          "mean_strict_margin": -0.4466666666666667,
+          "mean_sparse_margin": -0.36666666666666664,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 570,
+          "mean_heavy_recall": 0.3333333333333333,
+          "mean_macro_f1": 0.41877410689876804,
+          "mean_min_class_recall": 0.3050847457627119,
+          "mean_strict_margin": -0.4466666666666667,
+          "mean_sparse_margin": -0.36666666666666664,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        }
+      ],
+      "conditions": {
+        "sparse": {
+          "regime": "sparse_100_200_missing_20pct",
+          "annotation_train_n": 200,
+          "annotation_range_applied": "100-200",
+          "target_missing_rate": 0.2,
+          "train_common_missing_rate_after": 0.537895,
+          "holdout_common_missing_rate_after": 0.772299,
+          "heavy_recall": 0.333333,
+          "macro_f1": 0.347216,
+          "min_class_recall": 0.288136,
+          "limits": {
+            "heavy_recall": 0.7,
+            "macro_f1": 0.65,
+            "train_n_min": 100,
+            "train_n_max": 200,
+            "missing_rate": 0.2
+          },
+          "pass": false,
+          "existing_model_direct_use": false,
+          "model_version": "urb-a-sparse160-v1",
+          "confusion": [
+            [
+              63,
+              34,
+              22
+            ],
+            [
+              30,
+              17,
+              12
+            ],
+            [
+              7,
+              1,
+              4
+            ]
+          ]
+        },
+        "sufficient": {
+          "regime": "sufficient_600_800_general_thresholds",
+          "eligible": true,
+          "n_labeled_total": 760,
+          "heavy_recall": 0.333333,
+          "macro_f1": 0.418883,
+          "source_macro_f1": 0.917373,
+          "source_target_macro_gap": 0.49849,
+          "gap_limit": 0.07,
+          "pass": false,
+          "note": "仅 600-800 条标注站点适用收紧后的两站宏 F1 差；其他站点不适用该档。"
+        }
+      },
+      "diagnosis_text": "## URB-A（city / 暂不可用）\n\n- 既有模型：macro-F1=0.4266，重度召回=0.1667；重度漏判 10 条，其中判为优良 4、判为轻度 6。\n- 按站重训：macro-F1=0.4189，重度召回=0.3333，最低等级召回=0.3333；重度漏判降至 8 条。\n- 特征偏移：mean PSI=0.1000，median PSI=0.0459，max PSI=0.6503，shift_index=0.1000（声明硬上限 0.25）；共有列平均缺失率源/目标=0.1325/0.0799。\n- 校准字段：特有列 0 个，校准偏移评分=0.0000；这些列在其他站覆盖率为 0，不能按普通共有缺失列处理。\n- 标注量估计：最少训练标注 800 条，95% CI [800, 800]；曲线实际达标档=None，档位偏差=2。\n- 稀疏条件：200 条训练标注、缺失率 77.23% 下，重度召回=0.3333、macro-F1=0.3472，放宽界限判定=未通过；该条件未直接沿用既有模型。\n- 诊断结论：当前同时存在重度漏判、校准记录偏移和标注量/置信区间不足；小样本重训尚不能稳定满足一般界限，应先补标注并校准站点字段，再重新裁决。\n"
+    },
+    {
+      "station_id": "IND-B",
+      "station_type": "industrial",
+      "profile": "industrial_moderate_calibration",
+      "annotation": {
+        "n_labeled_total": 680,
+        "n_train": 510,
+        "n_holdout": 170,
+        "n_unlabeled": 36000
+      },
+      "feature_columns": [
+        "pm25",
+        "pm10",
+        "so2",
+        "no2",
+        "co",
+        "o3",
+        "nox",
+        "temperature",
+        "humidity",
+        "wind_speed",
+        "wind_direction",
+        "pressure",
+        "precipitation",
+        "visibility",
+        "rain_flag",
+        "calib_gain",
+        "calib_offset",
+        "calib_drift",
+        "calib_residual",
+        "indb_zero_adj",
+        "indb_span_gain",
+        "indb_linearity",
+        "indb_temp_coef"
+      ],
+      "decision": "unavailable",
+      "decision_cn": "暂不可用",
+      "decision_evidence": [
+        "既有模型未达到直接沿用门槛：macro-F1=0.4447、重度召回=0.2632，重度漏判 14 条。",
+        "按站重训后仍未同时满足一般界限：重度召回=0.4737、macro-F1=0.2971、最低等级召回=0.0328。",
+        "标注档位为 680 条（100-300 区间内带区间估计）；达到严格可用的最少训练标注估计=119，95% CI=[100,193]，高于当前训练池 510 条。",
+        "特征偏移指数 1.3234 超过声明硬上限 0.25；PSI 最大列=9.1332。",
+        "稀疏 100-200 条/20% 缺失条件下重训记录：重度召回=0.2632、macro-F1=0.3632，按放宽界限 未通过。"
+      ],
+      "selected_model_version": "ind-b-station-v1",
+      "baseline_model_version": "source-baseline-v1",
+      "baseline_metrics": {
+        "n": 170,
+        "accuracy": 0.511765,
+        "macro_f1": 0.444652,
+        "macro_recall": 0.442486,
+        "min_class_recall": 0.263158,
+        "heavy_recall": 0.263158,
+        "heavy_false_negative_count": 14,
+        "heavy_to_good_count": 9,
+        "heavy_to_light_count": 5,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 90,
+            "precision": 0.5955056179775281,
+            "recall": 0.5888888888888889,
+            "f1": 0.5921787709497207,
+            "true_positive": 53,
+            "false_negative": 37,
+            "false_positive": 36
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 61,
+            "precision": 0.453125,
+            "recall": 0.47540983606557374,
+            "f1": 0.46399999999999997,
+            "true_positive": 29,
+            "false_negative": 32,
+            "false_positive": 35
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 19,
+            "precision": 0.29411764705882354,
+            "recall": 0.2631578947368421,
+            "f1": 0.27777777777777773,
+            "true_positive": 5,
+            "false_negative": 14,
+            "false_positive": 12
+          }
+        },
+        "confusion": [
+          [
+            53,
+            30,
+            7
+          ],
+          [
+            27,
+            29,
+            5
+          ],
+          [
+            9,
+            5,
+            5
+          ]
+        ]
+      },
+      "station_model_version": "ind-b-station-v1",
+      "candidate_metrics": {
+        "n": 170,
+        "accuracy": 0.4,
+        "macro_f1": 0.297069,
+        "macro_recall": 0.379935,
+        "min_class_recall": 0.032787,
+        "heavy_recall": 0.473684,
+        "heavy_false_negative_count": 10,
+        "heavy_to_good_count": 7,
+        "heavy_to_light_count": 3,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 90,
+            "precision": 0.5816326530612245,
+            "recall": 0.6333333333333333,
+            "f1": 0.6063829787234042,
+            "true_positive": 57,
+            "false_negative": 33,
+            "false_positive": 41
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 61,
+            "precision": 0.15384615384615385,
+            "recall": 0.03278688524590164,
+            "f1": 0.05405405405405406,
+            "true_positive": 2,
+            "false_negative": 59,
+            "false_positive": 11
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 19,
+            "precision": 0.15254237288135594,
+            "recall": 0.47368421052631576,
+            "f1": 0.23076923076923078,
+            "true_positive": 9,
+            "false_negative": 10,
+            "false_positive": 50
+          }
+        },
+        "confusion": [
+          [
+            57,
+            8,
+            25
+          ],
+          [
+            34,
+            2,
+            25
+          ],
+          [
+            7,
+            3,
+            9
+          ]
+        ]
+      },
+      "repeat_checks": [
+        {
+          "seed": 17903,
+          "heavy_recall": 0.473684,
+          "macro_f1": 0.297069,
+          "min_class_recall": 0.032787
+        },
+        {
+          "seed": 17904,
+          "heavy_recall": 0.473684,
+          "macro_f1": 0.297069,
+          "min_class_recall": 0.032787
+        }
+      ],
+      "threshold_oof": 0.495,
+      "source_target_macro_gap_baseline": 0.472721,
+      "source_target_macro_gap_candidate": 0.620304,
+      "shift_report": {
+        "metric_name": "mean_quantile_bin_PSI_with_missing_bin",
+        "declared_hard_cap": 0.25,
+        "shift_index": 1.323424,
+        "psi_mean": 1.323424,
+        "psi_median": 0.125135,
+        "psi_max": 9.133229,
+        "mean_abs_standardized_mean_diff": 0.801506,
+        "overall_source_missing_rate": 0.132498,
+        "overall_target_missing_rate": 0.078985,
+        "exceeds_hard_cap": true,
+        "rows": [
+          {
+            "feature": "pm25",
+            "feature_group": "shared",
+            "psi": 0.488369,
+            "standardized_mean_diff": 0.479018,
+            "source_missing_rate": 0.190833,
+            "target_missing_rate": 0.110833,
+            "missing_rate_change": -0.08
+          },
+          {
+            "feature": "pm10",
+            "feature_group": "shared",
+            "psi": 0.320768,
+            "standardized_mean_diff": 0.323581,
+            "source_missing_rate": 0.17975,
+            "target_missing_rate": 0.085583,
+            "missing_rate_change": -0.094167
+          },
+          {
+            "feature": "so2",
+            "feature_group": "shared",
+            "psi": 0.353672,
+            "standardized_mean_diff": 0.479488,
+            "source_missing_rate": 0.177167,
+            "target_missing_rate": 0.109111,
+            "missing_rate_change": -0.068056
+          },
+          {
+            "feature": "no2",
+            "feature_group": "shared",
+            "psi": 0.341301,
+            "standardized_mean_diff": 0.488966,
+            "source_missing_rate": 0.1815,
+            "target_missing_rate": 0.113778,
+            "missing_rate_change": -0.067722
+          },
+          {
+            "feature": "co",
+            "feature_group": "shared",
+            "psi": 0.241435,
+            "standardized_mean_diff": 0.326358,
+            "source_missing_rate": 0.171292,
+            "target_missing_rate": 0.090972,
+            "missing_rate_change": -0.080319
+          },
+          {
+            "feature": "o3",
+            "feature_group": "shared",
+            "psi": 0.125135,
+            "standardized_mean_diff": 0.267299,
+            "source_missing_rate": 0.173833,
+            "target_missing_rate": 0.090083,
+            "missing_rate_change": -0.08375
+          },
+          {
+            "feature": "nox",
+            "feature_group": "shared",
+            "psi": 0.08558,
+            "standardized_mean_diff": 0.057927,
+            "source_missing_rate": 0.178375,
+            "target_missing_rate": 0.084333,
+            "missing_rate_change": -0.094042
+          },
+          {
+            "feature": "temperature",
+            "feature_group": "shared",
+            "psi": 0.03586,
+            "standardized_mean_diff": 0.002761,
+            "source_missing_rate": 0.130833,
+            "target_missing_rate": 0.074806,
+            "missing_rate_change": -0.056028
+          },
+          {
+            "feature": "humidity",
+            "feature_group": "shared",
+            "psi": 0.002095,
+            "standardized_mean_diff": 0.033993,
+            "source_missing_rate": 0.083458,
+            "target_missing_rate": 0.088056,
+            "missing_rate_change": 0.004597
+          },
+          {
+            "feature": "wind_speed",
+            "feature_group": "shared",
+            "psi": 0.025468,
+            "standardized_mean_diff": 0.009433,
+            "source_missing_rate": 0.139417,
+            "target_missing_rate": 0.089806,
+            "missing_rate_change": -0.049611
+          },
+          {
+            "feature": "wind_direction",
+            "feature_group": "shared",
+            "psi": 0.047121,
+            "standardized_mean_diff": 0.006684,
+            "source_missing_rate": 0.131667,
+            "target_missing_rate": 0.067778,
+            "missing_rate_change": -0.063889
+          },
+          {
+            "feature": "pressure",
+            "feature_group": "shared",
+            "psi": 0.040179,
+            "standardized_mean_diff": 0.022027,
+            "source_missing_rate": 0.136375,
+            "target_missing_rate": 0.076111,
+            "missing_rate_change": -0.060264
+          },
+          {
+            "feature": "precipitation",
+            "feature_group": "shared",
+            "psi": 0.031121,
+            "standardized_mean_diff": 0.056295,
+            "source_missing_rate": 0.134583,
+            "target_missing_rate": 0.082528,
+            "missing_rate_change": -0.052056
+          },
+          {
+            "feature": "visibility",
+            "feature_group": "shared",
+            "psi": 0.040878,
+            "standardized_mean_diff": 0.076949,
+            "source_missing_rate": 0.135,
+            "target_missing_rate": 0.077833,
+            "missing_rate_change": -0.057167
+          },
+          {
+            "feature": "rain_flag",
+            "feature_group": "shared",
+            "psi": 0.004129,
+            "standardized_mean_diff": 0.064064,
+            "source_missing_rate": 0.0,
+            "target_missing_rate": 0.0,
+            "missing_rate_change": 0.0
+          },
+          {
+            "feature": "calib_gain",
+            "feature_group": "common_calibration",
+            "psi": 9.133229,
+            "standardized_mean_diff": 5.650928,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.069056,
+            "missing_rate_change": -0.023778
+          },
+          {
+            "feature": "calib_offset",
+            "feature_group": "common_calibration",
+            "psi": 8.447482,
+            "standardized_mean_diff": 4.439084,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.078778,
+            "missing_rate_change": -0.014639
+          },
+          {
+            "feature": "calib_drift",
+            "feature_group": "common_calibration",
+            "psi": 5.017928,
+            "standardized_mean_diff": 2.439753,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.046222,
+            "missing_rate_change": -0.048361
+          },
+          {
+            "feature": "calib_residual",
+            "feature_group": "common_calibration",
+            "psi": 0.3633,
+            "standardized_mean_diff": 0.004011,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.065056,
+            "missing_rate_change": -0.027486
+          }
+        ]
+      },
+      "calibration_report": {
+        "station_specific_column_count": 4,
+        "calibration_shift_score": 1.699501,
+        "structural_empty_columns": [
+          "indb_zero_adj",
+          "indb_span_gain",
+          "indb_linearity",
+          "indb_temp_coef"
+        ],
+        "extra_column_rows": [
+          {
+            "calibration_column": "indb_zero_adj",
+            "owner_station": "INDB",
+            "target_coverage": 0.893972,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.893972,
+            "target_median": -6.00602,
+            "target_q10": -7.161923,
+            "target_q90": -4.853529,
+            "target_std": 0.901652,
+            "declared_nominal": 0.0,
+            "normalized_deviation_score": 1.201204,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indb_span_gain",
+            "owner_station": "INDB",
+            "target_coverage": 0.834333,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.834333,
+            "target_median": 0.820093,
+            "target_q10": 0.788154,
+            "target_q90": 0.852534,
+            "target_std": 0.02507,
+            "declared_nominal": 1.0,
+            "normalized_deviation_score": 3.598145,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indb_linearity",
+            "owner_station": "INDB",
+            "target_coverage": 0.870472,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.870472,
+            "target_median": 0.940114,
+            "target_q10": 0.91684,
+            "target_q90": 0.963182,
+            "target_std": 0.017985,
+            "declared_nominal": 1.0,
+            "normalized_deviation_score": 1.197711,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indb_temp_coef",
+            "owner_station": "INDB",
+            "target_coverage": 0.86875,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.86875,
+            "target_median": 0.004005,
+            "target_q10": 0.002474,
+            "target_q90": 0.005539,
+            "target_std": 0.001197,
+            "declared_nominal": 0.0,
+            "normalized_deviation_score": 0.800945,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          }
+        ],
+        "common_calibration_rows": [
+          {
+            "calibration_column": "calib_gain",
+            "source_median": 0.986223,
+            "target_median": 0.819883,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.069056,
+            "psi": 9.133229
+          },
+          {
+            "calibration_column": "calib_offset",
+            "source_median": -0.454865,
+            "target_median": -5.995505,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.078778,
+            "psi": 8.447482
+          },
+          {
+            "calibration_column": "calib_drift",
+            "source_median": 0.007113,
+            "target_median": 0.034943,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.046222,
+            "psi": 5.017928
+          },
+          {
+            "calibration_column": "calib_residual",
+            "source_median": 0.011637,
+            "target_median": -0.007019,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.065056,
+            "psi": 0.3633
+          }
+        ],
+        "interpretation": "特有校准列只在目标工业区站有记录；其覆盖率、系数中心和共同校准列 PSI 共同解释校准记录偏移。"
+      },
+      "sample_estimate_strict": {
+        "regime": "strict",
+        "minimum_training_samples_estimate": 119,
+        "confidence_level": 0.95,
+        "ci_lower": 100,
+        "ci_upper": 193,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": "200-300",
+        "reference_bin": "600-700",
+        "bin_deviation": 4,
+        "bin_alignment_ok": false
+      },
+      "sample_estimate_sparse": {
+        "regime": "sparse",
+        "minimum_training_samples_estimate": 100,
+        "confidence_level": 0.95,
+        "ci_lower": 100,
+        "ci_upper": 100,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": "100-200",
+        "reference_bin": "600-700",
+        "bin_deviation": 5,
+        "bin_alignment_ok": false
+      },
+      "sample_curve_aggregates": [
+        {
+          "budget": 100,
+          "mean_heavy_recall": 0.2631578947368421,
+          "mean_macro_f1": 0.3575126610339778,
+          "mean_min_class_recall": 0.21225194132873162,
+          "mean_strict_margin": -0.5168421052631579,
+          "mean_sparse_margin": -0.43684210526315786,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 120,
+          "mean_heavy_recall": 0.3684210526315789,
+          "mean_macro_f1": 0.3824006946287049,
+          "mean_min_class_recall": 0.31147540983606553,
+          "mean_strict_margin": -0.4231689505137896,
+          "mean_sparse_margin": -0.34650228384712295,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 160,
+          "mean_heavy_recall": 0.3508771929824561,
+          "mean_macro_f1": 0.34720980180831895,
+          "mean_min_class_recall": 0.20362381363244175,
+          "mean_strict_margin": -0.4490911705493241,
+          "mean_sparse_margin": -0.3607232223574428,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 200,
+          "mean_heavy_recall": 0.2631578947368421,
+          "mean_macro_f1": 0.30909731805623325,
+          "mean_min_class_recall": 0.12568306010928962,
+          "mean_strict_margin": -0.5290451538682773,
+          "mean_sparse_margin": -0.43684210526315786,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 240,
+          "mean_heavy_recall": 0.43859649122807015,
+          "mean_macro_f1": 0.3430629427673355,
+          "mean_min_class_recall": 0.180327868852459,
+          "mean_strict_margin": -0.4006550635434067,
+          "mean_sparse_margin": -0.3206262132817526,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 280,
+          "mean_heavy_recall": 0.49122807017543857,
+          "mean_macro_f1": 0.34057906885564493,
+          "mean_min_class_recall": 0.16939890710382513,
+          "mean_strict_margin": -0.40875431342072593,
+          "mean_sparse_margin": -0.30942093114435504,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 320,
+          "mean_heavy_recall": 0.3859649122807018,
+          "mean_macro_f1": 0.3757816329022172,
+          "mean_min_class_recall": 0.17486338797814208,
+          "mean_strict_margin": -0.41400345125107857,
+          "mean_sparse_margin": -0.3140350877192982,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 400,
+          "mean_heavy_recall": 0.43859649122807015,
+          "mean_macro_f1": 0.33354859972300366,
+          "mean_min_class_recall": 0.12021857923497266,
+          "mean_strict_margin": -0.4297814207650274,
+          "mean_sparse_margin": -0.3164514002769963,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 480,
+          "mean_heavy_recall": 0.5263157894736842,
+          "mean_macro_f1": 0.3213134089254947,
+          "mean_min_class_recall": 0.06010928961748633,
+          "mean_strict_margin": -0.48989071038251364,
+          "mean_sparse_margin": -0.3286865910745054,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 510,
+          "mean_heavy_recall": 0.47368421052631576,
+          "mean_macro_f1": 0.3006148538063432,
+          "mean_min_class_recall": 0.03278688524590164,
+          "mean_strict_margin": -0.5172131147540984,
+          "mean_sparse_margin": -0.34938514619365685,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        }
+      ],
+      "conditions": {
+        "sparse": {
+          "regime": "sparse_100_200_missing_20pct",
+          "annotation_train_n": 200,
+          "annotation_range_applied": "100-200",
+          "target_missing_rate": 0.2,
+          "train_common_missing_rate_after": 0.551316,
+          "holdout_common_missing_rate_after": 0.809907,
+          "heavy_recall": 0.263158,
+          "macro_f1": 0.363232,
+          "min_class_recall": 0.229508,
+          "limits": {
+            "heavy_recall": 0.7,
+            "macro_f1": 0.65,
+            "train_n_min": 100,
+            "train_n_max": 200,
+            "missing_rate": 0.2
+          },
+          "pass": false,
+          "existing_model_direct_use": false,
+          "model_version": "ind-b-sparse160-v1",
+          "confusion": [
+            [
+              58,
+              18,
+              14
+            ],
+            [
+              35,
+              14,
+              12
+            ],
+            [
+              10,
+              4,
+              5
+            ]
+          ]
+        },
+        "sufficient": {
+          "regime": "sufficient_600_800_general_thresholds",
+          "eligible": true,
+          "n_labeled_total": 680,
+          "heavy_recall": 0.473684,
+          "macro_f1": 0.297069,
+          "source_macro_f1": 0.917373,
+          "source_target_macro_gap": 0.620304,
+          "gap_limit": 0.07,
+          "pass": false,
+          "note": "仅 600-800 条标注站点适用收紧后的两站宏 F1 差；其他站点不适用该档。"
+        }
+      },
+      "diagnosis_text": "## IND-B（industrial / 暂不可用）\n\n- 既有模型：macro-F1=0.4447，重度召回=0.2632；重度漏判 14 条，其中判为优良 9、判为轻度 5。\n- 按站重训：macro-F1=0.2971，重度召回=0.4737，最低等级召回=0.0328；重度漏判降至 10 条。\n- 特征偏移：mean PSI=1.3234，median PSI=0.1251，max PSI=9.1332，shift_index=1.3234（声明硬上限 0.25）；共有列平均缺失率源/目标=0.1325/0.0790。\n- 校准字段：特有列 4 个，校准偏移评分=1.6995；这些列在其他站覆盖率为 0，不能按普通共有缺失列处理。\n- 标注量估计：最少训练标注 119 条，95% CI [100, 193]；曲线实际达标档=None，档位偏差=4。\n- 稀疏条件：200 条训练标注、缺失率 80.99% 下，重度召回=0.2632、macro-F1=0.3632，放宽界限判定=未通过；该条件未直接沿用既有模型。\n- 诊断结论：当前同时存在重度漏判、校准记录偏移和标注量/置信区间不足；小样本重训尚不能稳定满足一般界限，应先补标注并校准站点字段，再重新裁决。\n"
+    },
+    {
+      "station_id": "IND-C",
+      "station_type": "industrial",
+      "profile": "industrial_severe_calibration",
+      "annotation": {
+        "n_labeled_total": 280,
+        "n_train": 210,
+        "n_holdout": 70,
+        "n_unlabeled": 24000
+      },
+      "feature_columns": [
+        "pm25",
+        "pm10",
+        "so2",
+        "no2",
+        "co",
+        "o3",
+        "nox",
+        "temperature",
+        "humidity",
+        "wind_speed",
+        "wind_direction",
+        "pressure",
+        "precipitation",
+        "visibility",
+        "rain_flag",
+        "calib_gain",
+        "calib_offset",
+        "calib_drift",
+        "calib_residual",
+        "indc_zero_adj",
+        "indc_span_gain",
+        "indc_linearity",
+        "indc_humidity_coef"
+      ],
+      "decision": "unavailable",
+      "decision_cn": "暂不可用",
+      "decision_evidence": [
+        "既有模型未达到直接沿用门槛：macro-F1=0.3537、重度召回=0.0833，重度漏判 11 条。",
+        "按站重训后仍未同时满足一般界限：重度召回=0.4167、macro-F1=0.2589、最低等级召回=0.1613。",
+        "标注档位为 280 条（100-300 区间内带区间估计）；达到严格可用的最少训练标注估计=100，95% CI=[100,800]，高于当前训练池 210 条。",
+        "特征偏移指数 1.6933 超过声明硬上限 0.25；PSI 最大列=8.8089。",
+        "稀疏 100-200 条/20% 缺失条件下重训记录：重度召回=0.5000、macro-F1=0.2307，按放宽界限 未通过。"
+      ],
+      "selected_model_version": "ind-c-station-v1",
+      "baseline_model_version": "source-baseline-v1",
+      "baseline_metrics": {
+        "n": 70,
+        "accuracy": 0.428571,
+        "macro_f1": 0.353716,
+        "macro_recall": 0.365094,
+        "min_class_recall": 0.083333,
+        "heavy_recall": 0.083333,
+        "heavy_false_negative_count": 11,
+        "heavy_to_good_count": 6,
+        "heavy_to_light_count": 5,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 27,
+            "precision": 0.4,
+            "recall": 0.5925925925925926,
+            "f1": 0.4776119402985075,
+            "true_positive": 16,
+            "false_negative": 11,
+            "false_positive": 24
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 31,
+            "precision": 0.4642857142857143,
+            "recall": 0.41935483870967744,
+            "f1": 0.44067796610169496,
+            "true_positive": 13,
+            "false_negative": 18,
+            "false_positive": 15
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 12,
+            "precision": 0.5,
+            "recall": 0.08333333333333333,
+            "f1": 0.14285714285714285,
+            "true_positive": 1,
+            "false_negative": 11,
+            "false_positive": 1
+          }
+        },
+        "confusion": [
+          [
+            16,
+            10,
+            1
+          ],
+          [
+            18,
+            13,
+            0
+          ],
+          [
+            6,
+            5,
+            1
+          ]
+        ]
+      },
+      "station_model_version": "ind-c-station-v1",
+      "candidate_metrics": {
+        "n": 70,
+        "accuracy": 0.257143,
+        "macro_f1": 0.258885,
+        "macro_recall": 0.291418,
+        "min_class_recall": 0.16129,
+        "heavy_recall": 0.416667,
+        "heavy_false_negative_count": 7,
+        "heavy_to_good_count": 2,
+        "heavy_to_light_count": 5,
+        "per_class": {
+          "good": {
+            "label_cn": "优良",
+            "support": 27,
+            "precision": 0.4444444444444444,
+            "recall": 0.2962962962962963,
+            "f1": 0.3555555555555555,
+            "true_positive": 8,
+            "false_negative": 19,
+            "false_positive": 10
+          },
+          "light": {
+            "label_cn": "轻度",
+            "support": 31,
+            "precision": 0.3125,
+            "recall": 0.16129032258064516,
+            "f1": 0.2127659574468085,
+            "true_positive": 5,
+            "false_negative": 26,
+            "false_positive": 11
+          },
+          "heavy": {
+            "label_cn": "重度",
+            "support": 12,
+            "precision": 0.1388888888888889,
+            "recall": 0.4166666666666667,
+            "f1": 0.20833333333333334,
+            "true_positive": 5,
+            "false_negative": 7,
+            "false_positive": 31
+          }
+        },
+        "confusion": [
+          [
+            8,
+            6,
+            13
+          ],
+          [
+            8,
+            5,
+            18
+          ],
+          [
+            2,
+            5,
+            5
+          ]
+        ]
+      },
+      "repeat_checks": [
+        {
+          "seed": 17904,
+          "heavy_recall": 0.416667,
+          "macro_f1": 0.258885,
+          "min_class_recall": 0.16129
+        },
+        {
+          "seed": 17905,
+          "heavy_recall": 0.416667,
+          "macro_f1": 0.258885,
+          "min_class_recall": 0.16129
+        }
+      ],
+      "threshold_oof": 0.47,
+      "source_target_macro_gap_baseline": 0.563657,
+      "source_target_macro_gap_candidate": 0.658488,
+      "shift_report": {
+        "metric_name": "mean_quantile_bin_PSI_with_missing_bin",
+        "declared_hard_cap": 0.25,
+        "shift_index": 1.693346,
+        "psi_mean": 1.693346,
+        "psi_median": 0.385342,
+        "psi_max": 8.808883,
+        "mean_abs_standardized_mean_diff": 1.415741,
+        "overall_source_missing_rate": 0.132498,
+        "overall_target_missing_rate": 0.106807,
+        "exceeds_hard_cap": true,
+        "rows": [
+          {
+            "feature": "pm25",
+            "feature_group": "shared",
+            "psi": 1.108506,
+            "standardized_mean_diff": 0.931865,
+            "source_missing_rate": 0.190833,
+            "target_missing_rate": 0.153208,
+            "missing_rate_change": -0.037625
+          },
+          {
+            "feature": "pm10",
+            "feature_group": "shared",
+            "psi": 0.703533,
+            "standardized_mean_diff": 0.671376,
+            "source_missing_rate": 0.17975,
+            "target_missing_rate": 0.133667,
+            "missing_rate_change": -0.046083
+          },
+          {
+            "feature": "so2",
+            "feature_group": "shared",
+            "psi": 1.274147,
+            "standardized_mean_diff": 1.132268,
+            "source_missing_rate": 0.177167,
+            "target_missing_rate": 0.133208,
+            "missing_rate_change": -0.043958
+          },
+          {
+            "feature": "no2",
+            "feature_group": "shared",
+            "psi": 0.943328,
+            "standardized_mean_diff": 0.95263,
+            "source_missing_rate": 0.1815,
+            "target_missing_rate": 0.149875,
+            "missing_rate_change": -0.031625
+          },
+          {
+            "feature": "co",
+            "feature_group": "shared",
+            "psi": 0.579004,
+            "standardized_mean_diff": 0.672837,
+            "source_missing_rate": 0.171292,
+            "target_missing_rate": 0.161583,
+            "missing_rate_change": -0.009708
+          },
+          {
+            "feature": "o3",
+            "feature_group": "shared",
+            "psi": 0.385342,
+            "standardized_mean_diff": 0.673762,
+            "source_missing_rate": 0.173833,
+            "target_missing_rate": 0.135667,
+            "missing_rate_change": -0.038167
+          },
+          {
+            "feature": "nox",
+            "feature_group": "shared",
+            "psi": 0.019739,
+            "standardized_mean_diff": 0.121553,
+            "source_missing_rate": 0.178375,
+            "target_missing_rate": 0.157292,
+            "missing_rate_change": -0.021083
+          },
+          {
+            "feature": "temperature",
+            "feature_group": "shared",
+            "psi": 0.006705,
+            "standardized_mean_diff": 0.002469,
+            "source_missing_rate": 0.130833,
+            "target_missing_rate": 0.106833,
+            "missing_rate_change": -0.024
+          },
+          {
+            "feature": "humidity",
+            "feature_group": "shared",
+            "psi": 0.012304,
+            "standardized_mean_diff": 0.096024,
+            "source_missing_rate": 0.083458,
+            "target_missing_rate": 0.099083,
+            "missing_rate_change": 0.015625
+          },
+          {
+            "feature": "wind_speed",
+            "feature_group": "shared",
+            "psi": 0.019722,
+            "standardized_mean_diff": 0.022627,
+            "source_missing_rate": 0.139417,
+            "target_missing_rate": 0.095667,
+            "missing_rate_change": -0.04375
+          },
+          {
+            "feature": "wind_direction",
+            "feature_group": "shared",
+            "psi": 0.004452,
+            "standardized_mean_diff": 0.012633,
+            "source_missing_rate": 0.131667,
+            "target_missing_rate": 0.110958,
+            "missing_rate_change": -0.020708
+          },
+          {
+            "feature": "pressure",
+            "feature_group": "shared",
+            "psi": 0.011839,
+            "standardized_mean_diff": 0.066155,
+            "source_missing_rate": 0.136375,
+            "target_missing_rate": 0.109083,
+            "missing_rate_change": -0.027292
+          },
+          {
+            "feature": "precipitation",
+            "feature_group": "shared",
+            "psi": 0.024658,
+            "standardized_mean_diff": 0.143725,
+            "source_missing_rate": 0.134583,
+            "target_missing_rate": 0.108667,
+            "missing_rate_change": -0.025917
+          },
+          {
+            "feature": "visibility",
+            "feature_group": "shared",
+            "psi": 0.052373,
+            "standardized_mean_diff": 0.211824,
+            "source_missing_rate": 0.135,
+            "target_missing_rate": 0.099333,
+            "missing_rate_change": -0.035667
+          },
+          {
+            "feature": "rain_flag",
+            "feature_group": "shared",
+            "psi": 0.037726,
+            "standardized_mean_diff": 0.194727,
+            "source_missing_rate": 0.0,
+            "target_missing_rate": 0.0,
+            "missing_rate_change": 0.0
+          },
+          {
+            "feature": "calib_gain",
+            "feature_group": "common_calibration",
+            "psi": 8.777636,
+            "standardized_mean_diff": 8.610679,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.075417,
+            "missing_rate_change": -0.017417
+          },
+          {
+            "feature": "calib_offset",
+            "feature_group": "common_calibration",
+            "psi": 8.808883,
+            "standardized_mean_diff": 7.382869,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.066333,
+            "missing_rate_change": -0.027083
+          },
+          {
+            "feature": "calib_drift",
+            "feature_group": "common_calibration",
+            "psi": 8.378071,
+            "standardized_mean_diff": 4.995807,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.066208,
+            "missing_rate_change": -0.028375
+          },
+          {
+            "feature": "calib_residual",
+            "feature_group": "common_calibration",
+            "psi": 1.025599,
+            "standardized_mean_diff": 0.003258,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.06725,
+            "missing_rate_change": -0.025292
+          }
+        ]
+      },
+      "calibration_report": {
+        "station_specific_column_count": 4,
+        "calibration_shift_score": 3.398634,
+        "structural_empty_columns": [
+          "indc_zero_adj",
+          "indc_span_gain",
+          "indc_linearity",
+          "indc_humidity_coef"
+        ],
+        "extra_column_rows": [
+          {
+            "calibration_column": "indc_zero_adj",
+            "owner_station": "INDC",
+            "target_coverage": 0.851417,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.851417,
+            "target_median": -11.992227,
+            "target_q10": -13.811759,
+            "target_q90": -10.201834,
+            "target_std": 1.41207,
+            "declared_nominal": 0.0,
+            "normalized_deviation_score": 2.398445,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indc_span_gain",
+            "owner_station": "INDC",
+            "target_coverage": 0.840083,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.840083,
+            "target_median": 0.680262,
+            "target_q10": 0.635174,
+            "target_q90": 0.724361,
+            "target_std": 0.03515,
+            "declared_nominal": 1.0,
+            "normalized_deviation_score": 6.394767,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indc_linearity",
+            "owner_station": "INDC",
+            "target_coverage": 0.839917,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.839917,
+            "target_median": 0.880231,
+            "target_q10": 0.848161,
+            "target_q90": 0.911899,
+            "target_std": 0.024855,
+            "declared_nominal": 1.0,
+            "normalized_deviation_score": 2.395382,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          },
+          {
+            "calibration_column": "indc_humidity_coef",
+            "owner_station": "INDC",
+            "target_coverage": 0.891083,
+            "source_and_other_station_coverage": 0.0,
+            "coverage_gap": 0.891083,
+            "target_median": 0.01203,
+            "target_q10": 0.008219,
+            "target_q90": 0.015851,
+            "target_std": 0.002986,
+            "declared_nominal": 0.0,
+            "normalized_deviation_score": 2.405941,
+            "meaning": "站点特有校准字段；其他站该列结构为空，不能用共同中位数静默替换后当作同源字段"
+          }
+        ],
+        "common_calibration_rows": [
+          {
+            "calibration_column": "calib_gain",
+            "source_median": 0.986223,
+            "target_median": 0.68041,
+            "source_missing_rate": 0.092833,
+            "target_missing_rate": 0.075417,
+            "psi": 8.777636
+          },
+          {
+            "calibration_column": "calib_offset",
+            "source_median": -0.454865,
+            "target_median": -12.003742,
+            "source_missing_rate": 0.093417,
+            "target_missing_rate": 0.066333,
+            "psi": 8.808883
+          },
+          {
+            "calibration_column": "calib_drift",
+            "source_median": 0.007113,
+            "target_median": 0.085019,
+            "source_missing_rate": 0.094583,
+            "target_missing_rate": 0.066208,
+            "psi": 8.378071
+          },
+          {
+            "calibration_column": "calib_residual",
+            "source_median": 0.011637,
+            "target_median": -0.004231,
+            "source_missing_rate": 0.092542,
+            "target_missing_rate": 0.06725,
+            "psi": 1.025599
+          }
+        ],
+        "interpretation": "特有校准列只在目标工业区站有记录；其覆盖率、系数中心和共同校准列 PSI 共同解释校准记录偏移。"
+      },
+      "sample_estimate_strict": {
+        "regime": "strict",
+        "minimum_training_samples_estimate": 100,
+        "confidence_level": 0.95,
+        "ci_lower": 100,
+        "ci_upper": 800,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": "100-200",
+        "reference_bin": "300-400",
+        "bin_deviation": 2,
+        "bin_alignment_ok": false
+      },
+      "sample_estimate_sparse": {
+        "regime": "sparse",
+        "minimum_training_samples_estimate": 100,
+        "confidence_level": 0.95,
+        "ci_lower": 100,
+        "ci_upper": 100,
+        "bootstrap_iterations": 300,
+        "empirical_pass_budget": null,
+        "point_bin": "100-200",
+        "reference_bin": "300-400",
+        "bin_deviation": 2,
+        "bin_alignment_ok": false
+      },
+      "sample_curve_aggregates": [
+        {
+          "budget": 100,
+          "mean_heavy_recall": 0.5,
+          "mean_macro_f1": 0.33320123191616785,
+          "mean_min_class_recall": 0.25886101154918356,
+          "mean_strict_margin": -0.388617779213188,
+          "mean_sparse_margin": -0.31679876808383217,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 120,
+          "mean_heavy_recall": 0.41666666666666674,
+          "mean_macro_f1": 0.29215152258632426,
+          "mean_min_class_recall": 0.2048984468339307,
+          "mean_strict_margin": -0.47592408221884036,
+          "mean_sparse_margin": -0.40259074888550694,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 160,
+          "mean_heavy_recall": 0.4444444444444445,
+          "mean_macro_f1": 0.26696995919684996,
+          "mean_min_class_recall": 0.18637992831541217,
+          "mean_strict_margin": -0.45303004080315,
+          "mean_sparse_margin": -0.3830300408031501,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 200,
+          "mean_heavy_recall": 0.5,
+          "mean_macro_f1": 0.24955329138722404,
+          "mean_min_class_recall": 0.1895659099960175,
+          "mean_strict_margin": -0.47044670861277593,
+          "mean_sparse_margin": -0.4004467086127759,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        },
+        {
+          "budget": 210,
+          "mean_heavy_recall": 0.5,
+          "mean_macro_f1": 0.2297270172621437,
+          "mean_min_class_recall": 0.16129032258064516,
+          "mean_strict_margin": -0.49027298273785624,
+          "mean_sparse_margin": -0.42027298273785635,
+          "strict_pass_repeat_rate": 0.0,
+          "sparse_pass_repeat_rate": 0.0,
+          "strict_pass": false,
+          "sparse_pass": false
+        }
+      ],
+      "conditions": {
+        "sparse": {
+          "regime": "sparse_100_200_missing_20pct",
+          "annotation_train_n": 200,
+          "annotation_range_applied": "100-200",
+          "target_missing_rate": 0.2,
+          "train_common_missing_rate_after": 0.802895,
+          "holdout_common_missing_rate_after": 0.854887,
+          "heavy_recall": 0.5,
+          "macro_f1": 0.230661,
+          "min_class_recall": 0.16129,
+          "limits": {
+            "heavy_recall": 0.7,
+            "macro_f1": 0.65,
+            "train_n_min": 100,
+            "train_n_max": 200,
+            "missing_rate": 0.2
+          },
+          "pass": false,
+          "existing_model_direct_use": false,
+          "model_version": "ind-c-sparse160-v1",
+          "confusion": [
+            [
+              5,
+              5,
+              17
+            ],
+            [
+              6,
+              5,
+              20
+            ],
+            [
+              1,
+              5,
+              6
+            ]
+          ]
+        },
+        "sufficient": {
+          "regime": "sufficient_600_800_general_thresholds",
+          "eligible": false,
+          "n_labeled_total": 280,
+          "heavy_recall": 0.416667,
+          "macro_f1": 0.258885,
+          "source_macro_f1": 0.917373,
+          "source_target_macro_gap": 0.658488,
+          "gap_limit": 0.07,
+          "pass": true,
+          "note": "仅 600-800 条标注站点适用收紧后的两站宏 F1 差；其他站点不适用该档。"
+        }
+      },
+      "diagnosis_text": "## IND-C（industrial / 暂不可用）\n\n- 既有模型：macro-F1=0.3537，重度召回=0.0833；重度漏判 11 条，其中判为优良 6、判为轻度 5。\n- 按站重训：macro-F1=0.2589，重度召回=0.4167，最低等级召回=0.1613；重度漏判降至 7 条。\n- 特征偏移：mean PSI=1.6933，median PSI=0.3853，max PSI=8.8089，shift_index=1.6933（声明硬上限 0.25）；共有列平均缺失率源/目标=0.1325/0.1068。\n- 校准字段：特有列 4 个，校准偏移评分=3.3986；这些列在其他站覆盖率为 0，不能按普通共有缺失列处理。\n- 标注量估计：最少训练标注 100 条，95% CI [100, 800]；曲线实际达标档=None，档位偏差=2。\n- 稀疏条件：200 条训练标注、缺失率 85.49% 下，重度召回=0.5000、macro-F1=0.2307，放宽界限判定=未通过；该条件未直接沿用既有模型。\n- 诊断结论：当前同时存在重度漏判、校准记录偏移和标注量/置信区间不足；小样本重训尚不能稳定满足一般界限，应先补标注并校准站点字段，再重新裁决。\n"
+    }
+  ],
+  "output_files": {
+    "summary": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/summary.json",
+    "decisions": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/decisions.json",
+    "acceptance": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/acceptance.json",
+    "diagnostics": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/diagnostics.md",
+    "class_metrics": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/class_metrics.csv",
+    "confusion": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/confusion_matrices.csv",
+    "missingness": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/missingness_audit.csv",
+    "drift": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/drift_feature_metrics.csv",
+    "calibration": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/calibration_field_differences.csv",
+    "sample_curves": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/sample_size_curves.csv",
+    "conditions": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/condition_evaluations.csv",
+    "model_versions": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/model_versions.json",
+    "registry": "/home/liang/feedback/uid42a8691e-default-1475/artifacts/full_run/models/model_registry.sqlite3"
+  }
+}
