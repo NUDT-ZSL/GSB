@@ -1,0 +1,377 @@
+- declarationId: access-new-v2
+  workloadId: access-service
+  version: v2
+  labels:
+    app: access-service
+    version: v2
+    generation: new-az
+  replicas: 24
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: new-zone-hard
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: access-old-v1
+  workloadId: access-service
+  version: v1
+  labels:
+    app: access-service
+    version: v1
+    generation: legacy
+  replicas: 40
+  nodePoolIds:
+  - old-capacity
+  resources:
+    requests:
+      cpu: '1'
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: old-zone-soft
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+- declarationId: default-balance
+  workloadId: default-balance
+  version: v1
+  replicas: 6
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: default-zone
+    topologyKey: topology.kubernetes.io/zone
+- declarationId: explicit-balance
+  workloadId: explicit-balance
+  version: v1
+  replicas: 6
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: explicit-zone-default
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+- declarationId: dup-access-submit-a
+  workloadId: dup-access
+  version: v7
+  labels:
+    app: dup-access
+    version: v7
+  replicas: 6
+  submission: 1
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  topologySpreadConstraints:
+  - ruleId: dup-zone-rule
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: dup-access-submit-b
+  workloadId: dup-access
+  version: v7
+  labels:
+    app: dup-access
+    version: v7
+  replicas: 6
+  submission: 2
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  topologySpreadConstraints:
+  - ruleId: dup-zone-rule
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: domain-short
+  workloadId: domain-short
+  version: v1
+  replicas: 8
+  nodePoolIds:
+  - domain-short-pool
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: domain-need-three
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+    minDomains: 3
+    nodePools:
+    - domain-short-pool
+- declarationId: conflict-rules
+  workloadId: conflict-rules
+  version: v1
+  replicas: 6
+  nodePoolIds:
+  - conflict-diagonal
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: conflict-zone-zero
+    topologyKey: zone
+    maxSkew: 0
+    whenUnsatisfiable: DoNotSchedule
+    nodePools:
+    - conflict-diagonal
+  - ruleId: conflict-rack-zero
+    topologyKey: rack
+    maxSkew: 0
+    whenUnsatisfiable: DoNotSchedule
+    nodePools:
+    - conflict-diagonal
+- declarationId: taint-blocked
+  workloadId: taint-blocked
+  version: v1
+  replicas: 4
+  nodePoolIds:
+  - taint-blocked-pool
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: taint-zone-hard
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+    nodePools:
+    - taint-blocked-pool
+- declarationId: resource-starved
+  workloadId: resource-starved
+  version: v1
+  replicas: 6
+  nodePoolIds:
+  - resource-starved-pool
+  resources:
+    requests:
+      cpu: '2'
+      memory: 4Gi
+  topologySpreadConstraints:
+  - ruleId: starved-zone-hard
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+    nodePools:
+    - resource-starved-pool
+- declarationId: resource-partial
+  workloadId: resource-partial
+  version: v1
+  replicas: 8
+  nodePoolIds:
+  - resource-partial-pool
+  resources:
+    requests:
+      cpu: '1'
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: partial-zone-hard
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+    nodePools:
+    - resource-partial-pool
+- declarationId: load-00
+  workloadId: load-service-00
+  version: v1
+  labels:
+    app: load-service-00
+    version: v1
+  replicas: 19
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  topologySpreadConstraints:
+  - ruleId: load-00-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+- declarationId: load-01
+  workloadId: load-service-01
+  version: v1
+  labels:
+    app: load-service-01
+    version: v1
+  replicas: 33
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-01-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-02
+  workloadId: load-service-02
+  version: v1
+  labels:
+    app: load-service-02
+    version: v1
+  replicas: 31
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-02-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 2
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-03
+  workloadId: load-service-03
+  version: v1
+  labels:
+    app: load-service-03
+    version: v1
+  replicas: 39
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: '1'
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-03-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 2
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-04
+  workloadId: load-service-04
+  version: v1
+  labels:
+    app: load-service-04
+    version: v1
+  replicas: 29
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: load-04-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+- declarationId: load-05
+  workloadId: load-service-05
+  version: v1
+  labels:
+    app: load-service-05
+    version: v1
+  replicas: 8
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-05-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-06
+  workloadId: load-service-06
+  version: v1
+  labels:
+    app: load-service-06
+    version: v1
+  replicas: 26
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: '1'
+      memory: 1Gi
+  topologySpreadConstraints:
+  - ruleId: load-06-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-07
+  workloadId: load-service-07
+  version: v1
+  labels:
+    app: load-service-07
+    version: v1
+  replicas: 17
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  topologySpreadConstraints:
+  - ruleId: load-07-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-08
+  workloadId: load-service-08
+  version: v1
+  labels:
+    app: load-service-08
+    version: v1
+  replicas: 18
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-08-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+- declarationId: load-09
+  workloadId: load-service-09
+  version: v1
+  labels:
+    app: load-service-09
+    version: v1
+  replicas: 18
+  nodePoolIds:
+  - general
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+  topologySpreadConstraints:
+  - ruleId: load-09-zone
+    topologyKey: topology.kubernetes.io/zone
+    maxSkew: 1
+    whenUnsatisfiable: DoNotSchedule
+

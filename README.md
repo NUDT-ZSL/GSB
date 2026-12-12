@@ -17,3 +17,84 @@
 
 验收：
 硬约束零违反、归因与顺序无关性达标，且耗时内存按两种允许组合之一共同成立。
+
+---
+
+# 实现说明：多版本拓扑放置可行域内核
+
+本仓库提供完全本地、确定性、单进程的放置裁决内核。它读取节点池清单、多版本工作负载声明和待放置 Pod 请求，输出逐 Pod 裁决、声明级硬约束结论、软约束偏斜与降级清单、可解释归因，并将整批结果写入 SQLite。
+
+## 一键验证
+
+```bash
+./scripts/verify.sh
+```
+
+该脚本依次执行编译检查、`pytest` 和 `tools/acceptance.py`。验收会生成 60 节点、20 份合并声明、358 个 Pod 的固定种子全规模数据，运行 CLI、独立审计、文件/Pod 顺序重排、拓扑域扩容反事实和两轮节点池更新，并写入 `artifacts/acceptance-report.json`。
+
+当前环境最近一次完整结果为 22 项验收全部通过；全规模 CLI 内部端到端约 0.25–0.35 秒，进程峰值 RSS 约 38 MiB。另构造过 60 节点、20 声明、每声明 40 Pod（800 Pod）的极限负载，单次评估约 0.7 秒且硬约束零违反。
+
+## 常用命令
+
+```bash
+# 生成固定种子演示/全规模数据
+python3 main.py generate --out data/mixed --scale full --seed 20261212
+
+# 对任意输入目录执行裁决并写库
+python3 main.py run --input data/mixed --db artifacts/placement.db --summary artifacts/placement-summary.json
+
+# 回读 SQLite 并打印记录数与两项运行指标
+python3 main.py verify-db --db artifacts/placement.db
+
+# 运行单元测试
+python3 -m pytest -q
+```
+
+`run --input` 可以指向目录或单个 JSON/YAML/JSONL 文件。加载器按文件名和内容键自动区分节点池、声明与 Pod；同一目录中的 `.json`、`.yaml`、`.yml`、`.jsonl` 都会解析。`expectations.json`、`summary.json`、验收报告等非输入文件会被跳过。
+
+## 输入契约
+
+内核同时接受题面风格的 Kubernetes 驼峰字段和平台 snake_case 别名，并在内部归一化为：
+
+- 节点：`node_id`、`pool_id`、`labels`、`taints`、`capacity`、`used`、`free`、`ready`、`unschedulable`。
+- 节点池：`nodePools/node_pools` 包装对象，或带 `poolId/nodePool` 的节点列表；池级标签和污点会继承给节点。
+- 声明：`declarationId`、`workloadId/app`、`version`、`replicas`、`nodePoolIds`、`resources.requests`、`tolerations`、`topologySpreadConstraints`。
+- 拓扑规则：`ruleId`、`topologyKey/topology_key`、`maxSkew/max_skew`、`whenUnsatisfiable`、`minDomains` 或 `requiredDomains`、`labelSelector`、`nodePools/scope`。
+- Pod：`podId`、`declarationId` 或 `workloadId+version`、`resources.requests`、`tolerations`、`nodeSelector/nodeAffinity`、`labels`。
+
+资源量支持 `500m`、`1` 核、`512Mi`、`1Gi`、数值 MiB 以及 `cpu_millicores/memory_mib` 规范字段。污点支持 `key=value:NoSchedule` 字符串和对象；容忍支持 `Equal` 与 `Exists`。节点选择器支持 `matchLabels` 和常用 `matchExpressions` 操作。
+
+缺省语义为：`topologyKey=topology.kubernetes.io/zone`、`maxSkew=1`、`whenUnsatisfiable=soft`（旧版平台缺省偏好）、`minDomains=1`。因此省略 `maxSkew` 的规则与显式 `maxSkew:1` 归一化后一致。
+
+## 裁决与归因语义
+
+- 同一 `workloadId + version`（或版本标签签名）的重复提交会合并为一份声明；声明 ID、来源记录数和副本数保留在结果中，重复拓扑规则去重。
+- 拓扑域集合取“声明节点池范围”与“规则自身 `nodePools/scope`”的交集；偏斜按该拓扑键下全部域计数，`actual_max_skew=max(counts)-min(counts)`。
+- 硬约束（`DoNotSchedule/hard/硬约束`）在放置过程中逐候选节点校验，最终再独立重算；有已放置 Pod 时硬违反数必须为零。声明的硬拓扑集合在给定节点池上无解时，该声明全部相关 Pod 置为 `unplaceable`，并给出规则 ID、可用域、冲突类型或联合搜索诊断。
+- 软约束（`ScheduleAnyway/soft/软偏好`）不阻断放置；内核用确定性平衡评分和局部移动最小化偏斜。若资源/节点范围使阈值不可达，则把高负载溢出域中的每个 Pod 写入 `degradations`，包含 `topology_domain` 与 `domain_replica_count`。
+- 归因码包括 `RESOURCE_INSUFFICIENT`、`TAINT_MISMATCH`、`NODE_SELECTOR_MISMATCH`、`TOPOLOGY_DOMAIN_INSUFFICIENT`、`HARD_CONSTRAINT_CONFLICT` 和 `HARD_RULE_UNSATISFIABLE`。验收器会做反事实探针：资源归因要求候选域内节点按最终已分配量仍无法容纳；污点归因要求不存在可通过污点/选择器的节点；域不足要求可用域少于要求；硬冲突归因必须列出至少两条规则。
+- 所有排序均按规范 ID 和确定性评分完成，不使用随机数或输入数组顺序。Pod 顺序、节点顺序和节点池条目顺序重排后，逐 Pod 节点/域/状态与声明硬结论保持一致；验收中的差异数为 0。
+- 新一轮评估使用同一数据库路径时会重建三张明细表，因此节点池扩容、污点移除或容量增加后的结论不会残留旧归因。
+
+## SQLite 复盘库
+
+数据库只保留三张业务记录表：
+
+- `pod_decisions`：每个 Pod 一行，保存状态、节点、拓扑域、归因码和完整规范 JSON。
+- `declaration_results`：每份合并声明一行，保存可满足性、偏斜指标、降级清单、冲突规则和完整 JSON。
+- `attributions`：每条不可放置/排队归因一行，保存类别、原因、证据和完整 JSON。
+
+业务记录总数恒为 `Pod 数 + 声明数 + 归因条目数`。端到端耗时（毫秒）写入 SQLite `user_version`，峰值 RSS（KiB）写入 `application_id`，并通过 `run_metrics` 视图暴露 `elapsed_seconds` 与 `peak_rss_mib` 两项聚合统计；不另建重复的 Pod 明细归档。`storage.assert_readback_matches` 会在写入后重新读取并逐数组比对。
+
+`artifacts/placement.db` 是对 `data/mixed` 固定种子场景运行得到的演示复盘库；`artifacts/placement-summary.json` 是不含逐 Pod 重复明细的摘要。重新运行 `python3 main.py run ...` 会覆盖该批次结果。
+
+## 代码结构
+
+- `placement_kernel/loader.py`：文件发现、YAML/JSON/JSONL 解析、别名归一、版本合并和 jsonschema 校验。
+- `placement_kernel/matching.py`：资源无关的污点、容忍、标签、亲和和节点池匹配。
+- `placement_kernel/topology.py`：拓扑域索引、偏斜计算和小规模硬约束搜索。
+- `placement_kernel/engine.py`：确定性批量裁决、资源分配、软约束平衡、降级与归因生成。
+- `placement_kernel/auditor.py`：独立不变量、反事实归因、记录边界和顺序等价审计。
+- `placement_kernel/storage.py`：SQLite schema、事务写入、回读比对和指标持久化。
+- `placement_kernel/generator.py`：固定种子全规模/边界场景和节点池更新夹具。
+- `tools/acceptance.py`：端到端验收；`tests/test_kernel.py`：回归测试。
