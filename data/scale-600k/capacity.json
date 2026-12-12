@@ -1,0 +1,116 @@
+{
+  "schema_version": "shardflow.capacity/1.0",
+  "entry_id": "core-archive-hub-01",
+  "night_window": {
+    "start": "2026-12-12T22:00:00+08:00",
+    "deadline": "2026-12-13T08:00:00+08:00",
+    "deadline_offset_s": 36000.0
+  },
+  "queue_capacity": 200000,
+  "admission": {
+    "max_rate_per_s": 1000.0,
+    "max_burst": 5000
+  },
+  "concurrency_levels": [
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64,
+    96,
+    128,
+    160,
+    192
+  ],
+  "max_concurrency": 192,
+  "service_time": {
+    "size_curve": [
+      {
+        "bytes": 1048576,
+        "seconds": 0.045
+      },
+      {
+        "bytes": 8388608,
+        "seconds": 0.36
+      },
+      {
+        "bytes": 33554432,
+        "seconds": 1.44
+      }
+    ],
+    "concurrency_curve": [
+      {
+        "concurrency": 8,
+        "multiplier": 1.0
+      },
+      {
+        "concurrency": 12,
+        "multiplier": 1.05
+      },
+      {
+        "concurrency": 16,
+        "multiplier": 1.1
+      },
+      {
+        "concurrency": 24,
+        "multiplier": 1.2
+      },
+      {
+        "concurrency": 32,
+        "multiplier": 1.28
+      },
+      {
+        "concurrency": 48,
+        "multiplier": 1.38
+      },
+      {
+        "concurrency": 64,
+        "multiplier": 1.45
+      },
+      {
+        "concurrency": 96,
+        "multiplier": 1.54
+      },
+      {
+        "concurrency": 128,
+        "multiplier": 1.61
+      },
+      {
+        "concurrency": 160,
+        "multiplier": 1.66
+      },
+      {
+        "concurrency": 192,
+        "multiplier": 1.7
+      }
+    ],
+    "jitter": 0.08
+  },
+  "bucket_s": 60,
+  "stages": [
+    {
+      "name": "ingress_network",
+      "capacity": 30000.0,
+      "unit": "Mbit/s"
+    },
+    {
+      "name": "commit_disk",
+      "capacity": 4000.0,
+      "unit": "MiB/s"
+    },
+    {
+      "name": "cpu_slots",
+      "capacity": 192.0,
+      "unit": "workers"
+    }
+  ],
+  "generated_scale": {
+    "target_shards": 600000,
+    "cores": 500,
+    "reports": 650400,
+    "span_s": 36000.0,
+    "seed": 20261212
+  }
+}
